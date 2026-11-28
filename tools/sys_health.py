@@ -327,7 +327,7 @@ def routine_issues(rows: List[Dict]) -> List[Dict]:
         age = r.get("age")
         when = "從來沒有產出" if age is None else (f"{age / 24:.1f} 天沒有更新" if age >= 48 else f"{age:.0f} 小時沒有更新")
         out.append({"key": f"routine:{r['file']}:{r['st']}", "urgent": r["st"] != "late",
-                    "text": f"**排程健康**：{'🔴' if r['st'] != 'late' else '🟡'} {r['zh']} {when}（應該每 {r['every']} 小時一次）。"
+                    "text": f"**排程健康**：{'🔴' if r['st'] != 'late' else '🟡'} {r['zh']} {when}{('（照排程錯過 ' + str(r['n_missed']) + ' 班）') if r.get('n_missed') is not None else ('（應該每 ' + str(r['every']) + ' 小時一次）')}。"
                             "排程本身可能顯示成功，但沒有寫出檔案；要看執行紀錄找原因。"})
     if len(out) >= SHARED_N:               # 11-24: five cards "stopped" for one cause — the account's weekly limit, 13 hours
         out[0]["text"] = (f"**排程健康**：{len(out)} 張 AI 卡同時沒更新，比較像共同原因（例如每週用量額度用完，到重設時間會自己恢復），不是各自壞掉。"

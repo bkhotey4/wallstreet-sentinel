@@ -61,6 +61,33 @@ FIRST_RUN = {"tw_note.json": "2026-11-28 12:05"}
 # the table stayed green.  A run due on a trading day that has not written its file `grace` hours later shows 🟡 晚了.
 SCHED = {"tw_forecast.json": ("tw", (0, 1, 2, 3, 4), "15:50", 2.0)}
 GRACE_H = 24
+# Routines with many fixed runs a week (configuration, from each routine's cron, Taipei; Mon = 0).  A flat gap cannot fit
+# them: weekdays run every ~3 h, the weekend has one 30-hour gap (Sat 14:00 → Sun 20:00).  11-29: the flat 12-hour rule
+# flagged 🟡 at 25 h on a Sunday morning when no edition was due.  Light = scheduled runs missed since the file's own time:
+# ≤ 1 🟢 (one run can exit with nothing new), 2–3 🟡, ≥ 4 🔴.  數據班 21:45 and 加班 are conditional, so not listed.
+WD, MON_SAT = (0, 1, 2, 3, 4), (0, 1, 2, 3, 4, 5)
+RUNS = {"macro_voice.json": ((MON_SAT, "06:30"), (WD, "09:30"), (WD, "12:30"), (WD, "14:10"), (WD, "17:30"), (WD, "20:00"),
+                             (WD, "23:30"), ((1, 2, 3, 4, 5), "03:30"), ((5,), "14:00"), ((6,), "20:00"))}
+RUN_GRACE_H = 1.5
+
+
+def runs_missed(name: str, ts: Optional[float], now: float, days: int = 8) -> Optional[List[float]]:
+    """Pure-ish: scheduled runs (epoch, oldest first) after the file's own time that are past their grace; None = not listed."""
+    sched = RUNS.get(name)
+    if not sched or ts is None:
+        return None
+    d0 = datetime.fromtimestamp(now, TPE).date()
+    out = []
+    for back in range(days, -1, -1):
+        day = d0 - timedelta(days=back)
+        for wds, hm in sched:
+            if day.weekday() not in wds:
+                continue
+            hh, mm = (int(x) for x in hm.split(":"))
+            run = datetime(day.year, day.month, day.day, hh, mm, tzinfo=TPE).timestamp()
+            if ts + 1800 < run and run + RUN_GRACE_H * 3600 <= now:
+                out.append(run)
+    return sorted(out)
 
 
 def parse_updated(raw) -> Optional[float]:
@@ -180,6 +207,10 @@ def rows(now: Optional[float] = None, feed_dir: Path = FEED_DIR) -> List[Dict]:
         age = None if ts is None else (tw_hours(ts, now) if us_days == "tw" else weekday_hours(ts, now) if us_days else real)
         st, first, left = status(age, every), None, None
         miss = missed_run(name, ts, now)
+        sched = runs_missed(name, ts, now)
+        if sched is not None:
+            st = "ok" if len(sched) <= 1 else "late" if len(sched) <= 3 else "stop"
+            miss = sched[-1] if len(sched) >= 2 else None
         if miss and st == "ok":
             st = "late"
         if st == "never" and name in FIRST_RUN:
@@ -193,7 +224,8 @@ def rows(now: Optional[float] = None, feed_dir: Path = FEED_DIR) -> List[Dict]:
             elif left and name in PAUSED:            # backlog unreadable → keep the red light
                 st = "paused"
         out.append({"file": name, "zh": zh, "en": en, "every": every, "us_days": us_days, "ts": ts, "age": age, "real": real, "missed": miss,
-                    "st": st, "first": first, "left": left, "why": PAUSED.get(name) if st == "paused" else None})
+                    "st": st, "first": first, "left": left, "why": PAUSED.get(name) if st == "paused" else None,
+                    "n_missed": None if sched is None else len(sched)})
     return out
 
 

@@ -86,6 +86,18 @@ def test_tw_calendar_and_missed_run():
     assert R._ago(r) == "19 小時前（休市不算：2 小時）"
 
 
+def test_voice_schedule():
+    """11-29: Sat 06:30 edition, Sunday 07:35 — only 週六班 14:00 was due (and it was created after its slot): 🟢, not 🟡 at 25 h."""
+    from datetime import datetime
+    from tools import site_routines as R
+    t = lambda *a: datetime(*a, tzinfo=R.TPE).timestamp()  # noqa: E731
+    assert R.runs_missed("macro_voice.json", t(2026, 11, 28, 6, 35), t(2026, 11, 29, 7, 35)) == [t(2026, 11, 28, 14, 0)]
+    assert R.runs_missed("macro_voice.json", t(2026, 11, 29, 20, 5), t(2026, 11, 30, 10, 0)) == [t(2026, 11, 30, 6, 30)]
+    assert len(R.runs_missed("macro_voice.json", t(2026, 11, 27, 20, 5), t(2026, 11, 28, 10, 0))) == 3   # 23:30, 03:30, 06:30 → 🟡
+    assert R.runs_missed("deep.json", t(2026, 11, 27, 20, 5), t(2026, 11, 28, 10, 0)) is None
+
+
 if __name__ == "__main__":
     test_tw_calendar_and_missed_run()
+    test_voice_schedule()
     print("ok test_tw_calendar_and_missed_run")
