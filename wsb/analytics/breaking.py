@@ -24,7 +24,9 @@ TPE = timezone(timedelta(hours=8))
 # 口播約每 3 小時一班（2026-11-14）：早班 06:30、盤中 09:30／12:30、午班 14:10、盤中 17:30、晚班 20:00、盤中 23:30／03:30。
 # 每一班前 30 分鐘不發加班（那一班馬上就到，會講同一件事）
 # 11-28: 數據班 21:45（美國 8:30 數據後，平日；沒有數據時不發車）、週六班 14:00（只在週六，不放進這張平日表）
-EDITIONS = ("06:30", "09:30", "12:30", "14:10", "17:30", "20:00", "21:45", "23:30", "03:30")
+# 11-29: the 09:30/12:30/17:30/23:30/03:30 盤中班 became the 3-hour 掃描班 (writes only on a change).  Its times are not quiet
+# windows: if 加班 fires first, the scan sees an edition < 2.5 h old and stands down (tools/voice_scan.MIN_GAP_H).
+EDITIONS = ("06:30", "14:10", "20:00", "21:45")
 
 
 def _before(hhmm: str, minutes: int = 30) -> str:
