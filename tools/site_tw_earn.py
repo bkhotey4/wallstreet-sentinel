@@ -15,7 +15,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from tools.sitekit import T, card, esc, fold_rows, guard_safe
+from tools.sitekit import T, card, esc, fold_items, fold_rows, guard_safe
 
 TPE = timezone(timedelta(hours=8))
 FEED = Path(__file__).resolve().parents[1] / "research_feed"
@@ -117,6 +117,50 @@ def _row(r: Dict, notes: Dict[str, Dict]) -> str:
             + (f'・{esc(r["layer"])}' if r.get("layer") else "") + f'</div></td>'
             f'<td class="small">{_prog_text(r["prog"], r["code"]) if r.get("big") else "<span class=muted>不在追蹤範圍</span>"}{note}</td>'
             f'<td class="small">{_watch_text(r)}</td></tr>')
+
+
+def _watch_parts(r: Dict):
+    """(what kind of meeting, what to listen for) — the two halves of 這場要看什麼."""
+    kind = ("公司自己的財報說明，會有新數字（上一季財報，常有下一季展望）。" if r.get("kind") == "自辦法說"
+            else "券商辦的論壇，通常不公布新數字；能聽的是管理層口頭對下一季的看法。")
+    p, code = r.get("prog") or {}, str(r.get("code") or "")
+    if code.startswith(FIN):
+        return kind, "金融股：看資產品質與投資損益（股市大跌時，持有的股票債券會有評價損失）。"
+    if not p or p.get("accel") is None:
+        return kind, ""
+    acc, yoy = p.get("accel"), _pct(p.get("yoy"))
+    return kind, (f"營收近 3 個月加速（最新年增 {yoy}）：聽它說這是新訂單、會延續，還是客戶提前拉貨的一次性。" if acc > 3 else
+                  f"營收近 3 個月放緩（最新年增 {yoy}）：聽放緩的原因（客戶延後、價格下降或匯率），和下一季會不會回升。" if acc < -3 else
+                  f"營收持平（最新年增 {yoy}）：聽下一季的看法有沒有改變。")
+
+
+def _tone(p: Dict, code: str) -> tuple:
+    """Header word like the US preview's 樂觀／中性／保守, from fixed rules on the monthly revenue only (no probabilities:
+    Taiwan has no free consensus or options to anchor them)."""
+    if code.startswith(FIN) or not p or p.get("accel") is None:
+        return "", ""
+    acc = p["accel"]
+    return ("營收加速", "up") if acc > 3 else ("營收放緩", "dn") if acc < -3 else ("營收持平", "")
+
+
+def _item(r: Dict, notes: Dict[str, Dict]) -> str:
+    """One meeting as a report block — same shape as the US 財報前瞻 (title・date + one word, the numbers, what to watch, folded basis)."""
+    d = r["date"][5:].replace("-", "/")
+    word, cl = _tone(r.get("prog") or {}, r["code"])
+    kind, ask = _watch_parts(r)
+    n = notes.get(r["code"])
+    head = (f'<h3>{"⭐ " if r.get("tw50") else ""}{esc(r["name"])} <span class="muted small">{esc(r["code"])}・{d} {esc(r["time"])}</span> '
+            + (f'<b class="{cl}">{esc(word)}</b> ' if word else "")
+            + f'<span class="pill{"" if r["kind"] == "自辦法說" else " muted"}">{esc(r["kind"])}</span></h3>')
+    body = f'<p class="small"><b>這一季營收走到哪：</b>{_prog_text(r["prog"], r["code"])}</p>'
+    if ask:
+        body += f'<p class="small"><b>這場要聽什麼：</b>{esc(ask)}</p>'
+    if n:
+        body += (f'<p class="small"><b>📝 前瞻重點</b>：{esc(guard_safe(n.get("one", "")))}</p>'
+                 + ("<ul class=\"small\">" + "".join(f"<li>{esc(guard_safe(w))}</li>" for w in n.get("watch") or []) + "</ul>" if n.get("watch") else ""))
+    basis = [kind, f'{r["board"]}' + (f'・{r["layer"]}' if r.get("layer") else "") + ("・台灣 50 成分股" if r.get("tw50") else "")]
+    body += '<details class="sgx"><summary>判斷依據</summary><ul class="small">' + "".join(f"<li>{esc(b)}</li>" for b in basis if b) + "</ul></details>"
+    return f'<div class="rpt">{head}{body}</div>'
 
 
 def _watch_text(r: Dict) -> str:
@@ -221,8 +265,8 @@ def sec_tw_earn_preview(eng=None) -> str:
     slow = [r for r in one if (r["prog"].get("accel") or 0) < -3 and not r["code"].startswith(FIN)]
     sub = (f'這些公司裡，月營收近 3 個月加速的有 {len(acc)} 家' + (f'（{"、".join(r["name"] for r in acc[:4])}）' if acc else "")
            + f'，放緩的有 {len(slow)} 家' + (f'（{"、".join(r["name"] for r in slow[:4])}）' if slow else "") + "。") if big else ""
-    up_rows = [_row(r, notes) for r in v["up"]]
-    nbig = len(big)
+    items = [_item(r, notes) for r in big]
+    rest = [_row(r, notes) for r in v["up"] if not r["big"]]
     past = [_row(r, notes) for r in v["past"]]
     from wsb.data import tw_desk as D
     dl = "".join(f'<li><b>{x["date"][5:].replace("-", "/")}</b> {esc(x["what"])}</li>' for x in D.deadlines(date.fromisoformat(v["today"]))[:4])
@@ -231,9 +275,10 @@ def sec_tw_earn_preview(eng=None) -> str:
     except Exception:  # noqa: BLE001
         links = []
     body = (f'<p class="rimp big2"><b>一句話看懂：{esc(lead)}</b></p>' + (f'<p class="small">{esc(sub)}</p>' if sub else "")
-            + '<p class="small">台股的優勢：每月 10 日前就公布上個月營收，所以季報出來前，已經知道這一季的一兩個月。下表把每場法說會配上'
+            + '<p class="small">台股的優勢：每月 10 日前就公布上個月營收，所以季報出來前，已經知道這一季的一兩個月。下面每場法說會都配上'
               '「這一季營收已經走到哪」；⭐＝台灣 50 成分股。「券商論壇」是券商邀請的投資論壇，通常不公布新的財務數字；「自辦法說」才是公司自己的財報說明。</p>'
-            + (fold_rows(up_rows, max(nbig, 12), HEAD, "場") if up_rows else '<p class="small muted">接下來 3 週沒有法說會。</p>')
+            + (fold_items(items, 12, "場") if items else '<p class="small muted">接下來 3 週沒有大公司的法說會。</p>')
+            + (f'<details class="sgx"><summary>其他公司的法說會（{len(rest)} 場，不在追蹤範圍）</summary>{fold_rows(rest, 30, HEAD, "場")}</details>' if rest else "")
             + _us_links_html(links)
             + (f'<details class="sgx"><summary>剛開完的（過去 {BACK} 天，{len(past)} 場）</summary>{fold_rows(past, 15, HEAD, "場")}</details>' if past else "")
             + (f'<p class="small"><b>接下來的期限</b></p><ul class="small">{dl}</ul>' if dl else "")
@@ -324,34 +369,47 @@ def sec_tw_earn_verdict(eng=None) -> str:
                                                 f.get("rev_yoy") if f.get("rev_yoy") is not None else pg.get("yoy"))
         n_v[vd] = n_v.get(vd, 0) + 1
         rc = react(px(r["code"]), idx, r["date"])
-        if rc and ((vd == "成長加快" and rc["excess"] <= -3) or (vd == "轉弱" and rc["excess"] >= 3)):
+        if rc and ((vd in ("成長加快", "毛利改善") and rc["excess"] <= -3) or (vd in ("轉弱", "毛利下滑", "放慢") and rc["excess"] >= 3)):
             mixed.append(f'{r["name"]}（基本面{vd}、股價比大盤 {rc["excess"]:+.1f}%）')
-        cl = {"成長加快": "up", "毛利改善": "up", "轉弱": "dn", "毛利下滑": "dn", "放慢": "dn"}.get(vd, "")
-        q = ("—" if is_fin or not f else
-             f'營收年增 {_pct(f.get("rev_yoy"))}、比上季 {_pct(f.get("rev_qoq"))}<br><span class="small">毛利率 {f["gm"]:.1f}%'
-             + (f'（上季 {f["gm_prev"]:.1f}%）' if f.get("gm_prev") is not None else "") + "</span>" if f.get("gm") is not None else
-             f'營收年增 {_pct(f.get("rev_yoy"))}')
+        pill = {"成長加快": "dhot", "毛利改善": "dhot", "轉弱": "dcool", "毛利下滑": "dcool", "放慢": "dcool"}.get(vd, "dinl")
         acc = pg.get("accel")
-        m = ("—" if is_fin or not pg else f'{pg["ym"][5:].lstrip("0")} 月年增 {_pct(pg.get("yoy"))}'
-             + ("" if acc is None else "，<b class=\"up\">加速</b>" if acc > 3 else "，<b class=\"dn\">放緩</b>" if acc < -3 else "，持平"))
-        rx = ('<span class="muted">還沒滿兩個交易日</span>' if rc is None else
-              f'<b class="{"up" if rc["stock"] > 0 else "dn" if rc["stock"] < 0 else ""}">{rc["stock"]:+.1f}%</b>'
-              f'<br><span class="small">比大盤 {rc["excess"]:+.1f}%</span>')
-        trs.append(f'<tr><td class="nw">{esc(r["date"][5:].replace("-", "/"))}</td><td><b>{esc(r["name"])}</b> <span class="muted small">{esc(r["code"])}'
-                   f'{"⭐" if r.get("tw50") else ""}</span><br><span class="small muted">{esc(r.get("kind") or "")}</span></td>'
-                   f'<td class="small">{q}</td><td class="small">{m}</td><td class="nw">{rx}</td><td class="nw"><b class="{cl}">{esc(vd)}</b></td></tr>')
-    head = "<tr><th>法說日</th><th>公司</th><th>最新一季（單季）</th><th>月營收（二階導）</th><th>法說後兩日股價</th><th>基本面</th></tr>"
+        kv = []
+        if rc is not None:
+            kv.append(f'兩日股價 <b class="{"up" if rc["stock"] > 0 else "dn" if rc["stock"] < 0 else ""}">{rc["stock"]:+.1f}%</b>'
+                      f'　比大盤 <b class="{"up" if rc["excess"] > 0 else "dn" if rc["excess"] < 0 else ""}">{rc["excess"]:+.1f}%</b>')
+        if not is_fin and f.get("rev_yoy") is not None:
+            kv.append(f'單季營收年增 <b>{_pct(f.get("rev_yoy"))}</b>　比上季 {_pct(f.get("rev_qoq"))}')
+        if not is_fin and f.get("gm") is not None:
+            kv.append(f'毛利率 <b>{f["gm"]:.1f}%</b>' + (f' vs 上季 {f["gm_prev"]:.1f}%' if f.get("gm_prev") is not None else ""))
+        if not is_fin and pg:
+            kv.append(f'{pg["ym"][5:].lstrip("0")} 月營收年增 <b>{_pct(pg.get("yoy"))}</b>：'
+                      + ("—" if acc is None else '<b class="up">加速</b>' if acc > 3 else '<b class="dn">放慢</b>' if acc < -3 else "持平") + "（二階導）")
+        why = {"成長加快": "月營收近 3 個月比之前快，成長在加速", "毛利改善": "營收沒什麼變化，但毛利率比上季好",
+               "轉弱": "營收已經比去年少", "毛利下滑": "營收沒什麼變化，但毛利率比上季差", "放慢": "月營收近 3 個月比之前慢",
+               "高成長但放慢": "成長仍快（年增 20% 以上），但比之前慢", "分歧": "營收加速，毛利率卻變差",
+               "持平": "營收和毛利率都沒有明顯變化", "金融股另看": "金融股的營收主要是投資損益，不用這套規則"}.get(vd, "")
+        sent = f'{why}；' + ("股價還沒滿兩個交易日，等收盤再看反應。" if rc is None else
+                            f'法說後兩日{"漲" if rc["stock"] >= 0 else "跌"} {abs(rc["stock"]):.1f}%，'
+                            + ("和大盤差不多。" if abs(rc["excess"]) < 1 else f'{"贏" if rc["excess"] > 0 else "輸"}大盤 {abs(rc["excess"]):.1f} 個百分點'
+                               + ("，和基本面方向相反（常見原因：市場早已反映，或展望比已公布的數字更重要）。"
+                                  if (vd in ("成長加快", "毛利改善") and rc["excess"] <= -3) or (vd in ("轉弱", "毛利下滑", "放慢") and rc["excess"] >= 3) else "。")))
+        trs.append(f'<div class="ecard"><div class="ech"><b>{"⭐ " if r.get("tw50") else ""}{esc(r["name"])}</b> <span class="tk">{esc(r["code"])}</span> '
+                   f'<span class="muted small">{esc(r["date"][5:].replace("-", "/"))} {esc(r.get("kind") or "")}</span> '
+                   f'<span class="pill {pill}">{esc(vd)}</span></div>'
+                   f'<p class="small">{esc(sent)}</p>' + (f'<div class="small eck">{"<br>".join(kv)}</div>' if kv else "") + "</div>")
     lead = (f'過去 {BACK} 天開過法說會的 {len(rows)} 家大公司：' + "、".join(f"{k} {n} 家" for k, n in sorted(n_v.items(), key=lambda x: -x[1]))
             + (f'；股價和基本面方向相反的有 {len(mixed)} 家（{"、".join(mixed[:3])}）' if mixed else "") + "。")
     body = (f'<p class="rimp big2"><b>一句話看懂：{esc(lead)}</b></p>'
             '<p class="small">這張是美股頁「財報結論」的台股版。台股和美股不一樣的地方：沒有免費的分析師共識預估，多數個股也沒有選擇權，'
             '所以沒有「優於／低於預期」和「事前預期漲跌幅」；改用台股獨有的月營收看成長是加速還是放慢（二階導），配上最新一季的單季財報與毛利率。</p>'
-            + fold_rows(trs, 12, head, "家")
+            + f'<div class="egrid">{"".join(trs[:24])}</div>'
+            + (f'<details class="sgx"><summary>看其餘 {len(trs) - 24} 家</summary><div class="egrid">{"".join(trs[24:])}</div></details>' if len(trs) > 24 else "")
             + (f'<p class="note">「基本面」規則固定：營收年增轉負＝轉弱；月營收近 3 個月比之前快 3 個百分點以上＝成長加快（毛利率同時比上季掉 0.5 個百分點以上＝分歧）；'
                f'慢 3 個百分點以上＝放慢，年增仍在 20% 以上寫「高成長但放慢」；營收沒變化時看毛利率比上季改善或下滑。單季財報：公開資訊觀測站{("（" + esc(fq) + "）") if fq else ""}；月營收：公開資訊觀測站每月營收彙總表；'
                '股價：證交所／櫃買中心收盤價，法說會前一個交易日到之後第二個交易日，「比大盤」是減去加權指數同期漲跌。股價和基本面相反時，'
                '常見原因是市場早已反映、或法說會的展望（下一季）比已公布的數字更重要。描述資料，不是預測，也不是投資建議。</p>'))
-    return card("台股財報結論（最近 7 天的法說會）", "Taiwan earnings verdicts", body, "wide")
+    return card("台股財報結論（最近 7 天的法說會）", "Taiwan earnings verdicts", body, "wide",
+                sub="法說會後：最新一季數字、月營收是加速還是放慢、股價怎麼反應")
 
 
 def sec_tw_earn_after(eng=None) -> str:

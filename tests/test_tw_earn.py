@@ -40,6 +40,7 @@ def test_view_and_card():
     S.view = lambda: v                                   # card uses the same view
     h = S.sec_tw_earn_preview()
     assert "台股財報前瞻" in h and "⭐ 廣達" in h and "本季已公布 1 個月，比去年同期 <b>+30%</b>" in h and "自辦法說" in h and "券商論壇" in h
+    assert h.count('<div class="rpt">') == 2 and "判斷依據" in h          # same block shape as the US 財報前瞻 (11-29)
 
 
 if __name__ == "__main__":
