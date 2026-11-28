@@ -10,6 +10,9 @@
 // Add &hist=1 for five years of weekly closes and every cash dividend (w = [[date, close]], dv = [[date, amount]]): the ETF
 // look-back calculator.  A one-week move of −40 % or +100 % within 5 % of a whole-number ratio is treated as a split Yahoo
 // missed and earlier closes are rescaled (Taiwan ETF splits are often not recorded).
+// Add &at=<epoch seconds> for each symbol's price at that moment and now (5 days of 15-minute bars): {now, then, t}, where t
+// is the bar used for `then` (the last one at or before `at`).  The voice scan uses it to ask "what moved since the last
+// edition" without storing anything (11-29).
 // Public market data only (Yahoo chart); no keys, nothing stored. Each symbol set is cached 30 s (full: 10 min) at the edge.
 const OK = /^[A-Za-z0-9^=.\-]{1,15}$/;
 const MAX = 25;
@@ -311,6 +314,25 @@ export async function hist(sym, fetchImpl = fetch) {
   return histFrom((((await r.json()).chart || {}).result || [])[0]);
 }
 
+export function atFrom(res, at) {
+  const ts = (res || {}).timestamp || [], c = ((((res || {}).indicators || {}).quote || [])[0] || {}).close || [];
+  let now = null, then = null, t = null;
+  for (let i = 0; i < ts.length; i++) {
+    if (typeof c[i] !== "number" || ts[i] == null) continue;
+    now = c[i];
+    if (ts[i] <= at) { then = c[i]; t = ts[i]; }
+  }
+  const live = ((res || {}).meta || {}).regularMarketPrice;
+  if (typeof live === "number") now = live;
+  return now == null ? null : { now, then, t };
+}
+
+export async function atOne(sym, at, fetchImpl = fetch) {
+  const r = await fetchImpl(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=5d&interval=15m`, { headers: { "User-Agent": "Mozilla/5.0" } });
+  if (!r.ok) throw new Error(String(r.status));
+  return atFrom((((await r.json()).chart || {}).result || [])[0], at);
+}
+
 export function parse(q) {
   return [...new Set((q || "").split(",").map((s) => s.trim().toUpperCase()).filter((s) => OK.test(s)))].slice(0, MAX);
 }
@@ -324,6 +346,14 @@ export async function onRequestGet({ request, waitUntil }) {
   const exts = new Set(parse(u.searchParams.get("ext")));
   const ivs = new Set(parse(u.searchParams.get("iv")));
   if (!syms.length) return json({ error: "no symbols" }, 400, 0);
+  const at = parseInt(u.searchParams.get("at") || "", 10);
+  if (at > 0) {
+    const q = {}, err = [];
+    await Promise.all(syms.map(async (s) => {
+      try { const v = await atOne(s, at); if (v) q[s] = v; } catch (e) { err.push(s); }
+    }));
+    return json({ ts: Math.floor(Date.now() / 1000), at, q, ...(err.length ? { err } : {}) }, 200, err.length ? 0 : 60);
+  }
   const cache = typeof caches !== "undefined" ? caches.default : null;
   const key = new Request(`https://quote.cache/${hst ? "h/" : ""}${full ? "f/" : ""}${syms.slice().sort().join(",")}${vols.size ? "/v/" + [...vols].sort().join(",") : ""}${exts.size ? "/e/" + [...exts].sort().join(",") : ""}${ivs.size ? "/i/" + [...ivs].sort().join(",") : ""}`);
   if (cache) {

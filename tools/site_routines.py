@@ -64,10 +64,10 @@ GRACE_H = 24
 # Routines with many fixed runs a week (configuration, from each routine's cron, Taipei; Mon = 0).  A flat gap cannot fit
 # them: weekdays run every ~3 h, the weekend has one 30-hour gap (Sat 14:00 → Sun 20:00).  11-29: the flat 12-hour rule
 # flagged 🟡 at 25 h on a Sunday morning when no edition was due.  Light = scheduled runs missed since the file's own time:
-# ≤ 1 🟢 (one run can exit with nothing new), 2–3 🟡, ≥ 4 🔴.  數據班 21:45 and 加班 are conditional, so not listed.
+# ≤ 1 🟢 (one run can exit with nothing new), 2–3 🟡, ≥ 4 🔴.  Conditional runs are not listed: 數據班 21:45, 加班, and since
+# 11-29 the 3-hour 掃描班 (every day; writes only when tools/voice_scan.py finds a change, user: 「沒有變動，網頁內容不用動」).
 WD, MON_SAT = (0, 1, 2, 3, 4), (0, 1, 2, 3, 4, 5)
-RUNS = {"macro_voice.json": ((MON_SAT, "06:30"), (WD, "09:30"), (WD, "12:30"), (WD, "14:10"), (WD, "17:30"), (WD, "20:00"),
-                             (WD, "23:30"), ((1, 2, 3, 4, 5), "03:30"), ((5,), "14:00"), ((6,), "20:00"))}
+RUNS = {"macro_voice.json": ((MON_SAT, "06:30"), (WD, "14:10"), (WD, "20:00"), ((5,), "14:00"), ((6,), "20:00"))}
 RUN_GRACE_H = 1.5
 
 

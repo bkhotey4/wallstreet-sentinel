@@ -93,7 +93,8 @@ def test_voice_schedule():
     t = lambda *a: datetime(*a, tzinfo=R.TPE).timestamp()  # noqa: E731
     assert R.runs_missed("macro_voice.json", t(2026, 11, 28, 6, 35), t(2026, 11, 29, 7, 35)) == [t(2026, 11, 28, 14, 0)]
     assert R.runs_missed("macro_voice.json", t(2026, 11, 29, 20, 5), t(2026, 11, 30, 10, 0)) == [t(2026, 11, 30, 6, 30)]
-    assert len(R.runs_missed("macro_voice.json", t(2026, 11, 27, 20, 5), t(2026, 11, 28, 10, 0))) == 3   # 23:30, 03:30, 06:30 → 🟡
+    assert len(R.runs_missed("macro_voice.json", t(2026, 11, 27, 20, 5), t(2026, 11, 28, 10, 0))) == 1   # 06:30 only (scans are conditional)
+    assert len(R.runs_missed("macro_voice.json", t(2026, 11, 27, 20, 5), t(2026, 11, 28, 22, 0))) == 2   # + Sat 14:00 → 🟡
     assert R.runs_missed("deep.json", t(2026, 11, 27, 20, 5), t(2026, 11, 28, 10, 0)) is None
 
 

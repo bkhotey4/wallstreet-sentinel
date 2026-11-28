@@ -1,0 +1,145 @@
+"""總經口播每 3 小時掃一輪（2026-11-29，使用者：「每日總經不分平日跟假日，每3小時掃一輪，如果沒有變動，網頁內容不用動，如果有就更新」）。
+
+The 掃描班 routine runs this first, every 3 hours, every day.  It compares *now* with the moment of the last edition
+(research_feed/macro_voice.json `updated`), using only the site's own public endpoints, and prints one JSON line:
+  {"changed": true/false, "since": "...", "hours": h, "reasons": [...]}
+`changed` false → the routine stops without writing or committing (the page stays as it is).  Fixed rules:
+  1 行情：since the last edition, any key market moved at least its threshold (about one normal day's move for that market;
+    a 3-hour window rarely gets there without news).  Weekends: crypto and the few markets that trade still count.
+  2 新聞：a story several newsrooms picked up at once (api/news bursts), a non-routine central-bank notice (alert), or an
+    official release (Fed / ECB / BOJ / 金管會 / House China committee) after the last edition.
+  3 SEC 重大申報 (sec_alerts.json) or the breaking rule (breaking.json fire) after the last edition.
+  4 排定的總經數據 (upcoming.json, kind macro) whose release time has passed since the last edition.
+Within 2.5 hours of the last edition nothing counts (a fixed edition just covered it).  Standard library only — the cloud
+routine has no project virtualenv.  Run: python tools/voice_scan.py
+"""
+from __future__ import annotations
+
+import json
+import sys
+import time
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Dict, List, Optional
+
+SITE = "https://wallstreet-sentinel.pages.dev"
+TPE = timezone(timedelta(hours=8))
+FEED = Path(__file__).resolve().parents[1] / "research_feed"
+MIN_GAP_H = 2.5
+# symbol: (name, kind, threshold) — kind "pct" = % change, "pt" = absolute change in the quote's own unit
+TH = {"ES=F": ("美股期貨（標普 500）", "pct", 1.0), "NQ=F": ("美股期貨（那斯達克 100）", "pct", 1.3),
+      "^TWII": ("台股加權", "pct", 1.2), "^N225": ("日經 225", "pct", 1.5), "^KS11": ("韓國綜合", "pct", 1.5),
+      "^HSI": ("恒生指數", "pct", 1.5), "^TNX": ("美債 10 年殖利率", "pt", 0.08), "DX-Y.NYB": ("美元指數", "pct", 0.5),
+      "TWD=X": ("美元兌新台幣", "pct", 0.4), "JPY=X": ("美元兌日圓", "pct", 0.8), "BZ=F": ("布蘭特原油", "pct", 2.5),
+      "GC=F": ("黃金", "pct", 1.5), "^VIX": ("VIX 恐慌指數", "pt", 2.5), "BTC-USD": ("比特幣", "pct", 4.0)}
+
+
+def _get(path: str, timeout: int = 30):
+    req = urllib.request.Request(SITE + path, headers={"User-Agent": "Mozilla/5.0 (WallStreet Sentinel voice scan)"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def since_ts(voice: Dict) -> Optional[float]:
+    s = str(voice.get("updated") or "").replace("T", " ")[:16]
+    try:
+        return datetime.strptime(s, "%Y-%m-%d %H:%M").replace(tzinfo=TPE).timestamp()
+    except ValueError:
+        return None
+
+
+def market_reasons(q: Dict) -> List[str]:
+    """Pure: {sym: {now, then}} → one line per market past its threshold."""
+    out = []
+    for sym, (zh, kind, th) in TH.items():
+        v = q.get(sym) or {}
+        now, then = v.get("now"), v.get("then")
+        if not isinstance(now, (int, float)) or not isinstance(then, (int, float)) or then == 0:
+            continue
+        d = (now / then - 1) * 100 if kind == "pct" else now - then
+        if abs(d) >= th:
+            out.append(f"{zh} {d:+.2f}{'%' if kind == 'pct' else ''}（門檻 ±{th}{'%' if kind == 'pct' else ''}）")
+    return out
+
+
+def news_reasons(news: Dict, t0: float) -> List[str]:
+    """Pure: bursts that started after t0, central-bank alerts and official releases after t0."""
+    out = []
+    for b in news.get("bursts") or []:
+        if float(b.get("first") or 0) > t0:
+            out.append(f"多家媒體同時報導：{b.get('label')}（{b.get('n')} 家）")
+    for x in news.get("items") or []:
+        if float(x.get("ts") or 0) <= t0:
+            continue
+        if x.get("alert"):
+            out.append(f"央行非例行公告：{x.get('s')}「{str(x.get('t'))[:40]}」")
+        elif x.get("off"):
+            out.append(f"官方發布：{x.get('s')}「{str(x.get('t'))[:40]}」")
+    return out
+
+
+def other_reasons(sec: Dict, brk: Dict, up: Dict, t0: float, now: float) -> List[str]:
+    """Pure: SEC alerts and the breaking rule after t0; scheduled macro releases between t0 and now."""
+    out = []
+    for x in sec.get("items") or []:                  # same severity bar as the 加班 rule (breaking.events, 11-14)
+        if float(x.get("ts") or 0) > t0 and float(x.get("sev") or 0) >= 3:
+            out.append(f"SEC 重大申報：{x.get('sym') or ''}「{str(x.get('t') or '')[:40]}」")
+    if brk.get("fire") and float(brk.get("ts") or 0) > t0:
+        out.append("發車訊號（行情大動或族群急跌）：" + "、".join(str(r) for r in (brk.get("reasons") or [])[:3]))
+    for x in up.get("items") or []:
+        if x.get("kind") != "macro":
+            continue
+        try:
+            t = datetime.strptime(str(x.get("tpe"))[:16], "%Y-%m-%d %H:%M").replace(tzinfo=TPE).timestamp()
+        except ValueError:
+            continue
+        if t0 < t <= now:
+            out.append(f"數據已公布：{x.get('zh')}（{str(x.get('tpe'))[5:16]}）")
+    return out
+
+
+def decide(t0: Optional[float], now: float, reasons: List[str]) -> Dict:
+    if t0 is None:
+        return {"changed": True, "hours": None, "reasons": ["找不到上一班的時間"]}
+    h = (now - t0) / 3600
+    if h < MIN_GAP_H:
+        return {"changed": False, "hours": round(h, 1), "reasons": [], "note": f"上一班 {h:.1f} 小時前才發，不重複"}
+    return {"changed": bool(reasons), "hours": round(h, 1), "reasons": reasons}
+
+
+def main() -> int:
+    now = time.time()
+    try:
+        voice = json.loads((FEED / "macro_voice.json").read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        voice = {}
+    t0 = since_ts(voice)
+    reasons: List[str] = []
+    errs: List[str] = []
+    if t0 is not None and (now - t0) / 3600 >= MIN_GAP_H:
+        try:
+            reasons += market_reasons((_get(f"/api/quote?s={','.join(TH)}&at={int(t0)}").get("q")) or {})
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"行情：{e}")
+        for path, fn in (("/api/news", lambda d: news_reasons(d, t0)),):
+            try:
+                reasons += fn(_get(path))
+            except Exception as e:  # noqa: BLE001
+                errs.append(f"新聞：{e}")
+        try:
+            reasons += other_reasons(_get("/sec_alerts.json"), _get("/breaking.json"), _get("/upcoming.json"), t0, now)
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"其他：{e}")
+    out = decide(t0, now, reasons)
+    out["since"] = voice.get("updated")
+    if errs:
+        out["errors"] = errs
+        if not reasons and len(errs) >= 2:            # could not look: write an edition rather than stay silent on a blind check
+            out["changed"], out["reasons"] = True, ["掃描讀不到資料，保守起見照常發一班"]
+    print(json.dumps(out, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
