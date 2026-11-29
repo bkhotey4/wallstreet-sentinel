@@ -363,13 +363,15 @@ def outlook_slide(fus: Dict, ftw: Dict, ids: Dict[str, str]) -> str:
     """未來一個月的劇本：直接讀本站會打分數的一個月預判（排程每週更新），不另外手寫。"""
     if not (fus.get("paths") or ftw.get("paths")):
         return ""
-    body = ""
+    cols = []
     for lab, f in (("美股與美債（到 12 月中）", fus), ("台股（到 12/9 聯準會前）", ftw)):
         ps = f.get("paths") or []
         if not ps:
             continue
-        body += (f'<h4>{lab}・{e(str(f.get("updated") or "")[:16])} 更新</h4>' + paths_svg(ps)
-                 + "<ul>" + "".join(f'<li><b>{e(x.get("name"))}（{x.get("prob")}%）</b>：{e(_first(x.get("what")))}</li>' for x in ps) + "</ul>")
+        cols.append(f'<h4>{lab}・{e(str(f.get("updated") or "")[:16])} 更新</h4>' + paths_svg(ps)
+                    + "<ul>" + "".join(f'<li><b>{e(x.get("name"))}（{x.get("prob")}%）</b>：{e(_first(x.get("what")))}</li>' for x in ps) + "</ul>")
+    left = cols[0] if len(cols) == 2 else ""
+    body = cols[1] if len(cols) == 2 else "".join(cols)
     hyp = ftw.get("hypothesis") or {}
     if hyp.get("status"):
         body += (f'<p class="ahb"><b>檢驗一個假設：{e(hyp.get("name"))}</b>：{e(_first(hyp.get("status")))}'
@@ -378,7 +380,7 @@ def outlook_slide(fus: Dict, ftw: Dict, ids: Dict[str, str]) -> str:
     return _slide("往後看", "未來一個月可能怎麼走：三種劇本", "機率是本站的判斷，每週更新，到期會公開對答案；這是描述可能性，不是叫你做什麼。",
                   body, _top_line(fus, ftw),
                   [{"name": "本站：一個月後的總經", "url": "card:一個月後的總經"}, {"name": "本站：判斷成績單", "url": "card:全站預測成績單"}],
-                  ids, live="機率每次網站更新讀最新一版")
+                  ids, live="機率每次網站更新讀最新一版", left=left)
 
 
 def load_rev() -> Dict:
@@ -545,11 +547,19 @@ def _src(src: List[Dict], ids: Dict[str, str]) -> str:
     return "・".join(f'<a href="{e(resolve(s.get("url"), ids))}" target="_blank" rel="noopener">{e(s.get("name"))}</a>' for s in src or [] if s.get("url"))
 
 
-def _slide(kicker: str, title: str, one: str, body: str, sowhat: str, src: List[Dict], ids: Optional[Dict] = None, live: str = "") -> str:
-    return (f'<section class="slide"><div class="in"><div class="kick"><span>{e(kicker)}</span>'
+def two(left: str, right: str) -> str:
+    """Left/right layout (2026-11-29 使用者：「一周簡報能否用左右兩邊排版?」): stacks on a phone."""
+    return f'<div class="two"><div class="lc">{left}</div><div class="rc">{right}</div></div>'
+
+
+def _slide(kicker: str, title: str, one: str, body: str, sowhat: str, src: List[Dict], ids: Optional[Dict] = None, live: str = "",
+           left: str = "") -> str:
+    """With `left`, the slide is wide: header across, then the visual on the left and body + so-what on the right."""
+    sw = f'<p class="sw"><b>這代表什麼</b>：{e(sowhat)}</p>' if sowhat else ""
+    main = two(left, body + sw) if left else body + sw
+    return (f'<section class="slide{" wide" if left else ""}"><div class="in"><div class="kick"><span>{e(kicker)}</span>'
             + (f'<span class="live">{e(live)}</span>' if live else "") + f'</div><h2>{e(title)}</h2>'
-            f'<p class="one">{e(one)}</p>{body}'
-            + (f'<p class="sw"><b>這代表什麼</b>：{e(sowhat)}</p>' if sowhat else "")
+            f'<p class="one">{e(one)}</p>{main}'
             + (f'<p class="src">來源：{_src(src, ids or {})}</p>' if src else "") + "</div></section>")
 
 
@@ -557,9 +567,10 @@ def story_slide(s: Dict, week: str, charts: Dict[str, str], ids: Dict[str, str],
                 bounds: tuple = (None, None), rev: Optional[Dict] = None) -> str:
     pts = "".join(f"<li>{e(p)}</li>" for p in s.get("points") or [])
     ch = s.get("chart") or []
-    body = "".join(charts.get(c, "") for c in ([ch] if isinstance(ch, str) else ch))
+    vis = "".join(charts.get(c, "") for c in ([ch] if isinstance(ch, str) else ch))
     if s.get("group") and px and bounds[0]:
-        body = group_chart(s["group"], px, bounds[0], bounds[1], rev or {}) + body
+        vis = group_chart(s["group"], px, bounds[0], bounds[1], rev or {}) + vis
+    body = ""
     if pts:
         body += f'<h4>{e(s.get("points_title") or "發生了什麼")}</h4><ul>{pts}</ul>'
     if s.get("industries") and px and bounds[0]:
@@ -572,7 +583,15 @@ def story_slide(s: Dict, week: str, charts: Dict[str, str], ids: Dict[str, str],
         body += f'<p class="ahb"><b>下個月要看的指標</b>：{e(s["watch"])}</p>'
     if s.get("ahead"):
         body += f'<p class="ahb"><b>往後看</b>：{e(s["ahead"])}</p>'
-    return _slide(f'{s.get("kicker") or "故事"}・{week} 週報', s.get("title"), s.get("one"), body, s.get("sowhat"), s.get("src"), ids)
+    if s.get("views") and not vis:                  # a text-only slide (多空對照): views on the left, the rest on the right
+        vb = f'<h4>{e(s.get("views_title") or "華爾街怎麼說")}</h4>' + views_body(s["views"], ids)
+        if body.startswith(vb) or vb in body:
+            body = body.replace(vb, "", 1)
+            return _slide(f'{s.get("kicker") or "故事"}・{week} 週報', s.get("title"), s.get("one"), body, s.get("sowhat"), s.get("src"), ids,
+                          left=vb) if body.strip() else _slide(f'{s.get("kicker") or "故事"}・{week} 週報', s.get("title"), s.get("one"), vb,
+                                                               s.get("sowhat"), s.get("src"), ids)
+    return _slide(f'{s.get("kicker") or "故事"}・{week} 週報', s.get("title"), s.get("one"), body, s.get("sowhat"), s.get("src"), ids,
+                  left=vis)
 
 
 def page(deck: Dict, voice: Dict, hist: List[Dict], dash_rows: List[Dict], dash_upd: str, upcoming: List[Dict],
@@ -590,11 +609,12 @@ def page(deck: Dict, voice: Dict, hist: List[Dict], dash_rows: List[Dict], dash_
         charts.update({"week": week_chart(px, start, end), "nvda": nvda_chart(px, start, end), "yield": yield_chart(px, end), "sectors": sectors_chart(px, start, end)})
     today = (f'<div class="today"><span class="mu">今天一句話（{e(voice.get("updated"))} {e(voice.get("edition"))}，自動更新）</span>'
              f'<p>{e(voice.get("one"))}</p></div>' if voice.get("one") else "")
-    cover = (f'<section class="slide cover"><div class="in"><div class="kick"><span>WallStreet Sentinel・{e(deck.get("edition") or "週報")}</span>'
-             f'<span>{e(week)}</span></div><h1>{e(deck.get("title"))}</h1><p class="one">{e(deck.get("one"))}</p>{today}'
-             + ('<div class="sum">' + "".join(f'<p><b>{e(a)}</b>{e(b)}</p>' for a, b in (deck.get("summary") or [])) + "</div>"
-                if deck.get("summary") else "")
-             + charts.get(deck.get("cover_chart") or "", "")
+    sumbox = ('<div class="sum">' + "".join(f'<p><b>{e(a)}</b>{e(b)}</p>' for a, b in (deck.get("summary") or [])) + "</div>"
+              if deck.get("summary") else "")
+    cchart = charts.get(deck.get("cover_chart") or "", "")
+    cover = (f'<section class="slide cover{" wide" if cchart else ""}"><div class="in"><div class="kick"><span>WallStreet Sentinel・{e(deck.get("edition") or "週報")}</span>'
+             f'<span>{e(week)}</span></div><h1>{e(deck.get("title"))}</h1><p class="one">{e(deck.get("one"))}</p>'
+             + (two(sumbox + today, cchart) if cchart else sumbox + today)
              + '<p class="mu small">給朋友的一週重點：每一頁回答一個問題——發生了什麼、華爾街怎麼說、對台灣代表什麼。'
              '圖和數字每次網站更新都會重算；解讀是當週寫的。手機左右滑，電腦按 ← →。</p></div></section>')
     eds = editions_after(voice, hist, _ts(upd))
@@ -636,7 +656,11 @@ a{color:var(--ac)}.mu{color:var(--mu)}.small{font-size:13px}.up{color:var(--up)}
 .ctr{font-size:13px;color:var(--mu)}
 #deck{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}#deck::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;height:100%;scroll-snap-align:start;overflow-y:auto;padding:calc(70px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 56px max(16px,env(safe-area-inset-left))}
-.in{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.in{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:14px}.slide.wide .in{max-width:1200px}
+.two{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start}
+.lc,.rc{display:flex;flex-direction:column;gap:12px;min-width:0}.two .lc{position:sticky;top:0}
+@media (max-width:880px){.two{grid-template-columns:minmax(0,1fr);gap:14px}.two .lc{position:static}}
+.two .vw{grid-template-columns:minmax(0,1fr)}.two .ind{grid-template-columns:minmax(0,1fr)}
 .kick{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;letter-spacing:.08em;color:var(--ac);font-weight:700}
 .live{color:var(--up);font-weight:600;letter-spacing:0}
 h1{font-size:clamp(26px,5vw,40px);line-height:1.25;margin:4px 0;text-wrap:balance}h2{font-size:clamp(22px,4vw,30px);line-height:1.3;margin:0;text-wrap:balance}
