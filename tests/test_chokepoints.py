@@ -90,3 +90,18 @@ def test_soft_error_retried():
 if __name__ == "__main__":
     test_soft_error_retried()
     print("ok test_soft_error_retried")
+
+
+def test_spill_per_route():
+    """11-29: the spill-over list follows the routes that are actually off (Panama ≠ Hormuz)."""
+    from tools import site_chokepoints as C
+    a = C.spill_html(["chokepoint2"])
+    assert "巴拿馬" in a and "油價：航空" not in a and a.index("巴拿馬") < a.index("通膨與利率")
+    b = C.spill_html(["chokepoint4", "chokepoint6"])
+    assert "油價：航空" in b and "運費與航程" in b and b.count("通膨與利率") == 1 and b.index("運費與航程") < b.index("通膨與利率")
+    assert C.spill_html([]) == "" and "紅海恢復" in C.spill_html(["chokepoint7"]) and "通膨" not in C.spill_html(["chokepoint7"])
+    print("ok spill per route")
+
+
+if __name__ == "__main__":
+    test_spill_per_route()

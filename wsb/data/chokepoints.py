@@ -188,7 +188,13 @@ def _low_since(m7: pd.Series, line: float, gap: int = 14) -> Optional[str]:
     return start.strftime("%Y-%m-%d")
 
 
-def one(rows: Dict[str, List[int]]) -> Optional[Dict]:
+# 2026-11-29 (backlog): the Red Sea routes' "normal" is taken from before the Houthi attacks (2023-11-19); a median over
+# 2024–26 would call a half-empty Bab el-Mandeb "normal".  Other routes keep "everything up to a year ago".
+PRE_RED_SEA = "2023-11-15"
+RED_SEA = {"chokepoint4", "chokepoint1", "chokepoint7"}
+
+
+def one(rows: Dict[str, List[int]], base_end: Optional[str] = None) -> Optional[Dict]:
     s = _series(rows)
     if s.dropna().shape[0] < 400:
         return None
@@ -197,13 +203,16 @@ def one(rows: Dict[str, List[int]]) -> Optional[Dict]:
     cur = float(m7.iloc[-1])
     yago = m7[m7.index <= last_day - pd.Timedelta(days=364)]
     yoy = float(yago.iloc[-1]) if len(yago) and (last_day - pd.Timedelta(days=364) - yago.index[-1]).days <= 7 else None
-    norm = m7[m7.index <= last_day - pd.Timedelta(days=365)]
+    cut = last_day - pd.Timedelta(days=365)
+    if base_end:
+        cut = min(cut, pd.Timestamp(base_end))
+    norm = m7[m7.index <= cut]
     base = float(norm.median()) if len(norm) >= 365 else None     # 平常水準：一年前以前所有 7 天平均的中位數
     ratio = cur / base if base else None
     pct = float(((m7 < cur).mean() + (m7 == cur).mean() / 2) * 100)   # mid-rank, so ties do not read as the bottom
     tk = _series(rows, 1).rolling(7, min_periods=5).mean().dropna()
     tk_cur = float(tk.iloc[-1]) if len(tk) else None
-    tk_n = tk[tk.index <= last_day - pd.Timedelta(days=365)]
+    tk_n = tk[tk.index <= cut]
     tk_base = float(tk_n.median()) if len(tk_n) >= 365 else None
     if ratio is not None and ratio < RED_RATIO:      # a long closure fills the low end of the history, so rank alone is not used for red
         st = "red"
@@ -214,7 +223,7 @@ def one(rows: Dict[str, List[int]]) -> Optional[Dict]:
     since = _low_since(m7, base * YEL_RATIO) if base and st != "green" else None
     wk = m7.resample("W").last().dropna()
     return {"date": last_day.strftime("%Y-%m-%d"), "cur": cur, "base": base, "yoy": yoy, "ratio": ratio, "pct": pct, "st": st,
-            "tk": tk_cur, "tk_base": tk_base, "since": since, "weekly": wk[wk.index >= last_day - pd.Timedelta(days=730)]}
+            "tk": tk_cur, "tk_base": tk_base, "since": since, "base_end": base_end, "weekly": wk[wk.index >= last_day - pd.Timedelta(days=730)]}
 
 
 def view(d: Optional[Dict] = None) -> Optional[Dict]:
@@ -222,7 +231,7 @@ def view(d: Optional[Dict] = None) -> Optional[Dict]:
     ports = d.get("ports") or {}
     rows = []
     for pid, zh, en, what, first in PORTS:
-        r = one(ports.get(pid) or {})
+        r = one(ports.get(pid) or {}, PRE_RED_SEA if pid in RED_SEA else None)
         if r:
             rows.append({"id": pid, "zh": zh, "en": en, "what": what, "first": first, **r})
     if not rows:

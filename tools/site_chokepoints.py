@@ -32,6 +32,33 @@ def _pct_less(r: Dict) -> str:
     return f"少了 {(1 - r['ratio']) * 100:.0f}%" if r["ratio"] < 1 else f"多了 {(r['ratio'] - 1) * 100:.0f}%"
 
 
+# 2026-11-29 (backlog): the spill-over list follows the routes that are actually off — Panama low water is not Hormuz.
+SPILL = {
+    "oil": "油價：航空（燃油是最大成本之一）、塑化與化工原料、貨運卡車；台灣的中油牌價由平穩機制吸收一部分。",
+    "asia_oil": "亞洲進口油價：中日韓台的原油多走麻六甲，繞道或保費上升會先墊高亞洲煉油與電力成本。",
+    "box": "運費與航程：亞洲到歐洲的貨櫃改繞好望角，歐洲零售與汽車業的進口零件晚到、庫存成本上升；貨櫃航運公司運價收入增加。",
+    "cape": "好望角船變少：可能是紅海恢復通航、不必再繞道（運價壓力下降），也可能是全球貿易轉弱；要和曼德海峽一起看。",
+    "panama": "巴拿馬運河：美國穀物與液化天然氣往亞洲要繞道，美東到亞洲運價與到貨時間拉長。",
+    "taiwan": "台灣海峽：東亞貨櫃與原料航線、船舶保險費率，以及半導體供應鏈的交期風險。",
+    "rates": "通膨與利率：運輸成本最後反映到商品價格，央行降息的空間變小，這條線接到本頁的「能源傳導鏈」卡。",
+}
+ROUTE_SPILL = {"chokepoint6": ["oil", "rates"], "chokepoint5": ["asia_oil", "oil", "rates"], "chokepoint4": ["box", "rates"],
+               "chokepoint1": ["box", "rates"], "chokepoint7": ["cape"], "chokepoint2": ["panama", "rates"], "chokepoint11": ["taiwan"]}
+
+
+def spill_html(ids) -> str:
+    keys = []
+    for pid in ids:
+        for k in ROUTE_SPILL.get(pid, []):
+            if k not in keys:
+                keys.append(k)
+    if "rates" in keys:                                  # the rates line closes the chain
+        keys = [k for k in keys if k != "rates"] + ["rates"]
+    if not keys:
+        return ""
+    return '<h3>接著會傳到哪裡</h3><ul class="small">' + "".join(f"<li>{SPILL[k]}</li>" for k in keys) + "</ul>"
+
+
 def sec_chokepoints(eng) -> str:
     try:
         from wsb.data import chokepoints as CP
@@ -65,10 +92,7 @@ def sec_chokepoints(eng) -> str:
             if r.get("tk") is not None and r.get("tk_base"):
                 line += f'油輪每天 {r["tk"]:.1f} 艘，平常 {r["tk_base"]:.0f} 艘。'
         chain.append(line + "</li>")
-    spill = ("<h3>接著會傳到哪裡</h3><ul class=\"small\">"
-             "<li>油價：航空（燃油是最大成本之一）、塑化與化工原料、貨運卡車；台灣的中油牌價由平穩機制吸收一部分。</li>"
-             "<li>運費與航程：歐洲零售與汽車業的進口零件晚到、庫存成本上升；貨櫃航運公司運價收入增加。</li>"
-             "<li>通膨與利率：運輸成本最後反映到商品價格，央行降息的空間變小，這條線接到本頁的「能源傳導鏈」卡。</li></ul>") if bad else ""
+    spill = spill_html([r["id"] for r in bad])
 
     trs = "".join(
         f'<tr{" class=hl" if r["st"] != "green" else ""}><td>{ICON[r["st"]]} {T(r["zh"], r["en"])}</td>'
@@ -85,7 +109,7 @@ def sec_chokepoints(eng) -> str:
                        fixed=(0.0, float(pick["weekly"].max()) * 1.1 or 1.0))     # ship counts start at zero
     what = "".join(f'<li><b>{esc(r["zh"])}</b>：{esc(r["what"])}。</li>' for r in rows)
     note = (f'資料：<a href="{CP.PAGE}" target="_blank" rel="noopener">IMF PortWatch</a>，用衛星收到的船舶 AIS 訊號計數，2019 年起每天一筆；'
-            f'最新資料日 {esc(v["date"])}（PortWatch 約每週更新，通常落後 3～7 天）。「平常」是一年前以前所有 7 天平均的中位數。'
+            f'最新資料日 {esc(v["date"])}（PortWatch 約每週更新，通常落後 3～7 天）。「平常」是一年前以前所有 7 天平均的中位數；曼德海峽、蘇伊士運河、好望角改用 2023-11 胡塞武裝攻擊商船之前的中位數，否則 2024 年起的長期繞道會被當成「平常」。'
             '燈號是本站自訂：比平常少一半以上是 🔴，少 25% 以上或落在 2019 年以來最低 10% 是 🟡。'
             '限制：只數有開 AIS 的船，戰區船隻常關掉訊號，所以數字可能比實際少；船少不一定是封鎖，也可能是船公司自己避開。描述現況，不是預測。')
     g = v.get("gscpi")
