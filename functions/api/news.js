@@ -302,6 +302,10 @@ export function cbSurprise(x, fomc) {
 // 另外讀最新的 Schedule 13D（有人持股逾 5% 而且不排除介入經營）。規則和 wsb/data/sec_officers.py 相同。
 const SEC_FEED = "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=8-K&company=&dateb=&owner=include&count=100&output=atom";
 const SEC_13D = "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=SCHEDULE+13D&company=&dateb=&owner=include&count=100&output=atom";
+// 2026-11-29: Form 425 = a company's public communication about a pending merger (CrowdStrike–Zscaler 11-23 was missed).
+// One deal files many 425s, so it is listed (not pinned), one line per company per day; the signed agreement itself (8-K 1.01)
+// is pinned by the build (sec_officers 1.01M → sec_alerts.json).
+const SEC_425 = "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=425&company=&dateb=&owner=include&count=100&output=atom";
 const SEC_UA = "WallStreet Sentinel research site https://wallstreet-sentinel.pages.dev";
 
 const ITEMS = { "1.03": "破產或接管", "1.05": "重大資安事件", "2.06": "重大資產減損", "3.01": "收到下市或不符上市規定通知",
@@ -361,6 +365,34 @@ export function parse13d(xml, watch) {
   return out;
 }
 
+export function parse425(xml, watch) {
+  const by = new Map();
+  for (const e of xml.match(/<entry>[\s\S]*?<\/entry>/g) || []) {
+    const title = unesc((e.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || "");
+    const m = title.match(/^425\s*-\s*(.*?)\s*\((\d{10})\)\s*\((Subject|Filed by)\)/);
+    const acc = (e.match(/accession-number=([\d-]+)/) || [])[1];
+    const u = ((e.match(/<link[^>]*href="([^"]+)"/) || [])[1] || "").replace(/^http:\/\//, "https://");
+    const d = Date.parse((e.match(/<updated>([^<]+)<\/updated>/) || [])[1] || "");
+    if (!m || !acc || !d || !/^https:\/\/www\.sec\.gov\//.test(u)) continue;
+    if (!by.has(acc)) by.set(acc, { ts: Math.floor(d / 1000), subj: "", subjName: "", filer: "", filerCik: "", u });
+    const r = by.get(acc);
+    if (m[3] === "Subject") { r.subj = String(parseInt(m[2], 10)); r.subjName = m[1].trim(); r.u = u; }
+    else if (!r.filer) { r.filer = m[1].trim(); r.filerCik = String(parseInt(m[2], 10)); }
+  }
+  const out = [], seen = new Set();
+  for (const r of [...by.values()].sort((a, b) => a.ts - b.ts)) {
+    const hit = watch[r.subj] || watch[r.filerCik];
+    if (!hit) continue;
+    const day = new Date((r.ts - 5 * 3600) * 1000).toISOString().slice(0, 10);   // US Eastern date, near enough
+    if (seen.has(hit[0] + day)) continue;
+    seen.add(hit[0] + day);
+    const other = watch[r.subj] ? (r.filer && r.filerCik !== r.subj ? r.filer : "") : r.subjName;
+    out.push({ t: `SEC 申報：${hit[1]}（${hit[0]}）併購案的公開說明文件（Form 425${other ? "，另一方：" + other : ""}）`, u: r.u, s: "SEC 申報",
+               ts: r.ts, lang: "zh", off: true, tags: ["美股", "併購"], alert: false, sym: hit[0], item: "425", sev: 2 });
+  }
+  return out;
+}
+
 // what the filing says (same rules as wsb/data/sec_officers.kind): departure / appointment / pay, and the seat, judged on the
 // sentence that carries the action — the item's standard heading and the new directors' biographies are left out
 export function kind(text) {
@@ -403,7 +435,7 @@ async function secItems(ctx, watch) {
   const t0 = Date.now();
   try {
     const get = (u) => tfetch(u, { headers: { "user-agent": SEC_UA }, cf: { cacheTtl: 60 } }, 7000).then((r) => (r.ok ? r.text() : "")).catch(() => "");
-    const [fx, dx] = await Promise.all([get(SEC_FEED), get(SEC_13D)]);
+    const [fx, dx, mx] = await Promise.all([get(SEC_FEED), get(SEC_13D), get(SEC_425)]);
     const items = parseSec(fx, watch);
     for (const x of items.filter((y) => y.item === "5.02").slice(0, 5)) {   // personnel: read the filing itself (rare)
       if (Date.now() - t0 > 5000) break;             // past the budget: keep the generic title
@@ -419,6 +451,7 @@ async function secItems(ctx, watch) {
       } catch (e) { /* keep the generic title */ }
     }
     for (const x of parse13d(dx, watch)) items.push(x);
+    for (const x of parse425(mx, watch)) items.push(x);
     try {                                            // the build's record (3 days): alerts stay after the live list scrolls on
       const ar = await tfetch(new URL("/sec_alerts.json", ctx.request.url).toString(), { cf: { cacheTtl: 300 } }, 3000);
       if (ar.ok) {

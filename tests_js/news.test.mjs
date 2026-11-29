@@ -143,3 +143,22 @@ console.log("news tests 2 ok");
   assert.ok(r.status === 200 && ms < 6500 + 1500, "answered in " + ms + " ms");
   console.log("news tests 3 ok (" + ms + " ms with one hung source)");
 }
+
+{ // 2026-11-29 Form 425 (merger communications): one line per company per day, listed not pinned; acquirer or target on the watch list
+  const { parse425 } = await import("../functions/api/news.js");
+  const d4 = (name, cik, role, acc, ts) => `<entry><title>425 - ${name} (${String(cik).padStart(10, "0")}) (${role})</title>
+<link rel="alternate" type="text/html" href="https://www.sec.gov/Archives/edgar/data/${cik}/${acc}-index.htm"/>
+<updated>${ts}</updated><id>urn:tag:sec.gov,2008:accession-number=${acc}</id></entry>`;
+  const x = parse425("<feed>" + d4("CrowdStrike Holdings, Inc.", 1535527, "Filed by", "0001-26-1", "2026-11-23T08:01:00-05:00")
+    + d4("Zscaler, Inc.", 1713683, "Subject", "0001-26-1", "2026-11-23T08:01:00-05:00")
+    + d4("CrowdStrike Holdings, Inc.", 1535527, "Filed by", "0001-26-2", "2026-11-23T16:30:00-05:00")
+    + d4("Zscaler, Inc.", 1713683, "Subject", "0001-26-2", "2026-11-23T16:30:00-05:00")
+    + d4("Small Co", 77, "Subject", "0009-26-9", "2026-11-23T09:00:00-05:00") + "</feed>", { "1535527": ["CRWD", "CrowdStrike"] });
+  assert.equal(x.length, 1);                                       // same company, same day → one line; untracked deal skipped
+  assert.equal(x[0].t, "SEC 申報：CrowdStrike（CRWD）併購案的公開說明文件（Form 425，另一方：Zscaler, Inc.）");
+  assert.ok(!x[0].alert && x[0].tags.includes("併購") && x[0].u.includes("/1713683/") && x[0].sev === 2);
+  const y = parse425("<feed>" + d4("CrowdStrike Holdings, Inc.", 1535527, "Filed by", "0001-26-1", "2026-11-23T08:01:00-05:00")
+    + d4("Zscaler, Inc.", 1713683, "Subject", "0001-26-1", "2026-11-23T08:01:00-05:00") + "</feed>", { "1713683": ["ZS", "Zscaler"] });
+  assert.equal(y[0].t, "SEC 申報：Zscaler（ZS）併購案的公開說明文件（Form 425，另一方：CrowdStrike Holdings, Inc.）");
+  console.log("news tests 425 ok");
+}
