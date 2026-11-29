@@ -119,7 +119,10 @@ def main() -> int:
     errs: List[str] = []
     if t0 is not None and (now - t0) / 3600 >= MIN_GAP_H:
         try:
-            reasons += market_reasons((_get(f"/api/quote?s={','.join(TH)}&at={int(t0)}").get("q")) or {})
+            q = (_get(f"/api/quote?s={','.join(TH)}&at={int(t0)}").get("q")) or {}
+            if not any(isinstance((v or {}).get("then"), (int, float)) for v in q.values()):
+                raise ValueError("沒有上一班那一刻的價格")      # a blind check must not read as "nothing moved"
+            reasons += market_reasons(q)
         except Exception as e:  # noqa: BLE001
             errs.append(f"行情：{e}")
         for path, fn in (("/api/news", lambda d: news_reasons(d, t0)),):
