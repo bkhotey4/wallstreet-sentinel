@@ -173,8 +173,10 @@ def _paths_line(f: Path, label: str) -> str:
     when = str(d.get("updated") or "")[:16]
     stale = ""
     try:
-        from datetime import datetime
-        age = (datetime.now() - datetime.strptime(when, "%Y-%m-%d %H:%M")).days
+        from datetime import datetime, timedelta, timezone
+        # `updated` is written in Taipei time; the cloud build runs in UTC, so compare in Taipei time (Gemini CODE-1, 11-29)
+        now_tpe = datetime.now(timezone(timedelta(hours=8))).replace(tzinfo=None)
+        age = (now_tpe - datetime.strptime(when, "%Y-%m-%d %H:%M")).days
         if age >= 2:
             stale = f'<span class="muted">（{age} 天前的版本，之後的行情還沒算進去）</span>'
     except ValueError:

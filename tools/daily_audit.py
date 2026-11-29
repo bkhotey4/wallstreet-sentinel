@@ -246,6 +246,20 @@ def ipo_blank_price(html: str, today) -> List[str]:
     return out
 
 
+def missing_rule_releases(ahead: List[Dict], today, days: int = 7) -> List[str]:
+    """Releases whose day follows a published fixed rule (ISM: 1st / 3rd business day) that fall in the next `days` days
+    but are not in upcoming.json.  11-29: the cloud list had ISM services 12/3 but not ISM manufacturing 12/1."""
+    from datetime import timedelta
+    from wsb.data import econ_official as EO
+    have = {(x.get("key"), str(x.get("et") or "")[:10]) for x in ahead if x.get("kind") == "macro"}
+    out = []
+    for day, names in sorted(EO.ism_days(today + timedelta(days=1), today + timedelta(days=days)).items()):
+        key = "ism_mfg" if "ISM Manufacturing PMI" in names else "ism_svc"
+        if (key, day) not in have:
+            out.append(f"{'ISM 製造業' if key == 'ism_mfg' else 'ISM 服務業'} {day}")
+    return out
+
+
 def lagging_rows(dash: Dict, today) -> List[str]:
     """Price rows of macro_dash.json whose data day is older than the newest row's, once that newest day is over
     everywhere (it is before today, Taipei).  11-21: the card as a whole was fresh, so nothing flagged that the Nikkei,
@@ -477,6 +491,10 @@ def main() -> Dict:
         rep["ahead"] = json.loads(_get(SITE + f"upcoming.json?v={int(time.time())}", 30)).get("items") or []
     except Exception:  # noqa: BLE001
         rep["ahead"] = []
+    try:                                                      # 11-29: ISM mfg 12/1 was missing (cloud: Nasdaq blocked, ISM not in FRED)
+        rep["ahead_missing"] = missing_rule_releases(rep["ahead"], us_today()) if rep["ahead"] else []
+    except Exception as e:  # noqa: BLE001
+        rep["ahead_missing"], rep["ahead_missing_error"] = [], str(e)
     try:
         from datetime import datetime, timedelta, timezone
         rep["lagging_rows"] = lagging_rows(json.loads(_get(SITE + f"macro_dash.json?v={int(time.time())}", 30)),
@@ -593,6 +611,8 @@ def summary(rep: Dict) -> str:
     lines.append("停止交易的追蹤股票：" + ("、".join(f"{x['sym']}（最後 {x['last']}；SEC：{'、'.join(x.get('why') or []) or '查不到原因'}）"
                                                 for x in rep.get("stopped") or []) or "沒有"))
     lines.append("接下來 3 天：" + "、".join(f"{x.get('zh')} {x.get('tpe')}" for x in (rep.get("ahead") or [])[:10]))
+    if rep.get("ahead_missing"):
+        lines.append("⚠ 固定規則排得出、但 upcoming.json 沒有的總經發布（倒數與口播都會漏）：" + "、".join(rep["ahead_missing"]))
     return "\n".join(lines)
 
 

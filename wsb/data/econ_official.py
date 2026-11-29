@@ -7,7 +7,7 @@
   * 公布時間：各機關固定的美東時間（BLS 08:30、聯準會工業生產 09:15、JOLTS 10:00…），寫在 SPECS，和官方日程一致。
 
 列的格式和 Nasdaq 的一樣（name / utc / actual / cons / prev），所以 macro_events、event_react 不用改；多一個 src="fred"。
-ISM（不在 FRED）與耐久財訂單（FRED 日程沒有預告日）不在備援範圍。"""
+ISM 不在 FRED：發布日改用 ISM 的固定規則排出（ISM_RULE，只有時間、沒有公布值）；耐久財訂單（FRED 日程沒有預告日）不在備援範圍。"""
 from __future__ import annotations
 
 import json
@@ -45,6 +45,54 @@ SPECS: Dict[int, Tuple[int, int, List[Tuple[str, str, str, str, str]]]] = {
     180: (8, 30, [("Initial Jobless Claims", "", "ICSA", "lvl", "kn"), ("Continuing Jobless Claims", "", "CCSA", "lvl", "kn")]),
     91: (10, 0, [("Michigan Consumer Sentiment", "", "UMCSENT", "lvl", "n")]),
 }
+
+
+# ISM 不在 FRED，但發布日是 ISM 公布的固定規則（ismworld.org Report On Business 日程：製造業＝每月第 1 個營業日、
+# 服務業＝第 3 個營業日，美東 10:00；2026-11-29 查過）。Nasdaq 擋掉後雲端的倒數與 upcoming.json 少了 12/1 的 ISM 製造業，
+# 所以用規則排出日子（只有時間、沒有數字），公布值仍等 Nasdaq／電腦端。營業日用紐約證交所休市日近似。
+ISM_RULE: Dict[str, Tuple[int, int, int, List[str]]] = {   # key → (第幾個營業日, 美東時, 分, 列名)
+    "ism_mfg": (1, 10, 0, ["ISM Manufacturing PMI", "ISM Manufacturing New Orders Index", "ISM Manufacturing Prices"]),
+    "ism_svc": (3, 10, 0, ["ISM Non-Manufacturing PMI", "ISM Non-Manufacturing Prices"]),
+}
+
+
+def ism_days(lo: date, hi: date) -> Dict[str, List[str]]:
+    """{iso day: [row names]} for the ISM releases between lo and hi by the business-day rule."""
+    from .exchange_cal import us_holidays
+    hol = us_holidays(lo.year, hi.year + 1)
+    out: Dict[str, List[str]] = {}
+    y, m = lo.year, lo.month
+    while date(y, m, 1) <= hi:
+        bdays, d = [], date(y, m, 1)
+        while len(bdays) < 3:
+            if d.weekday() < 5 and d.isoformat() not in hol:
+                bdays.append(d)
+            d += timedelta(days=1)
+        for _k, (n, _hh, _mm, names) in ISM_RULE.items():
+            day = bdays[n - 1]
+            if lo <= day <= hi:
+                out.setdefault(day.isoformat(), []).extend(names)
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    return out
+
+
+def add_ism(days: Dict[str, Dict], today: date, ahead: int, ff: Optional[List[Dict]] = None) -> int:
+    """Future ISM days that hold no ISM row get time-only rows (src "rule"); days that have them are left alone."""
+    changed = 0
+    for day, names in ism_days(today, today + timedelta(days=ahead)).items():
+        rec = days.get(day) or {"ts": time.time(), "rows": [], "final": False}
+        rows = rec.get("rows") or []
+        have = {r["name"].lower() for r in rows}
+        spec = next(v for v in ISM_RULE.values() if v[3][0] in names)
+        new = [{"name": n, "var": "", "utc": et_utc(day, spec[1], spec[2]), "actual": "", "cons": "", "prev": "", "src": "rule"}
+               for n in names if n.lower() not in have]
+        if not new or any(n.lower() in have for n in names):
+            continue                                  # the day already has its ISM rows (Nasdaq or an earlier rule pass)
+        rows = merge(rows, new, ff)
+        rec.update(rows=rows, ts=time.time(), src_fallback=rec.get("src_fallback") or "rule")
+        days[day] = rec
+        changed += 1
+    return changed
 
 
 def load() -> Dict:
@@ -297,4 +345,4 @@ async def fill(days: Dict[str, Dict], today: date, ahead: int, ff: Optional[List
                 rec.update(rows=rows, ts=time.time(), src_fallback="fred")
                 days[day] = rec
                 changed += 1
-    return changed
+    return changed + add_ism(days, today, ahead, ff)

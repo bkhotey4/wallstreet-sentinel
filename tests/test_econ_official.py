@@ -83,7 +83,8 @@ def main() -> None:
         EO.schedule, EO.values = sched, vals
         days = {"2026-11-10": {"ts": 0, "rows": [dict(r) for r in old], "final": False}}
         n = asyncio.run(EO.fill(days, date(2026, 11, 12), 45, ff, now=NOW))
-        assert n == 2, n
+        assert n == 4, n                                  # 2 FRED days + ISM 12/1 and 12/3 by rule (11-29)
+        assert days["2026-12-01"]["src_fallback"] == "rule" and days["2026-12-03"]["rows"][0]["name"] == "ISM Non-Manufacturing PMI"
         assert days["2026-11-10"]["rows"][0]["actual"] == "0.4%" and days["2026-11-10"]["src_fallback"] == "fred"
         um = days["2026-11-20"]["rows"]
         assert um[0]["name"] == "Michigan Consumer Sentiment" and um[0]["utc"] == "2026-11-20T15:00:00Z" and um[0]["actual"] == ""

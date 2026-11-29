@@ -22,6 +22,8 @@ def _px_since(eng, sym: str, day: Optional[str]) -> Optional[Dict]:
     before = s[s.index < pd.Timestamp(day)]
     if not len(before) or (pd.Timestamp(day) - before.index[-1]).days > 10:
         return None
+    if float(before.iloc[-1]) <= 0:  # a zero/negative base (e.g. a bad print, oil futures 2020-04) has no meaningful % change
+        return None
     return {"now": float(s.iloc[-1]), "then": float(before.iloc[-1]), "chg": (float(s.iloc[-1]) / float(before.iloc[-1]) - 1) * 100,
             "then_date": before.index[-1].strftime("%Y-%m-%d")}
 
