@@ -25,6 +25,40 @@ CFG = SETTINGS.get("taiwan", {})
 HDR = {"Accept": "application/json, text/plain, */*", "Referer": "https://www.twse.com.tw/"}
 
 
+FUT_DL = "https://www.taifex.com.tw/cht/3/futContractsDateDown"
+
+
+def parse_fut_dl(text: str) -> List[Dict]:
+    """TAIFEX's own 三大法人期貨 download (CSV) → rows shaped like the OpenAPI's.  11-25: at 22:26 the OpenAPI still served
+    11/24 while this file already had 11/25, so the card showed yesterday's foreign position all evening."""
+    lines = [l.strip() for l in (text or "").splitlines() if l.strip()]
+    if not lines or not lines[0].startswith("日期"):
+        return []
+    head = [h.strip() for h in lines[0].split(",")]
+    try:
+        i_d, i_c, i_w = head.index("日期"), head.index("商品名稱"), head.index("身份別")
+        i_v, i_o = head.index("多空交易口數淨額"), head.index("多空未平倉口數淨額")
+    except ValueError:
+        return []
+    out = []
+    for l in lines[1:]:
+        c = [x.strip() for x in l.split(",")]
+        if len(c) < len(head) or not re.fullmatch(r"\d{4}/\d{2}/\d{2}", c[i_d]):
+            continue
+        out.append({"Date": c[i_d].replace("/", ""), "ContractCode": c[i_c], "Item": c[i_w],
+                    "TradingVolume(Net)": c[i_v], "OpenInterest(Net)": c[i_o]})
+    return out
+
+
+def newer_inst(api: Optional[List[Dict]], dl: List[Dict]) -> Optional[List[Dict]]:
+    """Whichever of the two has the later 臺股期貨 date (the download only when it has all three groups)."""
+    def day(rows):
+        return max((str(r.get("Date") or "") for r in rows or [] if r.get("ContractCode") == "臺股期貨"), default="")
+    if dl and len({r["Item"] for r in dl if r.get("ContractCode") == "臺股期貨"}) >= 3 and day(dl) > day(api):
+        return dl
+    return api
+
+
 def _n(s) -> Optional[float]:
     if s in (None, "", "-", "--", "NULL"):
         return None
@@ -161,12 +195,17 @@ class TaiwanData:
     # ------------------------------------------------------------ futures
     async def _futures(self) -> Dict:
         base = "https://openapi.taifex.com.tw/v1/"
-        inst, daily, pcr = await asyncio.gather(
+        today = date.today()
+        inst, daily, pcr, dl = await asyncio.gather(
             http.get(base + "MarketDataOfMajorInstitutionalTradersDetailsOfFuturesContractsBytheDate", timeout=40, retries=1),
             http.get(base + "DailyMarketReportFut", timeout=40, retries=1),
-            http.get(base + "PutCallRatio", timeout=40, retries=1), return_exceptions=True)
+            http.get(base + "PutCallRatio", timeout=40, retries=1),
+            http.post(FUT_DL, data={"queryStartDate": f"{today:%Y/%m/%d}", "queryEndDate": f"{today:%Y/%m/%d}", "commodityId": "TXF"},
+                      timeout=30, retries=0) if today.weekday() < 5 else asyncio.sleep(0, result=None),
+            return_exceptions=True)
         out: Dict = {}
-        if isinstance(inst, list):
+        inst = newer_inst(inst if isinstance(inst, list) else None, parse_fut_dl(dl) if isinstance(dl, str) else [])
+        if inst:
             tx = [r for r in inst if r.get("ContractCode") == "臺股期貨"]
             for r in tx:
                 who = {"外資及陸資": "foreign", "投信": "trust", "自營商": "dealer"}.get(r.get("Item"))
