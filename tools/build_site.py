@@ -701,18 +701,23 @@ def sec_taiwan(eng) -> str:
     if oi is not None:
         oi_chg = fu.get("oi_foreign_chg")
         chg_txt = f" (日變化 {oi_chg:+,.0f})" if oi_chg is not None else ""
-        if oi < -40000:
-            badge = T("🔴 淨空單超過 4 萬口", "🔴 Net short above 40k contracts")
-            cls_oi = "dn"
-        elif oi < -20000:
-            badge = T("🟠 偏空防守格局", "🟠 Bearish Lean")
-            cls_oi = "warn"
-        elif oi <= 10000:
-            badge = T("🟡 中性區間震盪", "🟡 Neutral Range")
-            cls_oi = ""
+        # 11-29 backlog: the light was typed contract counts (4 萬／2 萬／1 萬口); now the position against its own history
+        # since 2018 (wsb/data/tw_futures percentile bands, the same ones the 外資台指期 card and 總覽 line use)
+        try:                                                   # the shown number itself against the daily history
+            from wsb.data import tw_futures as TFU
+            hist = {k: float(v) for k, v in (TFU.load().get("net") or {}).items() if k < _iso(str(fu.get("inst_date") or "9999"))}
+        except Exception:  # noqa: BLE001
+            hist = {}
+        if len(hist) >= 250:
+            p_ = sum(1 for v in hist.values() if v < oi) / len(hist) * 100
+            band = next(z for lo, hi, z in TFU.BANDS if lo <= p_ < hi)
+            emo = "🔴" if p_ < 5 else "🟡" if p_ < 20 else "🟢"
+            since = min(hist)[:4]
+            badge = T(f'{emo} {band}（{since} 年以來第 {p_:.0f} 百分位）', f'{emo} {p_:.0f}th pctile since {since}')
+            cls_oi = "dn" if p_ < 5 else "warn" if p_ < 20 else "up" if p_ >= 80 else ""
         else:
-            badge = T("🟢 多方主力控盤", "🟢 Bullish Dominance")
-            cls_oi = "up"
+            badge = T("⚪ 歷史資料不足，不亮燈", "⚪ No history, no light")
+            cls_oi = ""
         oi_box = (f'<div><span>{T("外資台指期未平倉", "Foreign Net Futures OI")}</span>'
                   f'<b class="{cls_oi}">{oi:+,.0f} 口</b>'
                   f'<span class="muted small">{badge}{chg_txt}{_d(fu.get("inst_date"))}</span></div>')
