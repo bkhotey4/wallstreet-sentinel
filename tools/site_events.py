@@ -125,11 +125,16 @@ def earn_events(eng, now: datetime, floor: float = EARN_FLOOR, days: int = EARN_
             if t <= et_now or r.get("sym") in out_today:
                 continue
             x = sx.get(r["sym"]) or {}
+            # 11-28: BHP sat on 12/1 with no session and no analyst EPS — it reports half-yearly (Feb/Aug), so the vendor row
+            # looks like a guessed or non-earnings date.  No time and no estimate → say 日期未確認 instead of a firm countdown.
+            unconf = not r.get("time") and not r.get("eps_f")
+            if unconf:
+                tz, ten = "日期未確認", "date unconfirmed"
             out.append({"key": "earn", "sym": r["sym"], "zh": f"{zh.get(r['sym'], r.get('name') or r['sym'])}財報（{tz}）",
                         "en": f"{r.get('name') or r['sym']} earnings ({ten})", "next": t.isoformat(), "ts": int(t.timestamp()),
                         "days": (t.date() - et_now.date()).days, "mcap": float(r.get("mcap") or 0), "eps_f": r.get("eps_f"),
                         "mv": x.get("mv"), "reacts": x.get("reacts") or [], "avg": x.get("avg"), "exact": bool(r.get("time")),
-                        "ai": r["sym"] in ai})
+                        "ai": r["sym"] in ai, "unconf": unconf})
     return out
 
 
@@ -237,6 +242,7 @@ def _earn_tile(r: dict) -> str:
             f'<div class="ecc" data-ts="{r["ts"]}">{r["days"]} {T("天", "d")}</div>'
             f'<div class="small muted">{when}</div>'
             + (f'<div class="small">{"；".join(bits)}</div>' if bits else "")
+            + ('<div class="small muted">日曆上沒有公布時段，也沒有分析師每股盈餘預估，這天可能是日曆商推估的，以公司公告為準</div>' if r.get("unconf") else "")
             + f'<div class="small muted">{("市值約 " + cap_txt(r["mcap"]) + "，") if r.get("mcap") else ""}{_why(r)}</div></div>')
 
 
@@ -324,7 +330,8 @@ def upcoming(eng, now=None, days: int = 7) -> dict:
     for r in earn_events(eng, now, floor=1e11, days=days):
         tp = datetime.fromisoformat(r["next"]).astimezone(TPE)
         out.append({"kind": "earnings", "sym": r["sym"], "zh": r["zh"], "et": r["next"][:16], "tpe": tp.strftime("%Y-%m-%d %H:%M"),
-                    "mcap_t": round(r["mcap"] / 1e12, 2), "eps_f": r.get("eps_f"), "implied": r.get("mv")})
+                    "mcap_t": round(r["mcap"] / 1e12, 2), "eps_f": r.get("eps_f"), "implied": r.get("mv"),
+                    **({"unconfirmed": True} if r.get("unconf") else {})})
     pv = Path(__file__).resolve().parents[1] / "research_feed" / "earn_preview.json"
     try:
         calls = {(x.get("sym"), x.get("date")): x.get("call") for x in json.loads(pv.read_text(encoding="utf-8")).get("items") or []}
@@ -347,4 +354,4 @@ def upcoming(eng, now=None, days: int = 7) -> dict:
                     "volume_x": r.get("med")})
     out.sort(key=lambda x: x["tpe"])
     return {"asof": now.strftime("%Y-%m-%d %H:%M"), "days": days, "items": out,
-            "note": "財報時間：盤後以美東 16:05、盤前以 08:00 估，實際以公司公告為準。"}
+            "note": "財報時間：盤後以美東 16:05、盤前以 08:00 估，實際以公司公告為準。unconfirmed＝日曆沒有時段也沒有分析師預估，日子可能是推估的，不要寫成確定日期。"}

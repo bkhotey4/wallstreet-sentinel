@@ -31,6 +31,30 @@ def test_econ_items_unavailable():
     assert SE.econ_items(SimpleNamespace(), NOW, 7, set()) == []
 
 
+def test_earn_unconfirmed_date():
+    """11-28: BHP on 12/1 had no session and no analyst EPS (it reports half-yearly) — say 日期未確認, not a firm countdown."""
+    import json
+    import tempfile
+    from pathlib import Path
+    import wsb.config as C
+    tmp_path = Path(tempfile.mkdtemp())
+    cal = {"2026-11-25": {"rows": [
+        {"sym": "BHP", "name": "BHP Group", "mcap": 1.8e11, "time": "", "eps_f": None},
+        {"sym": "CRM", "name": "Salesforce", "mcap": 2.5e11, "time": "after", "eps_f": "2.80"},
+        {"sym": "XYZ", "name": "XYZ", "mcap": 2.0e11, "time": "", "eps_f": "1.00"}]}}
+    (tmp_path / "earn_days.json").write_text(json.dumps(cal), encoding="utf-8")
+    keep = (C.DATA_DIR, SE.ai_syms, SE.released_today)
+    C.DATA_DIR, SE.ai_syms, SE.released_today = tmp_path, (lambda: set()), (lambda d: set())
+    try:
+        got = {r["sym"]: r for r in SE.earn_events(SimpleNamespace(sx={}), NOW, floor=1e11, days=7)}
+    finally:
+        C.DATA_DIR, SE.ai_syms, SE.released_today = keep
+    assert got["BHP"]["unconf"] and "日期未確認" in got["BHP"]["zh"]
+    assert not got["CRM"]["unconf"] and "日期未確認" not in got["CRM"]["zh"]
+    assert not got["XYZ"]["unconf"] and "時間未定" in got["XYZ"]["zh"]          # has an estimate: date real, session unknown
+    assert "日曆商推估" in SE._earn_tile(got["BHP"]) and "日曆商推估" not in SE._earn_tile(got["CRM"])
+
+
 if __name__ == "__main__":
-    test_econ_items_window_and_dedupe(); test_econ_items_unavailable()
+    test_econ_items_window_and_dedupe(); test_econ_items_unavailable(); test_earn_unconfirmed_date()
     print("ok")
