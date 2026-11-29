@@ -420,13 +420,13 @@ async def stock_alerts(sess: aiohttp.ClientSession, now: float, news: Optional[L
     if now < 1.7e9:                                        # a test clock: never fetch live quotes
         return []
     cl, out = _close(), []      # news: the run's /api/news items (11-17: a second 20 s fetch after a failed one cost runs)
-    for mk, tz in (("us", "America/New_York"), ("tw", "Asia/Taipei")):
+    for mk, tz in (("us", "America/New_York"), ("tw", "Asia/Taipei"), ("hk", "Asia/Hong_Kong")):
         names = (universe().get(mk) or {}).get("symbols", {})
         sd = ST.sigmas(cl, list(names))
         if not sd:
             continue
         syms, q = list(sd), {}
-        ix = "^GSPC" if mk == "us" else "^TWII"            # 11-29: the index's own move tells a market day from a company's own
+        ix = IDX[mk][0]                                     # 11-29: the index's own move tells a market day from a company's own
         for i in range(0, len(syms), 20):
             part = syms[i:i + 20] + ([ix] if i == 0 else [])
             async with sess.get(QUOTE, params={"s": ",".join(part)}, timeout=aiohttp.ClientTimeout(total=20)) as r:
@@ -495,17 +495,30 @@ def _earn_cal() -> Dict:
         return {}
 
 
+IDX = {"us": ("^GSPC", "標普 500", "美股"), "tw": ("^TWII", "台股加權", "台股"), "hk": ("^HSI", "恒生指數", "港股")}
+
+
 async def stock_tw_impact(sess: aiohttp.ClientSession, sym: str, zh: str) -> List[str]:
     """Plain lines for a Taiwan stock: its move now, 台股加權 now, and the Taiwan names that moved most with it."""
+    return await _local_impact(sess, sym, zh, "tw")
+
+
+async def stock_hk_impact(sess: aiohttp.ClientSession, sym: str, zh: str) -> List[str]:
+    """Same for a Hong Kong stock (恒生指數, Hong Kong peers)."""
+    return await _local_impact(sess, sym, zh, "hk")
+
+
+async def _local_impact(sess: aiohttp.ClientSession, sym: str, zh: str, mk: str) -> List[str]:
     from wsb.analytics import news_impact as NI
     from wsb.data.stocks import universe
-    tw = {k: (v[0], v[1] if len(v) > 1 else k, "tw") for k, v in ((universe().get("tw") or {}).get("symbols") or {}).items()}
+    ix_sym, ix_zh, mkt = IDX[mk]
+    tw = {k: (v[0], v[1] if len(v) > 1 else k, mk) for k, v in ((universe().get(mk) or {}).get("symbols") or {}).items()}
     cl = _close()
     ret = cl.pct_change(fill_method=None) * 100 if not cl.empty else pd.DataFrame()
     peers = NI.peers(ret, sym, [k for k in tw if k in ret.columns], tw) if not ret.empty else []
     q = {}
     try:
-        async with sess.get(QUOTE, params={"s": ",".join([sym, "^TWII"] + [p["sym"] for p in peers])},
+        async with sess.get(QUOTE, params={"s": ",".join([sym, ix_sym] + [p["sym"] for p in peers])},
                             timeout=aiohttp.ClientTimeout(total=20)) as r:
             q = (await r.json()).get("q") or {}
     except Exception as e:  # noqa: BLE001
@@ -513,11 +526,11 @@ async def stock_tw_impact(sess: aiohttp.ClientSession, sym: str, zh: str) -> Lis
     pc = lambda v, d=1: f"{v:+.{d}f}%"  # noqa: E731
     mv = (q.get(sym) or {}).get("chg")
     out = [f"{zh} 今天 **{pc(mv)}**" if isinstance(mv, (int, float)) else f"{zh} 的即時價格暫時拿不到，下面只列關係："]
-    ix = (q.get("^TWII") or {}).get("chg")
+    ix = (q.get(ix_sym) or {}).get("chg")
     if isinstance(ix, (int, float)):
-        out.append(f"・台股加權同時 {pc(ix, 2)}" + ("：大盤沒怎麼動，多半是這家公司自己的事" if abs(ix) < 1 else "：大盤也在動，先看是不是整體行情"))
+        out.append(f"・{ix_zh}同時 {pc(ix, 2)}" + ("：大盤沒怎麼動，多半是這家公司自己的事" if abs(ix) < 1 else "：大盤也在動，先看是不是整體行情"))
     if peers:
-        out.append("・過去 120 個交易日最常一起動的台股：" + "、".join(
+        out.append(f"・過去 120 個交易日最常一起動的{mkt}：" + "、".join(
             p["zh"] + (f"（它動 1%、過去平均跟著動 {p['beta']:.2f}%）")
             + (f"（現 {pc(q[p['sym']]['chg'])}）" if isinstance((q.get(p["sym"]) or {}).get("chg"), (int, float)) else "") for p in peers))
     return out
@@ -537,7 +550,7 @@ def stock_embed(a: Dict, lines: List[str]) -> Dict:
 def stock_many_embed(rest: List[Dict], n_all: int, again: bool = False) -> Dict:
     from wsb.analytics import stock_shock as ST
     mk = rest[0].get("mk", "us") if rest else "us"
-    mkt, ixn = ("台股", "加權指數") if mk == "tw" else ("美股", "標普 500")
+    mkt, ixn = {"tw": ("台股", "加權指數"), "hk": ("港股", "恒生指數")}.get(mk, ("美股", "標普 500"))
     idx = next((a.get("idx") for a in rest if isinstance(a.get("idx"), (int, float))), None)
     lim = ST.LIMIT.get(mk)
     n_lim = sum(1 for a in rest if lim and abs(a["chg"]) >= lim)
@@ -1524,7 +1537,7 @@ async def run_once(now: Optional[float] = None) -> int:
                 from wsb.analytics import stock_shock as ST
                 S["st_ts"] = now
                 allhits = await stock_alerts(sess, now, nj.get("items") or [])
-                for mk, pre in (("us", "stock"), ("tw", "stocktw")):   # each market keeps its own daily count
+                for mk, pre in (("us", "stock"), ("tw", "stocktw"), ("hk", "stockhk")):   # each market keeps its own daily count
                     hits = [a for a in allhits if a.get("mk", "us") == mk]
                     day = hits[0]["day"] if hits else ""
                     n_day = sum(1 for k in done if k.startswith(f"{pre}:{day}:"))
@@ -1541,7 +1554,7 @@ async def run_once(now: Optional[float] = None) -> int:
                             continue
                         if not chan:
                             dm = dm or await dm_channel(sess)
-                        imp = await (stock_tw_impact if mk == "tw" else impact)(sess, a["sym"], a["zh"])
+                        imp = await {"tw": stock_tw_impact, "hk": stock_hk_impact}.get(mk, impact)(sess, a["sym"], a["zh"])
                         if await post(sess, chan or dm or "", stock_embed(a, imp), key):
                             done[key] = now
                             n_day += 1

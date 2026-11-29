@@ -23,7 +23,10 @@ DAY_CAP = 3
 # 每個市場自己的門檻（z 下限, 紅燈 z, 漲跌下限 %）。台股平常一天就動約 3%（漲跌停 10%），所以倍數放寬、幅度拉高：
 # 回放（2026-11-16，台股追蹤名單 54 檔、近 60 個交易日）3.5×／4% 只抓到 39 次而且漏掉台達電 -9.3%（3.0 倍）；
 # 3.0×／6% 共 47 次，套上限後平均一天約 0.8 則、最多 4 則。
-MK = {"us": (Z_MIN, Z_RED, PCT_MIN), "tw": (3.0, 4.5, 6.0)}
+MK = {"us": (Z_MIN, Z_RED, PCT_MIN), "tw": (3.0, 4.5, 6.0), "hk": (3.5, 5.0, 5.0)}
+# 港股（2026-11-29）：追蹤名單 48 檔原本完全沒有個股通知；11/20 網易 −17.6%、快手 −11.4%，11/27 中芯 +16.4%、華虹 +20.7% 都沒響。
+# 回放（收盤，近 60 個交易日）3.5×／5%：15 天有觸發、共 26 檔次，套上大盤日與重複規則後個別通知平均一天 0.33 則；
+# 3.0×／5% 是 0.58 則，4.0×／6% 會漏掉 10/27 匯豐 −5.6% 這類大型股。
 NEWS_H = 18          # earnings come out after the close: the headline is often 12+ hours older than the move
 
 
@@ -78,7 +81,7 @@ def check(quotes: Dict[str, Dict], sd: Dict[str, float], names: Dict[str, list],
 #  2 大盤日其餘的彙整只在名額用完那一刻發一次，之後才跌停的大公司不會出現在任何通知裡。
 # 做法：大盤本身動 ≥ BROAD 時，跟大盤同方向、扣掉大盤後不到漲跌幅門檻的歸「大盤帶動」；最近 RECENT_D 天已經個別通知過的也歸這組；
 # 個別名額留給逆勢或真正自己在動的。彙整在名單多出漲跌停或 3 檔以上時再更新一次（一天最多 3＋2 則）。
-BROAD = {"us": 2.0, "tw": 2.5}          # index move (%) that makes it a market day
+BROAD = {"us": 2.0, "tw": 2.5, "hk": 2.0}   # index move (%) that makes it a market day
 LIMIT = {"tw": 9.5}                     # 漲跌停 (10 %), listed first in the summary
 RECENT_D = 3
 

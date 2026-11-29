@@ -190,3 +190,19 @@ def test_broad_day_and_repeats():
 if __name__ == "__main__":
     test_broad_day_and_repeats()
     print("ok broad day")
+
+
+def test_hk():
+    """港股 (11-29): 11/27 中芯 +16.4% and 11/20 網易 −17.6% had no notice."""
+    from wsb.analytics import stock_shock as ST
+    from tools import sec_push as P
+    assert ST.level(16.4, 3.1, "hk") == 2 and ST.level(5.6, 1.5, "hk") == 1      # 匯豐 −5.6 % (3.7×) counts
+    assert ST.level(4.5, 1.0, "hk") == 0                                          # under 5 %
+    assert P.IDX["hk"][0] == "^HSI"
+    e = P.stock_many_embed([{"sym": "0981.HK", "zh": "中芯國際", "chg": 16.4, "z": 5.3, "mk": "hk", "idx": 2.1}], 4)
+    assert "港股" in e["title"] and "恒生指數 +2.1%" in e["title"] and "漲跌停" not in e["description"]
+
+
+if __name__ == "__main__":
+    test_hk()
+    print("ok hk")
