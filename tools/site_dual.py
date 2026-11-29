@@ -127,7 +127,10 @@ def foi_badge(eng) -> str:
         return ""
     side = "空單" if v["net"] < 0 else "多單"
     pct = v["pct"] if v["net"] < 0 else 100 - v["pct"]               # how extreme on its own side
-    where = (f"{v['since']} 年來最多" if pct <= 5 else f"{v['since']} 年來偏多" if pct <= 20 else "一般水準")
+    # 11-29: 「最多」 only when it IS the record (the band is the most extreme 5 %, which is not the same claim)
+    rec = v["net"] < 0 and v.get("min") is not None and v["net"] <= v["min"]
+    where = (f"{v['since']} 年來最多" if rec else f"{v['since']} 年來最多的 5% 之內" if pct <= 5
+             else f"{v['since']} 年來偏多" if pct <= 20 else "一般水準")
     txt = f"{v['emoji']} 外資台指期{side} {abs(v['net']) / 1e4:.1f} 萬口（{where}・{str(v['date'])[5:]}）"
     return (f'<div class="foib">{T(txt, "")} <a class="golink" href="#taiwan" data-p="taiwan">{T("台股頁 →", "Taiwan →")}</a></div>')
 

@@ -981,6 +981,50 @@ def korea_embed(a: Dict, lines: List[str]) -> Dict:
             "footer": {"text": "韓國關稅廳報導資料 · WallStreet Sentinel · 不構成投資建議"}}
 
 
+# ---- 2026-11-29 backlog (11-15 Sunday look): 外資台指期空單 hit a record and showed 🔴 on 總覽, but nothing was sent.
+# One message when foreign investors' net TAIEX-futures position is the most short since 2018 (FinMind, after the close).
+# A run of record days sends again only after 3 days, or sooner when the short grows ≥ 5 % beyond the last one sent.
+FOI_REPEAT_S = 3 * 86400
+
+
+def foi_alert(v: Optional[Dict], done: Dict[str, float], now: float) -> Optional[Dict]:
+    if not v or v.get("net") is None or v["net"] >= 0 or v.get("min") is None or v["net"] > v["min"]:
+        return None
+    try:                                                   # an old record (the PC was off for days) is not news any more
+        from datetime import datetime, timezone
+        if now - datetime.fromisoformat(str(v["date"])[:10]).replace(tzinfo=timezone.utc).timestamp() > 4 * 86400:
+            return None
+    except ValueError:
+        return None
+    key = f"foi:rec:{v['date']}:{int(v['net'])}"
+    if any(k.startswith(f"foi:rec:{v['date']}:") for k in done):
+        return None
+    for k, ts in done.items():
+        if k.startswith("foi:rec:") and now - float(ts) < FOI_REPEAT_S:
+            try:
+                last = float(k.rsplit(":", 1)[1])
+            except ValueError:
+                continue
+            if v["net"] > last * 1.05:                     # not ≥ 5 % more short than the last message
+                return None
+    return {"key": key, "v": v}
+
+
+def foi_embed(a: Dict, lines: List[str]) -> Dict:
+    v = a["v"]
+    bt = next((r for r in v.get("rows") or [] if r.get("now")), None)
+    back = (f"回測（{v['since']} 年起）：外資空單落在這一檔時，加權指數之後 21 個交易日內跌 ≥5% 的機率 {bt['p']:.0f}%，平常 {v['base']:.0f}%。"
+            if bt and bt.get("p") is not None and v.get("base") is not None else "")
+    lead = (f"外資台指期淨空單 {abs(v['net']):,.0f} 口（{v['date']}），是 {v['since']} 年有資料以來最多；"
+            f"一天 {v.get('chg1', 0):+,.0f} 口、20 天 {v.get('chg20', 0):+,.0f} 口。")
+    why = ("外資在期貨放空，可能是押台股會跌，也可能是替手上的台股現貨避險（現貨沒賣、用期貨對沖）；兩種都代表外資對接下來比較保守。"
+           "要看的是現貨同時有沒有大賣超，以及空單之後是回補還是繼續加。")
+    return {"title": f"🔴 外資台指期空單創 {v['since']} 年來新高：{abs(v['net']) / 1e4:.1f} 萬口"[:256], "url": SITE + "#taiwan", "color": 0xDC2626,
+            "description": ("一句話看懂：" + lead + NL + why + (NL + back if back else "")
+                            + (NL + "**相關行情現在**" + NL + NL.join(lines) if lines else ""))[:4000],
+            "footer": {"text": "期交所三大法人期貨部位（FinMind 整理）· WallStreet Sentinel · 不構成投資建議"}}
+
+
 BIS_EVERY = 1800                 # 商務部工業安全局新聞稿：出口管制「宣布」的當下（聯邦公報要等正式刊登，常晚幾天到幾週；11-17）
 
 
@@ -1899,6 +1943,23 @@ async def run_once(now: Optional[float] = None) -> int:
                         sent += 1
         except Exception as e:  # noqa: BLE001
             log.warning("korea exports check failed: %s", e)
+        try:                                               # 外資台指期空單創 2018 年來新高（收盤後資料；連續創高 3 天內不重複）
+            if now > 1.7e9 and left("foi"):               # a test clock skips it (like korea)
+                from wsb.data import tw_futures as TF
+                await asyncio.wait_for(TF.refresh(), 60)
+                a = foi_alert(TF.view(None), done, now)
+                if a:
+                    w = await want(a["key"], "foi")
+                    if w == "known":
+                        done[a["key"]] = now
+                    elif w == "go":
+                        if not chan:
+                            dm = dm or await dm_channel(sess)
+                        if await post(sess, chan or dm or "", foi_embed(a, await market_now(sess, ["台股"], now)), a["key"]):
+                            done[a["key"]] = now
+                            sent += 1
+        except Exception as e:  # noqa: BLE001
+            log.warning("foreign futures record check failed: %s", e)
         try:                                               # 法院與監管的決定（有市場主題、30 小時內第一次看到的）
             if now - S["ru_ts"] >= RULINGS_EVERY and now > 1.7e9 and left("rulings"):
                 from wsb.data import rulings as RL

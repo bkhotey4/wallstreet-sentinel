@@ -308,7 +308,31 @@ def main() -> None:
     e = SH.embed(bad[:2], 5)
     assert e["title"] == "🩺 系統健康：需要處理" and "目前共 5 件沒解決" in e["description"]
     assert SH.embed(bad[1:2], 1)["title"] == "🩺 系統健康：資料來源連續出錯"
+    test_foi_record()
     print("test_sec_push ok")
+
+
+def test_foi_record():
+    """11-29: 外資台指期空單創 2018 年來新高 → one message; a run of record days repeats only after 3 days or ≥5 % more short."""
+    from tools import sec_push as P
+    v = {"net": -107503.0, "min": -107503.0, "date": "2026-11-27", "since": "2018", "chg1": -8000, "chg20": -30000,
+         "rows": [{"now": True, "p": 31}], "base": 18}
+    from datetime import datetime, timezone
+    now = datetime(2026, 11, 29, 14, tzinfo=timezone.utc).timestamp()
+    a = P.foi_alert(v, {}, now)
+    assert a and a["key"] == "foi:rec:2026-11-27:-107503"
+    e = P.foi_embed(a, [])
+    assert e["title"].startswith("🔴 外資台指期空單創 2018 年來新高：10.8 萬口") and "107,503 口" in e["description"] and "31%" in e["description"]
+    assert P.foi_alert(v, {a["key"]: now}, now) is None                                           # same day: sent
+    nxt = {**v, "net": -109000.0, "min": -109000.0, "date": "2026-11-30"}
+    assert P.foi_alert(nxt, {a["key"]: now}, now + 86400) is None                                 # +1.4 % only, within 3 days
+    big = {**v, "net": -114000.0, "min": -114000.0, "date": "2026-11-30"}
+    assert P.foi_alert(big, {a["key"]: now}, now + 86400)                                         # ≥ 5 % more short
+    assert P.foi_alert({**nxt, "date": "2026-12-03"}, {a["key"]: now}, now + 4 * 86400)         # 3 days later
+    assert P.foi_alert(v, {}, now + 6 * 86400) is None                                            # data 8 days old
+    assert P.foi_alert({**v, "net": -100000.0}, {}, now) is None                                  # not the record
+    assert P.foi_alert({**v, "net": 20000.0, "min": -107503.0}, {}, now) is None
+    print("ok foi record")
 
 
 if __name__ == "__main__":
