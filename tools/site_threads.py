@@ -44,7 +44,7 @@ def _move(eng, sym: str) -> str:
     try:
         q = eng.market.q(sym) or {}
         c = q.get("chg_pct")
-        return f"{c:+.1f}%" if c is not None else ""
+        return f"{c:+.1f}%" if isinstance(c, (int, float)) and c == c else ""     # 11-29: NaN showed as 「布蘭特原油 +nan%」
     except Exception:  # noqa: BLE001
         return ""
 

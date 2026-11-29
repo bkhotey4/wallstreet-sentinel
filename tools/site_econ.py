@@ -102,7 +102,8 @@ def _reaction(eng, e: Dict) -> str:
             q = mk.q(sym)
         except Exception:  # noqa: BLE001
             q = None
-        if not q or q.get("chg_pct") is None or str(q.get("asof", ""))[:10] != str(e.get("date"))[:10]:
+        c = (q or {}).get("chg_pct")
+        if not q or not isinstance(c, (int, float)) or c != c or str(q.get("asof", ""))[:10] != str(e.get("date"))[:10]:   # NaN too
             continue
         if unit == "bp" and q.get("price") is not None and q.get("prev") is not None:
             parts.append(f'{zh} {(float(q["price"]) - float(q["prev"])) * 100:+.0f} 個基點')
