@@ -774,7 +774,7 @@ def bubble_slide(lz: Dict, read: str) -> str:
              + (f'<p class="small">{e(b["tw_replay"])}</p>' if b.get("tw_replay") else "")
              + (f'<p class="small"><b>要先面對的事實</b>：{e(b["early"])}</p>' if b.get("early") else "")
              + (f'<p class="sw"><b>怎麼讀</b>：{e(read)}</p>' if read else ""))
-    return _slide("AI 泡沫・即時（本站模型，每次網站更新重算）", "AI 泡沫：現在在哪個階段？",
+    return _slide("AI 泡沫・即時（本站模型）", "AI 泡沫：現在在哪個階段？",
                   "泡沫的破裂時間沒有人能事先定到半年內；能做的是看現在符合歷史上哪一種情況，以及那種情況之後通常怎麼走。",
                   right, "", [], live="每次網站更新重算", left=left)
 
@@ -794,7 +794,7 @@ def entry_slide(lz: Dict, read: str) -> str:
              + (f"<ul>{us}</ul>" if us else "")
              + (f'<p class="small">{e(en["tw_fx"])}</p>' if en.get("tw_fx") else "")
              + (f'<p class="sw"><b>怎麼讀</b>：{e(read)}</p>' if read else ""))
-    return _slide("入場環境・即時（本站模型，每次網站更新重算）", "想進場的人在看什麼：大環境、價格、歷史",
+    return _slide("入場環境・即時（本站模型）", "想進場的人在看什麼：大環境、價格、歷史",
                   "這頁描述的是「環境有利還是不利、歷史上類似環境之後怎麼走」，不是個人的時點；本站的時點模型目前都沒有比「平常」更準。",
                   right, "", [], live="每次網站更新重算", left=left)
 
