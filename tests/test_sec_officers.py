@@ -178,7 +178,48 @@ def main() -> None:
         assert P.earn_due_ciks({"1045810": ["NVDA", "輝達"]}, t + 2 * 86400) == {}
     finally:
         P._earn_cal = real_cal
+    test_merger()
     print("test_sec_officers ok")
+
+
+def test_merger():
+    """1.01M (11-29): CrowdStrike's 11-23 merger 8-K was never pinned.  Real item-1.01 openings from four filings."""
+    import json
+    from wsb.data import sec_officers as S
+    fx = json.loads((pathlib.Path(__file__).parent / "fixture_merger_8k.json").read_text(encoding="utf-8"))
+    assert S.merger_of(fx["CRWD"]) == {"party": "Zscaler, Inc."}
+    assert S.merger_of(fx["MRVL"]) == {"party": "Lumentum Holdings Inc."}                 # a merger sub next to it is skipped
+    assert S.merger_of(fx["VRT"]) == {"party": "Utility Innovation Holdings, Inc."}       # heading and parent's own name skipped
+    assert S.merger_of(fx["DUK"]) is None                                                  # a credit-line amendment
+    assert S.merger_of("Item 2.02 Results ... Agreement and Plan of Merger") is None       # not in item 1.01
+    assert S.merger_of("") is None
+    t = S.title_of("CRWD", "CrowdStrike", {"party": "Zscaler, Inc."}, "1.01M")
+    assert "簽訂併購協議" in t and "Zscaler" in t and "1.01" in t
+    assert S.severity({"item": "1.01M", "t": t}) == 3
+    assert S.pick_item(["1.01", "9.01"]) is None                                           # a plain 1.01 is still not an alert
+    pub = S.public({"ts": 1, "alerts": [{"t": t, "url": "u", "ts": 1, "sym": "CRWD", "item": "1.01M"}]})["items"][0]
+    assert "併購" in pub["tags"] and pub["sev"] == 3 and pub["alert"]
+    # end to end: a merger 1.01 is pinned, a credit-line 1.01 is not
+    S.FILE = pathlib.Path(tempfile.mkdtemp()) / "m.json"
+    cw = {"name": "CROWDSTRIKE", "cik": 1535527, "acc": "0001104659-26-130785", "item": "1.01", "upd": "2026-11-23T08:00:00-05:00"}
+    dk = {"name": "DUKE ENERGY", "cik": 1326160, "acc": "0001104659-26-124699", "item": "1.01", "upd": "2026-11-23T07:50:00-05:00"}
+    real = S.http.get
+
+    async def fake(url, **k):
+        if "getcurrent" in url:
+            return feed(cw, dk) if "start=0" in url and "8-K" in url else feed()
+        if url.endswith("-index.htm"):
+            d = "crwd" if "1535527" in url else "duk"
+            return f'<tr><td>1</td><td>8-K</td><td><a href="/Archives/edgar/data/1/2/{d}-8k.htm">x</a></td><td>8-K</td></tr>'
+        return "<p>" + (fx["CRWD"] if "crwd" in url else fx["DUK"]) + "</p>"
+    try:
+        S.http.get = fake
+        st = asyncio.run(S.refresh({"1535527": ["CRWD", "CrowdStrike"], "1326160": ["DUK", "杜克能源"]},
+                                   now=S.parse_feed(feed(cw))[0]["ts"] + 600))
+    finally:
+        S.http.get = real
+    assert [(a["sym"], a["item"]) for a in st["alerts"]] == [("CRWD", "1.01M")], st["alerts"]
+    assert "Zscaler" in st["alerts"][0]["t"]
 
 
 if __name__ == "__main__":

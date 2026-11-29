@@ -167,10 +167,54 @@ def unsaid(w: str, zone: str = "") -> List[str]:
 ITEMS = {"5.02": "高層人事異動", "1.03": "破產或接管", "1.05": "重大資安事件", "2.06": "重大資產減損",
          "3.01": "收到下市或不符上市規定通知", "4.02": "過去財報不可再信賴（須重編）",
          "2.04": "債務被要求提前清償（觸發違約或加速條款）", "5.01": "公司控制權變動",
-         "2.05": "裁員或關廠重整（認列退出成本）", "2.01": "完成重大收購或資產出售"}
+         "2.05": "裁員或關廠重整（認列退出成本）", "2.01": "完成重大收購或資產出售", "1.01M": "簽訂併購協議"}
 # how loud each one is: 4 = the company itself is in question; 3 = a restructuring, or a new 5 % holder who may push for change;
 # 2 = a deal closing (usually announced earlier); 1 = an update to an existing 13D
-SEV = {"1.03": 4, "1.05": 4, "2.06": 4, "3.01": 4, "4.02": 4, "2.04": 4, "5.01": 4, "2.05": 3, "2.01": 2, "13D": 3, "13D/A": 1}
+SEV = {"1.03": 4, "1.05": 4, "2.06": 4, "3.01": 4, "4.02": 4, "2.04": 4, "5.01": 4, "2.05": 3, "2.01": 2, "13D": 3, "13D/A": 1,
+       "1.01M": 3}
+# 1.01M (2026-11-29): a 1.01 whose item text opens with a merger agreement.  11-23 CrowdStrike signed to merge with Zscaler
+# (8-K 1.01) and nothing was pinned.  Replay 2026-08-31 → 11-28 over the 191 watched companies: SEC full-text search found 16
+# 8-Ks naming "Agreement and Plan of Merger"; only 3 open item 1.01 with it (VRT 9/2, MRVL 11/2, CRWD 11/23) — DUK 11/10 was a
+# credit-line amendment that only mentions one, so the phrase must sit in the first part of the item, not anywhere.
+MERGER_RX = re.compile(r"\b(?:Agreement and Plan of (?:Merger|Amalgamation)|Business Combination Agreement|Arrangement Agreement"
+                       r"|Merger Agreement|Agreement and Plan of Reorganization)\b", re.I)
+_ENT_RX = re.compile(r"([A-Z][A-Za-z0-9.&'\- ]{1,60}?(?:,? (?:Inc|Corp|Corporation|Ltd|plc|N\.V|S\.A|LLC|L\.P|Co|Holdings|AG|SE)\.?)?)"
+                     r"\s*(?:\(\s*[“\"][^”\"]{1,40}[”\"]\s*\))?\s*,\s*an? (?:[A-Z][a-z]+ )*(?:corporation|limited liability company|company"
+                     r"|public limited company|limited company|exempted company|société anonyme)")
+
+
+def merger_of(text: str) -> Optional[Dict[str, str]]:
+    """Item 1.01 opening with a merger agreement → {"party": the other company's name or ""}; anything else → None."""
+    i = (text or "").find("Item 1.01")
+    if i < 0:
+        return None
+    seg = text[i:i + 1200]
+    if not MERGER_RX.search(seg[:500]):
+        return None
+    names = []
+    for m in _ENT_RX.finditer(seg):
+        n = re.sub(r"\s*\(.*$", "", m.group(1)).strip(" ,")
+        n = re.sub(r"^.*(?:Agreement and Plan of \w+|Agreement|Merger)\s+(?=[A-Z])", "", n)      # a heading run into the name (VRT)
+        after = seg[m.end():m.end() + 60]
+        if (re.search(r"merger sub|\bsub\b|subsidiary", n, re.I)
+                or re.match(r"\s*(?:and )?(?:an? )?(?:(?:direct|indirect) )?wholly[- ]owned", after, re.I)):    # this entity is a merger sub
+            continue
+        names.append(n)
+    own = names[0].split()[0].lower() if names else ""
+    party = next((n for n in names[1:] if n.split()[0].lower() != own), "")
+    return {"party": party[:60]}
+
+
+async def read_merger(index_url: str) -> Optional[Dict[str, str]]:
+    """{"party": …} for a merger 1.01, {} for any other 1.01, None when SEC could not be read."""
+    try:
+        doc = main_doc(await http.get(index_url, kind="text", headers=HDR, timeout=30, retries=1))
+        if not doc:
+            return {}
+        return merger_of(_text(await http.get("https://www.sec.gov" + doc, kind="text", headers=HDR, timeout=30, retries=1))) or {}
+    except Exception as e:  # noqa: BLE001
+        log.info("SEC 8-K 1.01 %s: %s", index_url, e)
+        return None
 
 
 def pick_item(items: List[str]) -> Optional[str]:
@@ -193,6 +237,9 @@ def title_of(sym: str, zh: str, k: Dict[str, str], item: str = "5.02") -> str:
         who = k.get("filer") or "有股東"
         return (f"SEC 申報：{who} 申報持有 {zh}（{sym}）逾 5% 股權，不排除介入經營（Schedule 13D）" if item == "13D"
                 else f"SEC 申報：{who} 更新對 {zh}（{sym}）的大股東持股申報（Schedule 13D/A）")
+    if item == "1.01M":
+        who = f"（對象：{k['party']}）" if k.get("party") else ""
+        return f"SEC 申報：{zh}（{sym}）簽訂併購協議{who}（8-K 第 1.01 項；交易還要股東與主管機關核准）"
     if item != "5.02":
         return f"SEC 申報：{zh}（{sym}）{ITEMS[item]}（8-K 第 {item} 項）"
     body = f'{k.get("seat") or "高層"}{k["what"]}' if k.get("what") else "高層人事異動"
@@ -286,8 +333,13 @@ async def refresh(watch: Dict[str, list], now: float = 0, budget_s: float = 30, 
             if hit and "2.02" in r["items"] and r["acc"] and now - r["ts"] < KEEP_S:
                 earn.setdefault(r["acc"], {"acc": r["acc"], "ts": r["ts"], "sym": hit[0], "zh": hit[1], "url": r["url"]})
             item = pick_item(r["items"])
+            k = {"what": "", "seat": ""}
+            if (hit and "1.01" in r["items"] and SEV.get(item or "", 0) < SEV["1.01M"] and r["acc"] and r["acc"] not in alerts
+                    and now - r["ts"] < KEEP_S and time.monotonic() - t0 <= budget_s):
+                mg = await read_merger(r["url"])           # a merger outranks a personnel note or a deal closing in the same 8-K
+                if mg:
+                    item, k = "1.01M", {**k, **mg}
             if hit and item and r["acc"] and r["acc"] not in alerts and now - r["ts"] < KEEP_S:
-                k = {"what": "", "seat": ""}
                 if item == "5.02":                           # only personnel filings need the text read
                     k = (await read_kind(r["url"])) or k
                 alerts[r["acc"]] = {"acc": r["acc"], "ts": r["ts"], "sym": hit[0], "zh": hit[1], "url": r["url"], **k, "item": item, "v": KIND_V,
@@ -329,7 +381,7 @@ async def refresh(watch: Dict[str, list], now: float = 0, budget_s: float = 30, 
 
 def public(st: Dict) -> Dict:
     """sec_alerts.json: the same item shape /api/news uses."""
-    tg = lambda i: "人事" if i == "5.02" else "大股東" if i.startswith("13D") else "重大申報"  # noqa: E731
+    tg = lambda i: "人事" if i == "5.02" else "大股東" if i.startswith("13D") else "併購" if i == "1.01M" else "重大申報"  # noqa: E731
     return {"ts": st.get("ts", 0), "items": [{"t": a["t"], "u": a["url"], "s": "SEC 申報", "ts": a["ts"], "lang": "zh", "off": True,
                                              "tags": ["美股", tg(a.get("item", "5.02"))], "alert": a.get("item") != "13D/A",   # an update to an old 13D is listed, not pinned
                                              "sym": a["sym"], "kind": a.get("what", ""),
