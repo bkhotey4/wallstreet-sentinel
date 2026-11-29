@@ -21,6 +21,8 @@ SPLIT_RATIO = 1.4                                        # shares × this with N
 def flows(rows: List) -> List[Dict]:
     out = []
     for (d0, s0, n0), (d1, s1, n1) in zip(rows, rows[1:]):
+        if min(s0, s1, n0, n1) <= 0:                     # a zero or missing value from the issuer is no flow, not a crash
+            continue
         hi, lo = max(s1, s0) / min(s1, s0), max(n1, n0) / min(n1, n0)
         if hi >= SPLIT_RATIO and lo >= SPLIT_RATIO and (s1 > s0) == (n1 < n0):
             continue

@@ -33,7 +33,8 @@ def _rsi(c: pd.Series, n: int = 14) -> pd.Series:
     d = c.diff()
     up = d.clip(lower=0).ewm(alpha=1 / n, adjust=False).mean()
     dn = (-d.clip(upper=0)).ewm(alpha=1 / n, adjust=False).mean()
-    return 100 - 100 / (1 + up / dn.replace(0, np.nan))
+    r = 100 - 100 / (1 + up / dn.replace(0, np.nan))
+    return r.mask((dn == 0) & (up > 0), 100.0)        # no down day yet in the window: RSI is 100, not missing
 
 
 def _partial_last(v: pd.Series) -> bool:

@@ -213,7 +213,7 @@ def _tw_up(t: Dict) -> str:
         f = r.get("fin") or {}
         fin = (f'{T("營收年增", "Rev YoY")} {_pc(f.get("yoy"))}<div class="small muted">{T("近四季淨利率", "TTM margin")} {_p1(f.get("nm_ttm"))}</div>'
                if f.get("yoy") is not None or f.get("nm_ttm") is not None else "—")
-        esb = (f'{num(r["esb_avg"], 1)}<div class="small muted">{T("承銷價低", "Offer below by")} {num(-r["disc"], 0)}%</div>' if r.get("disc") is not None else "—")
+        esb = (f'{num(r["esb_avg"], 1)}<div class="small muted">{(T("承銷價低", "Offer below by") if r["disc"] <= 0 else T("承銷價高", "Offer above by"))} {num(abs(r["disc"]), 0)}%</div>' if r.get("disc") is not None else "—")
         pre = "" if r.get("final") else f'<div class="small muted">{T("暫定", "prelim")}</div>'
         tr += (f'<tr><td class="nw"><b>{esc(r["name"])}</b> <span class="tk">{esc(r["code"])}</span><div class="small muted">{esc(r["mk"])}・{esc(r.get("broker") or "")}</div></td>'
                f'<td class="nw">{_md(r.get("sub_lo"))}～{_md(r.get("sub_hi"))}</td><td class="nw">{_md(r.get("draw"))}</td>'

@@ -217,7 +217,7 @@ def v_quote(t: str, name: str, st: dict, info: dict) -> List[bytes]:
     notes = []
     if info:
         keep = [("sector", "產業"), ("forwardPE", "預估本益比"), ("trailingPE", "本益比"), ("marketCap", "市值"),
-                ("targetMeanPrice", "分析師目標價"), ("recommendationKey", "評等"), ("shortPercentOfFloat", "空單比例")]
+                ("targetMeanPrice", "分析師平均預估價"), ("recommendationKey", "評等"), ("shortPercentOfFloat", "空單比例")]
         parts = []
         for k, lab in keep:
             v = info.get(k)
