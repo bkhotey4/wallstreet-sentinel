@@ -118,6 +118,309 @@ def foreign_chart(fm: Dict[str, float], n: int = 12) -> str:
             '資料：臺灣證券交易所三大法人月報，每次網站更新補當月。</p>')
 
 
+def week_bounds(week: str) -> tuple:
+    """'2026-11-23～11-29' → ('2026-11-23', '2026-11-29')."""
+    m = re.match(r"(\d{4})-(\d\d-\d\d)\D+(\d\d-\d\d)", str(week or ""))
+    return (f"{m.group(1)}-{m.group(2)}", f"{m.group(1)}-{m.group(3)}") if m else (None, None)
+
+
+class Px:
+    """Price series from the build's engine: market history first (indices, ETFs, yields), then the stock universe."""
+    def __init__(self, eng=None, series=None):
+        self.eng, self._fn = eng, series
+
+    def s(self, sym: str):
+        import pandas as pd
+        if self._fn:
+            return self._fn(sym)
+        for src in ("market", "stockprices"):
+            try:
+                x = getattr(self.eng, src).series(sym)
+                if x is not None and len(x):
+                    return x.dropna()
+            except Exception:  # noqa: BLE001
+                continue
+        return pd.Series(dtype=float)
+
+
+def week_chg(px: Px, sym: str, start: str, end: str) -> Optional[float]:
+    """% change from the last close before `start` to the last close on or before `end`."""
+    x = px.s(sym)
+    if x is None or not len(x):
+        return None
+    idx = [str(d)[:10] for d in x.index]
+    before = [v for d, v in zip(idx, x.values) if d < start]
+    upto = [v for d, v in zip(idx, x.values) if d <= end]
+    if not before or not upto or not before[-1]:
+        return None
+    return (float(upto[-1]) / float(before[-1]) - 1) * 100
+
+
+def day_chg(px: Px, sym: str, day: str) -> Optional[float]:
+    x = px.s(sym)
+    if x is None or not len(x):
+        return None
+    pts = [(str(d)[:10], float(v)) for d, v in zip(x.index, x.values)]
+    for i in range(1, len(pts)):
+        if pts[i][0] == day and pts[i - 1][1]:
+            return (pts[i][1] / pts[i - 1][1] - 1) * 100
+    return None
+
+
+def line_svg(series: List[tuple], w: int = 640, h: int = 230, unit: str = "", base100: bool = False) -> str:
+    """series: [(label, [(date, value)], css class)].  Lines with the last value labelled at the right end."""
+    series = [(lab, pts, c) for lab, pts, c in series if len(pts) >= 2]
+    if not series:
+        return ""
+    if base100:
+        series = [(lab, [(d, v / pts[0][1] * 100) for d, v in pts], c) for lab, pts, c in series]
+    vals = [v for _, pts, _ in series for _, v in pts]
+    lo, hi = min(vals), max(vals)
+    pad = (hi - lo) * 0.08 or 1
+    lo, hi = lo - pad, hi + pad
+    dates = sorted({d for _, pts, _ in series for d, _ in pts})
+    left, right, top, bot = 8, w - 92, 14, h - 28
+    X = {d: left + i * (right - left) / max(1, len(dates) - 1) for i, d in enumerate(dates)}
+    Y = lambda v: top + (hi - v) / (hi - lo) * (bot - top)  # noqa: E731
+    out = [f'<svg viewBox="0 0 {w} {h}" class="chart" role="img">']
+    if base100:
+        out.append(f'<line x1="{left}" x2="{right}" y1="{Y(100):.1f}" y2="{Y(100):.1f}" class="zl" stroke-dasharray="3 4"/>')
+    labels = []
+    for lab, pts, c in series:
+        d = " ".join(f"{'M' if i == 0 else 'L'}{X[a]:.1f},{Y(v):.1f}" for i, (a, v) in enumerate(pts))
+        out.append(f'<path d="{d}" class="ln {c}"/>')
+        a, v = pts[-1]
+        txt = f"{v - 100:+.0f}%" if base100 else f"{v:.2f}{unit}"
+        out.append(f'<circle cx="{X[a]:.1f}" cy="{Y(v):.1f}" r="4" class="pt {c}"/>')
+        labels.append([Y(v) + 4, X[a] + 8, c, f"{lab} {txt}"])
+    labels.sort()
+    for i in range(1, len(labels)):                     # keep end labels at least 15 px apart
+        labels[i][0] = max(labels[i][0], labels[i - 1][0] + 15)
+    for y, x, c, t in labels:
+        out.append(f'<text x="{x:.1f}" y="{y:.1f}" class="ll {c}">{e(t)}</text>')
+    for d, anc in ((dates[0], "start"), (dates[len(dates) // 2], "middle"), (dates[-1], "end")):
+        out.append(f'<text x="{X[d]:.1f}" y="{h - 8}" class="xl" text-anchor="{anc}">{e(d[5:].replace("-", "/"))}</text>')
+    out.append("</svg>")
+    return "".join(out)
+
+
+def _pts(px: Px, sym: str, start: str, end: str) -> List[tuple]:
+    x = px.s(sym)
+    if x is None or not len(x):
+        return []
+    return [(str(d)[:10], float(v)) for d, v in zip(x.index, x.values) if start <= str(d)[:10] <= end and v == v]
+
+
+def nvda_chart(px: Px, start: str, end: str) -> str:
+    from datetime import date
+    s0 = (date.fromisoformat(start) - timedelta(days=10)).isoformat()
+    svg = line_svg([("輝達", _pts(px, "NVDA", s0, end), "c1"), ("費城半導體", _pts(px, "^SOX", s0, end), "c2")], base100=True)
+    return (svg + f'<p class="cap">從 {e(s0[5:].replace("-", "/"))} 起算的漲跌（起點＝0%），每次網站更新重算。資料：Yahoo Finance。</p>') if svg else ""
+
+
+def week_chart(px: Px, start: str, end: str) -> str:
+    from datetime import date
+    s0 = (date.fromisoformat(start) - timedelta(days=10)).isoformat()
+    svg = line_svg([("輝達", _pts(px, "NVDA", s0, end), "c1"), ("台股", _pts(px, "^TWII", s0, end), "c2"),
+                    ("標普 500", _pts(px, "^GSPC", s0, end), "c3")], base100=True)
+    return (svg + f'<p class="cap">兩週走勢（{e(s0[5:].replace("-", "/"))} 起算＝0%），每次網站更新重算。資料：Yahoo Finance、臺灣證券交易所。</p>') if svg else ""
+
+
+def yield_chart(px: Px, end: str) -> str:
+    from datetime import date
+    s0 = (date.fromisoformat(end) - timedelta(days=95)).isoformat()
+    pts = _pts(px, "^TNX", s0, "9999")
+    svg = line_svg([("10 年期", pts, "c1")], unit="%")
+    return (svg + '<p class="cap">美國 10 年期公債殖利率（%），近 3 個月，到最新一天。資料：Yahoo Finance（^TNX）。</p>') if svg else ""
+
+
+def margin_chart(mratio: Optional[Dict], floor: int, old: int = 130) -> str:
+    """A scale from 100 % to 200 %: the old and new margin-call lines and the market-wide maintenance ratio now."""
+    r = (mratio or {}).get("ratio")
+    if not isinstance(r, (int, float)):
+        return ""
+    w, h, left, right = 640, 120, 20, 620
+    X = lambda v: left + (min(max(v, 100), 200) - 100) / 100 * (right - left)  # noqa: E731
+    d = str((mratio or {}).get("date") or "")
+    dd = f"{d[4:6]}/{d[6:8]}" if len(d) == 8 else d
+    return (f'<svg viewBox="0 0 {w} {h}" class="chart" role="img"><rect x="{left}" y="48" width="{right - left}" height="14" rx="7" class="track"/>'
+            f'<rect x="{left}" y="48" width="{X(floor) - left:.1f}" height="14" rx="7" class="danger"/>'
+            f'<line x1="{X(old):.1f}" x2="{X(old):.1f}" y1="36" y2="74" class="old"/><text x="{X(old):.1f}" y="92" class="xl">舊追繳線 {old}%</text>'
+            f'<line x1="{X(floor):.1f}" x2="{X(floor):.1f}" y1="30" y2="80" class="new"/><text x="{X(floor):.1f}" y="24" class="vl">現行追繳線 {floor}%</text>'
+            f'<circle cx="{X(r):.1f}" cy="55" r="9" class="pt c1"/><text x="{X(r):.1f}" y="24" class="ll c1">大盤平均 {r:.0f}%（{e(dd)}）</text>'
+            f'<text x="{left}" y="112" class="xl" text-anchor="start">100%</text><text x="{right}" y="112" class="xl">200%</text></svg>'
+            f'<p class="cap">融資維持率＝融資買的股票市值 ÷ 借的錢。低於追繳線要補錢，補不出來券商會賣股。大盤平均 {r:.0f}% 是所有融資戶加總，'
+            '個別戶頭差很多。資料：臺灣證券交易所，每次網站更新重算。</p>')
+
+
+def nuclear_chart(step: int = 1) -> str:
+    """The road from a referendum to electricity; `step` = how many boxes are done."""
+    boxes = ["公投通過", "行政院訂計畫", "立法院修法與預算", "安全審查與興建", "開始發電"]
+    w, bw, gap = 640, 112, 20
+    out = [f'<svg viewBox="0 0 {w} 110" class="chart" role="img">']
+    for i, b in enumerate(boxes):
+        x = 6 + i * (bw + gap)
+        done = i < step
+        out.append(f'<rect x="{x}" y="22" width="{bw}" height="46" rx="10" class="{"box done" if done else "box"}"/>'
+                   f'<text x="{x + bw / 2}" y="50" class="bx">{e(b)}</text>')
+        if i < len(boxes) - 1:
+            out.append(f'<text x="{x + bw + gap / 2}" y="50" class="xl">›</text>')
+    out.append(f'<text x="{6 + bw / 2}" y="90" class="ll c1">現在在這裡</text><text x="{w - 62}" y="90" class="xl">通常要好幾年</text></svg>')
+    return "".join(out) + '<p class="cap">示意圖：核電要經過這幾關才會發電；經濟部 11/28 只表示尊重、沒有給時間表。</p>'
+
+
+def sectors_chart(px: Px, start: str, end: str) -> str:
+    from wsb.analytics import sector_shock as SS
+    items = []
+    for sym, zh, _en, _kw in SS.SECTORS:
+        v = week_chg(px, sym, start, end)
+        if v is not None:
+            items.append((zh, v))
+    items.sort(key=lambda t: -t[1])
+    if not items:
+        return ""
+    w, rowh = 640, 24
+    h = rowh * len(items) + 10
+    mx = max(abs(v) for _, v in items) or 1
+    mid = 300
+    out = [f'<svg viewBox="0 0 {w} {h}" class="chart" role="img">']
+    for i, (zh, v) in enumerate(items):
+        y = 6 + i * rowh
+        bw = abs(v) / mx * 250
+        x = mid if v >= 0 else mid - bw
+        out.append(f'<text x="{mid - 8 if v >= 0 else mid - bw - 8:.1f}" y="{y + 15}" class="xl" text-anchor="end">{e(zh)}</text>'
+                   f'<rect x="{x:.1f}" y="{y + 3}" width="{max(bw, 1):.1f}" height="15" rx="3" class="{"bu" if v >= 0 else "bd"}"/>'
+                   f'<text x="{(x + bw + 10) if v >= 0 else (x - 10):.1f}" y="{y + 15}" class="vl" text-anchor="{"start" if v >= 0 else "end"}">{v:+.1f}%</text>')
+    out.append("</svg>")
+    return "".join(out) + f'<p class="cap">美股各產業 ETF 這週（{e(start[5:].replace("-", "/"))}～{e(end[5:].replace("-", "/"))}）漲跌，紅漲綠跌。資料：Yahoo Finance。</p>'
+
+
+def timeline_slide(days: List[Dict], px: Px, tw_rows: List[tuple], eds: List[Dict], deck_upd: str) -> str:
+    """Each day of the week: what happened (deck.json) and how Taiwan and the S&P 500 closed (data)."""
+    if not days:
+        return ""
+    twc = {}
+    rows = sorted(tw_rows)
+    for p_, r in zip(rows, rows[1:]):
+        if p_[2]:
+            twc[r[0]] = (r[2] / p_[2] - 1) * 100
+    wd = "一二三四五六日"
+    lis = []
+    for x in days:
+        d = str(x.get("d") or "")
+        try:
+            w_ = wd[datetime.fromisoformat(d).weekday()]
+        except ValueError:
+            w_ = ""
+        chips = ""
+        for lab, v in (("台股", twc.get(d)), ("標普", day_chg(px, "^GSPC", d))):
+            if v is not None:
+                chips += f'<span class="chip {"up" if v > 0 else "dn"}">{lab} {v:+.1f}%</span>'
+        lis.append(f'<li><div class="tl-d"><b>{e(d[5:].replace("-", "/"))}</b> 週{w_}</div><div>{e(x.get("t"))}<div>{chips}</div></div></li>')
+    after = ""
+    if eds:
+        after = ('<p class="small"><b>週報寫完之後（自動更新）</b></p><ul class="eds">'
+                 + "".join(f'<li><span class="mu">{e(x["updated"])} {e(x["edition"])}</span><br>{e(x["one"])}</li>' for x in eds[:4]) + "</ul>")
+    return _slide("這一週", "這一週的時間軸", "每天發生的一件大事，和當天台股、美股怎麼收；台北時間，美股是美東當天收盤。",
+                  f'<ul class="tl">{"".join(lis)}</ul>{after}',
+                  "同一週裡股市在輝達的人事、政府措施和利率之間來回拉扯，單看一天會以為方向很清楚，連起來看才知道是震盪。",
+                  [{"name": "本站：每日深度研判", "url": "card:每日深度研判"}], live="漲跌每次網站更新重算")
+
+
+def _first(t: str) -> str:
+    t = str(t or "")
+    i = t.find("。")
+    return t[:i + 1] if i > 0 else t
+
+
+def paths_svg(paths: List[Dict], w: int = 640) -> str:
+    rows = [x for x in paths or [] if isinstance(x.get("prob"), (int, float)) and x.get("name")]
+    if not rows:
+        return ""
+    h = 30 * len(rows) + 6
+    out = [f'<svg viewBox="0 0 {w} {h}" class="chart" role="img">']
+    for i, x in enumerate(rows):
+        y = 4 + i * 30
+        bw = x["prob"] / 100 * 330
+        out.append(f'<text x="250" y="{y + 18}" class="xl" text-anchor="end">{e(x["name"])}</text>'
+                   f'<rect x="260" y="{y + 5}" width="{bw:.1f}" height="17" rx="4" class="{("p1", "p2", "p3")[i % 3]}"/>'
+                   f'<text x="{272 + bw:.1f}" y="{y + 18}" class="vl" text-anchor="start">{x["prob"]:.0f}%</text>')
+    out.append("</svg>")
+    return "".join(out)
+
+
+def _top_line(fus: Dict, ftw: Dict) -> str:
+    bits = []
+    for lab, f in (("美股", fus), ("台股", ftw)):
+        ps = [x for x in f.get("paths") or [] if isinstance(x.get("prob"), (int, float))]
+        if ps:
+            t = max(ps, key=lambda x: x["prob"])
+            bits.append(f"{lab}最可能是「{t['name']}」（{t['prob']:.0f}%）")
+    return ("、".join(bits) + "。機率最高的劇本也常常不到一半，代表另外兩種情況加起來一樣可能；重點是知道每種劇本出現前會先看到什麼訊號。") if bits else ""
+
+
+def outlook_slide(fus: Dict, ftw: Dict, ids: Dict[str, str]) -> str:
+    """未來一個月的劇本：直接讀本站會打分數的一個月預判（排程每週更新），不另外手寫。"""
+    if not (fus.get("paths") or ftw.get("paths")):
+        return ""
+    body = ""
+    for lab, f in (("美股與美債（到 12 月中）", fus), ("台股（到 12/9 聯準會前）", ftw)):
+        ps = f.get("paths") or []
+        if not ps:
+            continue
+        body += (f'<h4>{lab}・{e(str(f.get("updated") or "")[:16])} 更新</h4>' + paths_svg(ps)
+                 + "<ul>" + "".join(f'<li><b>{e(x.get("name"))}（{x.get("prob")}%）</b>：{e(_first(x.get("what")))}</li>' for x in ps) + "</ul>")
+    hyp = ftw.get("hypothesis") or {}
+    if hyp.get("status"):
+        body += (f'<p class="ahb"><b>檢驗一個假設：{e(hyp.get("name"))}</b>：{e(_first(hyp.get("status")))}'
+                 + (f'<br><span class="small">支持：{e(_first((hyp.get("for") or [""])[0]))}　反對：{e(_first((hyp.get("against") or [""])[0]))}</span>' if hyp.get("for") else "")
+                 + (f'<br><span class="small">要看：{e(_first(hyp.get("watch")))}</span>' if hyp.get("watch") else "") + "</p>")
+    return _slide("往後看", "未來一個月可能怎麼走：三種劇本", "機率是本站的判斷，每週更新，到期會公開對答案；這是描述可能性，不是叫你做什麼。",
+                  body, _top_line(fus, ftw),
+                  [{"name": "本站：一個月後的總經", "url": "card:一個月後的總經"}, {"name": "本站：判斷成績單", "url": "card:全站預測成績單"}],
+                  ids, live="機率每次網站更新讀最新一版")
+
+
+def views_body(views: List[Dict], ids: Dict[str, str]) -> str:
+    """Bull / bear cards: who, what, why, with the article read."""
+    if not views:
+        return ""
+    cols = {}
+    for v in views:
+        cols.setdefault(v.get("side") or "中立", []).append(v)
+    out = ['<div class="vw">']
+    for side in ("看多", "看空", "中立"):
+        if side not in cols:
+            continue
+        out.append(f'<div class="vc"><div class="vh {"up" if side == "看多" else "dn" if side == "看空" else ""}">{side}</div>')
+        for v in cols[side]:
+            src = v.get("src") or {}
+            out.append(f'<div class="vi"><b>{e(v.get("who"))}</b>：{e(v.get("view"))}<div class="mu small">理由：{e(v.get("why"))}'
+                       + (f' <a href="{e(resolve(src.get("url"), ids))}" target="_blank" rel="noopener">{e(src.get("name"))}</a>' if src.get("url") else "")
+                       + "</div></div>")
+        out.append("</div>")
+    out.append("</div>")
+    return "".join(out)
+
+
+def industries_body(inds: List[Dict], px: Px, start: str, end: str, ids: Dict[str, str]) -> str:
+    out = ['<div class="ind">']
+    for x in inds or []:
+        nums = []
+        for sym, zh in x.get("syms") or []:
+            v = week_chg(px, sym, start, end)
+            if v is not None:
+                nums.append(f'<span class="chip {"up" if v > 0 else "dn"}">{e(zh)} {v:+.1f}%</span>')
+        src = x.get("src") or {}
+        out.append(f'<div class="ii"><b>{e(x.get("name"))}</b>：{e(x.get("why"))}'
+                   + (f'<div class="mu small">台灣供應鏈：{e(x.get("tw"))}</div>' if x.get("tw") else "")
+                   + (f'<div>{"".join(nums)}</div>' if nums else "")
+                   + (f'<div class="small"><a href="{e(resolve(src.get("url"), ids))}" target="_blank" rel="noopener">{e(src.get("name"))}</a></div>' if src.get("url") else "")
+                   + "</div>")
+    out.append("</div>")
+    return "".join(out)
+
+
 # ------------------------------------------------------------------ slides
 def _fmt_row(r: Dict) -> tuple:
     if r.get("kind") == "pct":
@@ -188,30 +491,55 @@ def _slide(kicker: str, title: str, one: str, body: str, sowhat: str, src: List[
             + (f'<p class="src">來源：{_src(src, ids or {})}</p>' if src else "") + "</div></section>")
 
 
-def story_slide(s: Dict, week: str, charts: Dict[str, str], ids: Dict[str, str]) -> str:
+def story_slide(s: Dict, week: str, charts: Dict[str, str], ids: Dict[str, str], px: Optional[Px] = None,
+                bounds: tuple = (None, None)) -> str:
     pts = "".join(f"<li>{e(p)}</li>" for p in s.get("points") or [])
-    body = (charts.get(s.get("chart") or "", "") + (f"<ul>{pts}</ul>" if pts else ""))
+    ch = s.get("chart") or []
+    body = "".join(charts.get(c, "") for c in ([ch] if isinstance(ch, str) else ch))
+    if pts:
+        body += f'<h4>{e(s.get("points_title") or "發生了什麼")}</h4><ul>{pts}</ul>'
+    if s.get("industries") and px and bounds[0]:
+        body += industries_body(s["industries"], px, bounds[0], bounds[1], ids)
+    if s.get("views"):
+        body += f'<h4>{e(s.get("views_title") or "華爾街怎麼說")}</h4>' + views_body(s["views"], ids)
+    if s.get("tw"):
+        body += f'<p class="twb"><b>對台灣代表什麼</b>：{e(s["tw"])}</p>'
+    if s.get("ahead"):
+        body += f'<p class="ahb"><b>往後看</b>：{e(s["ahead"])}</p>'
     return _slide(f'{s.get("kicker") or "故事"}・{week} 週報', s.get("title"), s.get("one"), body, s.get("sowhat"), s.get("src"), ids)
 
 
 def page(deck: Dict, voice: Dict, hist: List[Dict], dash_rows: List[Dict], dash_upd: str, upcoming: List[Dict],
-         tw_rows: List[tuple], fm: Dict[str, float], page_html: str = "", built: Optional[datetime] = None) -> str:
+         tw_rows: List[tuple], fm: Dict[str, float], page_html: str = "", built: Optional[datetime] = None,
+         px: Optional[Px] = None, mratio: Optional[Dict] = None, floor: int = 120,
+         fus: Optional[Dict] = None, ftw: Optional[Dict] = None) -> str:
     built = built or datetime.now(TPE)
     ids = card_ids(page_html)
+    px = px or Px()
     week, upd = deck.get("week") or "", deck.get("updated") or ""
-    charts = {"tw_days": tw_days_chart(tw_rows), "foreign_months": foreign_chart(fm)}
+    start, end = week_bounds(week)
+    charts = {"tw_days": tw_days_chart(tw_rows), "foreign_months": foreign_chart(fm), "margin": margin_chart(mratio, floor),
+              "nuclear": nuclear_chart(int(deck.get("nuclear_step") or 1))}
+    if start:
+        charts.update({"week": week_chart(px, start, end), "nvda": nvda_chart(px, start, end), "yield": yield_chart(px, end), "sectors": sectors_chart(px, start, end)})
     today = (f'<div class="today"><span class="mu">今天一句話（{e(voice.get("updated"))} {e(voice.get("edition"))}，自動更新）</span>'
              f'<p>{e(voice.get("one"))}</p></div>' if voice.get("one") else "")
     cover = (f'<section class="slide cover"><div class="in"><div class="kick"><span>WallStreet Sentinel・{e(deck.get("edition") or "週報")}</span>'
              f'<span>{e(week)}</span></div><h1>{e(deck.get("title"))}</h1><p class="one">{e(deck.get("one"))}</p>{today}'
-             '<p class="mu small">給朋友的一週重點：「即時」的頁面每次網站更新都會重算；「週報」的故事是當週寫的解讀。'
-             '手機左右滑，電腦按 ← →。</p></div></section>')
-    slides = [cover, now_slide(dash_rows, dash_upd), after_slide(editions_after(voice, hist, _ts(upd)), upd)]
-    slides += [story_slide(s, week, charts, ids) for s in deck.get("slides") or []]
+             + charts.get(deck.get("cover_chart") or "", "")
+             + '<p class="mu small">給朋友的一週重點：每一頁回答一個問題——發生了什麼、華爾街怎麼說、對台灣代表什麼。'
+             '圖和數字每次網站更新都會重算；解讀是當週寫的。手機左右滑，電腦按 ← →。</p></div></section>')
+    eds = editions_after(voice, hist, _ts(upd))
+    tl = timeline_slide(deck.get("days") or [], px, tw_rows, eds, upd)
+    slides = [cover, tl or after_slide(eds, upd)]
+    slides += [story_slide(s, week, charts, ids, px, (start, end)) for s in deck.get("slides") or []]
+    slides.append(outlook_slide(fus or {}, ftw or {}, ids))
+    slides.append(now_slide(dash_rows, dash_upd))
     slides.append(cal_slide(upcoming))
     slides.append('<section class="slide"><div class="in"><div class="kick"><span>最後</span></div><h2>關於這份簡報</h2>'
                   f'<p class="one">完整資料、每一個數字的來源和更新時間都在網站上：<a href="{SITE}">{SITE}</a></p>'
-                  '<ul><li>描述現況和歷史統計，不是預測，也不是投資建議。</li><li>本站的判斷錯了也會留著，見「判斷成績單」。</li>'
+                  '<ul><li>描述現況和歷史統計，不是預測，也不是投資建議。</li><li>本站的判斷錯了也會留著，見「判斷成績單」。'
+                  + (f'這週：{e(deck.get("misses"))}' if deck.get("misses") else "") + '</li>'
                   f'<li>這份週報寫於 {e(upd)}；即時的頁面最後重算於 {built:%Y-%m-%d %H:%M} 台北。</li></ul></div></section>')
     slides = [s for s in slides if s]
     dots = "".join(f'<i data-i="{i}"></i>' for i in range(len(slides)))
@@ -224,9 +552,9 @@ def page(deck: Dict, voice: Dict, hist: List[Dict], dash_rows: List[Dict], dash_
 
 
 CSS = """
-:root{color-scheme:dark;--bg:#0a0b0d;--card:#141518;--bd:rgba(255,255,255,.1);--tx:#f2f2f0;--tx2:#c3c2b7;--mu:#8f8d86;--up:#e5484d;--dn:#2fbf71;--ac:#3987e5;--wash:rgba(57,135,229,.13);--zl:#4a4945}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){color-scheme:light;--bg:#f4f4f1;--card:#fcfcfb;--bd:rgba(11,11,11,.1);--tx:#0b0b0b;--tx2:#52514e;--mu:#6f6d67;--up:#c9302c;--dn:#127a3e;--ac:#2a78d6;--wash:rgba(42,120,214,.1);--zl:#c3c2b7}}
-:root[data-theme="light"]{color-scheme:light;--bg:#f4f4f1;--card:#fcfcfb;--bd:rgba(11,11,11,.1);--tx:#0b0b0b;--tx2:#52514e;--mu:#6f6d67;--up:#c9302c;--dn:#127a3e;--ac:#2a78d6;--wash:rgba(42,120,214,.1);--zl:#c3c2b7}
+:root{color-scheme:dark;--bg:#0a0b0d;--card:#141518;--bd:rgba(255,255,255,.1);--tx:#f2f2f0;--tx2:#c3c2b7;--mu:#8f8d86;--up:#e5484d;--dn:#2fbf71;--c1:#3987e5;--c2:#e08a2c;--c3:#a78bfa;--ac:#3987e5;--wash:rgba(57,135,229,.13);--zl:#4a4945}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){color-scheme:light;--bg:#f4f4f1;--card:#fcfcfb;--bd:rgba(11,11,11,.1);--tx:#0b0b0b;--tx2:#52514e;--mu:#6f6d67;--up:#c9302c;--dn:#127a3e;--c1:#2a78d6;--c2:#b8651a;--c3:#7c5cd6;--ac:#2a78d6;--wash:rgba(42,120,214,.1);--zl:#c3c2b7}}
+:root[data-theme="light"]{color-scheme:light;--bg:#f4f4f1;--card:#fcfcfb;--bd:rgba(11,11,11,.1);--tx:#0b0b0b;--tx2:#52514e;--mu:#6f6d67;--up:#c9302c;--dn:#127a3e;--c1:#2a78d6;--c2:#b8651a;--c3:#7c5cd6;--ac:#2a78d6;--wash:rgba(42,120,214,.1);--zl:#c3c2b7}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow:hidden}
 a{color:var(--ac)}.mu{color:var(--mu)}.small{font-size:13px}.up{color:var(--up)}.dn{color:var(--dn)}.r{text-align:right}.nw{white-space:nowrap}
@@ -252,17 +580,30 @@ ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;color:
 .chart .vl,.chart .xl{fill:var(--tx2);font-size:12px;text-anchor:middle}.chart .xl{fill:var(--mu)}.cap{margin:0;font-size:13px;color:var(--mu)}
 .dots{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;gap:6px;pointer-events:none}
 .dots i{width:7px;height:7px;border-radius:50%;background:var(--bd)}.dots i.on{background:var(--ac)}
+.chart .ln{fill:none;stroke-width:2.2}.chart .ln.c1{stroke:var(--c1)}.chart .ln.c2{stroke:var(--c2)}.chart .ln.c3{stroke:var(--c3)}.chart .pt.c3{fill:var(--c3)}.chart .ll.c3{fill:var(--c3)}.chart .pt.c1{fill:var(--c1)}.chart .pt.c2{fill:var(--c2)}
+.chart .ll{font-size:12px;font-weight:700}.chart .ll.c1{fill:var(--c1)}.chart .ll.c2{fill:var(--c2)}.chart .track{fill:var(--bd)}.chart .old{stroke:var(--mu);stroke-width:2;stroke-dasharray:3 3}
+.chart .danger{fill:var(--c2);opacity:.75}.chart .new{stroke:var(--tx);stroke-width:2.5}.chart .box{fill:var(--card);stroke:var(--bd);stroke-width:1.5}.chart .box.done{fill:var(--wash);stroke:var(--c1)}.chart .bx{fill:var(--tx);font-size:13px;text-anchor:middle;font-weight:600}
+.tl{list-style:none;padding:0;gap:0}.tl li{display:grid;grid-template-columns:88px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd);color:var(--tx)}.tl-d{color:var(--mu);font-size:13px}.tl-d b{color:var(--tx);font-size:15px}
+h4{margin:4px 0 -4px;font-size:13px;letter-spacing:.06em;color:var(--mu)}
+.ahb{margin:0;padding:12px 14px;border-radius:10px;border-left:4px solid var(--c1);background:var(--card);color:var(--tx)}
+.chart .p1{fill:var(--c1)}.chart .p2{fill:var(--c2)}.chart .p3{fill:var(--c3)}
+.twb{margin:0;padding:12px 14px;border-radius:10px;border-left:4px solid var(--c2);background:var(--card);color:var(--tx)}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--bd);margin:4px 6px 0 0;font-weight:600}
+.vw{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.vc{display:flex;flex-direction:column;gap:8px}.vh{font-weight:800;font-size:14px}
+.vi{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;background:var(--card);font-size:15px}
+.ind{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}.ii{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;background:var(--card);font-size:15px;min-width:0}
 @media print{body{overflow:visible;height:auto}.hd,.dots{display:none}#deck{display:block;height:auto;overflow:visible}
 .slide{height:auto;min-height:0;page-break-after:always;break-after:page;padding:24px}}
 """
 
 JS = r"""
 (function(){var d=document.getElementById('deck'),n=document.getElementById('n'),ss=d.querySelectorAll('.slide'),dots=document.querySelectorAll('.dots i');
-var at=0,tm=null;
+var at=0,prog=0;
 function cur(){var w=d.clientWidth;return w>0?Math.round(d.scrollLeft/w):0;}
 function show(i){n.textContent=i+1;dots.forEach(function(x,k){x.className=k===i?'on':'';});}
-function go(i){at=Math.max(0,Math.min(ss.length-1,i));show(at);d.scrollTo({left:at*d.clientWidth,behavior:'smooth'});}
-d.addEventListener('scroll',function(){clearTimeout(tm);tm=setTimeout(function(){at=cur();show(at);},120);});show(0);
+function go(i){at=Math.max(0,Math.min(ss.length-1,i));show(at);prog=Date.now();d.scrollTo({left:at*d.clientWidth,behavior:'smooth'});}
+d.addEventListener('scroll',function(){window.requestAnimationFrame(function(){if(Date.now()-prog<700)return;at=cur();show(at);});});
+d.addEventListener('scrollend',function(){if(Date.now()-prog<700&&cur()!==at)return;at=cur();show(at);});show(0);
 document.getElementById('pv').onclick=function(){go(at-1);};document.getElementById('nx').onclick=function(){go(at+1);};
 document.addEventListener('keydown',function(ev){if(ev.key==='ArrowRight'||ev.key==='PageDown'){go(at+1);ev.preventDefault();}
  if(ev.key==='ArrowLeft'||ev.key==='PageUp'){go(at-1);ev.preventDefault();}});
@@ -300,4 +641,22 @@ def build(eng, page_html: str = "") -> str:
         fm = TFM.load()
     except Exception:  # noqa: BLE001
         fm = {}
-    return page(deck, voice, hist, dash.get("rows") or [], dash.get("updated") or "", up, tw_rows, fm, page_html)
+    mratio = None
+    try:
+        from wsb.data import tw_chips as CH
+        mratio = CH.refresh().get("mratio")
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        from wsb.data import tw_margin as TMG
+        floor = TMG.floor_on()
+    except Exception:  # noqa: BLE001
+        floor = 120
+    fc = {}
+    for k, name in (("fus", "forecast.json"), ("ftw", "tw_forecast.json")):
+        try:
+            fc[k] = json.loads((FEED / name).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            fc[k] = {}
+    return page(deck, voice, hist, dash.get("rows") or [], dash.get("updated") or "", up, tw_rows, fm, page_html,
+                px=Px(eng), mratio=mratio, floor=floor, fus=fc["fus"], ftw=fc["ftw"])

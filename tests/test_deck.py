@@ -46,3 +46,44 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+def test_redo():
+    """11-29 redo: questions with charts, Wall Street views, Taiwan impact, outlook from the scored forecasts."""
+    import pandas as pd
+    from tools import site_deck as D
+    idx = pd.to_datetime([f"2026-11-{d:02d}" for d in (13, 14, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27)])
+    data = {"NVDA": [150, 148, 146, 147, 146, 125.5, 125.5, 165, 155, 149, 149, 150.5], "^SOX": list(range(100, 112)),
+            "^GSPC": [7000 + i for i in range(12)], "^TWII": [40000 - i * 100 for i in range(12)], "^TNX": [4.9] * 12,
+            "XLK": [100 + i for i in range(12)], "XLE": [100 - i * 0.1 for i in range(12)], "2408.TW": [50 + i for i in range(12)]}
+    px = D.Px(series=lambda s_: pd.Series(data[s_], index=idx) if s_ in data else pd.Series(dtype=float))
+    assert D.week_bounds("2026-11-23～11-29") == ("2026-11-23", "2026-11-29")
+    assert round(D.week_chg(px, "NVDA", "2026-11-23", "2026-11-29"), 1) == 19.9
+    assert round(D.day_chg(px, "NVDA", "2026-11-23"), 1) == 31.5
+    deck = {"week": "2026-11-23～11-29", "updated": "2026-11-29 14:30 台北", "title": "t", "one": "o", "cover_chart": "week",
+            "misses": "VIX 錯三次。",
+            "days": [{"d": "2026-11-23", "t": "黃仁勳回任"}, {"d": "2026-11-28", "t": "公投通過"}],
+            "slides": [{"kicker": "問題一", "title": "輝達？", "one": "x", "chart": "nvda", "points": ["a"],
+                        "views": [{"side": "看多", "who": "花旗", "view": "調高", "why": "疑慮消除", "src": {"name": "Y", "url": "https://y"}},
+                                  {"side": "看空", "who": "StoneX", "view": "風險還在", "why": "調查"}],
+                        "tw": "台積電看輝達", "ahead": "聽證會"},
+                       {"kicker": "問題三", "title": "台股？", "one": "y", "chart": ["margin"], "points": []},
+                       {"kicker": "問題五", "title": "產業", "one": "z", "chart": "sectors",
+                        "industries": [{"name": "記憶體", "why": "價格", "tw": "南亞科", "syms": [["2408.TW", "南亞科"]]}]}]}
+    fus = {"updated": "2026-11-26 07:04", "paths": [{"name": "震盪", "prob": 45, "what": "來回。從 40% 升到 45%。"}, {"name": "升級", "prob": 30, "what": "擴散。"}]}
+    ftw = {"updated": "2026-11-28 08:20", "paths": [{"name": "劇烈震盪", "prob": 53, "what": "區間。"}],
+           "hypothesis": {"name": "2027 泡沫", "status": "還是修正。細節", "for": ["M1B 低於 M2。"], "against": ["領先指標上升。"], "watch": "領先指標。"}}
+    h = D.page(deck, {"updated": "2026-11-29 13:35 台北", "one": "今天"}, [], [], "", [], [(f"2026-11-{d:02d}", 1, 36000.0 + d) for d in range(20, 28)],
+               {}, "", px=px, mratio={"date": "20261127", "ratio": 158.4}, floor=120, fus=fus, ftw=ftw)
+    assert "這一週的時間軸" in h and "黃仁勳回任" in h and "標普 +" in h
+    assert "華爾街怎麼說" in h and "花旗" in h and "對台灣代表什麼" in h and "往後看" in h
+    assert "大盤平均 158%" in h and "現行追繳線 120%" in h and 'class="danger"' in h
+    assert "南亞科 +" in h and "記憶體" in h and "未來一個月可能怎麼走" in h and "震盪（45%）" in h and "從 40% 升到" not in h
+    assert "美股最可能是「震盪」（45%）、台股最可能是「劇烈震盪」（53%）" in h and "還是修正。" in h
+    assert "這週：VIX 錯三次。" in h and h.index("這一週的時間軸") < h.index("輝達？") < h.index("未來一個月") < h.index("關於這份簡報")
+    for w in ("目標價", "上漲空間", "低估", "高估", "買進", "賣出", "買點"):
+        assert w not in h, w
+
+
+if __name__ == "__main__":
+    test_redo()
+    print("ok deck redo")
