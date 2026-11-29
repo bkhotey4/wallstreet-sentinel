@@ -13,6 +13,18 @@ WD = "一二三四五六日"
 TPE = timezone(timedelta(hours=8))
 
 
+
+LIVE_TX = ("""<p class="small" id="txlive" hidden></p>
+<script>(function(){var el=document.getElementById('txlive');if(!el)return;
+function f(x,d){return x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function go(){fetch('/api/txnight').then(function(r){return r.json();}).then(function(j){if(!j||!j.ok)return;
+ var t=String(j.time||'').padStart(6,'0'),d=String(j.date||''),c=j.pct>0?'up':j.pct<0?'dn':'',s=j.pct>0?'+':'';
+ el.innerHTML='<b>即時（期交所行情）</b>：台指期夜盤近月（'+j.name+'）<b>'+f(j.last,0)+'</b>，比前一個日盤結算 <span class="'+c+'">'+s+f(j.pct,2)+'%（'+s+f(j.chg,0)+' 點）</span>，'
+  +(d?d.slice(4,6).replace(/^0/,'')+'/'+d.slice(6,8).replace(/^0/,'')+' 盤・':'')+t.slice(0,2)+':'+t.slice(2,4)+' 台北'
+  +(j.closed?'；這一盤已收盤（夜盤 05:00 收）。':'；交易中，每 60 秒更新。');
+ el.hidden=false;if(!j.closed)setTimeout(go,60000);}).catch(function(){});}
+go();})();</script>""")
+
 def _md(iso: str) -> str:
     d = date.fromisoformat(iso)
     return f"{d.month}/{d.day}（{WD[d.weekday()]}）"
@@ -70,6 +82,9 @@ def body(v: Dict) -> str:
             f'{a["q25"]:.2f}% → {a["hi"]:,.1f} 元。溢價不一定回到常態，台股開盤還受融資斷頭、國安基金與當天消息影響，這只是換算，不是預測。</p>'
             '<p class="note">燈號（自訂）：溢價在自己近一年的第 5 百分位以下或 95 以上為 🔴，15 以下或 85 以上為 🟡。'
             '溢價偏低代表美國這邊跌得比台股多（台股還沒反映），偏高代表台股跌得比美國多。</p>')
+    # 2026-11-29: live front-month quote from the exchange's quote JSON (/api/txnight), filled in the browser; hidden when
+    # the function is unreachable (e.g. GitHub Pages) or nothing has traded.  The table below stays the official close.
+    out.append(LIVE_TX)
     tx = v.get("txn")
     if tx:
         rows = [f'<tr><td>{esc(r["month"])}</td><td class="r">{r["open"]:,.0f}</td><td class="r">{r["high"]:,.0f}</td><td class="r">{r["low"]:,.0f}</td>'
