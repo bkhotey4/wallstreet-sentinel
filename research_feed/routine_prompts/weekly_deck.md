@@ -39,4 +39,5 @@
 - 只有讀過內文的新聞才能當原因；找不到就直說。數字要和網站或官方原文一致（本站 /macro_dash.json、/upcoming.json、research_feed 各檔）。
 - 不寫個人化的進出場價格、時點或「買進、賣出、目標價、低估、高估、加碼參考區、進場參考區」。
 - 不放任何持股或個人資料。
+- 提到外資台指期空單時，一定同時寫投信淨部位和三大法人合計（本站台灣籌碼頁「台指期三大法人」表）：2026-11-27 外資淨空 107,503 口創紀錄，但投信淨多 104,355 口，合計只有 −6,714 口，只寫外資一邊會誤導。
 - 寫完用 python3 -c "import json;json.load(open('research_feed/deck.json',encoding='utf-8'))" 確認 JSON 正確，再和口播一起 commit、push（commit 訊息寫「週報簡報 YYYY-MM-DD～MM-DD」）。
