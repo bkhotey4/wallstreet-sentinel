@@ -1,6 +1,6 @@
-台北時間 2026-11-30 00:52
+台北時間 2026-11-30 01:52
 
-# Gemini 第二意見（第 55 版）
+# Gemini 第二意見（第 56 版）
 
 ---
 
@@ -516,31 +516,39 @@
 
 ---
 
-## 【READ】讀者角度：寫了等於沒寫、資料比官方慢（全站輪值：小時 0 對應 #24、#48）
+## 【READ】讀者角度：寫了等於沒寫、資料比官方慢（全站輪值：小時 1 對應 #01-01～#01-11）
 
-### READ-範圍｜本輪看了：#24-01～#24-02、#48-01～#48-10（共 12 張卡）
+### READ-範圍｜本輪看了：#01-01～#01-11（共 11 張卡）
 
-### READ-1｜#24-02：cbonds::各類公司債「利差在正常範圍」缺乏實質利率解讀，新手誤以為借錢成本很低
-- **卡片原文**：`一句話看懂：各類公司債利差都在正常範圍。`
-- **問題分析與建議白話改法**：卡片在所有公司債信用利差（OAS）未觸發「緊張」或「利差偏低」時，直接輸出「各類公司債利差都在正常範圍」。然而，信用利差僅代表「相較於同天期公債的額外違約風險補償」。目前美國 10 年期基準公債利率高居 4.85% 以上，即使利差正常（如投資級 1.2%、高收益 3.7%），企業發行新債的「絕對借錢利率（Yield）」依然高達 6% 至 8.5% 之歷史高檔！對於面對 2027–2028 年大量舊債到期（Maturity Wall）的企業，借錢成本實際上翻倍。新手讀到「正常範圍」容易誤判企業信用環境非常寬鬆。
-- **建議白話改法**：「一句話看懂：雖然各類公司債利差（市場要求的額外違約補償）在正常範圍、未見恐慌，但因基準公債利率仍高，企業實際借錢利率仍達 6%～8.5% 高檔，即將到期的舊債再融資成本依然沈重。」
+### READ-1｜#01-02：event_board::美國 10 月 PCE 物價發布後結果全空，標記「結果待補」易誤導官方未公布
+- **卡片原文**：`美國 10 月 PCE 物價（聯準會最看重的通膨數字） ... 已結束，結果待補`
+- **問題分析與建議白話改法**：美國經濟分析局（BEA）已於台北時間 11 月 25 日 21:30 正式公布 10 月 PCE 數據（核心 PCE 年增 3.3%、月增 0.3%，整體 PCE 年增 3.8%）。然而 `event_board.json` 中該事件的 `facts` 與 `after` 欄位依然完全為空，卡片直接顯示「已結束，結果待補」。對於投資新手讀者，會誤以為官方尚未公布該關鍵通膨指標，嚴重影響判斷。
+- **建議白話改法**：在事後結果欄位補上 BEA 官方數據：「已結束。10 月核心 PCE 年增 3.3%（月增 0.3%），高於市場預期的 3.1%，顯示通膨黏著度高，美債 10 年期殖利率隨後升至 4.85% 以上。」
+- **官方發布頁**：資料期：本站 2026-09｜官方 2026-10｜https://www.bea.gov/data/personal-consumption-expenditures-price-index 
 
-### READ-2｜#48-10：news::政策時程表僅同步美國聯邦公報，缺少非美關鍵政策日程
-- **卡片原文**：`政策時程表：美國政府接下來哪天會做什麼`
-- **問題分析與建議白話改法**：本卡目前完全依賴美國聯邦公報自動抓取（`SFR.sec_fed_register`），清單上 100% 均為美國本土監管日程。但當前全球市場的核心定價變數包括：12/17–18 日本銀行（BOJ）是否升息、12/17 歐洲央行（ECB）決策、12/10 中國中央經濟工作會議、12/17 台灣央行理監事會議等。新手讀者在「新聞日曆」分頁看到這張卡，容易誤以為全世界未來兩週只有美國有重大政策。
-- **建議白話改法**：在卡片頂部說明欄補上一句指引：「特別提示：本表目前自動追蹤美國政府聯邦公報已排定之法規時程；日本央行（12/17-18）、歐洲央行（12/17）與台灣央行等非美重大政策日曆，請對照總覽行事曆。」
+### READ-2｜#01-04：today_card::今天的風險燈號僅羅列數據名稱，缺少即時總體風險防禦指導
+- **卡片原文**：`SSI 48 正常（歷史百分位 62%）`、`風險階段 景氣反轉`
+- **問題分析與建議白話改法**：本卡抽取各頁頂級指標在首頁置頂，但僅列出數值與階段名稱，新手讀完無法得知「這對我意味著什麼」。當讀者看到「景氣反轉」搭配「SSI 正常」，容易困惑是否需要立即避險。
+- **建議白話改法**：在各指標下方增加一行綜合防禦指引：「目前跨市場全面性壓力（SSI）維持在正常區間，未見踩踏斷頭；景氣進入修正期，建議保留適度現金流、防範高波動，不宜過度追高。」
 
-### READ-3｜#48-01：news::今晚大事看板事件結束後標記「結果待補」未說明是否已完成官方對齊
-- **卡片原文**：`已結束，結果待補`
-- **問題分析與建議白話改法**：程式設定事件開始 8 小時後若無手動填入結果，自動顯示「已結束，結果待補」。但對於如「Anthropic 掛牌首日」或「重要經濟數據發布」，讀者無法區分是「尚未有官方正式收盤統計」，還是「程式漏抓」。
-- **建議白話改法**：調整為白話說明：「已結束，官方收盤與申報資料核對中（約於盤後 2 小時完成對齊）。」
+### READ-3｜#01-07：learn::每日學習筆記引述外資賣超數值時將單日與全週口徑混淆
+- **卡片原文**：`據報：外資連 10 個交易日賣超、本週賣超約 296 億元`
+- **問題分析與建議白話改法**：卡片內文引用媒體報導標題，寫「本週賣超約 296 億元」。但依據證交所 BFI82U 原始報表，296.28 億元是 11/27「單日」的外資賣超金額，外資該週累計賣超實際上超過千億元，全月賣超更突破一兆元。將單日賣超誤寫為全週，會讓新手嚴重低估外資在台股的真實提款力道。
+- **建議白話改法**：更正為精確的證交所原表口徑：「外資 11/27 單日賣超 296.28 億元（為連續第 10 個交易日賣超），11 月全月累計提款逾一兆元。」
 
 ---
 
 ## 【SITE】挑本站的錯
 
-### SITE-0｜沒有發現重大錯誤
-- 本輪針對首頁總覽大盤數據、台指期三大法人多空口數、融資餘額 4,301.72 億元、維持率 120% 政策標註及新聞日曆排程進行複查，本站數字與證交所、期交所官方原始報表完全一致。
+### SITE-1｜`event_board.json` 10 月 PCE 物價事件事實與結果未填入，顯示過期待補
+- **本站寫了什麼**：《今晚大事看板》（`event_board.json`）中「美國 10 月 PCE 物價」事件之 `facts` 與 `after` 欄位為空，頁面上顯示「已結束，結果待補」。
+- **正確應該是什麼**：BEA 官網已於 11/25 21:30 公布 10 月核心 PCE 年增 3.3%、月增 0.3%，整體年增 3.8%，事件結果應正式填入，使讀者能夠即時回顧。
+- **來源網址**：https://www.bea.gov/data/personal-consumption-expenditures-price-index 
+
+### SITE-2｜`tools/site_twpreopen.py` 證交所融資餘額來源網址為舊版 404 連結
+- **本站寫了什麼**：`tools/site_twpreopen.py` 第 146 行 `SRC_MG = "https://www.twse.com.tw/zh/trading/margin/mi-margn.html"`。
+- **正確應該是什麼**：證交所新版改版後，信用交易原表專區之正式網址為 `https://www.twse.com.tw/zh/trading/margin/margin-trading.html`，舊的 `mi-margn.html` 點開為 404 錯誤。
+- **來源網址**：https://www.twse.com.tw/zh/trading/margin/margin-trading.html 
 
 ---
 
@@ -559,58 +567,57 @@
 
 ---
 
-## 【CODE】程式稽核（輪替小時除以 24 餘 0）
+## 【CODE】程式稽核（輪替小時除以 24 餘 1）
 
-本次審查檔案編號除以 24 餘 0 之模組（`functions/api/etf.js`、`tools/site_sessions.py`、`wsb/data/bis_news.py`、`wsb/data/us_fiscal.py`、`wsb/analytics/breadth.py`、`tools/site_twpaper.py` 等）：
+本次審查檔案編號除以 24 餘 1 之模組（`functions/api/news.js`、`wsb/data/valhist.py`、`tools/site_twpreopen.py`、`wsb/analytics/bubble.py`、`tools/site_stockcheck.py` 等）：
 
-### CODE-1｜`tools/site_sessions.py:35` stale_note() 寫死 timedelta(hours=5)，在美東夏令時間（EDT）跨日期間將產生 1 天日期偏差並誤標過期
-- **檔案路徑與行號**：`tools/site_sessions.py` 第 34-36 行。
+### CODE-1｜`wsb/data/valhist.py:384` 拆股判定使用嚴格大於 `str(sp_d)[:7] > last["sh_ym"]`，導致與季度末同月發生之股票分割完全被忽略，股數縮小 10 倍
+- **檔案路徑與行號**：`wsb/data/valhist.py` 第 383-385 行。
 - **那一行在做什麼**：
   ```python
-  now = now or datetime.now(timezone.utc)
-  ny_today = (now - timedelta(hours=5)).date()          # close enough for a date label; the run time below is exact
+  # a split after the quarter the share count comes from: today's price is post-split, so scale the count too
+  for sp_d, ratio in p.get("sp") or []:
+      if str(sp_d)[:7] > last["sh_ym"] and ratio:
+          last["sh"] *= ratio
   ```
-- **為什麼有問題**：美東時間在每年 3 月第二個週日至 11 月第一個週日為夏令時間（EDT，UTC-4），僅冬季為標準時間（EST，UTC-5）。寫死 `timedelta(hours=5)` 會導致在夏令時間每日 UTC 00:00～00:59（美東 20:00～20:59）期間，算出來的 `ny_today` 仍落在美東「前一天」，導致剛完成美股收盤建置的最新快報被 `d >= ny_today` 判定為過期，進而在頁面頂部錯誤顯示「⏸ 今天的第一次更新還沒到：下面是昨天…」之誤導性文字！
-- **建議怎麼改**：使用標準時區物件精準轉換紐約實體日期：
+- **為什麼有問題**：`last["sh_ym"]` 是季末月份字串（如 Q2 為 `2024-06`）。程式使用 `str(sp_d)[:7] > last["sh_ym"]` 判定是否需要進行拆股調整。然而，如果股票分割恰好發生在該季末月份（例如輝達在 2024 年 6 月 7 日執行 10:1 拆股，`sp_d` 為 `2024-06-07`），其月份 `2024-06` 與 `last["sh_ym"]` 相同，判定式 `> last["sh_ym"]` 得到 `False`！
+  這會導致該筆重大股票分割完全沒有被乘上 `ratio`（10 倍），計算當前市值 `mc_now = now_px * last["sh"]` 時股數縮小整整 10 倍，算出來的 P/E 與 P/B 暴跌 90%，估值區間徹底毀損！
+- **建議怎麼改**：若分割日期大於等於季末或該季財報基準日（或直接比對完整日期 `str(sp_d) > last["sh_date"]`），確保同月份發生的拆股事件能正確放大股數：
   ```python
-  from zoneinfo import ZoneInfo
-  NY = ZoneInfo("America/New_York")
-  ny_today = (now or datetime.now(timezone.utc)).astimezone(NY).date()
+  if str(sp_d)[:7] >= last["sh_ym"] and ratio:
+      last["sh"] *= ratio
   ```
 - **確定程度**：高。
 
-### CODE-2｜`tools/site_sessions.py:42` nx 計算直接對 UTC datetime 加上 8 小時，未設定台北時區導致時區標籤錯置
-- **檔案路徑與行號**：`tools/site_sessions.py` 第 42 行。
+### CODE-2｜`functions/api/news.js:385` Form 425 申報判定僅取單一公司 `hit[0]`，兩家被追蹤公司合併時另一家在個股新聞清單中徹底消失
+- **檔案路徑與行號**：`functions/api/news.js` 第 384-393 行。
 - **那一行在做什麼**：
-  ```python
-  nx = next_update(now) + timedelta(hours=8)            # Taipei
+  ```javascript
+  for (const r of [...by.values()].sort((a, b) => a.ts - b.ts)) {
+    const hit = watch[r.subj] || watch[r.filerCik];
+    if (!hit) continue;
+    const day = new Date((r.ts - 5 * 3600) * 1000).toISOString().slice(0, 10);
+    if (seen.has(hit[0] + day)) continue;
+    seen.add(hit[0] + day);
+    const other = watch[r.subj] ? (r.filer && r.filerCik !== r.subj ? r.filer : "") : r.subjName;
+    out.push({ t: `SEC 申報：${hit[1]}（${hit[0]}）併購案的公開說明文件...`, sym: hit[0], ... });
+  }
   ```
-- **為什麼有問題**：`next_update(now)` 回傳的是帶有 `tzinfo=timezone.utc` 的時間物件。直接加上 `timedelta(hours=8)` 雖然將數值平移了 8 小時，但該物件的 `tzinfo` 依然是 `timezone.utc`！雖然在當前字串格式化 `{nx:%H:%M}` 時數值顯示看似正常，但若後續程式碼將 `nx` 與其他時區物件進行比對、或呼叫 `.astimezone()` 時，Python 會將這個已經被平移 8 小時的時間誤當作 UTC 時間再次轉換，產生額外 8 小時的累積時差錯亂！
-- **建議怎麼改**：明確轉換為台北時區：
-  ```python
-  TPE = timezone(timedelta(hours=8))
-  nx = next_update(now).astimezone(TPE)
-  ```
+- **為什麼有問題**：當合併雙方都是本站追蹤池的大型公司時（例如 CrowdStrike 併購 Zscaler，CRWD 與 ZS 的 CIK 均存在於 `watch`），`const hit = watch[r.subj] || watch[r.filerCik]` 只會取走 `watch[r.subj]`，並且 `sym: hit[0]` 僅填入單一公司的代號。
+  這導致另一家被追蹤的公司（例如被收購方 ZS）在網站點選其個股新聞標籤時，完全找不到這份 Form 425 申報！此外，硬編碼 `r.ts - 5 * 3600` 在美東夏令時間（EDT）午夜跨日期間會產生 1 天的去重日期偏差。
+- **建議怎麼改**：若 `r.subj` 與 `r.filerCik` 均為追蹤公司，應分別為兩家公司各輸出一筆對應其 `sym` 的新聞紀錄，確保兩檔個股在即時新聞篩選中均能正常顯示。
 - **確定程度**：高。
 
-### CODE-3｜`wsb/data/bis_news.py:82` refresh() 判定 if items: 在 BIS 新聞稿為空時跳過更新且不報警，導致快取時間戳凍結
-- **檔案路徑與行號**：`wsb/data/bis_news.py` 第 82-91 行。
+### CODE-3｜`tools/site_twpreopen.py:146` `SRC_MG` 官方連結使用已廢棄之舊網址，點開回報 404 錯誤
+- **檔案路徑與行號**：`tools/site_twpreopen.py` 第 146 行。
 - **那一行在做什麼**：
   ```python
-  if items:
-      seen = {x["id"]: x for x in d.get("items") or []}
-      for x in items: ...
-      d["items"] = ...
-      d["ts"] = now
-      HEALTH.ok("bis_news", len(items), every=TTL)
+  SRC_MG = "https://www.twse.com.tw/zh/trading/margin/mi-margn.html"
   ```
-- **為什麼有問題**：當 BIS 官方新聞稿頁面改版、或 `parse_page` 解析結果為空列表 `items == []` 時，`if items:` 條件判定為 `False`。程式會靜默跳過 `d["ts"] = now` 和 `HEALTH.ok()`，直接以臨時檔寫回磁碟。這會導致呼叫端發現 `d["ts"]` 始終停留在舊時間，且 `HEALTH` 未記錄任何失敗或成功狀態，使系統在 BIS 頁面結構變更失效時完全處於無警報之靜默癱瘓狀態！
-- **建議怎麼改**：明確區分「網路失敗（`items is None`）」與「解析成功但無項目（`items == []`）」：
+- **為什麼有問題**：臺灣證券交易所於官網系統改版後，信用交易統計專區的靜態 URL 已變更為 `margin-trading.html`。程式中的 `mi-margn.html` 點擊後會直接轉向 404 頁面，破壞讀者驗證官方數據的體驗。
+- **建議怎麼改**：更新為證交所有效之最新路徑：
   ```python
-  if items is not None:
-      # 更新 d["items"] 與 d["ts"]
-      d["ts"] = now
-      HEALTH.ok("bis_news", len(items), every=TTL)
+  SRC_MG = "https://www.twse.com.tw/zh/trading/margin/margin-trading.html"
   ```
 - **確定程度**：高。
 
