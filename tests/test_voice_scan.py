@@ -21,6 +21,7 @@ def main():
                     {"ts": t0 + 5, "s": "BBC 中文", "t": "軍演 開始"}]}
     r = V.event_reasons(ev, t0)                                    # 11-29: the referendum passed and the 10:35 scan missed it
     assert len(r) == 1 and r[0].startswith("重大事件（公投）：2 家媒體"), r               # one outlet (軍演) is not enough
+    assert V.event_reasons(ev, t0, covered="核電公投過關，政府只說尊重") == []         # the last edition already covered it
     up = {"items": [{"kind": "macro", "zh": "ISM", "tpe": "2026-11-28 10:00"}, {"kind": "macro", "zh": "NFP", "tpe": "2026-12-04 21:30"}]}
     sec = {"items": [{"ts": t0 + 5, "sev": 3, "sym": "XYZ", "t": "CEO resigns"}, {"ts": t0 + 5, "sev": 1, "sym": "ABC", "t": "minor"}]}
     o = V.other_reasons(sec, {"fire": False}, up, t0, t0 + 6 * 3600)

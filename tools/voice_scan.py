@@ -71,10 +71,14 @@ EVENT_WORDS = ("公投", "勝選", "敗選", "罷免", "戒嚴", "政變", "強�
                "軍演", "封鎖", "斷交", "referendum", "election result", "martial law", "coup", "blockade")
 
 
-def event_reasons(news: Dict, t0: float, min_src: int = 2) -> List[str]:
-    """Pure: an event word in headlines from at least `min_src` different outlets after t0."""
+def event_reasons(news: Dict, t0: float, min_src: int = 2, covered: str = "") -> List[str]:
+    """Pure: an event word in headlines from at least `min_src` different outlets after t0.  A word the last edition
+    already covered (its one-liner or script) is skipped: follow-up stories on the same referendum would otherwise
+    write an edition every 3 hours; a real next step (an official plan) comes in through the official-release rule."""
     out = []
     for w in EVENT_WORDS:
+        if w.lower() in (covered or "").lower():
+            continue
         hit = [x for x in news.get("items") or [] if float(x.get("ts") or 0) > t0 and w.lower() in str(x.get("t") or "").lower()]
         src = {x.get("s") for x in hit}
         if len(src) >= min_src:
@@ -147,7 +151,8 @@ def main() -> int:
             reasons += market_reasons(q)
         except Exception as e:  # noqa: BLE001
             errs.append(f"行情：{e}")
-        for path, fn in (("/api/news", lambda d: news_reasons(d, t0) + event_reasons(d, t0)),):
+        covered = f"{voice.get('one') or ''} {voice.get('script') or ''}"
+        for path, fn in (("/api/news", lambda d: news_reasons(d, t0) + event_reasons(d, t0, covered=covered)),):
             try:
                 reasons += fn(_get(path))
             except Exception as e:  # noqa: BLE001
