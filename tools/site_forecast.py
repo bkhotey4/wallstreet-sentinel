@@ -235,18 +235,28 @@ def sec_macro_voice(eng) -> str:
     x = voice()
     if not x.get("script"):
         return ""
+    from tools import flow_guard as FG
+    from wsb.data import tw_margin as TM
+
+    def mfix(h, html):                  # 追繳線 against the rule in force on that edition's own day (11-25 slip: 130% for 120%)
+        try:
+            return FG.fix_margin(html, TM.floor_on(str(h.get("updated") or h.get("date") or "")[:10] or None))
+        except Exception:  # noqa: BLE001
+            return html
     earlier = [h for h in voice_history(x) if h.get("updated") != x.get("updated") and h.get("script")][:8]   # a day of editions
     player = (f'<audio controls preload="none" style="width:100%" src="market/macro.mp3?v={AUDIO["v"]}">你的瀏覽器不支援播放。</audio>' if AUDIO["v"] else "")
     prev = ""
     if earlier:
         prev = (f'<details class="sgx"><summary>前幾班（{len(earlier)} 班）</summary>'
                 + "".join(f'<div class="rpt"><p>{_ed_pill(str(h.get("edition") or ""))}<span class="muted small">{_e(h.get("updated"))}</span><br>'
-                          f'<b>{_e(h.get("one"))}</b></p><details class="sgx"><summary>看文字稿</summary>{_paras(h)}</details></div>' for h in earlier)
+                          f'<b>{_e(h.get("one"))}</b></p><details class="sgx"><summary>看文字稿</summary>{mfix(h, _paras(h))}</details></div>' for h in earlier)
                 + '<p class="small muted">語音只有最新一班；前幾班保留文字稿。</p></details>')
-    body = (f'<p class="rimp big2">{_ed_pill(str(x.get("edition") or ""))}<b>一句話看懂：{_e(x.get("one"))}</b></p>{player}'
-            f'<details class="sgx"><summary>看文字稿</summary>{_paras(x)}</details>' + _regions(x) + _outlook(x) + _reads(x) + _entry(eng) + _dash(eng) + prev
-            + f'<p class="note">{_e(x.get("updated") or x.get("date"))} 雲端 AI 撰稿。每天兩班：早上 6:30 講前一晚美國（週一含週末），平日晚上 8:00 預告今晚；'
-            f'市場異常大動時會加班。語音由電腦合成。是對當下的解讀，不是預測保證。不構成投資建議。</p>')
+    body = (mfix(x, f'<p class="rimp big2">{_ed_pill(str(x.get("edition") or ""))}<b>一句話看懂：{_e(x.get("one"))}</b></p>{player}'
+                    f'<details class="sgx"><summary>看文字稿</summary>{_paras(x)}</details>' + _regions(x) + _outlook(x) + _reads(x))
+            + _entry(eng) + _dash(eng) + prev
+            + f'<p class="note">{_e(x.get("updated") or x.get("date"))} 雲端 AI 撰稿。固定班：早班 6:30（週一到週六，講前一晚美國）、平日午班 14:10、晚班 20:00、'
+            f'有美國數據的晚上 21:45 數據班、週六 14:00、週日 20:00；另外每 3 小時（台北 1:30 起）掃一次行情與新聞，有變動才寫新一班，沒變動頁面不動。'
+            f'語音由電腦合成。是對當下的解讀，不是預測保證。不構成投資建議。</p>')
     return card("每日總經情勢", "Daily macro", body, "wide", sub="用聽的，約兩三分鐘")
 
 
