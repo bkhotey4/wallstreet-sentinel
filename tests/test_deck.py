@@ -24,7 +24,7 @@ def main():
     h = D.page(deck, voice, hist, dash, "2026-11-29 11:32", up, tw, fm, page_html, datetime(2026, 11, 29, 14, 0, tzinfo=D.TPE))
     assert h.count('<section class="slide') == 7, h.count('<section class="slide')     # cover, now, after, 2 stories, calendar, end
     assert "公投通過後的第一班" in h and "舊的" not in h.split("週報之後又發生了什麼")[1].split("</section>")[0]
-    assert "美元兌新台幣（-0.8%） 動得比平常一天大 2 倍以上" in h                 # only k ≥ 2 is called out
+    assert "新台幣升值 0.8%，動得比平常一天大 2 倍以上" in h                 # only k ≥ 2 is called out
     assert "+9 個基點" in h or "+9 個基點" in h.replace("+8.8", "+9")
     assert "日期未確認" in h and h.count('class="bu"') + h.count('class="bd"') >= 10 and "2026-11（當月可能還沒結束）" in h
     assert D.SITE + "#twregime" in h and "2026-11-23～11-29 週報" in h

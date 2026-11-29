@@ -76,7 +76,7 @@ def bars_svg(items: List[tuple], unit: str, label_all: bool = True, w: int = 640
     vals = [v for _, v in items]
     hi, lo = max(0.0, max(vals)), min(0.0, min(vals))
     span = (hi - lo) or 1.0
-    top, bot, left = 22, h - 34, 8
+    top, bot, left = 22, h - 50, 8
     plot_h = bot - top
     zero = top + hi / span * plot_h
     bw = (w - left * 2) / len(items)
@@ -93,7 +93,7 @@ def bars_svg(items: List[tuple], unit: str, label_all: bool = True, w: int = 640
         if label_all or i in big:
             ty = y - 6 if v >= 0 else y + bh + 14
             out.append(f'<text x="{x + bw * 0.32:.1f}" y="{ty:.1f}" class="vl">{v:+,.1f}</text>')
-        out.append(f'<text x="{x + bw * 0.32:.1f}" y="{h - 12}" class="xl">{e(lab)}</text>')
+        out.append(f'<text x="{x + bw * 0.32:.1f}" y="{h - 6}" class="xl">{e(lab)}</text>')
     out.append("</svg>")
     return "".join(out)
 
@@ -105,7 +105,7 @@ def tw_days_chart(rows: List[tuple], n: int = 10) -> str:
     if not items:
         return ""
     last = rows[-1]
-    return (bars_svg(items, "%") + f'<p class="cap">加權指數每日漲跌（%），最新收盤 {last[2]:,.0f} 點（{e(last[0])}）。'
+    return (bars_svg(items, "%") + f'<p class="cap">加權指數每日漲跌（%，紅＝漲、綠＝跌，台灣習慣），最新收盤 {last[2]:,.0f} 點（{e(last[0])}）。'
             '資料：臺灣證券交易所，每次網站更新重算。</p>')
 
 
@@ -114,7 +114,7 @@ def foreign_chart(fm: Dict[str, float], n: int = 12) -> str:
     if not ks:
         return ""
     items = [(k[2:4] + "/" + k[5:], fm[k]) for k in ks]
-    return (bars_svg(items, " 億元", label_all=False) + f'<p class="cap">外資每月買賣超（億元），最新到 {e(ks[-1])}（當月可能還沒結束）。'
+    return (bars_svg(items, " 億元", label_all=False) + f'<p class="cap">外資每月買賣超（億元，紅＝買超、綠＝賣超），最新到 {e(ks[-1])}（當月可能還沒結束）。'
             '資料：臺灣證券交易所三大法人月報，每次網站更新補當月。</p>')
 
 
@@ -126,19 +126,29 @@ def _fmt_row(r: Dict) -> tuple:
     return f'{r["last"]:.2f}%', f'{r["d1"]:+.0f} 個基點', f'{r["d5"]:+.0f} 個基點' if r.get("d5") is not None else "—"
 
 
+COLOR_SYMS = ("^TWII", "^GSPC", "^SOX")      # red/green only where up means prices rose; yields, FX, VIX, oil stay neutral
+
+
+def _loud_txt(r: Dict) -> str:
+    if r.get("sym") == "TWD=X":
+        return f'新台幣{"升值" if r["d1"] < 0 else "貶值"} {abs(r["d1"]):.1f}%'
+    return f'{r["zh"]}（{_fmt_row(r)[1]}）'
+
+
 def now_slide(dash_rows: List[Dict], upd: str) -> str:
     rows = [r for s in NOW_SYMS for r in dash_rows if r.get("sym") == s and isinstance(r.get("last"), (int, float))]
     if not rows:
         return ""
     loud = [r for r in rows if isinstance(r.get("k"), (int, float)) and r["k"] >= 2]
-    lead = ("最近一個交易日，" + "、".join(f'{r["zh"]}（{_fmt_row(r)[1]}）' for r in loud) + " 動得比平常一天大 2 倍以上。"
+    lead = ("最近一個交易日，" + "、".join(_loud_txt(r) for r in loud) + "，動得比平常一天大 2 倍以上。"
             if loud else "最近一個交易日，這幾個市場都在平常的波動範圍內。")
-    tr = "".join(f'<tr><td>{e(r["zh"])}</td><td class="r">{a}</td><td class="r {"up" if r["d1"] > 0 else "dn" if r["d1"] < 0 else ""}">{b}</td>'
+    tr = "".join(f'<tr><td>{e(r["zh"])}</td><td class="r">{a}</td>'
+                 f'<td class="r {("up" if r["d1"] > 0 else "dn" if r["d1"] < 0 else "") if r["sym"] in COLOR_SYMS else ""}">{b}</td>'
                  f'<td class="r">{c}</td><td class="r mu">{e(r.get("date"))}</td></tr>' for r in rows for a, b, c in [_fmt_row(r)])
     return _slide("即時", "現在的數字", lead,
                   f'<div class="tw"><table><thead><tr><th>市場</th><th class="r">現在</th><th class="r">最近一天</th><th class="r">5 天</th><th class="r">日期</th></tr></thead>'
                   f'<tbody>{tr}</tbody></table></div>',
-                  "股市看漲跌幅，殖利率看「基點」（1 個基點＝0.01 個百分點）；殖利率上升代表借錢變貴。",
+                  "股市看漲跌幅（紅漲綠跌）；殖利率看「基點」（1 個基點＝0.01 個百分點），殖利率上升代表借錢變貴；美元兌新台幣的數字變小代表新台幣升值。",
                   [{"name": "本站：每日總經情勢（總經儀表）", "url": SITE}], live=f"自動更新：{upd}")
 
 
@@ -214,9 +224,9 @@ def page(deck: Dict, voice: Dict, hist: List[Dict], dash_rows: List[Dict], dash_
 
 
 CSS = """
-:root{color-scheme:dark;--bg:#0a0b0d;--card:#141518;--bd:rgba(255,255,255,.1);--tx:#f2f2f0;--tx2:#c3c2b7;--mu:#8f8d86;--up:#2fbf71;--dn:#e5484d;--ac:#3987e5;--wash:rgba(57,135,229,.13);--zl:#4a4945}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){color-scheme:light;--bg:#f4f4f1;--card:#fcfcfb;--bd:rgba(11,11,11,.1);--tx:#0b0b0b;--tx2:#52514e;--mu:#6f6d67;--up:#127a3e;--dn:#c9302c;--ac:#2a78d6;--wash:rgba(42,120,214,.1);--zl:#c3c2b7}}
-:root[data-theme="light"]{color-scheme:light;--bg:#f4f4f1;--card:#fcfcfb;--bd:rgba(11,11,11,.1);--tx:#0b0b0b;--tx2:#52514e;--mu:#6f6d67;--up:#127a3e;--dn:#c9302c;--ac:#2a78d6;--wash:rgba(42,120,214,.1);--zl:#c3c2b7}
+:root{color-scheme:dark;--bg:#0a0b0d;--card:#141518;--bd:rgba(255,255,255,.1);--tx:#f2f2f0;--tx2:#c3c2b7;--mu:#8f8d86;--up:#e5484d;--dn:#2fbf71;--ac:#3987e5;--wash:rgba(57,135,229,.13);--zl:#4a4945}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){color-scheme:light;--bg:#f4f4f1;--card:#fcfcfb;--bd:rgba(11,11,11,.1);--tx:#0b0b0b;--tx2:#52514e;--mu:#6f6d67;--up:#c9302c;--dn:#127a3e;--ac:#2a78d6;--wash:rgba(42,120,214,.1);--zl:#c3c2b7}}
+:root[data-theme="light"]{color-scheme:light;--bg:#f4f4f1;--card:#fcfcfb;--bd:rgba(11,11,11,.1);--tx:#0b0b0b;--tx2:#52514e;--mu:#6f6d67;--up:#c9302c;--dn:#127a3e;--ac:#2a78d6;--wash:rgba(42,120,214,.1);--zl:#c3c2b7}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow:hidden}
 a{color:var(--ac)}.mu{color:var(--mu)}.small{font-size:13px}.up{color:var(--up)}.dn{color:var(--dn)}.r{text-align:right}.nw{white-space:nowrap}
@@ -248,14 +258,15 @@ ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;color:
 
 JS = r"""
 (function(){var d=document.getElementById('deck'),n=document.getElementById('n'),ss=d.querySelectorAll('.slide'),dots=document.querySelectorAll('.dots i');
-function cur(){return Math.round(d.scrollLeft/d.clientWidth);}
-function go(i){i=Math.max(0,Math.min(ss.length-1,i));d.scrollTo({left:i*d.clientWidth,behavior:'smooth'});}
-function upd(){var i=cur();n.textContent=i+1;dots.forEach(function(x,k){x.className=k===i?'on':'';});}
-d.addEventListener('scroll',function(){window.requestAnimationFrame(upd);});upd();
-document.getElementById('pv').onclick=function(){go(cur()-1);};document.getElementById('nx').onclick=function(){go(cur()+1);};
-document.addEventListener('keydown',function(ev){if(ev.key==='ArrowRight'||ev.key==='PageDown'){go(cur()+1);ev.preventDefault();}
- if(ev.key==='ArrowLeft'||ev.key==='PageUp'){go(cur()-1);ev.preventDefault();}});
-window.addEventListener('resize',function(){d.scrollLeft=cur()*d.clientWidth;});
+var at=0,tm=null;
+function cur(){var w=d.clientWidth;return w>0?Math.round(d.scrollLeft/w):0;}
+function show(i){n.textContent=i+1;dots.forEach(function(x,k){x.className=k===i?'on':'';});}
+function go(i){at=Math.max(0,Math.min(ss.length-1,i));show(at);d.scrollTo({left:at*d.clientWidth,behavior:'smooth'});}
+d.addEventListener('scroll',function(){clearTimeout(tm);tm=setTimeout(function(){at=cur();show(at);},120);});show(0);
+document.getElementById('pv').onclick=function(){go(at-1);};document.getElementById('nx').onclick=function(){go(at+1);};
+document.addEventListener('keydown',function(ev){if(ev.key==='ArrowRight'||ev.key==='PageDown'){go(at+1);ev.preventDefault();}
+ if(ev.key==='ArrowLeft'||ev.key==='PageUp'){go(at-1);ev.preventDefault();}});
+window.addEventListener('resize',function(){d.scrollLeft=at*d.clientWidth;});
 if(location.hash&&/^#s\d+$/.test(location.hash)){setTimeout(function(){go(+location.hash.slice(2)-1);},50);}
 })();
 """
