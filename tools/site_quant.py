@@ -33,7 +33,7 @@ def sec_factor_returns(eng) -> str:
     body = (f'<table class="mini"><thead><tr><th>{T("因子", "Factor")}</th><th class="r">{T("最近一日", "Last day")}</th>'
             f'<th class="r">{T("近 5 日", "5 days")}</th></tr></thead><tbody>{"".join(rows)}</tbody></table>'
             f'<p class="note">{note}　{T("資料日", "As of")} {esc(f["asof"])}・{f["n_sym"]} {T("檔有因子曝險", "symbols with loadings")}</p>')
-    return card("風格因子報酬：今天哪種股票贏", "Style factors: which kind of stock won", body)
+    return card("風格因子報酬：今天哪種股票贏", "Style factors: which kind of stock won", body, "wide")
 
 
 # ------------------------------------------------------------------ 營收曝險（SEC 年報）

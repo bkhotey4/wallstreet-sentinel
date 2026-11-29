@@ -66,11 +66,13 @@ def sec_freight(eng) -> str:
             lead += "貨櫃航運的獲利幾乎直接跟著運價走，運價方向通常就是航運股獲利預期的方向。"
     rows = [("本週", f"{last[1]:,.1f}", last[0])] + [(f"{n} 週前比", "—" if c is None else f"{c:+.1f}%", "")
                                                      for n, c in ((1, w1), (4, w4), (13, w13))]
-    tbl = ('<div class="scroll"><table class="mini"><tbody>' + "".join(f'<tr><td>{esc(a)}</td><td class="num"><b>{esc(b)}</b></td>'
-                                                                      f'<td class="small muted">{esc(c)}</td></tr>' for a, b, c in rows)
-           + '</tbody></table></div>')
+    # 11-29: the card had no width class and sat alone in a 260 px column between full-width cards (#28-12) — full width,
+    # and the four numbers as the site's kv tiles instead of a narrow table
+    tbl = ('<div class="kv">' + "".join(f'<div><span class="muted">{esc(a)}</span><b>{esc(b)}</b>'
+                                       + (f'<span class="small muted">{esc(c)}</span>' if c else "") + "</div>" for a, b, c in rows)
+           + "</div>")
     note = ("來源：上海航運交易所 SCFI 綜合指數（每週五公布；分航線運價要登入，本站只讀公開的綜合指數）。"
             f"本站從 2026-11 開始自己存每週數字，目前 {len(h)} 週；4 週、13 週變化要累積夠才會出現。"
             "航運股漲跌用證交所收盤，從上週公布日到本週公布日。")
     return card("貨櫃運價 SCFI × 航運股", "Container freight (SCFI)",
-                f'<p class="rimp big2"><b>{esc(lead)}</b></p>' + tbl + f'<p class="note">{note}</p>', "")
+                f'<p class="rimp big2"><b>{esc(lead)}</b></p>' + tbl + f'<p class="note">{note}</p>', "wide")

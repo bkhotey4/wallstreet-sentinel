@@ -198,7 +198,7 @@ def sec_entry_links(eng) -> str:
     links = [("mood", "抄底四訊號：恐慌到極點了嗎（情緒與警報頁）"), ("ai", "熱度計：風險退散後，是健康還是太熱（AI 視角看風險頁）"),
              ("growth", "個股估值體檢：每檔本益比在自己 5 年歷史的位置（成長估值頁）"), ("crisis", "歷史危機：每次大跌跌多深、多久才回來")]
     lis = "".join(f'<li><a class="golink" href="#{k}" data-p="{k}">{T(z, "")} →</a></li>' for k, z in links)
-    return card("相關卡片", "Related cards", f'<p>{T("其他頁面裡跟「進場環境」有關的卡片：", "")}</p><ul>{lis}</ul>', "")
+    return card("相關卡片", "Related cards", f'<p>{T("其他頁面裡跟「進場環境」有關的卡片：", "")}</p><ul>{lis}</ul>', "wide")
 
 
 NOWCLS = ' class="now"'

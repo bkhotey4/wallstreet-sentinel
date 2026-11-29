@@ -235,5 +235,5 @@ def sec_exchange_cal(eng) -> str:
             "只辦理結算交割、沒有交易的日子也算休市。休市日前後成交量較少，價格容易被少數大單推動。")
     body = (f'<p class="rimp big2"><b>一句話看懂：</b>{lead}</p><div class="scroll"><table class="mini"><thead><tr><th>{T("日期", "Date")}</th>'
             f'<th>{T("美股", "US")}</th><th>{T("台股", "Taiwan")}</th></tr></thead><tbody>{trs}</tbody></table></div><p class="note">{note}</p>')
-    return card("休市與提早收盤：美股、台股", "Market holidays & early closes", body, "",
+    return card("休市與提早收盤：美股、台股", "Market holidays & early closes", body, "wide",
                 sub="接下來 75 天，美股或台股沒開、或只開半天的日子")

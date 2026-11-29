@@ -557,7 +557,7 @@ def sec_positioning(eng) -> str:
         cells.append(f'<div><span class="muted">{T(zh, en)}</span><b>{esc(txt)}</b>{extra}</div>')
     if not cells:
         return ""
-    return card("市場情緒", "Sentiment", f'<div class="kv">{"".join(cells)}</div>', "span4")
+    return card("市場情緒", "Sentiment", f'<div class="kv">{"".join(cells)}</div>', "wide")   # 11-29: span4 sat alone between wide cards
 
 
 def sec_gamma(eng) -> str:
