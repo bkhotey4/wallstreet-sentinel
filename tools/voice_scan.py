@@ -6,7 +6,8 @@ The 掃描班 routine runs this first, every 3 hours, every day.  It compares *n
 `changed` false → the routine stops without writing or committing (the page stays as it is).  Fixed rules:
   1 行情：since the last edition, any key market moved at least its threshold (about one normal day's move for that market;
     a 3-hour window rarely gets there without news).  Weekends: crypto and the few markets that trade still count.
-  2 新聞：a story several newsrooms picked up at once (api/news bursts: 3 outlets for a company story, 2 for a market event), a non-routine central-bank notice (alert), or an
+  2 新聞：a story several newsrooms picked up at once (api/news bursts: 3 outlets for a company story, 2 for a market event),
+    an event word (公投, 當選, 地震, 軍演 …; EVENT_WORDS) in headlines from 2 outlets, a non-routine central-bank notice (alert), or an
     official release (Fed / ECB / BOJ / 金管會 / House China committee) after the last edition.
   3 SEC 重大申報 (sec_alerts.json) or the breaking rule (breaking.json fire) after the last edition.
   4 排定的總經數據 (upcoming.json, kind macro) whose release time has passed since the last edition.
@@ -60,6 +61,24 @@ def market_reasons(q: Dict) -> List[str]:
         d = (now / then - 1) * 100 if kind == "pct" else now - then
         if abs(d) >= th:
             out.append(f"{zh} {d:+.2f}{'%' if kind == 'pct' else ''}（門檻 ±{th}{'%' if kind == 'pct' else ''}）")
+    return out
+
+
+# 重大事件詞（2026-11-29）：11/28 晚上核電公投通過（同意 61.99%），自由、中央社、BBC 三家都報了，但標題用字不同，
+# 沒有被歸成同一個「多家媒體同時報導」，10:35 的掃描判成沒有變動。下面這些詞代表會直接改變規則、政策或實體世界的事件，
+# 上一班之後只要有 2 家不同媒體的標題出現同一個詞，就算變動。
+EVENT_WORDS = ("公投", "勝選", "敗選", "罷免", "戒嚴", "政變", "強震", "海嘯", "颱風假", "停班停課", "大停電",
+               "軍演", "封鎖", "斷交", "referendum", "election result", "martial law", "coup", "blockade")
+
+
+def event_reasons(news: Dict, t0: float, min_src: int = 2) -> List[str]:
+    """Pure: an event word in headlines from at least `min_src` different outlets after t0."""
+    out = []
+    for w in EVENT_WORDS:
+        hit = [x for x in news.get("items") or [] if float(x.get("ts") or 0) > t0 and w.lower() in str(x.get("t") or "").lower()]
+        src = {x.get("s") for x in hit}
+        if len(src) >= min_src:
+            out.append(f"重大事件（{w}）：{len(src)} 家媒體報導，例如「{str(hit[0].get('t'))[:40]}」")
     return out
 
 
@@ -128,7 +147,7 @@ def main() -> int:
             reasons += market_reasons(q)
         except Exception as e:  # noqa: BLE001
             errs.append(f"行情：{e}")
-        for path, fn in (("/api/news", lambda d: news_reasons(d, t0)),):
+        for path, fn in (("/api/news", lambda d: news_reasons(d, t0) + event_reasons(d, t0)),):
             try:
                 reasons += fn(_get(path))
             except Exception as e:  # noqa: BLE001

@@ -16,6 +16,11 @@ def main():
                       {"ts": t0 + 10, "off": True, "s": "歐洲央行", "t": "Interview", "tags": []}, {"ts": t0 + 10, "off": False, "s": "CNBC", "t": "x"},
                       {"ts": t0 - 10, "off": True, "s": "日本央行", "t": "old"}]}
     assert V.news_reasons(news, t0) == ["多家媒體同時報導：伊朗＋油價（5 家）", "多家媒體同時報導：輝達（NVDA）（3 家）", "官方發布：聯準會「Minutes」"]
+    ev = {"items": [{"ts": t0 + 10, "s": "自由時報財經", "t": "核電公投破7百萬票闖關成功"}, {"ts": t0 + 20, "s": "中央社財經", "t": "廢除非核家園公投通過"},
+                    {"ts": t0 + 30, "s": "中央社財經", "t": "公投後經濟部回應"}, {"ts": t0 - 10, "s": "BBC 中文", "t": "軍演"},
+                    {"ts": t0 + 5, "s": "BBC 中文", "t": "軍演 開始"}]}
+    r = V.event_reasons(ev, t0)                                    # 11-29: the referendum passed and the 10:35 scan missed it
+    assert len(r) == 1 and r[0].startswith("重大事件（公投）：2 家媒體"), r               # one outlet (軍演) is not enough
     up = {"items": [{"kind": "macro", "zh": "ISM", "tpe": "2026-11-28 10:00"}, {"kind": "macro", "zh": "NFP", "tpe": "2026-12-04 21:30"}]}
     sec = {"items": [{"ts": t0 + 5, "sev": 3, "sym": "XYZ", "t": "CEO resigns"}, {"ts": t0 + 5, "sev": 1, "sym": "ABC", "t": "minor"}]}
     o = V.other_reasons(sec, {"fire": False}, up, t0, t0 + 6 * 3600)
