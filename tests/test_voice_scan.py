@@ -10,7 +10,8 @@ def main():
     r = V.market_reasons(q)
     assert len(r) == 2 and r[0].startswith("美股期貨（標普 500） +1.20%") and "比特幣 -5.00%" in r[1]      # 10-year +5 bp is under 8
     news = {"bursts": [{"first": t0 + 60, "label": "伊朗＋油價", "n": 5}, {"first": t0 - 60, "label": "舊", "n": 5}],
-            "items": [{"ts": t0 + 10, "off": True, "s": "聯準會", "t": "Minutes"}, {"ts": t0 + 10, "off": False, "s": "CNBC", "t": "x"},
+            "items": [{"ts": t0 + 10, "off": True, "s": "聯準會", "t": "Minutes", "tags": ["利率"]},
+                      {"ts": t0 + 10, "off": True, "s": "歐洲央行", "t": "Interview", "tags": []}, {"ts": t0 + 10, "off": False, "s": "CNBC", "t": "x"},
                       {"ts": t0 - 10, "off": True, "s": "日本央行", "t": "old"}]}
     assert V.news_reasons(news, t0) == ["多家媒體同時報導：伊朗＋油價（5 家）", "官方發布：聯準會「Minutes」"]
     up = {"items": [{"kind": "macro", "zh": "ISM", "tpe": "2026-11-28 10:00"}, {"kind": "macro", "zh": "NFP", "tpe": "2026-12-04 21:30"}]}

@@ -74,7 +74,7 @@ def news_reasons(news: Dict, t0: float) -> List[str]:
             continue
         if x.get("alert"):
             out.append(f"央行非例行公告：{x.get('s')}「{str(x.get('t'))[:40]}」")
-        elif x.get("off"):
+        elif x.get("off") and x.get("tags"):           # a market-tagged official release; untagged speeches/interviews don't count
             out.append(f"官方發布：{x.get('s')}「{str(x.get('t'))[:40]}」")
     return out
 
@@ -137,6 +137,10 @@ def main() -> int:
         out["errors"] = errs
         if not reasons and len(errs) >= 2:            # could not look: write an edition rather than stay silent on a blind check
             out["changed"], out["reasons"] = True, ["掃描讀不到資料，保守起見照常發一班"]
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")       # Windows consoles default to cp950 (a headline with "č" crashed it)
+    except Exception:  # noqa: BLE001
+        pass
     print(json.dumps(out, ensure_ascii=False))
     return 0
 
