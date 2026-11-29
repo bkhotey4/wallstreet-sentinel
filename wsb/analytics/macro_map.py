@@ -406,7 +406,7 @@ def conflicts(ps: List[Dict]) -> List[str]:
     if s.get("taiwan") == -1 and s.get("credit") == 1:
         out.append("台股在漲，但信用與金融條件在變緊：股市和借錢給公司的人看法相反，過去多半是股市後來修正。")
     if s.get("ai") == -1 and s.get("rates") == 1:
-        out.append("AI 股在漲，但利率也在升：高估值的成長股對利率最敏感，兩者很少能一起走太久。")
+        out.append("AI 股在漲，但利率也在升：高本益比的成長股對利率最敏感，兩者很少能一起走太久。")
     if s.get("growth") == 1 and s.get("rates") == 1:
         out.append("經濟轉弱，利率卻在升：通常代表通膨或財政赤字在推利率，不是景氣好。")
     if s.get("dollar") == 1 and s.get("taiwan") == -1:
@@ -430,7 +430,7 @@ def conflicts(ps: List[Dict]) -> List[str]:
     import re as _re
     m = _re.search(r"實質利率 ([+-]\d+)＋通膨預期 ([+-]\d+)", facts)
     if m and int(m.group(1)) >= 5 and int(m.group(2)) < 0:
-        out.append("名目殖利率在降，但扣掉通膨後的實質利率在升：看起來借錢變便宜，其實真實成本變貴，對高估值成長股和黃金是壓力。")
+        out.append("名目殖利率在降，但扣掉通膨後的實質利率在升：看起來借錢變便宜，其實真實成本變貴，對高本益比成長股和黃金是壓力。")
     if s.get("dollar") == 1 and "外國央行託管美債 13 週 -" in facts:
         out.append("美元轉強，同時外國央行在減持美債：常見的情況是亞洲央行賣美債換現金來穩住本國貨幣；若持續，長天期美債少了一個買家。")
     if (tr.get("auct_weak") or 0) >= 2 and "外國央行託管美債 13 週 -" in facts:

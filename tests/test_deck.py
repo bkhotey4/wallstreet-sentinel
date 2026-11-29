@@ -101,11 +101,11 @@ def test_talk():
           "ahead": [{"tpe": "2026-12-04 21:30", "zh": "非農就業（NFP）", "pillar": "經濟成長與就業"}]}
     deck = {"week": "2026-11-23～11-29", "updated": "2026-11-29 16:30 台北", "title": "t", "one": "o", "slides": [{"title": "s"}],
             "thesis": {"view": "估值修正，不是衰退。", "for": ["實質利率升"], "against": ["就業還好"], "flip": ["非農轉弱"], "ask": ["誰在買長債？"]},
-            "reads": {"rates": "12/9 不是意外。", "regime": "過熱最傷高估值。"}}
+            "reads": {"rates": "12/9 不是意外。", "regime": "過熱最傷高本益比。"}}
     h = D.page(deck, {}, [], [], "", [], [], {}, mm=mm)
     assert "五分鐘聊天小抄" in h and "最強的反方" in h and "誰在買長債？" in h and 'data-copy="【一週簡報' in h
     assert h.index("五分鐘聊天小抄") < h.index("分析師視角") < h.index("現在是哪個階段：過熱")
-    assert "期貨市場押聯準會 12-09 會議：升息 99%。" in h and "12/9 不是意外。" in h and "過熱最傷高估值。" in h
+    assert "期貨市場押聯準會 12-09 會議：升息 99%。" in h and "12/9 不是意外。" in h and "過熱最傷高本益比。" in h
     assert "壓力上升" in h and "壓力下降" in h and "名目殖利率在降" in h and "非農就業（NFP）" in h
     assert "五分鐘聊天小抄" not in D.page({**deck, "thesis": {}}, {}, [], [], "", [], [], {})
     assert "分析師視角" not in D.page(deck, {}, [], [], "", [], [], {})
@@ -114,3 +114,25 @@ def test_talk():
 if __name__ == "__main__":
     test_talk()
     print("ok deck talk")
+
+
+def test_lenses():
+    """11-29 使用者：「AI 泡沫跟何時入場…納進去」→ 即時泡沫頁與入場環境頁；禁用詞一律改寫。"""
+    from tools import site_deck as D
+    lz = {"bubble": {"us": "🟢 AI 族群不符合歷史泡沫條件", "el": "🟠 大錢在減碼：S&P 500", "tw": "跌超過 20%。", "tw_replay": "燈多跌比較深。",
+                     "early": "兩個不同假設。"},
+          "entry": {"tw": "6 項裡 2 項有利。", "tw_items": [("🔴", "趨勢：加權指數在 10 個月平均之上", "離 200 日線 -5.7%")],
+                    "tw_extra": [("🟢", "估值：本益比", "第 16 百分位")], "tw_verdict": "不能拿來抓時點。", "us": "AI 時點模型：不採計。",
+                    "us_lines": ["分批買的是不後悔。"]}}
+    deck = {"week": "2026-11-23～11-29", "title": "t", "one": "o", "slides": [{"title": "s", "one": "高估值的公司"}],
+            "reads": {"bubble": "美國不算泡沫候選。", "entry": "環境差不是時點訊號。"}}
+    h = D.page(deck, {}, [], [], "", [], [], {}, lz=lz)
+    assert "AI 泡沫：現在在哪個階段？" in h and "美國不算泡沫候選。" in h and "大錢在減碼" in h and "兩個不同假設。" in h
+    assert "想進場的人在看什麼" in h and "離 200 日線 -5.7%" in h and "不能拿來抓時點。" in h and "分批買的是不後悔。" in h
+    assert "高估" not in h and "估值偏高的公司" in h                       # guard_safe on routine-written text
+    assert "AI 泡沫：現在在哪個階段？" not in D.page(deck, {}, [], [], "", [], [], {})
+
+
+if __name__ == "__main__":
+    test_lenses()
+    print("ok deck lenses")

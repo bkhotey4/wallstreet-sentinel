@@ -697,13 +697,124 @@ def talk_slide(deck: Dict, mm: Dict) -> str:
     return _slide("五分鐘聊天小抄・只看這一頁也能聊", th.get("title") or "這週我們的看法", th["view"], right, "", [], left=left)
 
 
+# ---- 2026-11-29 使用者：「還有 AI 泡沫跟何時入場，這個為何沒有納入？網頁很豐富，你可以納進去」──
+# two live pages read from the site's own models (AI bubble timer, 台股泡沫燈, 台股進場環境, AI 視角看進場).  They describe the
+# environment and what followed similar environments before; no personal timing (the models themselves say they cannot time).
+def _plain(h: str) -> str:
+    t = re.sub(r"<[^>]+>", "", h or "")
+    return re.sub(r"\s+", " ", t.replace("一句話看懂：", "")).strip()
+
+
+def lenses(eng) -> Dict:
+    """Plain-text lines from the site's bubble and entry models, computed once per build."""
+    out: Dict = {"bubble": {}, "entry": {}}
+    try:
+        from tools import site_ai as SAI
+        b = SAI._bub(eng)
+        if b.get("available"):
+            out["bubble"]["us"] = _plain(SAI.bubble_line(b))
+            emo, head = SAI.elephant_state(b)
+            out["bubble"]["el"] = f"{emo} {head}" if head != "沒有資料" else ""
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        from tools import site_twbubble as STBB
+        from wsb.data import tw_bubble as B
+        v = STBB._v(eng)
+        if v.get("inds"):
+            out["bubble"]["tw"] = _plain(STBB.lead(v))
+            out["bubble"]["tw_replay"] = _plain(STBB.replay_text(B.replay(B.load())))
+            pk = v.get("peak") or {}
+            if pk.get("dd") is not None and pk["dd"] <= -20:
+                out["bubble"]["early"] = ("指數已從高點跌超過 20%：「泡沫 2027 下半年才破」和「已經在消風」是兩個不同假設；"
+                                          "後者的判準是反彈站不回 200 日線、融資餘額持續下降、外資持續賣超，三樣同時成立幾個月。")
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        from tools import site_twregime as STRG
+        v = STRG._v(eng)
+        cur = v.get("cur") or {}
+        if cur.get("each"):
+            out["entry"]["tw"] = _plain(STRG.lead(v))
+            out["entry"]["tw_items"] = [("🟢" if x["ok"] else "🔴" if x["ok"] is False else "⚪", STRG.NAMES[k], str(x.get("note") or ""))
+                                        for k, x in cur["each"].items()]
+            out["entry"]["tw_extra"] = [("🟢" if ok else "🔴", n, d) for n, ok, d in cur.get("extra") or []]
+            out["entry"]["tw_verdict"] = STRG.verdict(v.get("bt") or {})
+            out["entry"]["tw_fx"] = _plain(v.get("fx") or "")
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        from tools import site_entry as SE
+        ai, cool, env = SE._ai(eng), SE._cool(eng), SE._env(eng)
+        if ai.get("available") or cool.get("available"):
+            out["entry"]["us"] = _plain(SE.headline(ai, cool, env))
+            lines = []
+            vl = SE._val_line(env.get("val"))
+            if vl:
+                lines.append(vl + "。")
+            ph = env.get("phased")
+            if ph:
+                lines.append(f"一次投入 vs 分 12 個月投入：{ph['since']} 年以來 {ph['lump_win']:.0f}% 的時候一次投入 3 年後比較好（股市多數時候在漲），"
+                             "但從 2000、2007 這種高點開始時分批明顯少虧——分批買的是「不後悔」，不是更高的報酬。")
+            out["entry"]["us_lines"] = lines
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+def bubble_slide(lz: Dict, read: str) -> str:
+    b = (lz or {}).get("bubble") or {}
+    if not (b.get("us") or b.get("tw")):
+        return ""
+    left = ((f'<h4>美國 AI 族群（歷史泡沫統計，1926 年起產業資料）</h4><p class="ahb">{e(b["us"])}</p>' if b.get("us") else "")
+            + (f'<p class="small">期貨裡的長期大錢：{e(b["el"])}</p>' if b.get("el") else "")
+            + '<p class="cap">方法：Greenwood、Shleifer &amp; You（2019）〈Bubbles for Fama〉——產業 2 年漲 ≥100% 算泡沫候選，之後從高點跌 ≥40% 算破裂。'
+              '給的是「時間分布」，不是日期。</p>')
+    right = ((f'<h4>台股熱度燈（證交所數據）</h4><p class="twb">{e(b["tw"])}</p>' if b.get("tw") else "")
+             + (f'<p class="small">{e(b["tw_replay"])}</p>' if b.get("tw_replay") else "")
+             + (f'<p class="small"><b>要先面對的事實</b>：{e(b["early"])}</p>' if b.get("early") else "")
+             + (f'<p class="sw"><b>怎麼讀</b>：{e(read)}</p>' if read else ""))
+    return _slide("AI 泡沫・即時（本站模型，每次網站更新重算）", "AI 泡沫：現在在哪個階段？",
+                  "泡沫的破裂時間沒有人能事先定到半年內；能做的是看現在符合歷史上哪一種情況，以及那種情況之後通常怎麼走。",
+                  right, "", [], live="每次網站更新重算", left=left)
+
+
+def entry_slide(lz: Dict, read: str) -> str:
+    en = (lz or {}).get("entry") or {}
+    if not (en.get("tw") or en.get("us")):
+        return ""
+    items = "".join(f'<li>{m} {e(n)}' + (f' <span class="mu small">{e(d)}</span>' if d else "") + "</li>" for m, n, d in en.get("tw_items") or [])
+    extra = "".join(f'<li>{m} {e(n)} <span class="mu small">{e(d)}</span></li>' for m, n, d in en.get("tw_extra") or [])
+    left = ((f'<h4>台股大環境（6 項可回測條件，1990 年代起）</h4><p class="twb">{e(en["tw"])}</p>' if en.get("tw") else "")
+            + (f'<ul class="lines">{items}</ul>' if items else "")
+            + (f'<h4>另外 5 項現況（歷史不夠長，不進回測）</h4><ul class="lines">{extra}</ul>' if extra else "")
+            + (f'<p class="small"><b>這份清單準不準</b>：{e(en["tw_verdict"])}</p>' if en.get("tw_verdict") else ""))
+    us = "".join(f"<li>{e(x)}</li>" for x in en.get("us_lines") or [])
+    right = ((f'<h4>美股（AI 視角看進場）</h4><p class="ahb">{e(en["us"])}</p>' if en.get("us") else "")
+             + (f"<ul>{us}</ul>" if us else "")
+             + (f'<p class="small">{e(en["tw_fx"])}</p>' if en.get("tw_fx") else "")
+             + (f'<p class="sw"><b>怎麼讀</b>：{e(read)}</p>' if read else ""))
+    return _slide("入場環境・即時（本站模型，每次網站更新重算）", "想進場的人在看什麼：大環境、價格、歷史",
+                  "這頁描述的是「環境有利還是不利、歷史上類似環境之後怎麼走」，不是個人的時點；本站的時點模型目前都沒有比「平常」更準。",
+                  right, "", [], live="每次網站更新重算", left=left)
+
+
+def _guard(h: str) -> str:
+    """Same banned-word rewrite as the site pages (sitekit.guard_safe); the routine-written deck.json and live model text pass here."""
+    try:
+        from tools.sitekit import guard_safe
+        return guard_safe(h)
+    except Exception:  # noqa: BLE001
+        return h
+
+
 def page(deck: Dict, voice: Dict, hist: List[Dict], dash_rows: List[Dict], dash_upd: str, upcoming: List[Dict],
          tw_rows: List[tuple], fm: Dict[str, float], page_html: str = "", built: Optional[datetime] = None,
          px: Optional[Px] = None, mratio: Optional[Dict] = None, floor: int = 120,
          fus: Optional[Dict] = None, ftw: Optional[Dict] = None, rev: Optional[Dict] = None,
-         mm: Optional[Dict] = None) -> str:
+         mm: Optional[Dict] = None, lz: Optional[Dict] = None) -> str:
     built = built or datetime.now(TPE)
-    mm = mm or {}
+    mm, lz = mm or {}, lz or {}
     ids = card_ids(page_html)
     px = px or Px()
     week, upd = deck.get("week") or "", deck.get("updated") or ""
@@ -725,7 +836,8 @@ def page(deck: Dict, voice: Dict, hist: List[Dict], dash_rows: List[Dict], dash_
     eds = editions_after(voice, hist, _ts(upd))
     tl = timeline_slide(deck.get("days") or [], px, tw_rows, eds, upd)
     reads = deck.get("reads") or {}
-    slides = [cover, talk_slide(deck, mm), tl or after_slide(eds, upd)] + analyst_slides(mm, reads) + [regime_slide(mm, reads.get("regime") or "")]
+    slides = [cover, talk_slide(deck, mm), tl or after_slide(eds, upd)] + analyst_slides(mm, reads) + [regime_slide(mm, reads.get("regime") or ""), bubble_slide(lz, reads.get("bubble") or ""),
+                                                                                         entry_slide(lz, reads.get("entry") or "")]
     rev = rev if rev is not None else load_rev()
     slides += [story_slide(s, week, charts, ids, px, (start, end), rev) for s in deck.get("slides") or []]
     slides.append(outlook_slide(fus or {}, ftw or {}, ids))
@@ -746,7 +858,7 @@ def page(deck: Dict, voice: Dict, hist: List[Dict], dash_rows: List[Dict], dash_
             f'<meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">'
             f'<style>{CSS}</style></head><body><header class="hd"><a href="{SITE}" class="brand">WallStreet Sentinel</a>'
             f'<span class="ctr"><b id="n">1</b> / {len(slides)}</span><button id="pv" aria-label="上一張">‹</button><button id="nx" aria-label="下一張">›</button></header>'
-            f'<main id="deck">{"".join(slides)}</main><nav class="dots">{dots}</nav><script>{JS}</script></body></html>')
+            f'<main id="deck">{_guard("".join(slides))}</main><nav class="dots">{dots}</nav><script>{JS}</script></body></html>')
 
 
 CSS = """
@@ -804,6 +916,7 @@ h4{margin:4px 0 -4px;font-size:13px;letter-spacing:.06em;color:var(--mu)}
 .pc{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;background:var(--card);font-size:14.5px}.pc ul{gap:4px;margin-top:6px}
 .ph{display:flex;justify-content:space-between;gap:8px;align-items:center}.st{font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--bd);white-space:nowrap}
 .st.s1{color:var(--c2);border-color:var(--c2)}.st.sm{color:var(--c1);border-color:var(--c1)}.st.s0{color:var(--mu)}
+ul.lines{list-style:none;padding-left:0}
 ul.ask li{color:var(--tx);font-weight:600}.cp{align-self:flex-start;background:var(--wash);color:var(--ac);border:1px solid var(--ac);border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer}
 .ind{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}.ii{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;background:var(--card);font-size:15px;min-width:0}
 @media print{body{overflow:visible;height:auto}.hd,.dots{display:none}#deck{display:block;height:auto;overflow:visible}
@@ -940,4 +1053,4 @@ def build(eng, page_html: str = "") -> str:
         except (OSError, ValueError):
             fc[k] = {}
     return page(deck, voice, hist, dash.get("rows") or [], dash.get("updated") or "", up, tw_rows, fm, page_html,
-                px=Px(eng), mratio=mratio, floor=floor, fus=fc["fus"], ftw=fc["ftw"], mm=_macro_map(eng))
+                px=Px(eng), mratio=mratio, floor=floor, fus=fc["fus"], ftw=fc["ftw"], mm=_macro_map(eng), lz=lenses(eng))
