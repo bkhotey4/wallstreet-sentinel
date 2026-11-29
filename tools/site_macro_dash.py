@@ -136,8 +136,9 @@ def block(eng) -> str:
            '<th class="r">平常一天</th><th class="r">資料日</th></tr></thead><tbody>' + "".join(f'<tr><th colspan="6">{g}</th></tr>' + "".join(_fmt(r) for r in rs if r["grp"] == g)
                      for g in GROUPS if any(r["grp"] == g for r in rs)) + "</tbody></table></div>")
     up = ahead(eng)
-    kind_zh = {"earnings": "財報", "macro": "數據", "ipo": "上市", "index": "指數調整"}
-    ul = "".join(f'<li><b>{html.escape(x["tpe"][5:].replace("-", "/"))}</b>・{kind_zh.get(x["kind"], "")}・{html.escape(x["zh"])}</li>' for x in up)
+    kind_zh = {"earnings": "財報", "macro": "數據", "ipo": "上市", "index": "指數調整", "tw_macro": "台灣", "tw_conf": "法說會"}
+    when = lambda x: x["tpe"][5:10 if x.get("date_only") else 16].replace("-", "/")  # noqa: E731   (no time in the notice → date only)
+    ul = "".join(f'<li><b>{html.escape(when(x))}</b>・{kind_zh.get(x["kind"], "")}・{html.escape(x["zh"])}</li>' for x in up)
     nxt = (f'<h3>接下來 72 小時（台北時間）</h3><ul class="small">{ul}</ul>' if ul else '<p class="small muted">接下來 72 小時沒有排定的大事。</p>')
     return (f'<details class="sgx"><summary>今天的總經儀表與接下來 72 小時</summary><p class="small"><b>{html.escape(lead)}</b></p>{tbl}{nxt}'
             '<p class="note">數字由程式從本站行情資料直接算出（Yahoo 收盤；美國 2 年期、實質利率、通膨預期與利差來自 FRED，2 年期由美國財政部每日殖利率補到當天；日本 10 年期來自日本財務省；殖利率以 bp＝0.01 個百分點計）；⚡＝當天變化超過自己過去一年平常一天波動的 2 倍。'

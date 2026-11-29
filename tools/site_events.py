@@ -319,6 +319,44 @@ def econ_items(eng, now: datetime, days: int, have: set) -> list:
     return out
 
 
+def tw_items(now: datetime, days: int, irs: dict = None, cbc: dict = None, tw50: set = None) -> list:
+    """11-29: upcoming.json had no Taiwan event.  The central bank's meeting (its own published schedule, wsb/data/cbc_meetings)
+    and every 自辦法說 of a 台灣 50 company in the window (公開資訊觀測站法人說明會一覽表, PC relay seed in the cloud).
+    The bank's decision time is not in the notice, so its row carries the date only."""
+    from datetime import date as _date
+    out, end = [], (now + timedelta(days=days)).date()
+    try:
+        if cbc is None:
+            from wsb.data import cbc_meetings as CM
+            cbc = CM.refresh()
+        from wsb.data import cbc_meetings as CM
+        nm = CM.next_meeting(cbc, now.date())
+        if nm and _date.fromisoformat(nm["date"]) <= end:
+            out.append({"kind": "tw_macro", "key": "cbc", "zh": "台灣央行理監事會（利率決策）", "et": "", "tpe": nm["date"] + " 23:59",   # sorts last that day, stays listed all day
+                        "date_only": True, "src": nm["url"]})
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        if irs is None:
+            from wsb.data import tw_irs as I
+            irs = I.refresh()
+        if tw50 is None:
+            from wsb.data import tw_desk as D
+            tw50 = set(D.universe(D.load()).get("tw50") or [])
+        for r in irs.get("rows") or []:
+            if r.get("kind") != "自辦法說" or r.get("code") not in tw50:
+                continue
+            if not (now.date().isoformat() <= r["date"] <= end.isoformat()):
+                continue
+            hm = r.get("time") if len(str(r.get("time") or "")) == 5 else "00:00"
+            tp = datetime.fromisoformat(f"{r['date']} {hm}").replace(tzinfo=TPE)
+            out.append({"kind": "tw_conf", "sym": r["code"], "zh": f"{r['name']} 法說會", "et": tp.astimezone(ET).strftime("%Y-%m-%d %H:%M"),
+                        "tpe": tp.strftime("%Y-%m-%d %H:%M"), "place": r.get("place") or ""})
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
 def upcoming(eng, now=None, days: int = 7) -> dict:
     """upcoming.json (2026-11-16): one shared list of what is coming in the next `days` days — every report of a company worth
     ≥ $100B (with the 財報前瞻 call when there is one) and the macro events of the countdown card — with New York and Taipei
@@ -352,6 +390,8 @@ def upcoming(eng, now=None, days: int = 7) -> dict:
         tp = datetime.fromisoformat(r["next"]).astimezone(TPE)
         out.append({"kind": "index", "key": r["kind"], "zh": r["zh"], "et": r["next"][:16], "tpe": tp.strftime("%Y-%m-%d %H:%M"),
                     "volume_x": r.get("med")})
+    out += tw_items(now, days)
     out.sort(key=lambda x: x["tpe"])
     return {"asof": now.strftime("%Y-%m-%d %H:%M"), "days": days, "items": out,
-            "note": "財報時間：盤後以美東 16:05、盤前以 08:00 估，實際以公司公告為準。unconfirmed＝日曆沒有時段也沒有分析師預估，日子可能是推估的，不要寫成確定日期。"}
+            "note": "財報時間：盤後以美東 16:05、盤前以 08:00 估，實際以公司公告為準。unconfirmed＝日曆沒有時段也沒有分析師預估，日子可能是推估的，不要寫成確定日期。"
+                    "tw_macro＝台灣央行理監事會（央行公告的日期；date_only＝公告沒寫決議時間，不要寫幾點）；tw_conf＝台灣 50 成分股自辦法說會（公開資訊觀測站）。"}

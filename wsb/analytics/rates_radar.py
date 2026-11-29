@@ -220,6 +220,43 @@ def global_long(get, jgb, hot_pct: float, step: int) -> Optional[Dict]:
     return out
 
 
+# ---- 2026-11-29 backlog (11-15 Sunday look: the 10-year rose 17bp in three sessions while chips fell, and the site said each
+# piece on its own card).  One line when, over the same 3 trading days, the 10-year rises ≥ K × its usual 3-day move AND
+# 費半 falls ≥ K × its usual 3-day move (usual = std of 3-day changes over the prior 252 days).  Replayed 1996→2026-11:
+# K = 1.5 fires ~0.9 episodes a year (2σ: ~0.3); the next 20 days of 費半 look like any other month (median +2.0 % vs +1.7 %),
+# so it says what is happening now, not what comes next.  The replay is recomputed on every build.
+JOINT_K = 1.5
+JOINT_DAYS = 3
+
+
+def joint_shock(dgs10: Optional[pd.Series], sox: Optional[pd.Series], k: float = JOINT_K, n: int = JOINT_DAYS) -> Dict:
+    if dgs10 is None or sox is None or not len(dgs10.dropna()) or not len(sox.dropna()):
+        return {}
+    df = pd.concat([sox.dropna().rename("s"), dgs10.dropna().rename("y")], axis=1, join="inner").dropna()
+    df = df[df["s"] > 0]
+    if len(df) < 600:
+        return {}
+    ls = np.log(df["s"])
+    dy, rs = df["y"].diff(n), ls.diff(n) * 100
+    sy, ss = dy.rolling(252).std().shift(n), rs.rolling(252).std().shift(n)
+    hit = ((dy >= k * sy) & (rs <= -k * ss)).fillna(False)
+    ep, last = [], None
+    for d in df.index[hit.values]:
+        if last is None or (d - last).days > 10:
+            ep.append(d)
+        last = d
+    fwd = (ls.shift(-20) - ls) * 100
+    fe, base = fwd.reindex(ep).dropna(), fwd.dropna()
+    start = df.index[252 + n]
+    yrs = max((df.index[-1] - start).days / 365.25, 1)
+    recent = [d for d in df.index[-5:] if hit.get(d)]
+    d0 = recent[-1] if recent else df.index[-1]
+    return {"now": bool(recent), "asof": d0.strftime("%Y-%m-%d"), "dy_bp": float(dy[d0] * 100), "sy_bp": float(sy[d0] * 100),
+            "rs": float(rs[d0]), "ss": float(ss[d0]), "k": k, "n_ep": len(ep), "per_yr": len(ep) / yrs, "since": start.strftime("%Y"),
+            "fwd_med": float(fe.median()) if len(fe) else None, "base_med": float(base.median()), "n_fwd": len(fe),
+            "last_ep": ep[-1].strftime("%Y-%m-%d") if ep else ""}
+
+
 def build(eng) -> Dict:
     fr, m = getattr(eng, "fred", None), getattr(eng, "market", None)
     if fr is None or m is None:
@@ -229,7 +266,7 @@ def build(eng) -> Dict:
     px = {t: m.series(t) for t in ("QQQ", "^SOX", "SPY")}
     out = {"available": True, "decomp": decompose(get), "gap": yield_gap(get, m.series("^GSPC")),
            "beta": tech_beta(px, m.series("^TNX"), int(c["beta_window"])), "watch": watch_lines(m.series, c["watch"]),
-           "fiscal": fiscal(get), "auctions": long_auctions(eng)}
+           "fiscal": fiscal(get), "auctions": long_auctions(eng), "joint": joint_shock(get("DGS10"), px["^SOX"])}
     gy = getattr(eng, "global_yields", None)
     jgb = gy.get if gy is not None else (lambda t: pd.Series(dtype=float))  # noqa: E731
     out["global"] = global_long(get, jgb, float(c["global_hot_pct"]), int(c["global_step"]))

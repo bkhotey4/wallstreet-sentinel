@@ -42,6 +42,17 @@ def main() -> None:
     rg = FS.parse_regional(dal, "dallas", date(2026, 11, 13))
     assert len(rg) == 1 and rg[0]["who"] == "Logan" and rg[0]["day"] == "2026-11-10" and rg[0]["role"] == "達拉斯聯準會總裁", rg
     assert rg[0]["time"] == "2026-11-11T03:50Z" and "_raw" not in rg[0]                # UTC time, local-day kept separately
+    # Richmond Fed (11-29): every field in CDATA (real 11/9 item); a First Vice President's talk is not a president's
+    ric = ("<rss><channel><item><title><![CDATA[The Rooms Driving the Economy]]></title>"
+           "<link><![CDATA[https://www.richmondfed.org/press_room/speeches/thomas_i_barkin/2026/barkin_speech_20261109]]></link>"
+           "<pubDate><![CDATA[Mon, 9 Nov 2026 12:15:00 EST]]></pubDate><description><![CDATA[<p>President Tom Barkin explores how business and "
+           "household decisions are shaping today&rsquo;s economy.</p>]]></description></item>"
+           "<item><title><![CDATA[Bank talk]]></title><link><![CDATA[https://www.richmondfed.org/press_room/speeches/anna_kovner/2026/x]]></link>"
+           "<pubDate><![CDATA[Tue, 10 Nov 2026 09:00:00 EST]]></pubDate><description><![CDATA[<p>First Vice President Anna Kovner discusses banking.</p>]]>"
+           "</description></item></channel></rss>")
+    rr = FS.parse_regional(ric, "richmond", date(2026, 11, 13))
+    assert [(x["who"], x["day"], x["role"]) for x in rr] == [("Barkin", "2026-11-09", "里奇蒙聯準會總裁")], rr
+    assert rr[0]["topic"] == "The Rooms Driving the Economy" and rr[0]["url"].endswith("barkin_speech_20261109")
     dpage = '<div id="content" class="x"><p>Thank you.</p><p>I think the policy rate should stay restrictive for some time.</p><p>The views expressed are my own.</p>Footer</div>'
     assert "Footer" not in FS.text_of(dpage) and FS.text_of(dpage).startswith("Thank you")
     cal = {"events": [{"type": "Speeches", "month": "2026-11", "days": "13", "time": "7:00 p.m.", "title": "Speech - Vice Chair Philip N. Jefferson",

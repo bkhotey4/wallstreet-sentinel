@@ -610,7 +610,8 @@ def summary(rep: Dict) -> str:
                                 for c in rep["tw_clusters"][:5]))
     lines.append("停止交易的追蹤股票：" + ("、".join(f"{x['sym']}（最後 {x['last']}；SEC：{'、'.join(x.get('why') or []) or '查不到原因'}）"
                                                 for x in rep.get("stopped") or []) or "沒有"))
-    lines.append("接下來 3 天：" + "、".join(f"{x.get('zh')} {x.get('tpe')}" for x in (rep.get("ahead") or [])[:10]))
+    lines.append("接下來 3 天：" + "、".join(f"{x.get('zh')} {str(x.get('tpe'))[:10] if x.get('date_only') else x.get('tpe')}"
+                                          for x in (rep.get("ahead") or [])[:10]))
     if rep.get("ahead_missing"):
         lines.append("⚠ 固定規則排得出、但 upcoming.json 沒有的總經發布（倒數與口播都會漏）：" + "、".join(rep["ahead_missing"]))
     return "\n".join(lines)

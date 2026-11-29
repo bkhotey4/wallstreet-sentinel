@@ -147,6 +147,27 @@ def test_global_long():
     assert "8. 全球長債" in html and "日本 10 年" in html and "+60 bp" in html, html[:400]
     print("ok global long bonds")
 
+
+def test_joint_shock():
+    """11-29: one line when the 10-year jumps and 費半 falls in the same 3 days (both > 1.5x their usual 3-day move)."""
+    from tools import site_rates as RS
+    rng = np.random.default_rng(7)
+    idx = pd.bdate_range("2020-01-01", periods=900)
+    y = pd.Series(4 + np.cumsum(rng.normal(0, 0.04, len(idx))), index=idx)
+    s = pd.Series(np.exp(8 + np.cumsum(rng.normal(0, 0.015, len(idx)))), index=idx)
+    quiet = RR.joint_shock(y, s)
+    assert quiet and quiet["since"] and quiet["per_yr"] >= 0 and quiet["base_med"] is not None
+    y2, s2 = y.copy(), s.copy()
+    y2.iloc[-3:] += [0.15, 0.30, 0.45]                        # +45bp in 3 days
+    s2.iloc[-3:] *= [0.96, 0.92, 0.88]                        # −12 %
+    j = RR.joint_shock(y2, s2)
+    assert j["now"] and j["asof"] == idx[-1].strftime("%Y-%m-%d") and j["dy_bp"] > 25 and j["rs"] < -10, j
+    txt = " ".join(x["zh"] for x in RS.readings({"joint": j}))
+    assert "利率上升正同時打到半導體" in txt and "不預告接下來" in txt, txt
+    assert not any("半導體" in x["zh"] for x in RS.readings({"joint": quiet}))
+    assert RR.joint_shock(None, s) == {} and RR.joint_shock(y.iloc[:100], s.iloc[:100]) == {}
+    print("ok joint shock")
+
 if __name__ == "__main__":
     test_decompose()
     test_yield_gap_and_1987()
@@ -154,4 +175,5 @@ if __name__ == "__main__":
     test_fiscal_auctions_card()
     test_jgb_parse()
     test_global_long()
+    test_joint_shock()
     print("ALL OK")

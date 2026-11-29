@@ -91,7 +91,8 @@ def sec_tw_calendar(eng) -> str:
                    f'<td class="small muted">{esc(x["last"] or "—")}' + (f'<div><b>{esc(x["val"])}</b></div>' if x.get("val") else "") + (f'<div class="warn">官方 {esc(x["lag"])} 應已公布，本站來源還沒更新</div>' if x.get("lag") else "") + '</td>' + f'<td class="small">{T(x["why"], "")}</td></tr>' for x in r["cal"])   # 11-29: the f was missing — 6 rows showed the template text
     first = r["cal"][0]
     lead = f"一句話看懂：下一個台灣重要數據是{first.get('when_zh') or '約 ' + format(first['when'], '%m-%d')} 的{first['zh']}。"
-    how = ("日期依各機關的慣例推算（例如國發會約每月 27 日、央行理監事會在 3／6／9／12 月），遇假日會前後移動，以官方公告為準。"
+    how = ("央行理監事會用央行每年 12 月公布的預定日期（新聞稿「X年中央銀行理監事聯席會議預定日期」；下一年還沒公布時才推算 3／6／9／12 月第三個週四）；"
+           "其他日期依各機關的慣例推算（例如國發會約每月 27 日），遇假日會前後移動，以官方公告為準。"
            "「本站最新資料」是目前抓到的最新月份，公布後下一次網站更新就會自動換成新數字；CPI、出口、外銷訂單直接讀主計總處統計資訊網（官方公布當天就有），"
            "其他項目讀國發會景氣指標資料庫與央行，約每月 27 日一起更新。")
     body = (_lead(lead) + f'<div class="scroll"><table class="mini"><thead><tr><th>{T("約略日期", "Approx. date")}</th><th>{T("數據", "Release")}</th>'

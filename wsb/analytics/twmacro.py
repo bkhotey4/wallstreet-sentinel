@@ -363,10 +363,19 @@ def calendar_rows(d: Dict, today: Optional[date] = None) -> List[Dict]:
     q = [m for m in (3, 6, 9, 12)]
     y = today.year
     cands = [_third_thursday(y, m) for m in q] + [_third_thursday(y + 1, 3)]
-    rows.append({"zh": "央行理監事會（利率決策）", "when": next(x for x in cands if x >= today), "last": latest(cbc.get("disc")), "why": "升息 → 房貸與企業借錢變貴、台股評價承壓；也決定房貸管制鬆緊"})
+    cbc_row = {"zh": "央行理監事會（利率決策）", "when": next(x for x in cands if x >= today), "last": latest(cbc.get("disc")),
+               "why": "升息 → 房貸與企業借錢變貴、台股評價承壓；也決定房貸管制鬆緊"}
+    try:                                                        # 11-29: the bank's own published schedule when there is one
+        from ..data import cbc_meetings as CM
+        nm = CM.next_meeting(CM.refresh(), today)
+    except Exception:  # noqa: BLE001
+        nm = None
+    if nm:
+        cbc_row.update(when=date.fromisoformat(nm["date"]), official=nm["url"], zh="央行理監事會（利率決策；央行公告的日期）")
+    rows.append(cbc_row)
     for r in rows:                                              # usual timing, not an announced date
-        r["approx"] = True
-        r["when_zh"] = f"約 {r['when']:%m-%d}"
+        r["approx"] = not r.get("official")
+        r["when_zh"] = f"約 {r['when']:%m-%d}" if r["approx"] else f"{r['when']:%m-%d}"
     return sorted(rows, key=lambda r: r["when"])
 
 

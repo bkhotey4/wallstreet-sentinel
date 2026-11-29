@@ -5,7 +5,7 @@
   * 講到利率、而且是講者自己看法（I / my）的第一句原文，當作「這篇的重點句」
 市場反應（卡片端算）：演講當天 2 年期美債殖利率（FRED DGS2；FRED 還沒刊的最近幾天用財政部當天的殖利率曲線補）變多少，和平常一天的波動比。同一天常有其他消息，
 所以只說「同一天」，不說「因為這篇演講」。字數統計不是 AI 判讀，只是讓你知道這篇在講什麼。
-地方聯準會總裁的演講不在理事會 RSS 裡；有乾淨官方 RSS 的銀行另外抓（REGIONAL，目前是達拉斯聯準會）。快取 data_cache/econ_fedspeech.json，6 小時一次。"""
+地方聯準會總裁的演講不在理事會 RSS 裡；有乾淨官方 RSS 的銀行另外抓（REGIONAL，目前是達拉斯、里奇蒙聯準會）。快取 data_cache/econ_fedspeech.json，6 小時一次。"""
 from __future__ import annotations
 
 import json
@@ -34,7 +34,13 @@ UST_PAGE = "https://home.treasury.gov/resource-center/data-chart-center/interest
 UA = {"User-Agent": "Mozilla/5.0"}
 # 地方聯準會總裁：只收有乾淨官方 RSS 的銀行。紐約聯準會的 RSS 會回機器人檢查頁，不繞過，所以沒有。
 REGIONAL = {"dallas": {"rss": "https://www.dallasfed.org/rss/speeches.xml", "page": "https://www.dallasfed.org/news/speeches",
-                       "name": "達拉斯聯準會", "tz": "America/Chicago"}}
+                       "name": "達拉斯聯準會", "tz": "America/Chicago"},
+            # 2026-11-29: Richmond's own speech RSS (CDATA fields; speaker in the description).  Checked and left out: Boston
+            # (feed stops in 2024), Chicago (its "Speeches" feed carries CFNAI releases), Atlanta (mostly video links, no text),
+            # San Francisco (no speech feed, only the site-wide one); Cleveland / Philadelphia / Minneapolis / St. Louis /
+            # Kansas City pages advertise no feed.
+            "richmond": {"rss": "https://www.richmondfed.org/press_room/speeches?cc_view=rss",
+                         "page": "https://www.richmondfed.org/press_room/speeches", "name": "里奇蒙聯準會", "tz": "America/New_York"}}
 REGIONAL_DAYS = 45                            # only recent regional speeches (their feeds hold years of items)
 KEEP = 40                                     # speeches kept in the cache
 SCORE_V = 9                                 # bump when score() changes so cached speeches are re-read
@@ -105,7 +111,7 @@ def parse_ust2(xml: str) -> Dict[str, float]:
     return out
 
 
-PRES = re.compile(r"President(?: and CEO)? ((?:[A-Z][\w.'-]* ){0,3}[A-Z][\w'-]+)")
+PRES = re.compile(r"(?<!Vice )President(?: and CEO)? ((?:[A-Z][\w.'-]* ){0,3}[A-Z][\w'-]+)")
 
 
 def parse_regional(xml: str, bank: str, today: date, days: int = REGIONAL_DAYS) -> List[Dict]:
@@ -117,7 +123,7 @@ def parse_regional(xml: str, bank: str, today: date, days: int = REGIONAL_DAYS) 
     for it in parse_rss(xml, split_who=False):
         m = PRES.search(it["where"])
         try:
-            dt = parsedate_to_datetime(re.search(r"<pubDate>(.*?)</pubDate>", it.pop("_raw"), re.S).group(1).strip())
+            dt = parsedate_to_datetime(re.search(r"<pubDate>\s*(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?\s*</pubDate>", it.pop("_raw"), re.S).group(1).strip())
             day = dt.astimezone(ZoneInfo(meta["tz"])).date() if dt.tzinfo else dt.date()
         except Exception:  # noqa: BLE001
             continue
@@ -155,7 +161,7 @@ def text_of(html: str) -> str:
     if i < 0:
         i = html.find('id="content"')                              # regional banks (Dallas Fed)
     a = html[html.find(">", i) + 1:] if i >= 0 else html          # start after the opening tag itself
-    for stop in ("Last Update", 'class="footnotes"', ">References<", ">Footnotes<", "The views expressed"):
+    for stop in ("Last Update", 'class="footnotes"', ">References<", ">Footnotes<", "The views expressed", ">Stay Connected<"):
         j = a.find(stop)
         if j > 0:
             a = a[:j]

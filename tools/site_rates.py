@@ -44,6 +44,15 @@ def readings(r: Dict) -> List[Dict]:
                     "en": f"'Like 1987' check: bond yield above the earnings yield ({g['gap']:+.2f}pp) — same sign as 1987 ({g['y1987']:+.2f}) but far smaller; "
                           + (f"negative in {g['neg_share']:.0f}% of quarters since 1962, " if g.get("neg_share") is not None else "")
                           + "so it is a valuation statement, not timing."})
+    j = r.get("joint") or {}
+    if j.get("now"):
+        fm = (f"之後 20 個交易日費半的中位數 {j['fwd_med']:+.1f}%，和所有時候（{j['base_med']:+.1f}%）差不多，"
+              if j.get("fwd_med") is not None else "")
+        out.append({"lv": "alert", "zh": f"利率上升正同時打到半導體：到 {j['asof'][5:].replace('-', '/')} 為止的 3 個交易日，10 年期殖利率 {j['dy_bp']:+.0f}bp"
+                                         f"（平常 3 天約 ±{j['sy_bp']:.0f}bp）、費半 {j['rs']:+.1f}%（平常約 ±{j['ss']:.1f}%），兩邊都超過平常的 {j['k']:g} 倍。"
+                                         f"{j['since']} 年以來這種情況約每年 {j['per_yr']:.1f} 次；{fm}所以它說明「現在發生什麼」，不預告接下來。",
+                    "en": f"Rates shock hitting chips: 10-year {j['dy_bp']:+.0f}bp and SOX {j['rs']:+.1f}% over 3 days (both > {j['k']:g}× usual); "
+                          f"~{j['per_yr']:.1f}/yr since {j['since']}, no edge for the next 20 days."})
     near = [w for w in (r.get("watch") or []) if not w["hit"] and w["dist_pct"] <= 5]
     hit = [w for w in (r.get("watch") or []) if w["hit"]]
     if hit:
@@ -157,7 +166,8 @@ def sec_rates_radar(eng) -> str:
                      f'<span class="small muted">{T("第", "pctile")} {num(hd.get("pickup_pct"), 0)} {T("百分位", "")}（{esc(hd["since"])}–）</span></div></div>'
                      f'<p class="small muted">{T("避險成本用美日 1 年期公債利差近似，實際的換匯成本還包含基差，通常更高。", "Hedge cost approximated by the 1-year rate gap; actual FX-swap cost adds a basis.")}</p>')
     note = T("把「美債殖利率 → AI 科技股」這條鏈放在一起看：殖利率為什麼漲、股票相對公債貴不貴、科技股對利率多敏感、離媒體常說的警戒線多遠、政府付利息的壓力、長債有沒有人買、AI 公司借錢有多貴。"
-             "全部來自官方與市場數據（FRED、財政部、SEC、Yahoo）；🔑 重點是固定規則的解讀，不是預測，也不是投資建議。",
+             "全部來自官方與市場數據（FRED、財政部、SEC、Yahoo）；🔑 重點是固定規則的解讀，不是預測，也不是投資建議。"
+             "「利率上升同時打到半導體」：同樣 3 個交易日內 10 年期殖利率上升、費半下跌，都超過各自過去一年 3 天變動標準差的 1.5 倍才出現（近 5 個交易日內發生過就顯示），歷史次數與之後 20 天每次建置重算。",
              "The Treasury → tech chain in one place, from official and market data. Readings are fixed rules, not forecasts or advice.")
     return card("利率衝擊雷達：美債殖利率 → AI 科技股", "Rates shock radar: Treasury yields → AI / tech", body + f'<p class="note">{note}</p>', "wide")
 
