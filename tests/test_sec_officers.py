@@ -179,6 +179,7 @@ def main() -> None:
     finally:
         P._earn_cal = real_cal
     test_merger()
+    test_13d_pct()
     print("test_sec_officers ok")
 
 
@@ -220,6 +221,59 @@ def test_merger():
         S.http.get = real
     assert [(a["sym"], a["item"]) for a in st["alerts"]] == [("CRWD", "1.01M")], st["alerts"]
     assert "Zscaler" in st["alerts"][0]["t"]
+
+
+def test_13d_pct():
+    """13D/A percent of class (11-29): cover-page XML, the holder's previous filing, what gets pinned.
+    Shapes from two real 11-27 filings: Koch on Compass Minerals (16.6 %, routine) and a Xerox holder (7.34 % → 1.27 %)."""
+    import asyncio
+    from wsb.data import sec_officers as S
+
+    def xml(pct, amend, issuer="1770450", person="2134293"):
+        return (f"<edgarSubmission><formData><coverPageHeader><amendmentNo>{amend}</amendmentNo></coverPageHeader>"
+                f"<issuerInfo><issuerCIK>{int(issuer):010d}</issuerCIK></issuerInfo><reportingPersons>"
+                f"<reportingPersonInfo><reportingPersonCIK>{int(person):010d}</reportingPersonCIK><percentOfClass>{pct[0]}</percentOfClass></reportingPersonInfo>"
+                + "".join(f"<reportingPersonInfo><reportingPersonCIK>0000000009</reportingPersonCIK><percentOfClass>{v}</percentOfClass></reportingPersonInfo>"
+                          for v in pct[1:]) + "</reportingPersons></formData></edgarSubmission>")
+    x = S.parse_13d_xml(xml(["1.05", "1.27"], 4))
+    assert x == {"pct": 1.27, "amend": 4, "issuer": "1770450", "persons": ["2134293", "9"]}, x
+    assert S.parse_13d_xml("<html>old SC 13D</html>")["pct"] is None
+    assert S.fmt_pct(16.6) == "16.6" and S.fmt_pct(9.0) == "9" and S.fmt_pct(1.27) == "1.27"
+    assert S.holder_move("13D/A", 1.27, 7.34) == {"moved": True, "sev13": 3}            # below 5 %: out
+    assert S.holder_move("13D/A", 16.6, None) == {"moved": False}                         # no previous found: routine
+    assert S.holder_move("13D/A", 8.0, 7.5) == {"moved": False}                           # < 1 point
+    assert S.holder_move("13D/A", 8.6, 7.5) == {"moved": True, "sev13": 2}
+    assert S.holder_move("13D/A", 10.2, 9.1) == {"moved": True, "sev13": 3}               # crosses 10 %
+    assert S.holder_move("13D", 9.0, None) == {"moved": False}
+    assert S.listed_only({"item": "13D/A"}) and not S.listed_only({"item": "13D/A", "moved": True}) and not S.listed_only({"item": "13D"})
+
+    sub = {"filings": {"recent": {"form": ["4", "SCHEDULE 13D/A", "SCHEDULE 13D/A", "SCHEDULE 13D/A"],
+                                  "accessionNumber": ["0-1", "0001493152-26-054525", "0001-26-other", "0001-26-prev"]}}}
+
+    async def fake(url, **k):
+        if "submissions" in url:
+            return sub
+        if "000126other" in url:
+            return xml(["30"], 1, issuer="555")                                          # same holder, another company
+        if "000126prev" in url:
+            return xml(["7.34"], 3)
+        return xml(["1.05", "1.27"], 4)
+    real = S.http.get
+    try:
+        S.http.get = fake
+        got = asyncio.run(S.read_13d("https://www.sec.gov/Archives/edgar/data/1770450/000149315226054525/x-index.htm", "0001493152-26-054525"))
+    finally:
+        S.http.get = real
+    assert got == {"pct": 1.27, "amend": 4, "prev": 7.34}, got
+    k = {"filer": "STARTEEPO", **got, **S.holder_move("13D/A", got["pct"], got["prev"])}
+    assert S.title_of("XRX", "全錄", k, "13D/A") == "SEC 申報：STARTEEPO 對 全錄（XRX）的持股降到 1.27%，上次 7.34%（低於 5%，之後不必再申報；Schedule 13D/A）"
+    assert S.severity({"item": "13D/A", "t": "", **k}) == 3
+    up = {"filer": "A", "pct": 9.1, "prev": 6.2}
+    assert S.title_of("X", "某", up, "13D/A") == "SEC 申報：A 把 某（X）持股從 6.2% 提高到 9.1%（Schedule 13D/A）"
+    assert S.title_of("X", "某", {"filer": "A", "pct": 16.6}, "13D/A") == "SEC 申報：A 更新對 某（X）的大股東持股申報（持股 16.6%；Schedule 13D/A）"
+    assert S.title_of("X", "某", {"filer": "A", "pct": 6.5}, "13D") == "SEC 申報：A 申報持有 某（X）6.5% 股權，不排除介入經營（Schedule 13D）"
+    pub = S.public({"alerts": [{"acc": "a", "ts": 1, "sym": "XRX", "zh": "全錄", "url": "u", "item": "13D/A", "t": "t", **k}]})["items"][0]
+    assert pub["alert"] is True and pub["sev"] == 3 and pub["pct"] == 1.27
 
 
 if __name__ == "__main__":

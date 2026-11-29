@@ -90,6 +90,82 @@ def parse_13d(xml: str) -> List[Dict]:
     return [d for d in by.values() if d["cik"] and d.get("url")]
 
 
+# ---- 2026-11-29 backlog: 13D/A were listed but never read.  Since 2024-12-18 a Schedule 13D is structured XML
+# (primary_doc.xml) whose cover page gives each reporting person's percentOfClass, so "raised to 9 %" or "fell below 5 %"
+# can be told from a routine update.  The previous percent comes from the holder's own previous 13D/13D-A on the same
+# company (data.sec.gov submissions of the first reporting person); older paper-style SC 13D filings are not read.
+def parse_13d_xml(x: str) -> Dict:
+    """{pct (highest reporting person's percent of class), amend, issuer (CIK), persons [CIK…]} from primary_doc.xml."""
+    pcts = []
+    for v in re.findall(r"<percentOfClass>\s*([\d.]+)\s*</percentOfClass>", x or ""):
+        try:
+            pcts.append(float(v))
+        except ValueError:
+            pass
+    am = re.search(r"<amendmentNo>\s*(\d+)\s*</amendmentNo>", x or "")
+    im = re.search(r"<issuerCIK>\s*(\d+)\s*</issuerCIK>", x or "")
+    return {"pct": max(pcts) if pcts else None, "amend": int(am.group(1)) if am else 0,
+            "issuer": str(int(im.group(1))) if im else "",
+            "persons": [str(int(c)) for c in re.findall(r"<reportingPersonCIK>\s*(\d+)\s*</reportingPersonCIK>", x or "")]}
+
+
+def fmt_pct(v: float) -> str:
+    return f"{v:.2f}".rstrip("0").rstrip(".")
+
+
+def holder_move(form: str, pct: Optional[float], prev: Optional[float]) -> Dict:
+    """moved (worth pinning and a message) and its loudness for a 13D/A: below 5 % = the holder is out (final amendment);
+    a change of ≥ 1 point vs the holder's last filing; ≥ 2 points or crossing 10 % / 20 % is louder."""
+    if form != "13D/A" or pct is None:
+        return {"moved": False}
+    if pct < 5:
+        return {"moved": True, "sev13": 3}
+    if prev is not None and abs(pct - prev) >= 1:
+        cross = any(min(pct, prev) < b <= max(pct, prev) for b in (10, 20))
+        return {"moved": True, "sev13": 3 if abs(pct - prev) >= 2 or cross else 2}
+    return {"moved": False}
+
+
+def listed_only(a: Dict) -> bool:
+    """A routine 13D/A: shown on the site, never pinned or pushed."""
+    return a.get("item") == "13D/A" and not a.get("moved")
+
+
+async def read_13d(index_url: str, acc: str, budget_s: float = 8) -> Dict:
+    """Percent of class now and in the same holder's previous 13D/13D-A on this company (None when not found)."""
+    t0 = time.monotonic()
+    base = index_url.rsplit("/", 1)[0]
+    try:
+        cur = parse_13d_xml(await http.get(base + "/primary_doc.xml", kind="text", headers=HDR, timeout=8, retries=0))
+    except Exception as e:  # noqa: BLE001
+        log.info("SEC 13D xml %s: %s", acc, e)
+        return {}
+    out = {"pct": cur["pct"], "amend": cur["amend"], "prev": None}
+    if cur["pct"] is None or not cur["persons"] or not cur["issuer"] or not cur["amend"]:
+        return out
+    try:
+        js = await http.get(f"https://data.sec.gov/submissions/CIK{int(cur['persons'][0]):010d}.json", headers=HDR, timeout=8, retries=0)
+        r = ((js or {}).get("filings") or {}).get("recent") or {}
+        rows = list(zip(r.get("form") or [], r.get("accessionNumber") or []))
+        accs = [x[1] for x in rows]
+        i = accs.index(acc) if acc in accs else -1
+        tries = 0
+        for f, a in rows[i + 1:] if i >= 0 else []:
+            if f not in ("SCHEDULE 13D", "SCHEDULE 13D/A"):
+                continue
+            if tries >= 3 or time.monotonic() - t0 > budget_s:
+                break
+            tries += 1
+            px = parse_13d_xml(await http.get(f"https://www.sec.gov/Archives/edgar/data/{int(cur['persons'][0])}/{a.replace('-', '')}/primary_doc.xml",
+                                              kind="text", headers=HDR, timeout=8, retries=0))
+            if px["issuer"] == cur["issuer"] and px["pct"] is not None:
+                out["prev"] = px["pct"]
+                break
+    except Exception as e:  # noqa: BLE001
+        log.info("SEC 13D previous %s: %s", acc, e)
+    return out
+
+
 def main_doc(index_html: str) -> str:
     """The 8-K document itself from a filing index page (the row typed 8-K), not an exhibit such as the press release."""
     for row in re.findall(r"<tr.*?</tr>", index_html or "", re.S | re.I):
@@ -227,6 +303,8 @@ def severity(a: Dict) -> int:
     """The item's own level (see SEV); for personnel filings +2 a departure, +1 a top seat (CEO / CFO / chair).
     ≥ 3 is a filing worth an extra voice edition and a direct message."""
     t, item = a.get("t", ""), a.get("item", "5.02")
+    if item == "13D/A" and a.get("moved"):
+        return int(a.get("sev13") or 2)
     if item != "5.02":
         return SEV.get(item, 4)
     return (2 if "離職" in t else 0) + (1 if re.search(r"執行長|財務長|董事長", t) else 0)
@@ -235,8 +313,20 @@ def severity(a: Dict) -> int:
 def title_of(sym: str, zh: str, k: Dict[str, str], item: str = "5.02") -> str:
     if item in ("13D", "13D/A"):
         who = k.get("filer") or "有股東"
-        return (f"SEC 申報：{who} 申報持有 {zh}（{sym}）逾 5% 股權，不排除介入經營（Schedule 13D）" if item == "13D"
-                else f"SEC 申報：{who} 更新對 {zh}（{sym}）的大股東持股申報（Schedule 13D/A）")
+        pct, prev = k.get("pct"), k.get("prev")
+        if item == "13D":
+            held = f"{fmt_pct(pct)}%" if pct is not None else "逾 5%"
+            return f"SEC 申報：{who} 申報持有 {zh}（{sym}）{held} 股權，不排除介入經營（Schedule 13D）"
+        if pct is not None and pct < 5:
+            was = f"，上次 {fmt_pct(prev)}%" if prev is not None else ""
+            return f"SEC 申報：{who} 對 {zh}（{sym}）的持股降到 {fmt_pct(pct)}%{was}（低於 5%，之後不必再申報；Schedule 13D/A）"
+        if pct is not None and prev is not None and abs(pct - prev) >= 1:
+            return (f"SEC 申報：{who} 把 {zh}（{sym}）持股從 {fmt_pct(prev)}% {'提高' if pct > prev else '降低'}到 {fmt_pct(pct)}%"
+                    "（Schedule 13D/A）")
+        if pct is not None:
+            was = f"，上次 {fmt_pct(prev)}%" if prev is not None else ""
+            return f"SEC 申報：{who} 更新對 {zh}（{sym}）的大股東持股申報（持股 {fmt_pct(pct)}%{was}；Schedule 13D/A）"
+        return f"SEC 申報：{who} 更新對 {zh}（{sym}）的大股東持股申報（Schedule 13D/A）"
     if item == "1.01M":
         who = f"（對象：{k['party']}）" if k.get("party") else ""
         return f"SEC 申報：{zh}（{sym}）簽訂併購協議{who}（8-K 第 1.01 項；交易還要股東與主管機關核准）"
@@ -365,6 +455,10 @@ async def refresh(watch: Dict[str, list], now: float = 0, budget_s: float = 30, 
                 hit = watch.get(r["cik"])
                 if hit and r["acc"] not in alerts and now - r["ts"] < KEEP_S:
                     k = {"what": "", "seat": "", "filer": r["filer"]}
+                    if time.monotonic() - t0 <= budget_s + 15:          # rare (watched companies only): read the cover page
+                        x13 = await read_13d(r["url"], r["acc"])
+                        k.update({kk: x13.get(kk) for kk in ("pct", "prev", "amend") if kk in x13})
+                        k.update(holder_move(r["form"], k.get("pct"), k.get("prev")))
                     alerts[r["acc"]] = {"acc": r["acc"], "ts": r["ts"], "sym": hit[0], "zh": hit[1], "url": r["url"], **k, "item": r["form"],
                                         "v": KIND_V, "t": title_of(hit[0], hit[1], k, r["form"])}
             if min(r["ts"] for r in rows) <= last13:
@@ -383,7 +477,8 @@ def public(st: Dict) -> Dict:
     """sec_alerts.json: the same item shape /api/news uses."""
     tg = lambda i: "人事" if i == "5.02" else "大股東" if i.startswith("13D") else "併購" if i == "1.01M" else "重大申報"  # noqa: E731
     return {"ts": st.get("ts", 0), "items": [{"t": a["t"], "u": a["url"], "s": "SEC 申報", "ts": a["ts"], "lang": "zh", "off": True,
-                                             "tags": ["美股", tg(a.get("item", "5.02"))], "alert": a.get("item") != "13D/A",   # an update to an old 13D is listed, not pinned
+                                             "tags": ["美股", tg(a.get("item", "5.02"))], "alert": not listed_only(a),   # a routine update to an old 13D is listed, not pinned
                                              "sym": a["sym"], "kind": a.get("what", ""),
-                                             "item": a.get("item", "5.02"), "sev": severity(a)}
+                                             "item": a.get("item", "5.02"), "sev": severity(a),
+                                             **({"pct": a["pct"]} if a.get("pct") is not None else {})}
                                             for a in st.get("alerts") or []]}

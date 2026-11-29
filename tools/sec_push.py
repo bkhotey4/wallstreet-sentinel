@@ -10,7 +10,7 @@
      ・多家媒體同時報導：/api/news 算好的 bursts，3 家以上才推，公司附影響估算，事件附相關行情現在的漲跌；同一件事 12 小時推一次
      ・台指期夜盤急跌：期交所官方即時報價，跌幅 ≥ 台股平常一天的 2 倍且 ≥ 1.5%（規則同族群急跌）
      ・持股晚報與累積跌幅（tools/holdings_watch.py）：只私訊擁有者
-     13D/A（舊的大股東申報更新）只列在網站，不推。
+     13D/A（舊的大股東申報更新）只列在網站，不推；持股變動 ≥ 1 個百分點或降到 5% 以下才推（2026-11-29）。
   5. （2026-11-14 第二批）央行非例行動作（/api/news 標 kind=cb 的官方公告）與日圓急升（美元兌日圓一天跌 ≥ 平常 3 倍）；
      離線補課：這支程式停了 1 小時以上再啟動時，補一則「這段時間漏了什麼」（超過 6 小時、原本會被略過的重大申報也列進去）。
   7. 各國危機雷達：每 30 分鐘讀網站的 country_risk.json，新紅燈、3 國以上貨幣兩週內一起貶、或開始擴散時推一則（各一個月一次）。
@@ -1391,7 +1391,7 @@ async def run_once(now: Optional[float] = None) -> int:
         log.warning("SEC refresh failed: %s", e)
         st = {}
     todo = sorted((a for a in st.get("alerts") or [] if a["acc"] not in done and now - a["ts"] < MAX_AGE
-                   and a.get("item") != "13D/A"),          # an update to an old 13D is listed on the site only
+                   and not SOF.listed_only(a)),            # a routine update to an old 13D is listed on the site only
                   key=lambda a: (-severity(a), -a["ts"]))
     sent = 0
     async with aiohttp.ClientSession() as sess:
@@ -1428,7 +1428,7 @@ async def run_once(now: Optional[float] = None) -> int:
             if not CLOUD and prev and now - prev >= CATCH_GAP:
                 late, late_cb = [], []
                 for a in st.get("alerts") or []:
-                    if a["acc"] not in done and prev < a["ts"] and now - a["ts"] >= MAX_AGE and a.get("item") != "13D/A":
+                    if a["acc"] not in done and prev < a["ts"] and now - a["ts"] >= MAX_AGE and not SOF.listed_only(a):
                         if await want(a["acc"], "sec") == "known":      # the cloud sent it while this PC was off
                             done[a["acc"]] = now
                         else:

@@ -338,7 +338,8 @@ export function parseSec(xml, watch) {
 }
 
 // Schedule 13D: one filing = two entries (Subject = the company held, Filed by = the holder).  A new 13D is an alert;
-// a 13D/A (an update to an old one) is listed as an official item but not pinned.
+// a 13D/A (an update to an old one) is listed but not pinned, unless the build read its cover page and the holder moved ≥ 1 point
+// or fell below 5 % (sec_officers.holder_move; merged from sec_alerts.json below).
 export function parse13d(xml, watch) {
   const by = new Map();
   for (const e of xml.match(/<entry>[\s\S]*?<\/entry>/g) || []) {
@@ -455,10 +456,16 @@ async function secItems(ctx, watch) {
     try {                                            // the build's record (3 days): alerts stay after the live list scrolls on
       const ar = await tfetch(new URL("/sec_alerts.json", ctx.request.url).toString(), { cf: { cacheTtl: 300 } }, 3000);
       if (ar.ok) {
-        const have = new Set(items.map((x) => x.u));
+        const have = new Map(items.map((x) => [x.u, x]));
         for (const x of ((await ar.json()) || {}).items || []) {
-          if (have.has(x.u)) continue;
-          if (x.item === "13D/A") x.alert = false;
+          const live = have.get(x.u);
+          // 13D/13D-A (11-29): the build read the cover page (percent of class, previous filing) — its title and pin win
+          if (live && x.item && x.item.startsWith("13D") && x.pct != null) {
+            Object.assign(live, { t: x.t, alert: !!x.alert, sev: x.sev, pct: x.pct });
+            continue;
+          }
+          if (live) continue;
+          if (x.item === "13D/A" && x.pct == null) x.alert = false;
           items.push(x);
         }
       }
