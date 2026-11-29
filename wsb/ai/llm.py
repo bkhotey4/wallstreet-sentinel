@@ -75,6 +75,8 @@ def _short(e: Exception) -> str:
     t = str(e)
     if "no credits" in t.lower():
         return "帳戶無餘額(429)"
+    if "PERMISSION_DENIED" in t or (" 403" in t or t.startswith("403")) and "billing" in t.lower():
+        return "帳單問題(403)"
     if "RESOURCE_EXHAUSTED" in t or " 429" in t or t.startswith("429"):
         return "額度不足(429)"
     if "503" in t or "UNAVAILABLE" in t:
@@ -142,6 +144,11 @@ async def complete(system: str, user: str, max_tokens: int = 3500, check: bool =
                 _cooldown[name] = time.time() + 600          # skip this model 10 min
             elif "404" in reason or "401" in reason or "無餘額" in reason:
                 _cooldown[name] = time.time() + 6 * 3600
+            elif "403" in reason:                    # 11-29: a billing 403 is the account, not the model — rest the whole provider
+                prov = name.split(":", 1)[0]       # (each build tried 4 Gemini models on every call and logged dozens of 403s)
+                for other, _fn in engines:
+                    if other.split(":", 1)[0] == prov:
+                        _cooldown[other] = time.time() + 6 * 3600
     HEALTH.fail("llm", "；".join(errors or ["全部引擎冷卻中"]), every=86400)
     return ("⚠️ AI 研判暫時無法產生（" + "；".join(errors or ["全部引擎冷卻中"]) +
             "）。量化數據與警報不受影響，稍後會自動重試。"), "none"
