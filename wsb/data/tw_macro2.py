@@ -94,10 +94,11 @@ SRC_STAT = "https://www.stat.gov.tw/Point.aspx?sid=t.2&n=3581&sms=11480"
 STAT_V = 2                       # bump when STAT_PAGES / STAT_KEYS grow, so a cache made with fewer pages is refetched
 
 
-def parse_stat(page: str, rows: Optional[Dict[str, Dict]] = None) -> Dict[str, Dict]:
+def parse_stat(page: str, rows: Optional[Dict[str, Dict]] = None, today: Optional[str] = None) -> Dict[str, Dict]:
     """hidChartData series whose title is exactly one of STAT_KEYS → {ym: {ym, key: value}}; the first value seen for a
     month wins (the export page repeats months; the CPI page has a second, shorter 年增率 series)."""
     import html as _html
+    from datetime import date as _date
     rows = {} if rows is None else rows
     m = re.search(r'id="ContentPlaceHolder1_hidChartData" value="([^"]*)"', page or "")
     if not m:
@@ -113,6 +114,8 @@ def parse_stat(page: str, rows: Optional[Dict[str, Dict]] = None) -> Dict[str, D
             v = str(x.get("Value") or "").replace(",", "")
             if dm and re.fullmatch(r"-?\d+(\.\d+)?", v):
                 ym = f"{dm.group(1)}-{int(dm.group(2)):02d}"
+                if ym > (today or _date.today().isoformat()[:7]):
+                    continue                 # 11-29: the CPI page carries 2027/1/1 = 1.96 (a full-year forecast), shown as "2027-01"
                 rows.setdefault(ym, {"ym": ym}).setdefault(key, float(v))
     return rows
 
@@ -126,8 +129,10 @@ def fetch_stat() -> List[Dict]:
 
 def latest_stat(d: Dict, key: str):
     """(ym, value) of the newest month that has `key`, or None."""
+    from datetime import date as _date
+    now_ym = _date.today().isoformat()[:7]
     for r in reversed(d.get("stat") or []):
-        if r.get(key) is not None:
+        if r.get(key) is not None and str(r.get("ym") or "") <= now_ym:     # 11-29: skip a cached future (forecast) row
             return r["ym"], r[key]
     return None
 

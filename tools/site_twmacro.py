@@ -88,7 +88,7 @@ def sec_tw_calendar(eng) -> str:
     if not r.get("available") or not r.get("cal"):
         return ""
     rows = "".join(f'<tr><td class="nw"><b>{x["when"]:%m-%d}</b>（{WD[x["when"].weekday()]}）</td><td>{T(x["zh"], "")}</td>'
-                   f'<td class="small muted">{esc(x["last"] or "—")}' + (f'<div><b>{esc(x["val"])}</b></div>' if x.get("val") else "") + (f'<div class="warn">官方 {esc(x["lag"])} 應已公布，本站來源還沒更新</div>' if x.get("lag") else "") + '</td><td class="small">{T(x["why"], "")}</td></tr>' for x in r["cal"])
+                   f'<td class="small muted">{esc(x["last"] or "—")}' + (f'<div><b>{esc(x["val"])}</b></div>' if x.get("val") else "") + (f'<div class="warn">官方 {esc(x["lag"])} 應已公布，本站來源還沒更新</div>' if x.get("lag") else "") + '</td>' + f'<td class="small">{T(x["why"], "")}</td></tr>' for x in r["cal"])   # 11-29: the f was missing — 6 rows showed the template text
     first = r["cal"][0]
     lead = f"一句話看懂：下一個台灣重要數據是{first.get('when_zh') or '約 ' + format(first['when'], '%m-%d')} 的{first['zh']}。"
     how = ("日期依各機關的慣例推算（例如國發會約每月 27 日、央行理監事會在 3／6／9／12 月），遇假日會前後移動，以官方公告為準。"

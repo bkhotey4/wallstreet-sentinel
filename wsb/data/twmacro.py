@@ -101,7 +101,8 @@ def overlay(d: Dict, stat: Optional[List[Dict]] = None) -> Dict:
         if not isinstance(ser, list) or not ser:
             continue
         last = ser[-1][0]
-        add = [[r["ym"], round(r[sk] * k, 4)] for r in stat if r.get(sk) is not None and r["ym"] > last]
+        now_ym = __import__("datetime").date.today().isoformat()[:7]          # 11-29: never a future month (a cached forecast row)
+        add = [[r["ym"], round(r[sk] * k, 4)] for r in stat if r.get(sk) is not None and last < r["ym"] <= now_ym]
         if add:
             d[grp][key] = ser + add
             d["official"][f"{grp}.{key}"] = [a[0] for a in add]

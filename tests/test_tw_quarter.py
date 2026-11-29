@@ -148,6 +148,10 @@ def test_stat():
     assert rows["2026-10"]["cpi_yoy"] == 2.33 and "cpi" not in rows["2026-10"] and rows["2026-10"]["orders"] == 123820.0
     d = {"stat": [rows[k] for k in sorted(rows)]}
     assert M.latest_stat(d, "cpi_yoy") == ("2026-10", 2.33) and M.latest_stat(d, "exports") is None
+    fut = [{"Title": "消費者物價指數年增率", "data": [{"Date": "2026/10/1", "Value": "2.33"}, {"Date": "2027/1/1", "Value": "1.96"}]}]
+    rows2 = M.parse_stat(f'<input id="ContentPlaceHolder1_hidChartData" value="{_h.escape(_j.dumps(fut, ensure_ascii=False))}">',
+                         today="2026-11")
+    assert sorted(rows2) == ["2026-10"]                 # 11-29: 2027/1/1 is a full-year forecast, not a month
 
 
 def test_overlay():
