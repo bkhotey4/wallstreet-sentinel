@@ -132,8 +132,11 @@ jobs:
             # ---- 警報備援：家裡的 bot 多久沒觸發網站建置了？（它每 20 分鐘一次；這個心跳自己觸發的不算）
             if [ "$HAS_DC" = "true" ] && [ "$PIP_OK" = "success" ] && [ -f tools/sec_push.py ]; then
               bot=""
-              if list=$(gh api "repos/$REPO/actions/workflows/update.yml/runs?per_page=30&event=workflow_dispatch" \
-                          --jq '[.workflow_runs[] | select(.actor.login != "github-actions[bot]") | .created_at]' 2>/dev/null); then
+              # 11-29: the bot skips its own dispatch when a build started in the last 8 min; a busy hour of pushes from this PC
+              # made it look 61 min quiet and the cloud said "家裡電腦沒有動靜" while the PC was on. Builds from pushes count too
+              # when the commit is the PC's (author bkhotey4); cloud routines commit as "Claude" and do not prove the PC is on.
+              if list=$(gh api "repos/$REPO/actions/workflows/update.yml/runs?per_page=30" \
+                          --jq '[.workflow_runs[] | select(.actor.login != "github-actions[bot]") | select(.event == "workflow_dispatch" or (.event == "push" and ((.head_commit.author.name // "Claude") != "Claude"))) | .created_at]' 2>/dev/null); then
                 last=$(echo "$list" | jq -r '.[0] // empty')
                 if [ -n "$last" ]; then bot=$(( ($(date +%s) - $(date -d "$last" +%s)) / 60 )); else bot=9999; fi
               fi
