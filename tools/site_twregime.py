@@ -93,6 +93,66 @@ def backtest(S: Dict[str, Dict[str, float]]) -> Dict:
     return {"rows": rows, "groups": groups, "since": rows[0]["ym"] if rows else None, "until": rows[-1]["ym"] if rows else None}
 
 
+def foreign_split(S: Dict[str, Dict[str, float]], fm: Dict[str, float], h: int = 12) -> Optional[Dict]:
+    """外資動向的歷史（2026-11-29）：每個月看「外資近 3 個月合計」是買超還是賣超，和趨勢條件交叉，之後 h 個月加權指數。
+    回放 2004-06 起：外資買賣超本身之後 3／6 個月的中位數幾乎一樣，所以不當成第 7 個條件；有差的是「趨勢向上但外資連賣」。"""
+    tx = S.get("taiex") or {}
+    rows = []
+    for ym in sorted(tx):
+        last3 = [fm.get(_shift(ym, -i)) for i in range(3)]
+        t = conditions(ym, S).get("trend")
+        if None in last3 or t is None or _shift(ym, h) not in tx:
+            continue
+        rows.append((t, sum(last3) > 0, (tx[_shift(ym, h)] / tx[ym] - 1) * 100, ym))
+    if len(rows) < 60:
+        return None
+
+    def st(g):
+        xs = [r[2] for r in g]
+        return {"n": len(xs), "med": median(xs) if xs else None, "up": sum(x > 0 for x in xs) / len(xs) * 100 if xs else None}
+    return {"h": h, "since": rows[0][3], "until": rows[-1][3], "all": st(rows),
+            "buy": st([r for r in rows if r[1]]), "sell": st([r for r in rows if not r[1]]),
+            "up_buy": st([r for r in rows if r[0] and r[1]]), "up_sell": st([r for r in rows if r[0] and not r[1]]),
+            "dn_buy": st([r for r in rows if not r[0] and r[1]]), "dn_sell": st([r for r in rows if not r[0] and not r[1]])}
+
+
+def foreign_now(fm: Dict[str, float]) -> Optional[Dict]:
+    ks = sorted(fm)
+    if len(ks) < 3:
+        return None
+    last = ks[-3:]
+    return {"months": last, "sum": sum(fm[k] for k in last)}
+
+
+def foreign_text(fs: Optional[Dict], now: Optional[Dict], trend_up: Optional[bool]) -> str:
+    """One paragraph: what foreign selling meant before, and where we are now."""
+    if not fs or not fs["up_sell"]["n"] or not fs["up_buy"]["n"]:
+        return ""
+    a, ub, us_ = fs["all"], fs["up_buy"], fs["up_sell"]
+    h = fs["h"]
+    head = ""
+    if now:
+        side = "買超" if now["sum"] > 0 else "賣超"
+        head = f'外資最近 3 個月（{now["months"][0]}～{now["months"][-1]}，最後一個月可能還沒結束）合計{side} {abs(now["sum"]):,.0f} 億元。'
+    weak = us_["med"] is not None and ub["med"] is not None and us_["med"] < ub["med"]
+    same = (fs["buy"]["med"] is not None and fs["sell"]["med"] is not None and abs(fs["buy"]["med"] - fs["sell"]["med"]) < 2)
+    where = ""
+    if trend_up is not None and now:
+        key = ("up_" if trend_up else "dn_") + ("buy" if now["sum"] > 0 else "sell")
+        g = fs[key]
+        lab = ("指數在長期均線之上" if trend_up else "指數在長期均線之下") + ("、外資買超" if now["sum"] > 0 else "、外資賣超")
+        if g["n"]:
+            where = f'現在屬於「{lab}」，歷史上這種月份 {g["n"]} 個，之後 {h} 個月中位數 {_pct(g["med"])}、上漲比例 {g["up"]:.0f}%。'
+    return ('<p class="small"><b>外資動向的歷史</b>：' + head
+            + (f'回放 {fs["since"]}～{fs["until"]}：單看外資近 3 個月買超或賣超，之後 {h} 個月的中位數差不多'
+               f'（{_pct(fs["buy"]["med"])} 對 {_pct(fs["sell"]["med"])}），所以它不放進上面的回測條件。' if same else
+               f'回放 {fs["since"]}～{fs["until"]}：外資近 3 個月買超的月份，之後 {h} 個月中位數 {_pct(fs["buy"]["med"])}，賣超的是 {_pct(fs["sell"]["med"])}。')
+            + (f'比較有差的是<b>指數還在長期均線之上、外資卻連三個月賣超</b>的 {us_["n"]} 個月：之後 {h} 個月中位數 {_pct(us_["med"])}、'
+               f'上漲比例 {us_["up"]:.0f}%，同樣在均線之上而外資買超的 {ub["n"]} 個月是 {_pct(ub["med"])}、{ub["up"]:.0f}%（全部月份 {_pct(a["med"])}）。'
+               if weak else "")
+            + where + '相鄰月份的之後 12 個月大幅重疊，獨立的事件只有十幾次，是背景資料，不是訊號。</p>')
+
+
 def series(tm: Dict, bub: Dict) -> Dict[str, Dict[str, float]]:
     cbc, ndc = tm.get("cbc") or {}, tm.get("ndc") or {}
     S = {k: _m(cbc.get(k)) for k in ("taiex", "tw10y", "m1b", "m2")}
@@ -157,6 +217,12 @@ def _v(eng) -> Dict:
         bt = backtest(S)
         cur = current(S, B.view_from(bub), list(getattr(getattr(eng, "taiwan", None), "flows", None) or []))
         c = {"bt": bt, "cur": cur, "ts": max(float(tm.get("ts") or 0), float(bub.get("ts") or 0))}
+        try:
+            from wsb.data import tw_foreign_month as TFM
+            fm = TFM.load()
+            c["fx"] = foreign_text(foreign_split(S, fm), foreign_now(fm), ((cur.get("each") or {}).get("trend") or {}).get("ok"))
+        except Exception:  # noqa: BLE001
+            c["fx"] = ""
     except Exception:  # noqa: BLE001
         c = {}
     try:
@@ -218,6 +284,7 @@ def sec_tw_regime(eng) -> str:
     if cur.get("extra"):
         body += ('<p class="small"><b>另外 5 項（只看現在，歷史不夠長，沒有放進回測）</b></p><ul class="lines">'
                  + "".join(f'<li>{"🟢" if ok else "🔴"} {esc(n)} <span class="small muted">{esc(d)}</span></li>' for n, ok, d in cur["extra"]) + "</ul>")
+    body += v.get("fx") or ""
     head = '<tr><th>條件數</th><th class="r">月數</th>' + "".join(
         f'<th class="r">之後 {h} 個月：中位數／平均／上漲比例</th>' for h in HORIZONS) + "</tr>"
     rows = []

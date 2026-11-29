@@ -1909,6 +1909,11 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
         await asyncio.wait_for(BUB.refresh(), 150)
     except Exception as e:  # noqa: BLE001
         log.warning("bubble data failed: %s", e if str(e) else type(e).__name__)
+    try:                                           # 外資每月買賣超（證交所 BFI82U 月報）：只補這個月和上個月，歷史在 research_feed 種子檔
+        from wsb.data import tw_foreign_month as TFMO
+        await asyncio.wait_for(TFMO.refresh(), 60)
+    except Exception as e:  # noqa: BLE001
+        log.warning("foreign month refresh failed: %s", e if str(e) else type(e).__name__)
     try:                                           # 台股專業判讀：除權息、處置股（證交所／櫃買 OpenAPI）
         from wsb.data import tw_desk as TWDK
         log.info("tw desk: %s", {k: v for k, v in (await asyncio.wait_for(TWDK.refresh(), 150)).items() if k in ("errs", "rev", "vh")})
