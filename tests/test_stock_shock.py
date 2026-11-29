@@ -104,6 +104,12 @@ def main() -> None:
         assert asyncio.run(P.run_once(now=now + 1000)) == 0 and len(calls) == 2         # same day: nothing new
         for a in five:
             a["day"] = "2026-11-16"
+        n0 = len(sent)
+        assert asyncio.run(P.run_once(now=now + 1500)) == 3                              # 11-29: the 3 names alerted on 11-13
+        t = [e["title"] for e in sent[n0:]]
+        assert "公司1" in t[0] and "公司0" in t[1] and t[2].startswith("🟠 今天有 5 檔"), t        # are repeats → summary only
+        for a in five:
+            a["day"] = "2026-11-23"
         assert asyncio.run(P.run_once(now=now + 2000)) == ST.DAY_CAP + 1                 # a new day starts a new count
         # Taiwan hits keep their own daily count and their own summary, and use the Taiwan impact lines
         tw5 = [{**a, "sym": f"T{i}.TW", "mk": "tw", "day": "2026-11-16"} for i, a in enumerate(five)]
@@ -149,3 +155,38 @@ def test_earnings_reaction_named():
 if __name__ == "__main__":
     test_earnings_reaction_named()
     print("ok test_earnings_reaction_named")
+
+
+def test_broad_day_and_repeats():
+    """11-25 台股 −4.8%: 聯發科、聯電跌停沒有任何通知 — the same limit-up small caps took the slots, and the one summary went
+    out before the big names fell.  Numbers from the 11/25 close replay."""
+    from wsb.analytics import stock_shock as ST
+    from tools import sec_push as P
+    h = [{"sym": "6865", "zh": "資拓宏宇", "chg": 10.0, "z": 4.1}, {"sym": "2886", "zh": "兆豐金", "chg": -9.6, "z": -5.5},
+         {"sym": "2454", "zh": "聯發科", "chg": -10.0, "z": -3.4}, {"sym": "2303", "zh": "聯電", "chg": -9.9, "z": -3.3},
+         {"sym": "2882", "zh": "國泰金", "chg": -6.2, "z": -3.6}, {"sym": "3008", "zh": "大立光", "chg": -12.5, "z": -4.0}]
+    solo, crowd = ST.order(h, -4.8, "tw", recent={"6865"})
+    assert [a["zh"] for a in solo] == ["大立光"]                                      # 7.7 points beyond the index: its own move
+    assert {a["zh"] for a in crowd} == {"資拓宏宇", "兆豐金", "聯發科", "聯電", "國泰金"}    # repeat name + with the market
+    s2, c2 = ST.order(h, -1.0, "tw")                                               # not a market day: everyone may go solo
+    assert len(s2) == 6 and not c2
+    solo, _ = ST.order([{"sym": "X", "chg": 7.0, "z": 3.5}], -4.8, "tw")              # against the market
+    assert [a["sym"] for a in solo] == ["X"]
+    r = ST.summary_rank(crowd, "tw")
+    assert {a["zh"] for a in r[:4]} == {"聯發科", "資拓宏宇", "聯電", "兆豐金"} and r[-1]["zh"] == "國泰金"   # limit moves first
+    assert ST.summary_again({"2882"}, [{"sym": "2882", "chg": -6.2}, {"sym": "2454", "chg": -10.0}], "tw")   # new limit-down
+    assert not ST.summary_again({"2882", "2454"}, [{"sym": "2882", "chg": -6.2}, {"sym": "2454", "chg": -10.0}], "tw")
+    assert ST.summary_again(set(), [{"sym": str(i), "chg": -4.0} for i in range(3)], "us")          # three new names
+    assert not ST.summary_again(set(), [{"sym": "a", "chg": -4.0}], "us")
+    done = {"stocktw:2026-11-24:6865": 1, "stocktw:2026-11-20:2330": 1, "stock:2026-11-24:NVDA": 1,
+            "stocktwmany:2026-11-24": 1, "stocktwlisted:2026-11-24:2454": 1, "stocktw:2026-11-25:9999": 1}
+    assert P.stock_recent(done, "stocktw", "2026-11-25") == {"6865", "2330"}        # not today's, not the US ones, not summaries
+    assert P.stock_recent(done, "stocktw", "2026-11-30") == {"9999"}                # 5 calendar days back: 11-24 has aged out
+    e = P.stock_many_embed([dict(a, mk="tw", idx=-4.8) for a in r], 13, again=True)
+    assert "更新" in e["title"] and "加權指數 -4.8%" in e["title"] and "聯發科 -10.0%（漲跌停）" in e["description"]
+    assert e["description"].startswith("一句話看懂：")
+
+
+if __name__ == "__main__":
+    test_broad_day_and_repeats()
+    print("ok broad day")

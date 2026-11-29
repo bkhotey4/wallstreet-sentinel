@@ -73,6 +73,40 @@ def check(quotes: Dict[str, Dict], sd: Dict[str, float], names: Dict[str, list],
     return sorted(out, key=lambda a: -abs(a["z"]))
 
 
+# 大盤日與連續漲跌停（2026-11-29）：11/25 台股 −4.8%，聯發科、聯電跌停卻沒有任何通知。回放（收盤資料，近 60 天）兩個原因：
+#  1 資拓宏宇、資通、中華資安、華經 這群資安小型股 11/13～11/25 幾乎天天漲跌停，天天先占掉 3 則個別名額；
+#  2 大盤日其餘的彙整只在名額用完那一刻發一次，之後才跌停的大公司不會出現在任何通知裡。
+# 做法：大盤本身動 ≥ BROAD 時，跟大盤同方向、扣掉大盤後不到漲跌幅門檻的歸「大盤帶動」；最近 RECENT_D 天已經個別通知過的也歸這組；
+# 個別名額留給逆勢或真正自己在動的。彙整在名單多出漲跌停或 3 檔以上時再更新一次（一天最多 3＋2 則）。
+BROAD = {"us": 2.0, "tw": 2.5}          # index move (%) that makes it a market day
+LIMIT = {"tw": 9.5}                     # 漲跌停 (10 %), listed first in the summary
+RECENT_D = 3
+
+
+def order(hits: List[Dict], idx_chg: Optional[float], mk: str = "us", recent: Optional[set] = None) -> tuple:
+    """(solo, crowd): solo may take an individual slot; crowd is only listed in the summary."""
+    pct = MK.get(mk, MK["us"])[2]
+    broad = isinstance(idx_chg, (int, float)) and abs(idx_chg) >= BROAD.get(mk, 2.0)
+    solo, crowd = [], []
+    for a in hits:
+        with_mkt = broad and a["chg"] * idx_chg > 0 and abs(a["chg"] - idx_chg) < pct
+        (crowd if with_mkt or a["sym"] in (recent or set()) else solo).append(a)
+    return solo, crowd
+
+
+def summary_rank(rest: List[Dict], mk: str = "us", mcap: Optional[Dict[str, float]] = None) -> List[Dict]:
+    """Limit moves first, then the biggest companies, then the size of the move."""
+    lim = LIMIT.get(mk)
+    return sorted(rest, key=lambda a: (not (lim and abs(a["chg"]) >= lim), -float((mcap or {}).get(a["sym"]) or 0), -abs(a["chg"])))
+
+
+def summary_again(listed: set, rest: List[Dict], mk: str = "us") -> bool:
+    """A second summary when names not listed yet include a limit move, or there are 3 or more of them."""
+    new = [a for a in rest if a["sym"] not in listed]
+    lim = LIMIT.get(mk)
+    return bool(new) and (len(new) >= 3 or any(lim and abs(a["chg"]) >= lim for a in new))
+
+
 def split(hits: List[Dict], cap: int = DAY_CAP) -> tuple:
     """(the `cap` most unusual, the rest): the rest are only named in one line, never pushed one by one."""
     return hits[:cap], hits[cap:]

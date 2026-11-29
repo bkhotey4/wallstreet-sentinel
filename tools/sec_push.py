@@ -426,10 +426,13 @@ async def stock_alerts(sess: aiohttp.ClientSession, now: float, news: Optional[L
         if not sd:
             continue
         syms, q = list(sd), {}
+        ix = "^GSPC" if mk == "us" else "^TWII"            # 11-29: the index's own move tells a market day from a company's own
         for i in range(0, len(syms), 20):
-            async with sess.get(QUOTE, params={"s": ",".join(syms[i:i + 20])}, timeout=aiohttp.ClientTimeout(total=20)) as r:
+            part = syms[i:i + 20] + ([ix] if i == 0 else [])
+            async with sess.get(QUOTE, params={"s": ",".join(part)}, timeout=aiohttp.ClientTimeout(total=20)) as r:
                 q.update((await r.json()).get("q") or {})
         q = {k: v for k, v in q.items() if v.get("t") and 0 <= now - float(v["t"]) < 20 * 3600}     # stale quotes never alert
+        idx_chg = (q.pop(ix, None) or {}).get("chg")
         if news is None:
             news = (await news_json(sess)).get("items") or []
         keys = {s: [k for k in [v[0]] + str(v[1] or "").split("|") if k] for s, v in SW.names_of(names, {}, syms).items()}
@@ -438,7 +441,37 @@ async def stock_alerts(sess: aiohttp.ClientSession, now: float, news: Optional[L
         for a in hits:
             a["day"] = datetime.fromtimestamp(float(a["t"]), ZoneInfo(tz)).date().isoformat()
             a["earn"] = ST.earnings_note(a["sym"], a["day"], cal)
+            a["idx"] = idx_chg if isinstance(idx_chg, (int, float)) else None
         out += hits
+    return out
+
+
+def stock_recent(done: Dict[str, float], pre: str, day: str) -> set:
+    """Names that got their own 個股大動 notice in the few days before `day` (11-29: the same small caps hit the limit
+    day after day and took every slot).  Calendar days, so a weekend does not reset it."""
+    from datetime import date, timedelta
+    from wsb.analytics import stock_shock as ST
+    try:
+        lo = (date.fromisoformat(day) - timedelta(days=ST.RECENT_D + 2)).isoformat()
+    except ValueError:
+        return set()
+    out = set()
+    for k in done:
+        p = k.split(":", 2)
+        if len(p) == 3 and p[0] == pre and lo <= p[1] < day:
+            out.add(p[2])
+    return out
+
+
+def _mcaps(mk: str) -> Dict[str, float]:
+    """Market caps for ranking the summary (US: the earnings calendar's; TW: none on file, so the move decides)."""
+    if mk != "us":
+        return {}
+    out: Dict[str, float] = {}
+    for v in (_earn_cal() or {}).values():
+        for r in (v.get("rows") if isinstance(v, dict) else None) or []:
+            if r.get("sym") and r.get("mcap"):
+                out[r["sym"]] = float(r["mcap"])
     return out
 
 
@@ -501,12 +534,20 @@ def stock_embed(a: Dict, lines: List[str]) -> Dict:
             "footer": {"text": "WallStreet Sentinel · 個股大動警報 · 不構成投資建議"}}
 
 
-def stock_many_embed(rest: List[Dict], n_all: int) -> Dict:
-    mkt = "台股" if rest and rest[0].get("mk") == "tw" else "美股"
-    return {"title": f"🟠 今天有 {n_all} 檔追蹤的{mkt}大動",
+def stock_many_embed(rest: List[Dict], n_all: int, again: bool = False) -> Dict:
+    from wsb.analytics import stock_shock as ST
+    mk = rest[0].get("mk", "us") if rest else "us"
+    mkt, ixn = ("台股", "加權指數") if mk == "tw" else ("美股", "標普 500")
+    idx = next((a.get("idx") for a in rest if isinstance(a.get("idx"), (int, float))), None)
+    lim = ST.LIMIT.get(mk)
+    n_lim = sum(1 for a in rest if lim and abs(a["chg"]) >= lim)
+    head = (f"{ixn}{idx:+.1f}%，" if idx is not None else "") + (f"其中 {n_lim} 檔漲跌停。" if n_lim else "")
+    return {"title": f"🟠 {'更新：' if again else ''}今天有 {n_all} 檔追蹤的{mkt}大動" + (f"（{ixn} {idx:+.1f}%）" if idx is not None else ""),
             "color": 0xD97706,
-            "description": ("同一天這麼多檔一起大動，通常是整體行情或同一個族群的事，不是每家公司各自出事；先看族群急跌警報和即時新聞。\n其餘："
-                            + "、".join(f'{a["zh"]} {a["chg"]:+.1f}%（{abs(a["z"]):.1f} 倍）' for a in rest[:25]))[:4000],
+            "description": ("一句話看懂：" + head + "這麼多檔一起大動，通常是整體行情或同一個族群的事，不是每家公司各自出事；"
+                            "跟著大盤走的和最近幾天天天上榜的都列在這裡，個別通知留給逆勢或自己在動的公司。\n"
+                            + "、".join(f'{a["zh"]} {a["chg"]:+.1f}%' + ("（漲跌停）" if lim and abs(a["chg"]) >= lim else f'（{abs(a["z"]):.1f} 倍）')
+                                       for a in rest[:30]))[:4000],
             "footer": {"text": "WallStreet Sentinel · 個股大動警報 · 不構成投資建議"}}
 
 
@@ -1487,7 +1528,8 @@ async def run_once(now: Optional[float] = None) -> int:
                     hits = [a for a in allhits if a.get("mk", "us") == mk]
                     day = hits[0]["day"] if hits else ""
                     n_day = sum(1 for k in done if k.startswith(f"{pre}:{day}:"))
-                    for a in hits:
+                    solo, crowd = ST.order(hits, hits[0].get("idx") if hits else None, mk, stock_recent(done, pre, day))
+                    for a in solo:
                         key = f'{pre}:{a["day"]}:{a["sym"]}'
                         if key in done or n_day >= ST.DAY_CAP:
                             continue
@@ -1506,17 +1548,23 @@ async def run_once(now: Optional[float] = None) -> int:
                             sent += 1
                             save()
                         await asyncio.sleep(1)
-                    rest = [a for a in hits if f'{pre}:{a["day"]}:{a["sym"]}' not in done]
+                    rest = ST.summary_rank([a for a in hits if f'{pre}:{a["day"]}:{a["sym"]}' not in done], mk, _mcaps(mk))
                     mkey = f"{pre}many:{day}"
-                    if rest and day and mkey not in done and (n_day >= ST.DAY_CAP or not CLOUD):
+                    listed = {k.split(":", 2)[2] for k in done if k.startswith(f"{pre}listed:{day}:")}
+                    again = mkey in done and ST.summary_again(listed, rest, mk)
+                    if again:
+                        mkey = f"{pre}many2:{day}"
+                    if rest and day and mkey not in done and (n_day >= ST.DAY_CAP or crowd or not CLOUD):
                         w = await want(mkey, "stock")
                         if w == "known":
                             done[mkey] = now
                         if w == "go":
                             if not chan:
                                 dm = dm or await dm_channel(sess)
-                            if await post(sess, chan or dm or "", stock_many_embed(rest, len(hits)), mkey):
+                            if await post(sess, chan or dm or "", stock_many_embed(rest, len(hits), again), mkey):
                                 done[mkey] = now
+                                for a in rest[:30]:
+                                    done[f"{pre}listed:{day}:{a['sym']}"] = now
                                 sent += 1
         except Exception as e:  # noqa: BLE001
             log.warning("stock check failed: %s", e)
