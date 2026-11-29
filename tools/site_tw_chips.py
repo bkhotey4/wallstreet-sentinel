@@ -27,6 +27,18 @@ def _chg(now: Optional[float], prev: Optional[float], unit: str = "口") -> str:
     return f'（比前一次 {c:+,.0f} {unit}）'
 
 
+def offset_line(inst: dict) -> str:
+    """11-29: on 11-27 foreign investors were a record 107,503 contracts net short, while 投信 were 104,355 net long — the three
+    together only −6,714.  投信's futures positions are their funds' and ETFs' (leveraged and futures-based ETFs included); how
+    much each ETF holds is not checked here, so the text says a large part of the foreign short MAY be their other side."""
+    f, t = (inst.get("外資及陸資") or {}).get("net_oi"), (inst.get("投信") or {}).get("net_oi")
+    if f is None or t is None or f >= 0 or t <= 0 or t < abs(f) * 0.5:
+        return ""
+    tot = sum((v.get("net_oi") or 0) for v in inst.values())
+    return (f"但投信同時淨多單 {t:,.0f} 口，三大法人合計只有 {tot:+,.0f} 口；投信的期貨部位是旗下基金與 ETF（包括槓桿型、期貨型 ETF）的部位，"
+            "所以外資空單有一大部分可能是這些多單的對手，不全是押台股會跌（各檔 ETF 各占多少，本站還沒核對）")
+
+
 def sec_tw_chips(eng=None) -> str:
     d = _d()
     inst, large, sbl, qfii = d.get("inst") or {}, d.get("large") or {}, d.get("sbl") or {}, d.get("qfii") or []
@@ -37,7 +49,10 @@ def sec_tw_chips(eng=None) -> str:
     li = (large.get("inst") or {}).get("top10_net")
     lead = []
     if f is not None:
-        lead.append(f'外資台指期未平倉淨{"空" if f < 0 else "多"}單 {abs(f):,.0f} 口' + (f'，比前一次{"增加" if abs(f) > abs(fp) else "減少"} {abs(abs(f) - abs(fp)):,.0f} 口' if fp is not None else ""))
+        lead.append(f'外資台指期未平倉淨{"空" if f < 0 else "多"}單 {abs(f):,.0f} 口' + (f'，比前一次{"增加" if abs(f) > abs(fp) else "減少"} {abs(abs(f) - abs(fp)):,.0f} 口' if fp is not None and fp != f else ""))
+        ol = offset_line(inst)
+        if ol:
+            lead.append(ol)
     if li is not None:
         lead.append(f'前十大特定法人在台指期淨{"多" if li > 0 else "空"} {abs(li):,.0f} 口')
     if sbl.get("total"):
@@ -57,6 +72,10 @@ def sec_tw_chips(eng=None) -> str:
         lead.append(f'注意股 {len(warn)} 檔')
     rows_inst = "".join(f'<tr><td>{esc(k)}</td><td class="r"><b>{(v.get("net_oi") or 0):+,.0f}</b></td><td class="r">{(v.get("net_trade") or 0):+,.0f}</td></tr>'
                         for k, v in inst.items())
+    if len(inst) >= 3 and all(v.get("net_oi") is not None for v in inst.values()):        # 11-19 Gemini Q3: the three together
+        t_oi = sum(v["net_oi"] for v in inst.values())
+        t_tr = sum(v.get("net_trade") or 0 for v in inst.values())
+        rows_inst += (f'<tr class="hl"><td>三大法人合計</td><td class="r"><b>{t_oi:+,.0f}</b></td><td class="r">{t_tr:+,.0f}</td></tr>')
     rows_large = "".join(f'<tr><td>{"全部交易人" if k == "all" else "特定法人"}</td><td class="r">{v["top5_net"]:+,.0f}</td><td class="r">{v["top10_net"]:+,.0f}</td>'
                          f'<td class="r">{v["oi"]:,.0f}</td></tr>' for k, v in large.items())
     lo = d.get("large_opt") or {}

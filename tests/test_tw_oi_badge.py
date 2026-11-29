@@ -32,6 +32,13 @@ def main():
         assert "⚪ 歷史資料不足" in _badge(-50000)
     finally:
         TF.load = real
+    # 籌碼頁 11-29: the foreign record short is mostly offset by 投信's net long (real 11-27 numbers)
+    from tools import site_tw_chips as C
+    inst = {"自營商": {"net_oi": -3566.0}, "投信": {"net_oi": 104355.0}, "外資及陸資": {"net_oi": -107503.0}}
+    ol = C.offset_line(inst)
+    assert "投信同時淨多單 104,355 口" in ol and "合計只有 -6,714 口" in ol and "可能" in ol, ol
+    assert C.offset_line({**inst, "投信": {"net_oi": 20000.0}}) == ""                       # small offset: say nothing
+    assert C.offset_line({**inst, "外資及陸資": {"net_oi": 5000.0}}) == ""
     print("test_tw_oi_badge ok")
 
 

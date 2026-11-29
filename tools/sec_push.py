@@ -1017,8 +1017,15 @@ def foi_embed(a: Dict, lines: List[str]) -> Dict:
             if bt and bt.get("p") is not None and v.get("base") is not None else "")
     lead = (f"外資台指期淨空單 {abs(v['net']):,.0f} 口（{v['date']}），是 {v['since']} 年有資料以來最多；"
             f"一天 {v.get('chg1', 0):+,.0f} 口、20 天 {v.get('chg20', 0):+,.0f} 口。")
-    why = ("外資在期貨放空，可能是押台股會跌，也可能是替手上的台股現貨避險（現貨沒賣、用期貨對沖）；兩種都代表外資對接下來比較保守。"
+    why = ("外資在期貨放空，可能是押台股會跌，也可能是替手上的台股現貨避險（現貨沒賣、用期貨對沖）。"
            "要看的是現貨同時有沒有大賣超，以及空單之後是回補還是繼續加。")
+    try:                                                   # 11-29: the other side — 投信 (futures / leveraged ETFs) net long
+        from tools import site_tw_chips as STC
+        ol = STC.offset_line(STC._d().get("inst") or {})
+        if ol:
+            why += NL + ol.replace("但投信", "另一邊：投信", 1) + "。"
+    except Exception:  # noqa: BLE001
+        pass
     return {"title": f"🔴 外資台指期空單創 {v['since']} 年來新高：{abs(v['net']) / 1e4:.1f} 萬口"[:256], "url": SITE + "#taiwan", "color": 0xDC2626,
             "description": ("一句話看懂：" + lead + NL + why + (NL + back if back else "")
                             + (NL + "**相關行情現在**" + NL + NL.join(lines) if lines else ""))[:4000],
