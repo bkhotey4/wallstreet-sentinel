@@ -6,7 +6,7 @@ The 掃描班 routine runs this first, every 3 hours, every day.  It compares *n
 `changed` false → the routine stops without writing or committing (the page stays as it is).  Fixed rules:
   1 行情：since the last edition, any key market moved at least its threshold (about one normal day's move for that market;
     a 3-hour window rarely gets there without news).  Weekends: crypto and the few markets that trade still count.
-  2 新聞：a story several newsrooms picked up at once (api/news bursts), a non-routine central-bank notice (alert), or an
+  2 新聞：a story several newsrooms picked up at once (api/news bursts: 3 outlets for a company story, 2 for a market event), a non-routine central-bank notice (alert), or an
     official release (Fed / ECB / BOJ / 金管會 / House China committee) after the last edition.
   3 SEC 重大申報 (sec_alerts.json) or the breaking rule (breaking.json fire) after the last edition.
   4 排定的總經數據 (upcoming.json, kind macro) whose release time has passed since the last edition.
@@ -67,7 +67,10 @@ def news_reasons(news: Dict, t0: float) -> List[str]:
     """Pure: bursts that started after t0, central-bank alerts and official releases after t0."""
     out = []
     for b in news.get("bursts") or []:
-        if float(b.get("first") or 0) > t0:
+        # 11-29: a 2-outlet company story (a Musk quote about SpaceX) is not worth an edition; companies need 3 outlets, the same
+        # bar as the Discord push (sec_push.BURST_MIN); a market-wide event still counts from 2
+        need = 3 if b.get("kind") == "co" else 2
+        if float(b.get("first") or 0) > t0 and int(b.get("n") or 0) >= need:
             out.append(f"多家媒體同時報導：{b.get('label')}（{b.get('n')} 家）")
     for x in news.get("items") or []:
         if float(x.get("ts") or 0) <= t0:
