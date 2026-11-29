@@ -576,6 +576,40 @@ def quarter_nowcast(months: Dict[str, Dict], code: str, latest: str) -> Optional
             "q_vs_prev": (est / p - 1) * 100 if est and p else None}
 
 
+# ---- 2026-11-29 backlog「月營收廣度」(假設檢驗第⑤條：基本面和價格分岔).  Share of ALL listed + OTC companies whose monthly
+# revenue grew year on year, the median growth, and the same for the AI-supply-chain layers.  The PC cache holds the whole
+# market (MOPS t21sc03, both boards); the cloud gets these few numbers through the revenue seed (rev_seed "breadth").
+# January / February swing with the Lunar New Year, so the 3-month figures are the ones to read.
+def rev_breadth(months: Dict[str, Dict], codes: Optional[set] = None) -> List[Dict]:
+    import statistics
+    out = []
+    for ym in sorted(months):
+        ys = [v[2] for c, v in (months.get(ym) or {}).items()
+              if (codes is None or c in codes) and isinstance(v, list) and len(v) > 2 and v[1] and isinstance(v[2], (int, float))]
+        if len(ys) >= (100 if codes is None else 10):
+            out.append({"ym": ym, "n": len(ys), "pos": round(sum(1 for y in ys if y > 0) / len(ys) * 100, 1),
+                        "med": round(statistics.median(ys), 1)})
+    for i, r in enumerate(out):                               # 3-month averages (Lunar New Year)
+        w = out[max(0, i - 2): i + 1]
+        if len(w) == 3:
+            r["pos3"] = round(sum(x["pos"] for x in w) / 3, 1)
+            r["med3"] = round(sum(x["med"] for x in w) / 3, 1)
+    return out
+
+
+def breadth_view(d: Optional[Dict] = None, seed: Optional[Dict] = None) -> Dict:
+    """{all: [...], ai: [...], tsmc: [(ym, yoy)…]} from the full local cache, else from the seed's precomputed rows."""
+    d = rev_load() if d is None else d
+    months = d.get("months") or {}
+    ai = {c for _, cs in LAYERS for c in cs}
+    full = [r for r in rev_breadth(months) if r["n"] >= 1000]
+    if len(full) >= 6:
+        tsmc = [(ym, (months[ym].get("2330") or [None, None, None])[2]) for ym in sorted(months)[-6:]]
+        return {"all": full, "ai": rev_breadth(months, ai), "tsmc": tsmc, "src": "local"}
+    b = (seed or {}).get("breadth") or {}
+    return {**b, "src": "seed"} if b.get("all") else {}
+
+
 def rev_seed(path, today: Optional[date] = None) -> Dict:
     """PC → cloud relay (same pattern as the other seeds): the universe + AI-layer companies' last 24 months, written to the
     public research_feed when the cloud build cannot reach the MOPS archive. Revenue figures are public company data."""
@@ -583,6 +617,9 @@ def rev_seed(path, today: Optional[date] = None) -> Dict:
     codes = set(universe(load()).get("codes") or []) | {c for _, cs in LAYERS for c in cs}
     months = {ym: {c: v for c, v in rows.items() if c in codes} for ym, rows in (d.get("months") or {}).items()}
     out = {"fetched": datetime_now_tpe(), "source": "公開資訊觀測站每月營收彙總表（mopsov.twse.com.tw）", "months": months}
+    bv = breadth_view(d)                                   # whole-market breadth: a few numbers, so the cloud can show it too
+    if bv.get("src") == "local":
+        out["breadth"] = {k: bv[k] for k in ("all", "ai", "tsmc")}
     Path(path).write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return out
 

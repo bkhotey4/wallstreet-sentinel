@@ -76,6 +76,50 @@ def _score_rows(score: Dict) -> List[str]:
             f'<td class="small muted">{esc(s.get("date", ""))}</td></tr>' for m, s in sorted(score.items(), reverse=True)]
 
 
+def breadth_line(bv: Dict, dd: Optional[float]) -> str:
+    """⑤ checked with numbers (11-29): whole-market and AI-chain monthly revenue breadth, TSMC's growth, vs the index's fall."""
+    al, ai, ts = bv.get("all") or [], bv.get("ai") or [], [x for x in bv.get("tsmc") or [] if x[1] is not None]
+    if len(al) < 4:
+        return ""
+    a, a12 = al[-1], (al[-13] if len(al) >= 13 else None)
+    slow_ai = len(ai) >= 4 and ai[-1].get("med3") is not None and ai[-4].get("med3") is not None and ai[-1]["med3"] < ai[-4]["med3"] - 5
+    t3 = sum(y for _, y in ts[-3:]) / 3 if len(ts) >= 6 else None
+    p3 = sum(y for _, y in ts[-6:-3]) / 3 if len(ts) >= 6 else None
+    slow_ts = t3 is not None and p3 is not None and t3 < p3 - 5
+    slow = slow_ai or slow_ts
+    fell = dd is not None and dd <= -10
+    parts = []
+    if ts:
+        parts.append(f"台積電 {ts[-1][0][5:].lstrip('0')} 月營收年增 {ts[-1][1]:+.1f}%"
+                     + (f"（近 3 個月平均 {t3:+.1f}%，前 3 個月 {p3:+.1f}%）" if t3 is not None else ""))
+    if ai:
+        parts.append(f"AI 供應鏈 {ai[-1]['n']} 家有 {ai[-1]['pos']:.0f}% 正成長、中位數 {ai[-1]['med']:+.1f}%"
+                     + (f"（近 3 個月平均 {ai[-1]['med3']:+.1f}%）" if ai[-1].get("med3") is not None else ""))
+    parts.append(f"全體上市櫃 {a['n']:,} 家有 {a['pos']:.0f}% 正成長、中位數 {a['med']:+.1f}%"
+                 + (f"（一年前 {a12['pos']:.0f}%、{a12['med']:+.1f}%）" if a12 else ""))
+    verdict = ("營收放慢，股價也在跌：基本面和價格一起轉弱，比⑤描述的更進一步。" if slow and fell
+               else "⑤成立：營收放慢，股價還在高檔附近（基本面和價格分岔）。" if slow
+               else f"股價從高點跌了 {abs(dd):.0f}%，營收卻沒有放慢：是價格先修正、基本面還沒轉弱，和⑤要找的「營收放慢、股價還在漲」相反，⑤目前不成立。" if fell
+               else "營收和股價都還強：⑤目前不成立。")
+    return (f'<p class="small"><b>⑤的數字（公開資訊觀測站月營收，{esc(a["ym"])}）</b>：' + "；".join(esc(x) for x in parts) + f"。<b>{esc(verdict)}</b>"
+            "「放慢」＝近 3 個月平均年增比前 3 個月低 5 個百分點以上；1、2 月受農曆年影響，看 3 個月平均。</p>")
+
+
+def _breadth() -> Dict:
+    import json
+    from pathlib import Path
+    from wsb.data import tw_desk as D
+    seed = {}
+    try:
+        seed = json.loads((Path(__file__).resolve().parents[1] / "research_feed" / "tw_rev_seed.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        pass
+    try:
+        return D.breadth_view(seed=seed)
+    except Exception:  # noqa: BLE001
+        return {}
+
+
 def hypothesis(v: Dict) -> str:
     n, hot, red = v.get("scored") or 0, v.get("hot_n") or 0, v.get("red_n") or 0
     now = (f"現在 {n} 項裡 {hot} 項偏熱、{red} 項到 🔴。" if n else "指標歷史還在累積。") + fall_text(v.get("peak") or {})
@@ -95,6 +139,7 @@ def hypothesis(v: Dict) -> str:
         '①熱度指標（當沖、成交熱度、離均線距離、估值）多數 🟡→🔴，而且連續好幾個月不退；'
         '②融資餘額創新高後開始快速下降（借錢的人被迫賣）；③外資連續賣超、新台幣急升或急貶；'
         '④央行升息或加強選擇性信用管制、金管會出手限制放空或調整信用交易；⑤台積電與 AI 供應鏈的月營收年增率開始放慢，股價卻還在漲（基本面和價格分岔）。</p>'
+        + breadth_line(_breadth(), pk.get("dd")) +
         '<p class="small"><b>反過來，下面這些會讓假設變弱</b>：熱度指標回到 🟢 而指數沒有大跌（慢慢消化）；'
         'AI 供應鏈營收持續高成長、估值靠獲利追上；融資餘額隨成交量正常增減，沒有暴衝。</p>'
         '<p class="small"><b>更早破裂的可能</b>也要一起看：信用或流動性的裂縫常常先出現（例如外資單日大賣、融資追繳、限空措施），'
