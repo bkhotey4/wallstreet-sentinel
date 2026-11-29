@@ -382,6 +382,47 @@ def view_from(d: Dict, now: Optional[float] = None) -> Dict:
             "pending": [x["name"] for x in inds if x["z"] is None], "peak": peak}
 
 
+def replay(d: Dict, years: int = 5, n3: int = 63) -> Optional[Dict]:
+    """亮燈數的回放（2026-11-29）：過去 `years` 年每個月底，只用當時看得到的資料重算亮燈數，再看加權指數接下來約 3 個月
+    （63 個交易日）的漲跌和期間最大跌幅。待辦原本要做「亮燈數一個月多 2 個就即時提醒」；回放 2021-10～2026-10 這 6 次之後
+    3 個月平均反而 +13.5%，燈變多多半發生在漲勢裡，所以改成把回放結果放在卡上，不做即時提醒。"""
+    rows = sorted({tuple(r) for m in (d.get("fm") or {}).values() for r in m})
+    if len(rows) < 400:
+        return None
+    px = {r[0]: r[2] for r in rows}
+    days = sorted(px)
+    start = (date.fromisoformat(days[-1]) - timedelta(days=365 * years)).isoformat()
+    ends, last = [], None
+    for x in days:
+        if x >= start and last and x[:7] != last[:7]:
+            ends.append(last)
+        last = x
+    out = []
+    for m in ends:
+        cut = {**d, "fm": {"all": [list(r) for r in rows if r[0] <= m]}}
+        for k in ("dt", "mg", "val"):
+            cut[k] = {kk: vv for kk, vv in (d.get(k) or {}).items() if kk <= m}
+        v = view_from(cut)
+        i = days.index(m)
+        seg = [px[x] for x in days[i:i + n3 + 1]]
+        done = len(seg) == n3 + 1
+        out.append({"m": m[:7], "hot": v["hot_n"], "of": v["scored"],
+                    "r3": round((seg[-1] / seg[0] - 1) * 100, 1) if done else None,
+                    "dd3": round((min(seg) / seg[0] - 1) * 100, 1) if done else None})
+    ok = [x for x in out if x["r3"] is not None]
+    if len(ok) < 24:
+        return None
+    avg = lambda xs: round(sum(xs) / len(xs), 1) if xs else None  # noqa: E731
+
+    def grp(xs):
+        return {"n": len(xs), "r3": avg([x["r3"] for x in xs]), "dd3": avg([x["dd3"] for x in xs])}
+    many = max(3, max(x["of"] for x in ok) - 2)                          # "most lights on": all but two of the scored ones
+    jumps = [b for a, b in zip(out, out[1:]) if b["hot"] - a["hot"] >= 2 and b["r3"] is not None]
+    return {"from": ok[0]["m"], "to": ok[-1]["m"], "all": grp(ok), "many_at": many,
+            "many": grp([x for x in ok if x["hot"] >= many]), "few": grp([x for x in ok if x["hot"] < many]),
+            "jump": grp(jumps), "months": out}
+
+
 def view(eng=None) -> Dict:
     return view_from(load())
 

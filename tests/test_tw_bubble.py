@@ -113,6 +113,20 @@ def test_seed_merge():
     assert set(B.seed(d)) == {"fm", "fm_ts", "dt", "mg", "val", "us10"}
 
 
+def test_replay_text():
+    """11-29: the light-count replay goes on the card; a +2 jump is not shown as a warning when the index rose after it."""
+    from tools import site_twbubble as S
+    r = {"from": "2021-11", "to": "2026-07", "many_at": 5, "all": {"n": 57, "r3": 6.1, "dd3": -6.1},
+         "many": {"n": 10, "r3": 7.1, "dd3": -9.7}, "jump": {"n": 6, "r3": 13.5, "dd3": -2.4}}
+    t = S.replay_text(r)
+    assert "跌起來比較深" in t and "不把「燈變多」當成要跌的提醒" in t and "+13.5%" in t
+    t2 = S.replay_text({**r, "many": {"n": 10, "r3": 7.1, "dd3": -3.0}, "jump": {"n": 6, "r3": -4.0, "dd3": -8.0}})
+    assert "跌幅沒有比較深" in t2 and "不把" not in t2
+    assert S.replay_text(None) == "" and S.replay_text({**r, "jump": {"n": 0, "r3": None, "dd3": None}}) == ""
+    from wsb.data import tw_bubble as B
+    assert B.replay({"fm": {}}) is None
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):

@@ -2,7 +2,7 @@
 每項指標和自己的歷史比（z 分數），不用寫死的門檻；另外把「台股 2027 下半年泡沫破裂」這個假設拆成可以每月檢查的條件。"""
 from __future__ import annotations
 
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 import pandas as pd
 
@@ -101,6 +101,23 @@ def hypothesis(v: Dict) -> str:
         '觸發點不一定等到 2027 年下半年。本卡每月記錄亮燈數，2027-06 起回頭檢查這條假設。</p>')
 
 
+def replay_text(r: Optional[Dict]) -> str:
+    """What the light count meant before (replay with only the data each month end could see)."""
+    if not r or not r["many"]["n"] or not r["jump"]["n"]:
+        return ""
+    a, m, j = r["all"], r["many"], r["jump"]
+    deeper = m["dd3"] is not None and a["dd3"] is not None and m["dd3"] < a["dd3"]
+    return ('<h4>亮燈多的時候，之後真的比較會跌嗎？</h4>'
+            f'<p class="small"><b>一句話看懂：燈多代表熱{"、跌起來比較深" if deeper else "，但跌幅沒有比較深"}，不能拿來抓什麼時候跌。</b>'
+            f'回放 {esc(r["from"])}～{esc(r["to"])} 每個月底（只用當時看得到的資料重算燈號）：'
+            f'亮燈 ≥ {r["many_at"]} 項的 {m["n"]} 個月，之後約 3 個月加權指數平均 {m["r3"]:+.1f}%、期間最大跌幅平均 {m["dd3"]:.1f}%；'
+            f'全部 {a["n"]} 個月是 {a["r3"]:+.1f}%、{a["dd3"]:.1f}%。'
+            + ("燈多時跌起來比較深。" if deeper else "燈多時跌幅沒有比較深。")
+            + f'亮燈數一個月多 2 項以上的 {j["n"]} 次，之後 3 個月平均 {j["r3"]:+.1f}%'
+            + ("——燈變多常發生在漲勢裡，所以本站不把「燈變多」當成要跌的提醒。" if (j["r3"] or 0) > 0 else "。")
+            + '樣本只有幾年、幾次多頭與修正，不能當成規律。</p>')
+
+
 def sec_tw_bubble(eng) -> str:
     from wsb.data import tw_bubble as B
     v = _v(eng) or {}
@@ -125,6 +142,10 @@ def sec_tw_bubble(eng) -> str:
                  for x in inds if len(x.get("hist") or []) > 5)
     if sp:
         det += f'<div class="g3">{sp}</div>'
+    try:
+        det += replay_text(B.replay(B.load()))
+    except Exception:  # noqa: BLE001
+        pass
     det += hypothesis(v)
     sc = _score_rows(v.get("score") or {})
     if sc:
