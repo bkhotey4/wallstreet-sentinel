@@ -724,6 +724,9 @@ def lenses(eng) -> Dict:
         if v.get("inds"):
             out["bubble"]["tw"] = _plain(STBB.lead(v))
             out["bubble"]["tw_replay"] = _plain(STBB.replay_text(B.replay(B.load())))
+            bl = _plain(STBB.breadth_line(STBB._breadth(), (v.get("peak") or {}).get("dd")))   # 11-29: revenue breadth (⑤)
+            if bl:
+                out["bubble"]["breadth"] = bl
             pk = v.get("peak") or {}
             if pk.get("dd") is not None and pk["dd"] <= -20:
                 out["bubble"]["early"] = ("指數已從高點跌超過 20%：「泡沫 2027 下半年才破」和「已經在消風」是兩個不同假設；"
@@ -773,6 +776,7 @@ def bubble_slide(lz: Dict, read: str) -> str:
     right = ((f'<h4>台股熱度燈（證交所數據）</h4><p class="twb">{e(b["tw"])}</p>' if b.get("tw") else "")
              + (f'<p class="small">{e(b["tw_replay"])}</p>' if b.get("tw_replay") else "")
              + (f'<p class="small"><b>要先面對的事實</b>：{e(b["early"])}</p>' if b.get("early") else "")
+             + (f'<p class="small"><b>基本面有沒有跟著轉弱</b>：{e(b["breadth"])}</p>' if b.get("breadth") else "")
              + (f'<p class="sw"><b>怎麼讀</b>：{e(read)}</p>' if read else ""))
     return _slide("AI 泡沫・即時（本站模型）", "AI 泡沫：現在在哪個階段？",
                   "泡沫的破裂時間沒有人能事先定到半年內；能做的是看現在符合歷史上哪一種情況，以及那種情況之後通常怎麼走。",
