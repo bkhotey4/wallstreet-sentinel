@@ -2060,6 +2060,7 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
         dk = SDK.build(eng, page_html)
         if dk:
             (out / "deck.html").write_text(dk, encoding="utf-8")
+            SDK.og_png(SDK.Px(eng), SDK.load_deck().get("week") or "", out / "deck-og.png")      # LINE / Facebook preview
     except Exception:  # noqa: BLE001
         log.exception("deck.html failed")
     vb = re.search(r'id="liveb" data-b="(\d+)"', page_html)                 # same stamp as the page → open pages reload once

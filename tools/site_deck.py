@@ -546,6 +546,8 @@ def page(deck: Dict, voice: Dict, hist: List[Dict], dash_rows: List[Dict], dash_
     return (f'<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
             f'<title>一週重點簡報｜WallStreet Sentinel</title><meta name="description" content="{e(deck.get("one"))}">'
             f'<meta property="og:title" content="一週重點：{e(deck.get("title"))}"><meta property="og:description" content="{e(deck.get("one"))}">'
+            f'<meta property="og:image" content="{SITE}deck-og.png?w={e(start or "")}"><meta property="og:image:width" content="1200">'
+            f'<meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">'
             f'<style>{CSS}</style></head><body><header class="hd"><a href="{SITE}" class="brand">WallStreet Sentinel</a>'
             f'<span class="ctr"><b id="n">1</b> / {len(slides)}</span><button id="pv" aria-label="上一張">‹</button><button id="nx" aria-label="下一張">›</button></header>'
             f'<main id="deck">{"".join(slides)}</main><nav class="dots">{dots}</nav><script>{JS}</script></body></html>')
@@ -611,6 +613,58 @@ window.addEventListener('resize',function(){d.scrollLeft=at*d.clientWidth;});
 if(location.hash&&/^#s\d+$/.test(location.hash)){setTimeout(function(){go(+location.hash.slice(2)-1);},50);}
 })();
 """
+
+
+def og_png(px: "Px", week: str, path) -> bool:
+    """1200×630 share-preview image (LINE / Facebook): brand, week, and the two-week lines of NVDA, TAIEX and S&P 500.
+    Latin text only — the CI runner may have no CJK font and Chinese would render as boxes."""
+    from datetime import date
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except Exception:  # noqa: BLE001
+        return False
+    start, end = week_bounds(week)
+    if not start:
+        return False
+    s0 = (date.fromisoformat(start) - timedelta(days=10)).isoformat()
+    lines = [("NVDA", _pts(px, "NVDA", s0, end), (57, 135, 229)), ("TAIEX", _pts(px, "^TWII", s0, end), (224, 138, 44)),
+             ("S&P 500", _pts(px, "^GSPC", s0, end), (167, 139, 250))]
+    lines = [(n, [(d, v / p_[0][1] * 100) for d, v in p_], c) for n, p_, c in lines if len(p_) >= 2]
+    W, H = 1200, 630
+    im = Image.new("RGB", (W, H), (10, 11, 13))
+    dr = ImageDraw.Draw(im)
+
+    def font(sz):
+        try:
+            return ImageFont.load_default(size=sz)
+        except TypeError:                                   # Pillow < 10.1
+            return ImageFont.load_default()
+    dr.text((60, 48), "WALLSTREET SENTINEL", fill=(57, 135, 229), font=font(34))
+    dr.text((60, 100), f"Weekly brief  {start[5:].replace('-', '/')} - {end[5:].replace('-', '/')}", fill=(242, 242, 240), font=font(56))
+    if lines:
+        vals = [v for _, p_, _ in lines for _, v in p_]
+        lo, hi = min(vals), max(vals)
+        pad = (hi - lo) * 0.1 or 1
+        lo, hi = lo - pad, hi + pad
+        dates = sorted({d for _, p_, _ in lines for d, _ in p_})
+        L, R, T, B = 60, 900, 210, 580
+        X = {d: L + i * (R - L) / max(1, len(dates) - 1) for i, d in enumerate(dates)}
+        Y = lambda v: T + (hi - v) / (hi - lo) * (B - T)  # noqa: E731
+        dr.line([(L, Y(100)), (R, Y(100))], fill=(60, 60, 58), width=2)
+        ys = []
+        for n, p_, c in lines:
+            dr.line([(X[d], Y(v)) for d, v in p_], fill=c, width=6)
+            ys.append([Y(p_[-1][1]), n, p_[-1][1], c])
+        ys.sort()
+        for i in range(1, len(ys)):
+            ys[i][0] = max(ys[i][0], ys[i - 1][0] + 44)
+        for y, n, v, c in ys:
+            dr.text((925, y - 18), f"{n} {v - 100:+.0f}%", fill=c, font=font(34))
+    try:
+        im.save(path, "PNG", optimize=True)
+        return True
+    except OSError:
+        return False
 
 
 def build(eng, page_html: str = "") -> str:
