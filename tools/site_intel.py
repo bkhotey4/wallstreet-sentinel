@@ -635,6 +635,7 @@ function row(a,b,c){return '<tr><td>'+a+'</td><td class="r">'+b+'</td>'+(c?'<td 
 function calc(w){var m=w.dataset.m,v={};w.querySelectorAll('[data-k]').forEach(function(i){v[i.dataset.k]=parseFloat(i.value)||0;});
  var tf=function(n){return v.tafcap>0?Math.min(n*v.taf,v.tafcap):n*v.taf;};
  var q=v.q,bv=q*v.b,sv=q*v.s,cur=m==='us'?'US$':'NT$',d=m==='us'?2:0,bf,sf,tax=0,taf=0,sec=0;
+ if(!(q>0)||!(v.b>0)){w.querySelector('.cout').innerHTML='<p class="small muted">'+(en()?'Enter shares and a buy price above 0.':'請輸入大於 0 的股數與買入價。')+'</p>';return;}
  if(m==='us'){bf=Math.max(bv*v.r/100,v.m);sf=Math.max(sv*v.r/100,v.m);sec=sv*v.sec/1e6;taf=tf(q);}
  else{bf=Math.max(Math.floor(bv*0.001425*v.dc),v.m);sf=Math.max(Math.floor(sv*0.001425*v.dc),v.m);tax=Math.floor(sv*v.tax);}
  var fees=bf+sf+tax+sec+taf,pnl=sv-bv-fees,cost=bv+bf;
