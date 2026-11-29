@@ -87,3 +87,30 @@ def test_redo():
 if __name__ == "__main__":
     test_redo()
     print("ok deck redo")
+
+
+def test_talk():
+    """11-29 使用者：「討論的時候，我不可能拿整份網站跟他聊天」→ 聊天小抄＋即時分析師頁都在簡報裡。"""
+    from tools import site_deck as D
+    mm = {"ts": 1795938167.0, "regime": {"name": "過熱", "why": "成長和通膨一起升。"},
+          "pillars": [{"key": "rates", "zh": "利率與聯準會", "state": 0, "facts": ["期貨市場押 12-09 會議：升息 99%"]},
+                      {"key": "treasury", "zh": "美債供需與定價", "state": 1, "facts": ["10 年期 1 個月 -11 個基點＝實質利率 +12＋通膨預期 -23"]},
+                      {"key": "credit", "zh": "金融條件與信用", "state": 1, "facts": ["高收益債利差 1 個月 +59 個基點"]},
+                      {"key": "growth", "zh": "經濟成長與就業", "state": -1, "facts": ["薩姆衰退指標 0.00"]}],
+          "conflicts": ["名目殖利率在降，但實質利率在升。"], "worse": ["美債供需與定價"], "better": ["經濟成長與就業"],
+          "ahead": [{"tpe": "2026-12-04 21:30", "zh": "非農就業（NFP）", "pillar": "經濟成長與就業"}]}
+    deck = {"week": "2026-11-23～11-29", "updated": "2026-11-29 16:30 台北", "title": "t", "one": "o", "slides": [{"title": "s"}],
+            "thesis": {"view": "估值修正，不是衰退。", "for": ["實質利率升"], "against": ["就業還好"], "flip": ["非農轉弱"], "ask": ["誰在買長債？"]},
+            "reads": {"rates": "12/9 不是意外。", "regime": "過熱最傷高估值。"}}
+    h = D.page(deck, {}, [], [], "", [], [], {}, mm=mm)
+    assert "五分鐘聊天小抄" in h and "最強的反方" in h and "誰在買長債？" in h and 'data-copy="【一週簡報' in h
+    assert h.index("五分鐘聊天小抄") < h.index("分析師視角") < h.index("現在是哪個階段：過熱")
+    assert "期貨市場押聯準會 12-09 會議：升息 99%。" in h and "12/9 不是意外。" in h and "過熱最傷高估值。" in h
+    assert "壓力上升" in h and "壓力下降" in h and "名目殖利率在降" in h and "非農就業（NFP）" in h
+    assert "五分鐘聊天小抄" not in D.page({**deck, "thesis": {}}, {}, [], [], "", [], [], {})
+    assert "分析師視角" not in D.page(deck, {}, [], [], "", [], [], {})
+
+
+if __name__ == "__main__":
+    test_talk()
+    print("ok deck talk")

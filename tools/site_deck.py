@@ -585,11 +585,125 @@ def story_slide(s: Dict, week: str, charts: Dict[str, str], ids: Dict[str, str],
                   left=vis)
 
 
+# ---- 2026-11-29 使用者：「我朋友讀過經濟系」「討論的時候，我不可能拿整份網站跟他聊天」──
+# the deck must carry the argument itself: a talk sheet (view, evidence, strongest counter, what flips it, questions),
+# and analyst pages built live from macro_map.json (what is priced, cross-asset, positioning), so nothing needs the site.
+ST_ZH = {1: ("壓力上升", "s1"), 0: ("持平", "s0"), -1: ("壓力下降", "sm")}
+GROUPS = [
+    ("rates", "利率與通膨：市場押聯準會怎麼走？", ["growth", "inflation", "rates", "treasury"]),
+    ("cross", "跨資產與信用：價格在押景氣轉弱嗎？", ["pricing", "credit", "liquidity", "dollar"]),
+    ("pos", "獲利、部位與產業：修正擴散到基本面了嗎？", ["earnings", "positioning", "ai", "energy", "china", "global", "taiwan"]),
+]
+
+
+def _pillars(mm: Dict) -> Dict[str, Dict]:
+    return {p.get("key"): p for p in (mm or {}).get("pillars") or [] if p.get("key")}
+
+
+def _fact(mm: Dict, *words: str) -> str:
+    """First live fact (any pillar) containing a keyword, e.g. 期貨市場押 → the Fed path."""
+    for w in words:
+        for p in (mm or {}).get("pillars") or []:
+            for f in p.get("facts") or []:
+                if w in f:
+                    return f
+    return ""
+
+
+def pillar_card(p: Dict) -> str:
+    zh, cls = ST_ZH.get(p.get("state"), ("", "s0"))
+    facts = "".join(f"<li>{e(f)}</li>" for f in p.get("facts") or [])
+    return (f'<div class="pc"><div class="ph"><b>{e(p.get("zh"))}</b>' + (f'<span class="st {cls}">{zh}</span>' if zh else "")
+            + f'</div><ul>{facts}</ul></div>')
+
+
+def _mm_ts(mm: Dict) -> str:
+    try:
+        return datetime.fromtimestamp(float(mm.get("ts")), TPE).strftime("%m-%d %H:%M")
+    except (TypeError, ValueError):
+        return ""
+
+
+def analyst_slides(mm: Dict, reads: Dict) -> List[str]:
+    """Three live pages from macro_map.json: every pillar's numbers + its direction; the weekly-written read beside them."""
+    pl = _pillars(mm)
+    if not pl:
+        return []
+    ts = _mm_ts(mm)
+    out = []
+    for key, title, keys in GROUPS:
+        ps = [pl[k] for k in keys if k in pl]
+        if not ps:
+            continue
+        n = {v: sum(1 for p in ps if p.get("state") == v) for v in (1, 0, -1)}
+        one = f"這 {len(ps)} 個面向裡，{n[1]} 個壓力上升、{n[0]} 個持平、{n[-1]} 個壓力下降。"
+        if key == "rates" and _fact(mm, "期貨市場押"):
+            one = _fact(mm, "期貨市場押").replace("期貨市場押", "期貨市場押聯準會") + "。"
+        half = (len(ps) + 1) // 2
+        left = "".join(pillar_card(p) for p in ps[:half])
+        right = "".join(pillar_card(p) for p in ps[half:])
+        rd = (reads or {}).get(key) or ""
+        body = right + (f'<p class="sw"><b>怎麼讀</b>：{e(rd)}</p>' if rd else "")
+        out.append(_slide(f"分析師視角・即時數字（{ts} 重算）", title, one, body, "", [], live="每次網站更新重算", left=left))
+    return out
+
+
+def regime_slide(mm: Dict, read: str) -> str:
+    rg = (mm or {}).get("regime") or {}
+    if not rg.get("name"):
+        return ""
+    cf = "".join(f'<div class="vi">{e(c)}</div>' for c in mm.get("conflicts") or [])
+    wb = (f'<p class="small"><b class="up">壓力上升</b>：{e("、".join(mm.get("worse") or []) or "—")}<br>'
+          f'<b class="dn">壓力下降</b>：{e("、".join(mm.get("better") or []) or "—")}</p>')
+    ah = "".join(f'<tr><td class="nw">{e(str(a.get("tpe") or "")[5:16])}</td><td>{e(a.get("zh"))}</td><td class="mu">{e(a.get("pillar"))}</td></tr>'
+                 for a in (mm.get("ahead") or [])[:8])
+    right = ((f'<p class="sw"><b>怎麼讀</b>：{e(read)}</p>' if read else "") + wb
+             + (f'<h4>接下來會檢驗這個判斷的數據（台北時間）</h4><div class="tw"><table>{ah}</table></div>' if ah else ""))
+    left = f'<h4>數據之間的矛盾（爭論點）</h4><div class="vc">{cf}</div>' if cf else ""
+    return _slide(f"分析師視角・總經階段（{_mm_ts(mm)} 重算）", f"現在是哪個階段：{rg['name']}", rg.get("why") or "", right, "", [],
+                  live="每次網站更新重算", left=left)
+
+
+def talk_text(th: Dict, mm: Dict) -> str:
+    """Plain text of the talk sheet for the copy button (paste into LINE)."""
+    rg = (mm or {}).get("regime") or {}
+    lines = ["【一週簡報・五分鐘聊天小抄】", f"觀點：{th.get('view') or ''}"]
+    if rg.get("name"):
+        lines.append(f"總經階段：{rg['name']}（{rg.get('why') or ''}）")
+    for t, k in (("支持的證據", "for"), ("最強的反方", "against"), ("什麼會讓看法改變", "flip"), ("可以討論的問題", "ask")):
+        if th.get(k):
+            lines.append(t + "：")
+            lines += [f"・{x}" for x in th[k]]
+    lines.append(SITE + "deck")
+    return "\n".join(lines)
+
+
+def talk_slide(deck: Dict, mm: Dict) -> str:
+    th = deck.get("thesis") or {}
+    if not th.get("view"):
+        return ""
+    def lst(k, cls=""):
+        return f'<ul class="{cls}">' + "".join(f"<li>{e(x)}</li>" for x in th.get(k) or []) + "</ul>" if th.get(k) else ""
+    left = (f'<h4>支持這個看法的證據</h4>{lst("for")}<h4>最強的反方</h4>{lst("against")}'
+            f'<h4>什麼會讓我們改看法</h4>{lst("flip")}')
+    live = "".join(f"<li>{e(f)}</li>" for f in (_fact(mm, "期貨市場押"), _fact(mm, "實質利率"), _fact(mm, "高收益債利差"),
+                                                   _fact(mm, "上修"), _fact(mm, "資產管理人淨多單")) if f)
+    rg = (mm or {}).get("regime") or {}
+    right = ((f'<div class="today"><span class="mu">總經階段（即時，{e(_mm_ts(mm))}）</span><p>{e(rg.get("name"))}：{e(rg.get("why"))}</p></div>'
+              if rg.get("name") else "")
+             + (f'<h4>市場已經定價了什麼（即時）</h4><ul>{live}</ul>' if live else "")
+             + (f'<h4>可以拿來和朋友討論的問題</h4>{lst("ask", "ask")}' if th.get("ask") else "")
+             + f'<button class="cp" type="button" data-copy="{e(talk_text(th, mm))}">複製成文字（貼到 LINE）</button>')
+    return _slide("五分鐘聊天小抄・只看這一頁也能聊", th.get("title") or "這週我們的看法", th["view"], right, "", [], left=left)
+
+
 def page(deck: Dict, voice: Dict, hist: List[Dict], dash_rows: List[Dict], dash_upd: str, upcoming: List[Dict],
          tw_rows: List[tuple], fm: Dict[str, float], page_html: str = "", built: Optional[datetime] = None,
          px: Optional[Px] = None, mratio: Optional[Dict] = None, floor: int = 120,
-         fus: Optional[Dict] = None, ftw: Optional[Dict] = None, rev: Optional[Dict] = None) -> str:
+         fus: Optional[Dict] = None, ftw: Optional[Dict] = None, rev: Optional[Dict] = None,
+         mm: Optional[Dict] = None) -> str:
     built = built or datetime.now(TPE)
+    mm = mm or {}
     ids = card_ids(page_html)
     px = px or Px()
     week, upd = deck.get("week") or "", deck.get("updated") or ""
@@ -606,11 +720,12 @@ def page(deck: Dict, voice: Dict, hist: List[Dict], dash_rows: List[Dict], dash_
     cover = (f'<section class="slide cover{" wide" if cchart else ""}"><div class="in"><div class="kick"><span>WallStreet Sentinel・{e(deck.get("edition") or "週報")}</span>'
              f'<span>{e(week)}</span></div><h1>{e(deck.get("title"))}</h1><p class="one">{e(deck.get("one"))}</p>'
              + (two(sumbox + today, cchart) if cchart else sumbox + today)
-             + '<p class="mu small">給朋友的一週重點：每一頁回答一個問題——發生了什麼、華爾街怎麼說、對台灣代表什麼。'
-             '圖和數字每次網站更新都會重算；解讀是當週寫的。手機左右滑，電腦按 ← →。</p></div></section>')
+             + '<p class="mu small">給朋友的一週重點。' + ('第 2 頁是五分鐘聊天小抄（觀點、證據、反方、討論題），只看那一頁也能聊；後面是即時的分析師數據頁和產業簡報。' if (deck.get("thesis") or {}).get("view") else '每一頁回答一個問題——發生了什麼、華爾街怎麼說、對台灣代表什麼。')
+             + '圖和數字每次網站更新都會重算；解讀是當週寫的。手機左右滑，電腦按 ← →。</p></div></section>')
     eds = editions_after(voice, hist, _ts(upd))
     tl = timeline_slide(deck.get("days") or [], px, tw_rows, eds, upd)
-    slides = [cover, tl or after_slide(eds, upd)]
+    reads = deck.get("reads") or {}
+    slides = [cover, talk_slide(deck, mm), tl or after_slide(eds, upd)] + analyst_slides(mm, reads) + [regime_slide(mm, reads.get("regime") or "")]
     rev = rev if rev is not None else load_rev()
     slides += [story_slide(s, week, charts, ids, px, (start, end), rev) for s in deck.get("slides") or []]
     slides.append(outlook_slide(fus or {}, ftw or {}, ids))
@@ -618,7 +733,7 @@ def page(deck: Dict, voice: Dict, hist: List[Dict], dash_rows: List[Dict], dash_
     slides.append(now_slide(dash_rows, dash_upd))
     slides.append(cal_slide(upcoming))
     slides.append('<section class="slide"><div class="in"><div class="kick"><span>最後</span></div><h2>關於這份簡報</h2>'
-                  f'<p class="one">完整資料、每一個數字的來源和更新時間都在網站上：<a href="{SITE}">{SITE}</a></p>'
+                  f'<p class="one">這份簡報本身就是完整的論點；想查單一數字的來源與歷史，再到網站：<a href="{SITE}">{SITE}</a></p>'
                   '<ul><li>描述現況和歷史統計，不是預測，也不是投資建議。</li><li>本站的判斷錯了也會留著，見「判斷成績單」。'
                   + (f'這週：{e(deck.get("misses"))}' if deck.get("misses") else "") + '</li>'
                   f'<li>這份週報寫於 {e(upd)}；即時的頁面最後重算於 {built:%Y-%m-%d %H:%M} 台北。</li></ul></div></section>')
@@ -686,6 +801,10 @@ h4{margin:4px 0 -4px;font-size:13px;letter-spacing:.06em;color:var(--mu)}
 .chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--bd);margin:4px 6px 0 0;font-weight:600}
 .vw{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.vc{display:flex;flex-direction:column;gap:8px}.vh{font-weight:800;font-size:14px}
 .vi{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;background:var(--card);font-size:15px}
+.pc{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;background:var(--card);font-size:14.5px}.pc ul{gap:4px;margin-top:6px}
+.ph{display:flex;justify-content:space-between;gap:8px;align-items:center}.st{font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--bd);white-space:nowrap}
+.st.s1{color:var(--c2);border-color:var(--c2)}.st.sm{color:var(--c1);border-color:var(--c1)}.st.s0{color:var(--mu)}
+ul.ask li{color:var(--tx);font-weight:600}.cp{align-self:flex-start;background:var(--wash);color:var(--ac);border:1px solid var(--ac);border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer}
 .ind{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}.ii{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;background:var(--card);font-size:15px;min-width:0}
 @media print{body{overflow:visible;height:auto}.hd,.dots{display:none}#deck{display:block;height:auto;overflow:visible}
 .slide{height:auto;min-height:0;page-break-after:always;break-after:page;padding:24px}}
@@ -703,6 +822,10 @@ document.getElementById('pv').onclick=function(){go(at-1);};document.getElementB
 document.addEventListener('keydown',function(ev){if(ev.key==='ArrowRight'||ev.key==='PageDown'){go(at+1);ev.preventDefault();}
  if(ev.key==='ArrowLeft'||ev.key==='PageUp'){go(at-1);ev.preventDefault();}});
 window.addEventListener('resize',function(){d.scrollLeft=at*d.clientWidth;});
+document.querySelectorAll('.cp').forEach(function(b){b.onclick=function(){var t=b.getAttribute('data-copy'),l=b.textContent;
+ function ok(){b.textContent='已複製';setTimeout(function(){b.textContent=l;},1500);}
+ function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok();}catch(x){}a.remove();}
+ if(navigator.clipboard){navigator.clipboard.writeText(t).then(ok,fb);}else{fb();}};});
 if(location.hash&&/^#s\d+$/.test(location.hash)){setTimeout(function(){go(+location.hash.slice(2)-1);},50);}
 })();
 """
@@ -760,6 +883,17 @@ def og_png(px: "Px", week: str, path) -> bool:
         return False
 
 
+def _macro_map(eng) -> Dict:
+    try:
+        from tools import site_macro_map as SMM
+        if not SMM.LAST:
+            from wsb.analytics import macro_map as MM
+            SMM.LAST.update(MM.build(eng.fred, eng.market, extras=SMM.extras(eng)))
+        return SMM.LAST
+    except Exception:  # noqa: BLE001
+        return {}
+
+
 def build(eng, page_html: str = "") -> str:
     """deck.html for the build: live numbers from the engine and the site's own JSON, stories from deck.json."""
     deck = load_deck()
@@ -806,4 +940,4 @@ def build(eng, page_html: str = "") -> str:
         except (OSError, ValueError):
             fc[k] = {}
     return page(deck, voice, hist, dash.get("rows") or [], dash.get("updated") or "", up, tw_rows, fm, page_html,
-                px=Px(eng), mratio=mratio, floor=floor, fus=fc["fus"], ftw=fc["ftw"])
+                px=Px(eng), mratio=mratio, floor=floor, fus=fc["fus"], ftw=fc["ftw"], mm=_macro_map(eng))
