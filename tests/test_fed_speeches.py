@@ -133,3 +133,18 @@ def test_risk_lines_without_rate_words():
 if __name__ == "__main__":
     test_risk_lines_without_rate_words()
     print("ok risk lines")
+
+
+def test_big_move_line():
+    """11-29 (backlog 11-12): a rate talk on a ≥2σ 2-year day gets a 🟡 line, worded 「同一天」."""
+    from tools import site_fedspeech as F
+    a = {"who": "Christopher J. Waller", "title": "Governor", "date": "2026-11-10", "_mv": {"bp": 17.0, "sig": 6.0, "k": 2.83}}
+    b = {"who": "John C. Williams", "title": "President", "date": "2026-11-12", "_mv": {"bp": 3.0, "sig": 6.0, "k": 0.5}}
+    t = F.big_move_line([b, a])
+    assert t.startswith("🟡") and "+17bp" in t and "2.8 倍" in t and "同一天" in t and "不能直接說是演講造成" in t, t
+    assert F.big_move_line([b]) == "" and F.big_move_line([{"_mv": None}]) == ""
+    print("ok big move line")
+
+
+if __name__ == "__main__":
+    test_big_move_line()

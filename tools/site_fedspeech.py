@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 from datetime import datetime, timedelta
-from typing import Dict, Optional
+from typing import List, Dict, Optional
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -148,6 +148,18 @@ THEME_ZH = {"AI": "對你的意思：聯準會開始為 AI 的不同結局做準
             "金融穩定": "對你的意思：講者點出金融體系的脆弱處（資產價格、槓桿、非銀行放款）；這類風險平常不顯眼，一旦出事會讓股債一起跌。"}
 
 
+def big_move_line(policy: List[Dict]) -> str:
+    """🟡 when a rate talk fell on a day the 2-year yield moved ≥ 2σ (backlog 11-12: Waller 11/10, +17bp).
+    Worded 「同一天」: other news lands the same day, so the talk is not called the cause."""
+    hits = [s for s in policy if (s.get("_mv") or {}).get("k") is not None and s["_mv"]["k"] >= 2]
+    if not hits:
+        return ""
+    s = max(hits, key=lambda x: x["_mv"]["k"])
+    m = s["_mv"]
+    return (f'🟡 {esc(_who(s))}講話的同一天（{_dtxt(s)}），2 年期美債殖利率 {m["bp"]:+.0f}bp，是平常一天波動的 {m["k"]:.1f} 倍；'
+            "同一天可能還有其他消息，不能直接說是演講造成，但代表市場那天在重新定價聯準會的路徑。")
+
+
 def sec_fed_speeches(eng) -> str:
     try:
         from wsb.data import fed_speeches as FS
@@ -174,6 +186,7 @@ def sec_fed_speeches(eng) -> str:
     else:
         lead = ("最近兩週聯準會官員的公開講話都不是談利率，市場沒有新的利率訊號從這裡來。" if recent
                 else "最近兩週聯準會官員沒有新的公開講話（下面是更早的紀錄）。")
+    lead += big_move_line(policy)
     quotes = []
     for s in policy[:3]:
         if s.get("key"):
