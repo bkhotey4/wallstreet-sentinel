@@ -2055,6 +2055,13 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
     from tools.sitekit import tidy_zero
     page_html = tidy_zero(page_html)        # no '+0.0%' / '-0.0%' anywhere in the shown text (11-17 full check)
     (out / "index.html").write_text(page_html, encoding="utf-8")
+    try:                                           # 給朋友的一週重點簡報（11-29）：即時頁每次重算，故事頁讀 research_feed/deck.json
+        from tools import site_deck as SDK
+        dk = SDK.build(eng, page_html)
+        if dk:
+            (out / "deck.html").write_text(dk, encoding="utf-8")
+    except Exception:  # noqa: BLE001
+        log.exception("deck.html failed")
     vb = re.search(r'id="liveb" data-b="(\d+)"', page_html)                 # same stamp as the page → open pages reload once
     (out / "version.json").write_text(json.dumps({"b": int(vb.group(1)) if vb else int(time.time())}), encoding="utf-8")
     try:                                           # SEC 人事申報警報：/api/news 用這份名單比對最新 8-K 第 5.02 項
