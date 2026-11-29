@@ -80,7 +80,7 @@ def bars_svg(items: List[tuple], unit: str, label_all: bool = True, w: int = 640
     plot_h = bot - top
     zero = top + hi / span * plot_h
     bw = (w - left * 2) / len(items)
-    out = [f'<svg viewBox="0 0 {w} {h}" class="chart" role="img" aria-label="{e(unit)}">',
+    out = [f'<svg viewBox="0 0 {w} {h}" class="chart gc" role="img" aria-label="{e(unit)}">',
            f'<line x1="{left}" x2="{w - left}" y1="{zero:.1f}" y2="{zero:.1f}" class="zl"/>']
     big = {max(range(len(vals)), key=lambda i: vals[i]), min(range(len(vals)), key=lambda i: vals[i]), len(vals) - 1}
     for i, (lab, v) in enumerate(items):
@@ -275,24 +275,12 @@ def sectors_chart(px: Px, start: str, end: str) -> str:
     for sym, zh, _en, _kw in SS.SECTORS:
         v = week_chg(px, sym, start, end)
         if v is not None:
-            items.append((zh, v))
+            items.append((zh, v, ""))
     items.sort(key=lambda t: -t[1])
     if not items:
         return ""
-    w, rowh = 640, 24
-    h = rowh * len(items) + 10
-    mx = max(abs(v) for _, v in items) or 1
-    mid, half, namex = 330, 210, 118
-    out = [f'<svg viewBox="0 0 {w} {h}" class="chart" role="img">']
-    for i, (zh, v) in enumerate(items):
-        y = 6 + i * rowh
-        bw = abs(v) / mx * half
-        x = mid if v >= 0 else mid - bw
-        out.append(f'<text x="{namex}" y="{y + 15}" class="xl" text-anchor="end">{e(zh)}</text>'
-                   f'<rect x="{x:.1f}" y="{y + 3}" width="{max(bw, 1):.1f}" height="15" rx="3" class="{"bu" if v >= 0 else "bd"}"/>'
-                   f'<text x="{(x + bw + 10) if v >= 0 else (x - 10):.1f}" y="{y + 15}" class="vl" text-anchor="{"start" if v >= 0 else "end"}">{v:+.1f}%</text>')
-    out.append("</svg>")
-    return "".join(out) + f'<p class="cap">美股各產業 ETF 這週（{e(start[5:].replace("-", "/"))}～{e(end[5:].replace("-", "/"))}）漲跌，紅漲綠跌。資料：Yahoo Finance。</p>'
+    return hbars(items, "這週漲跌") + (f'<p class="cap">美股各產業 ETF 這週（{e(start[5:].replace("-", "/"))}～{e(end[5:].replace("-", "/"))}）漲跌，'
+                                     '紅漲綠跌。資料：Yahoo Finance。</p>')
 
 
 def timeline_slide(days: List[Dict], px: Px, tw_rows: List[tuple], eds: List[Dict], deck_upd: str) -> str:
@@ -395,8 +383,27 @@ def load_rev() -> Dict:
     return {"ym": ym, "rows": m[ym] or {}}
 
 
+def hbars(rows: List[tuple], head_l: str = "", head_r: str = "") -> str:
+    """HTML bar rows (name | two-sided bar | value | right column).  Real text, so it stays readable on a phone
+    (2026-11-29: the SVG version shrank to ~6–9 px at phone width)."""
+    if not rows:
+        return ""
+    mx = max(abs(v) for _, v, _ in rows) or 1
+    out = ['<div class="hb">']
+    if head_l or head_r:
+        out.append(f'<div class="hbr hbh"><span></span><span>{e(head_l)}</span><span></span><span>{e(head_r)}</span></div>')
+    for zh, v, right in rows:
+        w = abs(v) / mx * 50
+        side = "pos" if v >= 0 else "neg"
+        out.append(f'<div class="hbr"><span class="hbn">{e(zh)}</span><span class="hbt"><i class="{side} {"bu" if v >= 0 else "bd"}" '
+                   f'style="width:{w:.1f}%"></i></span><span class="hbv {"up" if v > 0 else "dn" if v < 0 else ""}">{v:+.1f}%</span>'
+                   f'<span class="hbx">{e(right)}</span></div>')
+    out.append("</div>")
+    return "".join(out)
+
+
 def group_chart(syms: List, px: "Px", start: str, end: str, rev: Dict) -> str:
-    """One bar per company: this week's share-price change; the latest monthly revenue growth written next to it, so the
+    """One row per company: this week's share-price change, and the latest monthly revenue growth beside it, so the
     reader sees whether prices and the business moved together (2026-11-29: 「產業簡報」 per industry)."""
     rows = []
     for sym, zh in syms or []:
@@ -405,28 +412,12 @@ def group_chart(syms: List, px: "Px", start: str, end: str, rev: Dict) -> str:
         r = (rev.get("rows") or {}).get(code) if str(sym).endswith(".TW") else None
         yoy = r[2] if isinstance(r, list) and len(r) > 2 and isinstance(r[2], (int, float)) else None
         if v is not None:
-            rows.append((zh, v, yoy))
+            rows.append((zh, v, "—" if yoy is None else f"{yoy:+.0f}%"))
     if not rows:
         return ""
-    w, rowh = 640, 26
-    h = rowh * len(rows) + 30
-    mx = max(abs(v) for _, v, _ in rows) or 1
-    mid, half, namex = 330, 150, 118
-    out = [f'<svg viewBox="0 0 {w} {h}" class="chart" role="img"><text x="{mid}" y="14" class="xl" text-anchor="middle">這週股價</text>'
-           f'<line x1="{mid}" x2="{mid}" y1="20" y2="{h - 4}" class="zl"/>'
-           f'<text x="{w - 6}" y="14" class="xl" text-anchor="end">{e((rev.get("ym") or "")[5:].lstrip("0"))} 月營收年增</text>']
-    for i, (zh, v, yoy) in enumerate(rows):
-        y = 24 + i * rowh
-        bw = abs(v) / mx * half
-        x = mid if v >= 0 else mid - bw
-        out.append(f'<text x="{namex}" y="{y + 15}" class="xl" text-anchor="end">{e(zh)}</text>'
-                   f'<rect x="{x:.1f}" y="{y + 3}" width="{max(bw, 1):.1f}" height="16" rx="3" class="{"bu" if v >= 0 else "bd"}"/>'
-                   f'<text x="{(x + bw + 8) if v >= 0 else (x - 8):.1f}" y="{y + 15}" class="vl" text-anchor="{"start" if v >= 0 else "end"}">{v:+.1f}%</text>'
-                   + (f'<text x="{w - 6}" y="{y + 15}" class="vl" text-anchor="end">{yoy:+.0f}%</text>' if yoy is not None else
-                      f'<text x="{w - 6}" y="{y + 15}" class="xl" text-anchor="end">—</text>'))
-    out.append("</svg>")
-    return "".join(out) + (f'<p class="cap">股價：{e(start[5:].replace("-", "/"))}～{e(end[5:].replace("-", "/"))} 的週漲跌（紅漲綠跌）；'
-                           f'營收：公開資訊觀測站 {e(rev.get("ym") or "")} 月營收比去年同月。每次網站更新重算。</p>')
+    return (hbars(rows, "這週股價", f'{(rev.get("ym") or "")[5:].lstrip("0")} 月營收年增')
+            + f'<p class="cap">股價：{e(start[5:].replace("-", "/"))}～{e(end[5:].replace("-", "/"))} 的週漲跌（紅漲綠跌）；'
+              f'營收：公開資訊觀測站 {e(rev.get("ym") or "")} 月營收比去年同月。每次網站更新重算。</p>')
 
 
 def horizons_slide(voice: Dict, ids: Dict[str, str]) -> str:
@@ -660,6 +651,7 @@ a{color:var(--ac)}.mu{color:var(--mu)}.small{font-size:13px}.up{color:var(--up)}
 .two{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start}
 .lc,.rc{display:flex;flex-direction:column;gap:12px;min-width:0}.two .lc{position:sticky;top:0}
 @media (max-width:880px){.two{grid-template-columns:minmax(0,1fr);gap:14px}.two .lc{position:static}}
+@media (max-width:600px){.chart.gc .xl,.chart.gc .vl{font-size:17px}.hb{font-size:13px}.hbr{grid-template-columns:minmax(56px,5.5em) minmax(0,1fr) 4em 4.2em;gap:6px}}
 .two .vw{grid-template-columns:minmax(0,1fr)}.two .ind{grid-template-columns:minmax(0,1fr)}
 .kick{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;letter-spacing:.08em;color:var(--ac);font-weight:700}
 .live{color:var(--up);font-weight:600;letter-spacing:0}
@@ -673,7 +665,12 @@ ul{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:6px;color:
 .pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--wash);color:var(--ac);margin-right:4px}
 .eds{list-style:none;padding:0}.eds li{border-left:3px solid var(--ac);padding:4px 0 4px 10px;color:var(--tx)}
 .chart{width:100%;height:auto;max-width:100%}.chart .zl{stroke:var(--zl);stroke-width:1}.chart .bu{fill:var(--up)}.chart .bd{fill:var(--dn)}
-.chart .vl,.chart .xl{fill:var(--tx2);font-size:12px}.chart .xl{fill:var(--mu)}.cap{margin:0;font-size:13px;color:var(--mu)}
+.chart .vl,.chart .xl{fill:var(--tx2);font-size:12px}
+.hb{display:flex;flex-direction:column;gap:5px;font-size:14px}.hbr{display:grid;grid-template-columns:minmax(64px,7.5em) minmax(0,1fr) 4.4em 4.6em;align-items:center;gap:8px}
+.hbh{font-size:12px;color:var(--mu)}.hbh span:nth-child(2){text-align:center}.hbh span:nth-child(4){text-align:right}
+.hbn{text-align:right;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hbv{font-weight:700;text-align:right}.hbx{text-align:right;color:var(--tx2)}
+.hbt{position:relative;height:16px;background:linear-gradient(var(--bd),var(--bd)) center/1px 100% no-repeat}
+.hbt i{position:absolute;top:2px;height:12px;border-radius:3px}.hbt i.pos{left:50%}.hbt i.neg{right:50%}.hbt i.bu{background:var(--up)}.hbt i.bd{background:var(--dn)}.chart .xl{fill:var(--mu)}.cap{margin:0;font-size:13px;color:var(--mu)}
 .dots{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;gap:6px;pointer-events:none}
 .dots i{width:7px;height:7px;border-radius:50%;background:var(--bd)}.dots i.on{background:var(--ac)}
 .chart .ln{fill:none;stroke-width:2.2}.chart .ln.c1{stroke:var(--c1)}.chart .ln.c2{stroke:var(--c2)}.chart .ln.c3{stroke:var(--c3)}.chart .pt.c3{fill:var(--c3)}.chart .ll.c3{fill:var(--c3)}.chart .pt.c1{fill:var(--c1)}.chart .pt.c2{fill:var(--c2)}
