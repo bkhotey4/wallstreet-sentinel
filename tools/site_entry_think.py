@@ -43,19 +43,36 @@ def _s(eng, sym):
         return None
 
 
-def margin_check(mg: Dict[str, List[float]]) -> Optional[Dict]:
-    """mg = {date: [previous balance, balance]} in 億元 (TWSE MI_MARGN)."""
+def margin_check(mg: Dict[str, List[float]], hist: Optional[Dict] = None) -> Optional[Dict]:
+    """mg = {date: [previous balance, balance]} in 億元 (TWSE MI_MARGN).
+    12-01: ranked against every earlier day since 2018 (wsb/data/tw_mg_daily), the same 1 % / 5 % lines as the 台股 card;
+    the settings.yaml −3 % / −1 % lines are only the fallback when that history is missing."""
     days = sorted(d for d, v in (mg or {}).items() if isinstance(v, (list, tuple)) and len(v) == 2 and v[0] and v[1])
     if not days:
         return None
     ch = [(mg[d][1] / mg[d][0] - 1) * 100 for d in days[-3:]]
     last, t = ch[-1], th()
+    now = f"融資餘額 {mg[days[-1]][1]:,.0f} 億元，{days[-1][5:].replace('-', '/')} 一天 {last:+.1f}%"
+    why = "大跌時最先被迫賣的是借錢買股的人。融資減幅縮小，代表被迫賣的壓力在退。"
+    try:
+        from wsb.data import tw_mg_daily as TMD
+        h = hist if hist is not None else TMD.load()
+        ps = [TMD.pctile(c, d, h) for c, d in zip(ch, days[-3:])]
+    except Exception:  # noqa: BLE001
+        ps = [None]
+    if all(ps):
+        p, q = ps[-1]["p"], ps[-1]
+        lt = "r" if p <= 1 else ("y" if p <= 5 or min(x["p"] for x in ps) <= 1 else "g")
+        return {"q": "被迫賣的人賣完了嗎？", "light": lt, "now": f"{now}（{q['since']} 年以來第 {p:.0f} 百分位）",
+                "rule": f"🔴 當天減幅落在 {q['since']} 年以來最低 1%（約減 {-q['lo1']:.1f}% 以上，還在斷頭）；🟡 落在最低 5%，"
+                        f"或近 3 天內有一天落在最低 1%；其他 🟢（1%／5% 是本站自訂的線）。",
+                "why": why}
     r_, y_ = t["margin_red"], t["margin_yellow"]
     lt = "r" if last <= r_ else ("y" if last <= y_ or min(ch) <= r_ else "g")
-    return {"q": "被迫賣的人賣完了嗎？", "light": lt,
-            "now": f"融資餘額 {mg[days[-1]][1]:,.0f} 億元，{days[-1][5:].replace('-', '/')} 一天 {last:+.1f}%",
-            "rule": f"🔴 一天減少 {_g(-r_)}% 以上（還在斷頭）；🟡 減少 {_g(-y_)}～{_g(-r_)}%，或近 3 天內有一天減少 {_g(-r_)}% 以上；🟢 變化在 {_g(-y_)}% 以內。",
-            "why": "大跌時最先被迫賣的是借錢買股的人。融資減幅縮小，代表被迫賣的壓力在退。"}
+    return {"q": "被迫賣的人賣完了嗎？", "light": lt, "now": now,
+            "rule": f"🔴 一天減少 {_g(-r_)}% 以上（還在斷頭）；🟡 減少 {_g(-y_)}～{_g(-r_)}%，或近 3 天內有一天減少 {_g(-r_)}% 以上；"
+                    f"🟢 變化在 {_g(-y_)}% 以內（融資歷史資料缺，暫用固定線）。",
+            "why": why}
 
 
 def vix_check(s) -> Optional[Dict]:

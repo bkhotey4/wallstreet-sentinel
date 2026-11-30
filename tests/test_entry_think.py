@@ -12,6 +12,18 @@ def test_lights():
     assert ET.margin_check(mg)["light"] == "r"
     calm = {"2026-11-25": [4300.0, 4290.0], "2026-11-26": [4290.0, 4285.0], "2026-11-27": [4285.0, 4280.0]}
     assert ET.margin_check(calm)["light"] == "g"
+    # 12-01: with a long history the lights come from percentiles; with none, the fixed fallback lines
+    import random
+    random.seed(1)
+    hist, bal = {"days": {}}, 4000.0
+    for i in range(400):
+        nb = bal * (1 + random.gauss(0, 0.01))
+        hist["days"][f"2020-{1 + i // 28:02d}-{1 + i % 28:02d}" if i < 336 else f"2021-{1 + (i - 336) // 28:02d}-{1 + (i - 336) % 28:02d}"] = [bal, nb]
+        bal = nb
+    r = ET.margin_check(mg, hist)
+    assert r["light"] == "r" and "百分位" in r["now"] and "最低 1%" in r["rule"]
+    assert ET.margin_check(calm, hist)["light"] == "g"
+    assert "固定線" in ET.margin_check(mg, {"days": {}})["rule"]
     idx = pd.date_range("2026-01-01", periods=60, freq="B")
     vix = pd.Series(np.r_[np.full(40, 18.0), np.linspace(20, 36, 20)], idx)
     assert ET.vix_check(vix)["light"] == "r"
