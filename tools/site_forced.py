@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 from typing import Dict, List, Optional
 
-from tools.sitekit import T, card, esc, fold_rows
+from tools.sitekit import T, card, esc, fold_rows, tpe_today
 
 WD = "一二三四五六日"
 US_HOL_ZH = {"New Year's Day": "元旦", "Martin Luther King Jr. Day": "馬丁路德金恩紀念日", "Washington's Birthday": "總統日",
@@ -38,7 +38,7 @@ def sec_index_events(eng) -> str:
         v = _view()
     except Exception:  # noqa: BLE001
         return ""
-    today = date.today()
+    today = tpe_today()
     # the 4 h cache can be built before midnight: drop dates already past, never print「還有 -1 天」(Gemini CODE-1, 11-26)
     evs = [e for e in (v.get("events") or []) if e["date"] >= today.isoformat()]
     if not evs:

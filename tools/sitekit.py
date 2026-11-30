@@ -11,6 +11,13 @@ import pandas as pd
 
 esc = html.escape
 
+
+def tpe_today():
+    """Today's date in Taipei. The site builds on UTC runners, where date.today() is still yesterday
+    from 00:00 to 07:59 Taipei time (Gemini SITE-1, 11-30)."""
+    from datetime import datetime, timedelta, timezone
+    return datetime.now(timezone(timedelta(hours=8))).date()
+
 WORD_EN = {"平靜": "Calm", "正常": "Normal", "升溫": "Elevated", "高壓": "High stress", "極端": "Extreme",
            "點火中": "Igniting", "留意": "Watch", "戒備": "Alert", "防禦": "Defensive", "低": "Low",
            "高度警戒": "High alert", "降溫": "Cooling", "持平": "Flat",

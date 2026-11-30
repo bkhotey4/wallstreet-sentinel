@@ -60,7 +60,24 @@ def test_fsc():
     assert [x["key"] for x in a] == ["twfsc:f1"] and "金管會" in P.twal_embed(a[0])["title"]
 
 
+def test_card_without_mof_news():
+    """MOF list empty but FSC measures present: the card must still render, not IndexError (Gemini SITE-2, 11-30)."""
+    from wsb.data import tw_margin as TM
+    fsc = [{"date": "2026-11-21", "url": "f1", "title": "金管會宣布「全面禁止平盤以下放空」等5項措施"}]
+    old_n, old_t = N.refresh, TM.refresh
+    N.refresh = lambda *a, **k: {"news": [], "status": {}, "fsc": fsc, "fsc_bodies": {}, "reports": []}
+    TM.refresh = lambda *a, **k: {"news": []}
+    try:
+        html_ = S.sec_tw_nsf(None, date(2026, 11, 30))
+    finally:
+        N.refresh, TM.refresh = old_n, old_t
+    assert "沒抓到" in html_ and "全面禁止平盤以下放空" in html_
+    from tools.sitekit import tpe_today
+    assert abs((tpe_today() - date.today()).days) <= 1
+
+
 if __name__ == "__main__":
+    test_card_without_mof_news()
     test_fsc()
     test_parse_status_episodes()
     test_body_and_reports()

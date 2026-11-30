@@ -7,7 +7,7 @@ import re
 from datetime import date
 from typing import Dict, List, Optional
 
-from tools.sitekit import card, esc, fold_rows
+from tools.sitekit import card, esc, fold_rows, tpe_today
 
 
 def episodes(news: List[Dict]) -> List[Dict]:
@@ -66,7 +66,7 @@ def sec_tw_nsf(eng=None, today: Optional[date] = None) -> str:
         pass
     if not news and not fsc:
         return ""
-    today = today or date.today()
+    today = today or tpe_today()
     reps = d.get("reports") or []
     nxt = next_report(today, (reps[0]["date"] if reps else None))
     if st.get("state") == "on":
@@ -74,13 +74,15 @@ def sec_tw_nsf(eng=None, today: Optional[date] = None) -> str:
                 f'官方不公布每天買多少，第一次看到金額要等下一份每季報表（約 {nxt}）。')
     elif st.get("state") == "off":
         lead = f'國安基金現在沒有在執行護盤：{st["since"]} 委員會決議停止。下一份每季報表約 {nxt}。'
-    else:
+    elif news:
         lead = f'國安基金最新官方新聞稿是 {news[0]["date"]}「{news[0]["title"]}」。'
+    else:                       # MOF list empty this fetch, FSC/TWSE measures still shown (Gemini SITE-2, 11-30)
+        lead = "國安基金新聞稿這次沒抓到（財政部頁面暫時沒回應），下面先列市場穩定措施。"
     if fsc:
         eff = re.search(r"自(\d{2,3})年(\d{1,2})月(\d{1,2})日起", fb.get(fsc[0]["url"]) or fsc[0]["title"])
         lead += (f'{fsc[0].get("by") or "金管會"}最新的市場措施是 {fsc[0]["date"]}「{fsc[0]["title"]}」'
                  + (f'，{int(eff.group(1)) + 1911}-{int(eff.group(2)):02d}-{int(eff.group(3)):02d} 起實施' if eff else "") + "。")
-    body_txt = (d.get("bodies") or {}).get(news[0]["url"]) or ""
+    body_txt = (d.get("bodies") or {}).get(news[0]["url"]) or "" if news else ""
     paras = [p for p in body_txt.split("\n") if p.strip()][:3]
     fsc_html = ""
     if fsc:
