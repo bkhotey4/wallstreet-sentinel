@@ -99,7 +99,22 @@ def public(eng) -> Dict:
     keep = ("grp", "sym", "zh", "kind", "last", "d1", "d5", "sd", "k", "date")
     return {"updated": datetime.now(TPE).strftime("%Y-%m-%d %H:%M"),
             "note": "kind pct＝漲跌 %；bp／sp＝殖利率或利差（last 以 % 計，d1／d5／sd 以 bp 計）；k＝當天變化是平常一天的幾倍",
-            "rows": [{k: (round(r[k], 4) if isinstance(r.get(k), float) else r.get(k)) for k in keep} for r in rs]}
+            "rows": [{k: (round(r[k], 4) if isinstance(r.get(k), float) else r.get(k)) for k in keep} for r in rs],
+            "eia": eia_block(eng)}
+
+
+def eia_block(eng) -> Dict:
+    """11-30 (Gemini SITE-3): EIA weekly stocks for the voice routines' cause matching — an oil move on a Wednesday after
+    10:30 ET with a big build or draw has a candidate cause here (still only one candidate: say so if the timing does not match)."""
+    try:
+        v = eng.eia.view()
+    except Exception:  # noqa: BLE001
+        v = {}
+    if not v:
+        return {}
+    return {"note": "EIA 每週石油庫存（百萬桶）。week＝統計週的最後一天（週五）；報告在下一個週三 10:30 美東公布（遇假日延一天）。"
+                    "chg_mb＝比前一週增減；vs5y_pct＝比過去 5 年同一週平均高或低幾 %。原油庫存比預期多增通常壓油價，但本站沒有市場預期值，只能說增減與 5 年比較。",
+            "src": "https://www.eia.gov/petroleum/supply/weekly/", **v}
 
 
 def _fmt(r: Dict) -> str:

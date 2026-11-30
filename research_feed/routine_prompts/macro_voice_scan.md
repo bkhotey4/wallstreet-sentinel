@@ -37,6 +37,7 @@
 - research_feed 的 tw_forecast.json；gemini_reply.md 標題時間在 8 小時內時，先讀它的 NR 段（Gemini 讀完全文的新聞），每條自己點開確認。
 - 本站行情 https://wallstreet-sentinel.pages.dev/api/quote?s=%5EGSPC,%5ENDX,%5ESOX,%5EVIX,%5ETNX,%5ETWII,2330.TW,TWD%3DX,%5EN225,%5EKS11,%5EHSI,ES%3DF,NQ%3DF,DX-Y.NYB,HYG,BZ%3DF,GC%3DF,JPY%3DX,BTC-USD
 - 總經儀表數字 https://wallstreet-sentinel.pages.dev/macro_dash.json（美國、美債、亞洲三組；寫 regions 與 bonds 時的數字以它為準）。
+- 講油價時先看 macro_dash.json 的 eia（EIA 每週原油、汽油、柴油庫存；報告在週三 10:30 美東公布）：油價在報告公布後才動、而且庫存增減明顯，才可以把它列為原因之一，並說「本站沒有市場預期值」；時間對不上就不要用。
 - 本站新聞 https://wallstreet-sentinel.pages.dev/api/news（中央社、BBC、CNBC、聯準會與 SEC 申報；每則有時間 ts）。只看上一班之後的新聞。
 - reads 至少 3 篇全文，台灣、香港、日本相關的各盡量 1 篇；上一班讀過、仍然相關的可以沿用，至少要新讀 1 篇。中央社、BBC 與央行、政府網站可以直接用 curl 抓內文（加 User-Agent: Mozilla/5.0）；CNBC 會擋雲端主機，只讀本站標題，標題不能當原因。擋住的網站不要繞過，改找官方原文或其他媒體。
 - 本站 SEC 重大申報 https://wallstreet-sentinel.pages.dev/sec_alerts.json、影響對照表 https://wallstreet-sentinel.pages.dev/impact_map.json、發車訊號 https://wallstreet-sentinel.pages.dev/breaking.json（hits 與 reasons：行情大動、族群急跌）、招股書財務 https://wallstreet-sentinel.pages.dev/ipo_fin.json。

@@ -140,6 +140,17 @@ def sec_energy_chain(eng) -> str:
     if st:
         kv += (f'<div><span class="muted">{T("餾分油庫存 vs 5 年同週平均", "Distillate stocks vs 5y same week")}</span>'
                f'<b class="{cls(st["vs5_pct"])}">{num(st["vs5_pct"], 1, sign=True, pct=True)}</b><span class="small muted">{esc(st["asof"])}</span></div>')
+    try:                                                      # 11-30: crude and gasoline weekly stocks too (EIA, same key)
+        wv = eng.eia.view()
+    except Exception:  # noqa: BLE001
+        wv = {}
+    for k in ("crude", "gasoline"):
+        w = wv.get(k)
+        if w:
+            kv += (f'<div><span class="muted">{T(w["zh"] + "庫存：這週增減", k + " stocks: week change")}</span>'
+                   f'<b>{w["chg_mb"]:+.1f} {T("百萬桶", "mb")}</b><span class="small muted">'
+                   + (f'{T("比 5 年同週", "vs 5y")} {w["vs5y_pct"]:+.1f}%・' if w.get("vs5y_pct") is not None else "")
+                   + f'{T("統計週到", "week to")} {esc(w["week"])}</span></div>')
     if p.get("bp_per_10pct") is not None:
         kv += (f'<div><span class="muted">{T("柴油每 +10% → 5 年通膨預期", "5y breakeven per +10% diesel")}</span>'
                f'<b>{num(p["bp_per_10pct"], 1, sign=True)} bp</b><span class="small muted">{T("相關係數", "corr")} {num(p.get("corr"), 2)}</span></div>')
