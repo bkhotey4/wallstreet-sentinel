@@ -87,7 +87,8 @@ def move_stats(spx: pd.Series, days: List[str], since: str) -> Optional[Dict]:
         return None
     a = r.abs()
     return {"n": int(len(ev)), "mean": float(ev.mean()), "med": float(ev.median()), "big": float((ev >= 1).mean() * 100),
-            "base_mean": float(a.mean()), "base_big": float((a >= 1).mean() * 100), "max": float(ev.max())}
+            "base_mean": float(a.mean()), "base_big": float((a >= 1).mean() * 100), "max": float(ev.max()),
+            "since": str(ev.index[0].year)}
 
 
 def build(eng, now: Optional[datetime] = None) -> Dict:

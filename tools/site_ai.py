@@ -367,7 +367,7 @@ def ai_verdict(eng, ph: dict) -> dict:
     fb = fear_backtest(eng)
     if fear is not None and fear >= 55 and fb:
         over.append(("「大家都很怕，所以要跌了」",
-                     f"1995 年以來，VIX 落在近一年前 20% 高的 {fb['n']:,} 天，之後 3 個月報酬中位數 {fb['med']:+.1f}%（平常 {fb['med_all']:+.1f}%），"
+                     f"{fb['since']} 年以來，VIX 落在近一年前 20% 高的 {fb['n']:,} 天，之後 3 個月報酬中位數 {fb['med']:+.1f}%（平常 {fb['med_all']:+.1f}%），"
                      f"{fb['up']:.0f}% 的時候是上漲（平常 {fb['up_all']:.0f}%）。恐慌代表接下來晃得比較大，不代表一定往下："
                      f"同一批日子 3 個月內跌 ≥10% 的機率是 {fb['crash']:.0f}%（平常 {fb['crash_all']:.0f}%）。", "ai-cross"))
     if v and not (v["crash"] >= 30 or (v.get("lift") or 0) >= 2):
@@ -429,7 +429,7 @@ def ai_verdict(eng, ph: dict) -> dict:
                      f"歐元區整體壓力已經{band}" if band else "歐元區整體壓力數據暫缺")
             for x in (eu.get("hot") or [])[:2]:
                 under.append((f"{x['zh']}的公債壓力",
-                              f"{x['zh']} 10 年期公債比德國多付 {x['spread']:.2f} 個百分點，是 1999 年以來第 {x['pct']:.0f} 百分位（2011 年歐債危機最高 {x['max']:.2f}），"
+                              f"{x['zh']} 10 年期公債比德國多付 {x['spread']:.2f} 個百分點，是 {x.get('since') or 1999} 年以來第 {x['pct']:.0f} 百分位（2011 年歐債危機最高 {x['max']:.2f}），"
                               f"半年 {x['chg6']:+.2f}；{whole}。", None))
         except Exception:  # noqa: BLE001
             pass
@@ -793,7 +793,7 @@ def sec_ai_analog(eng) -> str:
     lead = (f"用 {a['n_feat']} 個市場特徵，從 {a['since'][:4]} 年以來找出和今天最像的 {a['k']} 天："
             f"其中 {a['n_bad']} 天之後 {c['horizon']} 個交易日內跌了 ≥{c['dd']:.0f}%（{a['p']:.0f}%，平常 {a['base']:.0f}%），"
             f"之後 3 個月報酬中位數 {a['med_ret']:+.1f}%，最差 {a['worst']:+.1f}%。今天最突出的特徵：{odd}。")
-    verdict = (f"走步回測：2008 年起每 5 天用當時已知的資料預測一次，共 {a['n_test']} 次，AUC {num(a['auc'], 2)}（0.5＝亂猜）"
+    verdict = (f"走步回測：{(a.get('test_from') or '2008')[:4]} 年起每 5 天用當時已知的資料預測一次，共 {a['n_test']} 次，AUC {num(a['auc'], 2)}（0.5＝亂猜）"
                + ("，有一定預測力。" if skill else
                   f"，不如亂猜，誤差也比直接用歷史平均（Brier {num(a['brier'], 3)} 對 {num(a['brier0'], 3)}）大。"
                   "所以上面的相似日只能當「歷史上有哪些日子長得像今天」的參考，不能當成機率。"))
@@ -1147,7 +1147,7 @@ def sec_ai_elephant(eng) -> str:
                "賣最多的是 " + "、".join(f"{s}（{v / 1e8:,.1f} 億）" for s, v in ins.get("top") or []) +
                "。高層賣股多半是事先排定的計畫或稅務、分散需求，主動增持才比較有資訊；本站只保存幾個月的申報，沒辦法回測，只當背景，不計入判斷。") if ins else ""
     note = T("怎麼看：CFTC 每週公布期貨的持倉，「資產管理機構」是退休基金、共同基金、保險這類長期大錢；它們在股指期貨的淨多單（占未平倉量 %）"
-             "13 週內大幅下降、落在自己歷史最低 10%，代表大錢在降低股票曝險。回測 2010 年起每週一筆：" + _ratio_txt(el)
+             "13 週內大幅下降、落在自己歷史最低 10%，代表大錢在降低股票曝險。回測 " + (min(e["since"] for e in el) if el else "—") + " 年起每週一筆：" + _ratio_txt(el)
              + (f"AUC {min(am_auc):.2f}–{max(am_auc):.2f}，" + ("有一點預測力但不強" if max(am_auc) >= 0.55 else "預測力不明顯") if am_auc else "")
              + "，而且每週的樣本彼此重疊，不是獨立事件。避險基金（槓桿基金）的部位回測 AUC "
              + lev + "（0.5＝亂猜）" + ("，沒有預測力，所以不採用。" if not lev_auc or max(lev_auc) < 0.55 else "，部分超過 0.55，但樣本重疊，本站只當參考。")

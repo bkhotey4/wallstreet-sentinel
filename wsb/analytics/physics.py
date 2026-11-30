@@ -39,6 +39,9 @@ def fwd_drop(px: pd.Series, h: int) -> pd.Series:
     return (fmin / px - 1) * 100
 
 
+TEST_FROM = "2008-01-01"          # walk-forward test starts here (needs ~1500 earlier days to learn from)
+
+
 def score(sig: pd.Series, px: pd.Series, h: int, dd: float) -> Dict:
     """Episodes of a boolean signal against S&P 500 falls; conditional vs base frequency."""
     j = pd.concat({"s": sig.astype(float), "p": px}, axis=1).dropna()
@@ -197,9 +200,9 @@ def analog(hist: pd.DataFrame, c: Dict) -> Dict:
     off = len(F) - len(Z)
     z, idx = Z.to_numpy(), Z.index
     drop, fret = drop[off:], fret[off:]
-    pr, ys, bp = [], [], []
+    pr, ys, bp, first = [], [], [], None
     for i in range(len(Z)):
-        if idx[i] < pd.Timestamp("2008-01-01") or i % 5 or not np.isfinite(drop[i]):
+        if idx[i] < pd.Timestamp(TEST_FROM) or i % 5 or not np.isfinite(drop[i]):
             continue
         ce = i - h
         if ce < 1500:
@@ -208,6 +211,7 @@ def analog(hist: pd.DataFrame, c: Dict) -> Dict:
         pr.append(float(np.mean(drop[nb] <= -dd)))
         bp.append(float(np.mean(drop[:ce] <= -dd)))
         ys.append(bool(drop[i] <= -dd))
+        first = first or idx[i].strftime("%Y-%m-%d")
     pr, ys, bp = np.array(pr), np.array(ys, dtype=bool), np.array(bp)
     hi = pr >= 0.3
     i = len(Z) - 1
@@ -218,7 +222,7 @@ def analog(hist: pd.DataFrame, c: Dict) -> Dict:
     zt = Z.iloc[-1]
     far = zt.abs().sort_values(ascending=False).head(3).index
     return {"available": True, "p": float(np.mean(drop[nb] <= -dd)) * 100, "base": float(np.mean(drop[:ce] <= -dd)) * 100,
-            "k": k, "nb": rows, "auc": auc(pr, ys) if len(pr) else None, "n_test": int(len(pr)),
+            "k": k, "nb": rows, "auc": auc(pr, ys) if len(pr) else None, "n_test": int(len(pr)), "test_from": first,
             "brier": float(np.mean((pr - ys) ** 2)) if len(pr) else None, "brier0": float(np.mean((bp - ys) ** 2)) if len(pr) else None,
             "hi_n": int(hi.sum()), "hi_hit": float(ys[hi].mean() * 100) if hi.sum() else None,
             "lo_hit": float(ys[~hi].mean() * 100) if (~hi).sum() else None,

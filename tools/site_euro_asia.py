@@ -35,7 +35,7 @@ def eu_headline(e: dict) -> str:
         cur = next((r for r in ci.get("rows") or [] if r["now"]), None)
         parts.append(f"歐元區整體壓力{ci['band']}（CISS {ci['now']:.2f}）" + (f"，歷史上這種時候美股 3 個月內大跌機率 {cur['p']:.0f}%（平常 {ci['base']:.0f}%）" if cur and cur.get("p") is not None else ""))
     for x in hot:
-        parts.append(f"但{x['zh']}公債比德國多付 {x['spread']:.2f} 個百分點，是 1999 年以來第 {x['pct']:.0f} 百分位（最高 {x['max']:.2f}，在 {str(x.get('max_m') or '')[:7]}{'，歐債危機期間' if '2010' <= str(x.get('max_m') or '')[:4] <= '2012' else ''}），半年 {x['chg6']:+.2f}")
+        parts.append(f"但{x['zh']}公債比德國多付 {x['spread']:.2f} 個百分點，是 {x.get('since') or 1999} 年以來第 {x['pct']:.0f} 百分位（最高 {x['max']:.2f}，在 {str(x.get('max_m') or '')[:7]}{'，歐債危機期間' if '2010' <= str(x.get('max_m') or '')[:4] <= '2012' else ''}），半年 {x['chg6']:+.2f}")
     return "一句話看懂：" + "；".join(parts) + "。" if parts else ""
 
 
@@ -47,8 +47,10 @@ def sec_europe(eng) -> str:
     rows = "".join(f'<tr{" class=hl" if x["pct"] >= 90 else ""}><td>{T(x["zh"], "")}</td><td class="r">{x["yield"]:.2f}%</td><td class="r"><b>{x["spread"]:+.2f}</b></td>'
                    f'<td class="r">{num(x["chg6"], 2, sign=True)}</td><td class="r">{x["pct"]:.0f}</td><td class="r small muted">{x["max"]:.2f}（{x["max_m"]}）</td>'
                    f'<td class="r small muted">{x["month"]}</td></tr>' for x in e.get("spreads") or [])
+    yrs = {str(x.get("since") or "1999") for x in e.get("spreads") or []}
+    phd = f"{yrs.pop()} 年以來百分位" if len(yrs) == 1 else "有資料以來百分位"
     tbl = (f'<div class="scroll"><table class="mini"><thead><tr><th>{T("國家", "")}</th><th class="r">{T("10 年殖利率", "")}</th><th class="r">{T("比德國多（百分點）", "")}</th>'
-           f'<th class="r">{T("半年變化", "")}</th><th class="r">{T("1999 年以來百分位", "")}</th><th class="r">{T("歷史最高", "")}</th><th class="r">{T("資料月", "")}</th></tr></thead>'
+           f'<th class="r">{T("半年變化", "")}</th><th class="r">{T(phd, "")}</th><th class="r">{T("歷史最高", "")}</th><th class="r">{T("資料月", "")}</th></tr></thead>'
            f'<tbody>{rows}</tbody></table></div>') if rows else ""
     bt = "".join(f'<tr{" class=hl" if r["now"] else ""}><td>{T(r["band"], "")}（{r["lo"]}～{r["hi"] if r["hi"] < 9 else "∞"}）{" ◀ 現在" if r["now"] else ""}</td>'
                  f'<td class="r"><b>{num(r["p"], 0)}%</b></td><td class="r small muted">{r["n"]:,}</td></tr>' for r in ci.get("rows") or [])

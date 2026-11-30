@@ -143,7 +143,7 @@ def europe(d: Dict, spx: pd.Series) -> Optional[Dict]:
         hist = s[s.index >= "1999-01"]
         now = float(s.iloc[-1])
         sp.append({"code": code, "zh": zh, "month": ms[-1], "spread": now, "chg6": float(s.iloc[-1] - s.iloc[-7]) if len(s) > 7 else None,
-                   "pct": float((hist.iloc[:-1] < now).mean() * 100), "max": float(hist.max()), "max_m": hist.idxmax(),
+                   "pct": float((hist.iloc[:-1] < now).mean() * 100), "max": float(hist.max()), "max_m": hist.idxmax(), "since": str(hist.index[0])[:4],
                    "yield": float(v[ms[-1]])})
     if sp:
         out["spreads"] = sp

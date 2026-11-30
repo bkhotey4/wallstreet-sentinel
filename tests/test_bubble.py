@@ -136,7 +136,7 @@ def test_cards():
     d["ts_check"] = time.time()
     BB._save(d)
     s = STP.stamp(e, "sec_ai_bubble", "ai")
-    assert "各來源最後檢查" in s and "產業歷史" in s and "檢查" in s and "資料日" in s, s
+    assert "各來源最後檢查" in s and "產業歷史" in s and "檢查" in s and ("資料日" in s or "資料月" in s), s
 
 
 if __name__ == "__main__":

@@ -32,7 +32,7 @@ def sec_ebp(eng) -> str:
     pr = pd.Series([r[3] for r in rows[-120:]], index=s.index)
     body = (f'<div class="g3">'
             f'<div><div class="small muted">{T("超額債券溢酬 EBP", "Excess bond premium")}</div><div class="big">{last[2]:+.2f}</div>'
-            f'<div class="small muted">{T("3 個月前", "3m ago")} {prev3[2]:+.2f}・{T("1973 年以來第", "pctile since 1973:")} {num(p, 0)} {T("百分位", "")}</div>{spark(s)}</div>'
+            f'<div class="small muted">{T("3 個月前", "3m ago")} {prev3[2]:+.2f}・{T(f"{rows[0][0][:4]} 年以來第", f"pctile since {rows[0][0][:4]}:")} {num(p, 0)} {T("百分位", "")}</div>{spark(s)}</div>'
             f'<div><div class="small muted">{T("GZ 公司債利差", "GZ credit spread")}</div><div class="big">{last[1]:.2f}%</div>'
             f'<div class="small muted">{T("3 個月前", "3m ago")} {prev3[1]:.2f}%</div></div>'
             f'<div><div class="small muted">{T("聯準會模型：12 個月內衰退機率", "Fed model: recession within 12 months")}</div><div class="big">{last[3]:.1f}%</div>'
