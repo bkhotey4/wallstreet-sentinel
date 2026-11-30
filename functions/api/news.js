@@ -26,7 +26,8 @@ const FEEDS = [
   // added 2026-11-21 (blind-spot review): the Cursor story was a retelling of this committee's own report (11/20 19:25 UTC),
   // and Congress is not in the Federal Register.  Every item kept (official source); Nikkei Asia for Japan / Asia supply chains.
   { s: "美國眾議院中國委員會", o: "ccp", u: "https://chinaselectcommittee.house.gov/rss.xml", lang: "en", off: true, all: true },
-  { s: "日經亞洲", o: "nikkei", u: "https://asia.nikkei.com/rss/feed/nar", lang: "en" },
+  // 11-30: 日經亞洲 (asia.nikkei.com/rss/feed/nar) removed — its RSS 1.0 items carry no date at all, so parse() never kept one
+  // (0 items in every snapshot).  Stamping fetch time would make old stories look new.
   // added 2026-11-21 (self-review): 金管會 announced a full ban on short-selling below the previous close on a Saturday and no
   // source on this page carried it.  Taiwan's regulator is first-hand for the forced flows the 台股 pages track.
   { s: "金管會", o: "fsc", u: "https://www.fsc.gov.tw/RSS/Messages?serno=201202290009&language=chinese", lang: "zh", off: true, all: true },
