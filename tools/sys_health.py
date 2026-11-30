@@ -506,6 +506,36 @@ def offline_issues(lines: List[str], now: float, hours: float = 2, min_runs: int
                      "這段時間的即時推送由雲端備援（GitHub Actions）接手；網路回來後看一下雲端有沒有發出、網站有沒有照常更新。"}]
 
 
+RELAY_STALE_H = 12         # tools/relay_push runs every 3 h but only 06–24 Taipei: the night gap is ~7 h, so 12 h = a real stop
+
+
+def relay_issues(st: Dict, now: float, stale_h: float = RELAY_STALE_H) -> List[Dict]:
+    """The PC relay (TWSE/MOPS/TAIFEX seeds the cloud cannot fetch) failed or stopped.  11-30: a rebase conflict left its
+    clone detached mid-rebase; the run logged an error in relay_state and nothing told anyone, so the site's Taiwan
+    cards would have frozen at the last good upload."""
+    last = (st or {}).get("last") or {}
+    ts = float(last.get("ts") or 0)
+    if not ts:
+        return []
+    if last.get("error"):
+        return [{"key": "relay_err", "urgent": False,
+                 "text": "**電腦端接力上傳失敗**：" + str(last["error"])[:160]
+                         + "。台股月營收、法說會、籌碼等雲端抓不到的資料這一輪沒有上傳，網站會停在上一版。"}]
+    if not st.get("running") and now - ts > stale_h * 3600:
+        return [{"key": "relay_stale", "urgent": False,
+                 "text": f"**電腦端接力停了**：上次跑完是 {(now - ts) / 3600:.0f} 小時前（應每 3 小時一次）。"
+                         "台股月營收、法說會、籌碼等資料網站會停在上一版。"}]
+    return []
+
+
+def _relay_state() -> Dict:
+    try:
+        from tools import relay_push as RP
+        return RP.load()
+    except Exception:  # noqa: BLE001
+        return {}
+
+
 async def check(now: float, news: Dict, sent: Dict[str, float]) -> tuple:
     """(problems not reported in the last 24 hours, how many are open in all).  The caller marks them in `sent` once the message is out."""
     issues = collect(now, read_tail(DATA_DIR / "sentinel.log"), heartbeat_age(now), await build_runs(),
@@ -516,6 +546,7 @@ async def check(now: float, news: Dict, sent: Dict[str, float]) -> tuple:
     issues += off or (overrun_issues(sp, now) + slow_source_issues(sp, now))   # no network: the slowness is a symptom
     issues += await preview_issues(now)
     issues += await site_shown(now)
+    issues += relay_issues(_relay_state(), now)
     for k in [k for k, v in sent.items() if now - float(v) > 7 * 86400]:
         sent.pop(k, None)
     return due(issues, sent, now), len(issues)

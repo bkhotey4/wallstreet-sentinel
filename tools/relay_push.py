@@ -99,7 +99,9 @@ def prepare() -> None:
     if not (CLONE / ".git").is_dir():
         url = git("remote", "get-url", "origin", cwd=MAIN).stdout.strip()
         git("clone", "-q", "--depth", "5", url, str(CLONE), cwd=DATA_DIR, timeout=600)
+    git("rebase", "--abort", check=False)              # 11-30: a conflicted rebase left the clone detached; reset alone keeps that state
     git("fetch", "-q", "--depth", "5", "origin", "main")
+    git("checkout", "-q", "-B", "main", "origin/main")
     git("reset", "-q", "--hard", "origin/main")        # this clone is ours alone: nobody edits files in it
 
 
@@ -182,7 +184,13 @@ def run(push: bool = True) -> Dict:
                     res["pushed"] = len(paths)
                     break
                 git("fetch", "-q", "--depth", "5", "origin", "main")
-                git("rebase", "-q", "origin/main")       # only seed files differ, and only this job writes them
+                # 11-30: other sessions also commit seed files (tw_pcr_seed.json was added on both sides → conflict, clone
+                # stuck mid-rebase).  Our seeds were fetched seconds ago, so on a clash they win; never leave a rebase open.
+                rb = git("rebase", "-q", "-X", "theirs", "origin/main", check=False)
+                if rb.returncode != 0:
+                    git("rebase", "--abort", check=False)
+                    res["error"] = "rebase failed: " + (rb.stderr or rb.stdout or "").strip()[:200]
+                    break
             else:
                 res["error"] = "push refused 3 times: " + (r.stderr or "").strip()[:200]
     except Exception as e:  # noqa: BLE001
