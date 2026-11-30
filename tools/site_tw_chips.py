@@ -39,6 +39,16 @@ def offset_line(inst: dict) -> str:
             "所以外資空單有一大部分可能是這些多單的對手，不全是押台股會跌（各檔 ETF 各占多少，本站還沒核對）")
 
 
+def offset_short(inst: dict, oi, day) -> str:
+    """The same fact in one clause for the 台股頁 OI badge (11-30), only when the chips row is the same day and the same number
+    as the badge (otherwise the two would be mixing days)."""
+    fo = inst.get("外資及陸資") or {}
+    if not offset_line(inst) or fo.get("net_oi") != oi or str(fo.get("date") or "") != str(day or "").replace("-", ""):
+        return ""
+    tot = sum((v.get("net_oi") or 0) for v in inst.values())
+    return f"；但投信淨多 {(inst.get('投信') or {}).get('net_oi'):,.0f} 口，三大法人合計 {tot:+,.0f} 口"
+
+
 def sec_tw_chips(eng=None) -> str:
     d = _d()
     inst, large, sbl, qfii = d.get("inst") or {}, d.get("large") or {}, d.get("sbl") or {}, d.get("qfii") or []

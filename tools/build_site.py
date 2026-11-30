@@ -713,7 +713,12 @@ def sec_taiwan(eng) -> str:
             band = next(z for lo, hi, z in TFU.BANDS if lo <= p_ < hi)
             emo = "🔴" if p_ < 5 else "🟡" if p_ < 20 else "🟢"
             since = min(hist)[:4]
-            badge = T(f'{emo} {band}（{since} 年以來第 {p_:.0f} 百分位）', f'{emo} {p_:.0f}th pctile since {since}')
+            try:                                               # 11-30: the 投信 long that offsets most of it, same day only
+                from tools import site_tw_chips as STC
+                off = STC.offset_short(STC._d().get("inst") or {}, oi, fu.get("inst_date"))
+            except Exception:  # noqa: BLE001
+                off = ""
+            badge = T(f'{emo} {band}（{since} 年以來第 {p_:.0f} 百分位）{esc(off)}', f'{emo} {p_:.0f}th pctile since {since}')
             cls_oi = "dn" if p_ < 5 else "warn" if p_ < 20 else "up" if p_ >= 80 else ""
         else:
             badge = T("⚪ 歷史資料不足，不亮燈", "⚪ No history, no light")

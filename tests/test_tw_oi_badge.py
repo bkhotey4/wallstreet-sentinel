@@ -39,6 +39,10 @@ def main():
     assert "投信同時淨多單 104,355 口" in ol and "合計只有 -6,714 口" in ol and "可能" in ol, ol
     assert C.offset_line({**inst, "投信": {"net_oi": 20000.0}}) == ""                       # small offset: say nothing
     assert C.offset_line({**inst, "外資及陸資": {"net_oi": 5000.0}}) == ""
+    # 台股頁 badge 11-30: same clause, only for the same day and the same number as the badge
+    dated = {k: {**v, "date": "20261127"} for k, v in inst.items()}
+    assert C.offset_short(dated, -107503.0, "20261127") == "；但投信淨多 104,355 口，三大法人合計 -6,714 口"
+    assert C.offset_short(dated, -107503.0, "2026-11-26") == "" and C.offset_short(dated, -90000.0, "20261127") == ""
     print("test_tw_oi_badge ok")
 
 
