@@ -249,6 +249,18 @@ def t_fedwatch():
     print("  fedwatch late-month guard ok")
 
 
+# 11-30) the expected daily bar skips NYSE holidays and TWSE closed days (shared exchange calendar)
+def t_expected_bar_holidays():
+    from datetime import datetime, timezone
+    from wsb.data import freshness as FR
+    FR.closed_days.cache_clear()
+    assert FR.expected_bar("AAPL", datetime(2026, 11, 27, 13, 0, tzinfo=timezone.utc)) == "2026-11-25"   # Thanksgiving Thursday skipped
+    assert FR.session("AAPL", datetime(2026, 11, 26, 16, 0, tzinfo=timezone.utc)) == "closed"
+    assert not FR.stale("AAPL", "2026-11-25", datetime(2026, 11, 27, 13, 0, tzinfo=timezone.utc))
+    assert FR.expected_bar("^N225", datetime(2026, 11, 30, 7, 0, tzinfo=timezone.utc)) == "2026-11-30"   # other markets unchanged
+    print("  expected bar skips exchange holidays ok")
+
+
 # 11) per-series bundle freshness: one good series no longer renews the bundle; failed ones retried within the hour
 def t_bundle_freshness():
     from wsb.data import freshness as FR

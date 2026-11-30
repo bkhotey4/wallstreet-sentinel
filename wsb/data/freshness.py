@@ -1,10 +1,12 @@
 """Is a quote current?  A successful download says nothing about how old the price is: a daily bar from Yahoo, a Stooq
 backup or the TWSE file can all be a session behind.  This compares the bar date with the last session the instrument's
-market should have traded (weekends and the opening hour, by market time zone; exchange holidays are not modelled, so a
-holiday reads as "one session behind" — shown, never alerted on)."""
+market should have traded (weekends and the opening hour, by market time zone).  NYSE holidays (rules) and TWSE closed days
+(the official file cached by wsb/data/exchange_cal) are skipped since 2026-11-30; other markets' holidays are not modelled,
+so there a holiday reads as "one session behind" — shown, never alerted on)."""
 from __future__ import annotations
 
 from datetime import datetime, time as dtime, timedelta, timezone
+from functools import lru_cache
 from typing import Dict, Optional, Tuple
 from zoneinfo import ZoneInfo
 
@@ -44,12 +46,30 @@ def market_of(ticker: str) -> str:
     return "us"
 
 
+@lru_cache(maxsize=32)                  # one process = one build: the calendar does not change mid-run
+def closed_days(mkt: str, year: int) -> frozenset:
+    """Weekday closures of the shared exchange calendar (US rules; Taiwan official file), empty for other markets."""
+    try:
+        from . import exchange_cal as XC
+        if mkt == "us":
+            return frozenset(XC.us_holidays(year - 1, year + 1))
+        if mkt == "tw":
+            return frozenset(XC.tw_closed())
+    except Exception:  # noqa: BLE001
+        pass
+    return frozenset()
+
+
 def expected_bar(ticker: str, now: Optional[datetime] = None) -> str:
     """Date (YYYY-MM-DD, market time) of the newest daily bar that should exist right now."""
-    tz, open_, _close, weekend = MARKETS[market_of(ticker)]
+    mkt = market_of(ticker)
+    tz, open_, _close, weekend = MARKETS[mkt]
     loc = (now or datetime.now(timezone.utc)).astimezone(ZoneInfo(tz))
     d = loc.date() if loc.time() >= open_ else loc.date() - timedelta(days=1)     # before the open: yesterday's bar
-    while not weekend and d.weekday() >= 5:
+    shut = closed_days(mkt, d.year)
+    for _ in range(15):
+        if (weekend or d.weekday() < 5) and d.isoformat() not in shut:
+            break
         d -= timedelta(days=1)
     return d.isoformat()
 
@@ -59,6 +79,8 @@ def session(ticker: str, now: Optional[datetime] = None) -> str:
     tz, open_, close, weekend = MARKETS[market_of(ticker)]
     loc = (now or datetime.now(timezone.utc)).astimezone(ZoneInfo(tz))
     if not weekend and loc.weekday() >= 5:
+        return "closed"
+    if loc.date().isoformat() in closed_days(market_of(ticker), loc.year):
         return "closed"
     return "regular" if open_ <= loc.time() <= close else "closed"
 
