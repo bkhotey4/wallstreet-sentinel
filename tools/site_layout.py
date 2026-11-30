@@ -101,7 +101,7 @@ PICKS: Dict[str, List[Tuple[str, str, Callable]]] = {
            ("taiwan", r"外資台指期未平倉 ([-\d,]+) 口 \S* ?(\S+)", lambda m: f"外資台指期未平倉 {m[1]} 口（{m[2]}）"),
            ("taiwan", r"近 5 日合計 ([-\d.]+) 億", lambda m: f"外資現貨近 5 日 {m[1]} 億"),
            ("taiwan", r"融資餘額與清洗計 ([\d,]+ 億) \(([-+\d.]+%)\)", lambda m: f"融資餘額 {m[1]}（單日 {m[2]}）"),
-           ("taiwan", r"Put/Call 未平倉比 ([\d.]+%) \S+ (\S+)", lambda m: f"台指選擇權 P/C {m[1]}（{m[2]}）"),
+           ("taiwan", r"Put/Call 未平倉比 ([\d.]+%) \S+ ([^（\s；]+)", lambda m: f"台指選擇權 P/C {m[1]}（{m[2]}）"),   # 11-30: stop at the badge's （…百分位…）
            ("taiwan", r"台積電 (\d{4}/\d\d) 營收 [\d,]+ 億，月增 [-+\d.]+%、年增 ([-+\d.]+%)", lambda m: f"台積電 {m[1]} 營收年增 {m[2]}")],
     "more": [("news", r"(\d\d-\d\d) Gross Domestic Product", lambda m: f"GDP 公布 {m[1]}"),
              ("news", r"(\d\d-\d\d) Employment Situation", lambda m: f"非農就業報告 {m[1]}")],

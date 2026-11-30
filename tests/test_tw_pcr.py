@@ -47,6 +47,10 @@ def main():
             summary_lines=lambda: []))
         h = re.sub(r"<[^>]+>|\s+", " ", B.sec_taiwan(e))
         assert "賣權相對少（歷史最低 10%）" in h and "2025 年以來第" in h and "空方重壓" not in h, h[:600]
+        # the 總覽 line extracts the badge word; it must stop at the badge's own （…）
+        from tools import site_layout as L
+        got = " ".join(sum(L.picks({"taiwan": B.sec_taiwan(e)}).values(), []))
+        assert "台指選擇權 P/C 46.7%（賣權相對少）" in got, got
         P.load = lambda: {"days": {}}
         assert "歷史資料不足" in re.sub(r"<[^>]+>", " ", B.sec_taiwan(e))
     finally:
