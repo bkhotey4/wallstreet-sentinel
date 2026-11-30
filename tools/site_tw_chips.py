@@ -49,6 +49,22 @@ def offset_short(inst: dict, oi, day) -> str:
     return f"；但投信淨多 {(inst.get('投信') or {}).get('net_oi'):,.0f} 口，三大法人合計 {tot:+,.0f} 口"
 
 
+def opt_line(inst: dict) -> str:
+    """11-30: who writes and who buys TAIEX calls (wsb/data/tw_opt_inst), with the whole-market call open interest of the same
+    day (wsb/data/tw_pcr) and the same day's 外資 futures net, so the Put/Call record low is read correctly."""
+    try:
+        from wsb.data import tw_opt_inst as TOI, tw_pcr as TPC
+        v = TOI.view()
+        if not v:
+            return ""
+        c = ((TPC.load().get("days") or {}).get(v["day"]) or {}).get("c")
+        fo = inst.get("外資及陸資") or {}
+        same = str(fo.get("date") or "") == v["day"].replace("-", "")
+        return TOI.line(v, c, fo.get("net_oi") if same else None)
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 def sec_tw_chips(eng=None) -> str:
     d = _d()
     inst, large, sbl, qfii = d.get("inst") or {}, d.get("large") or {}, d.get("sbl") or {}, d.get("qfii") or []
@@ -101,7 +117,8 @@ def sec_tw_chips(eng=None) -> str:
     q_rows = [f'<tr><td>{esc(x["cat"])}</td><td class="r">{x["n"]}</td><td class="r"><b>{x["pct"]:.2f}%</b></td><td class="r">'
               + (f'{x["pct"] - q_prev[x["cat"]]:+.2f}' if x["cat"] in q_prev else "—") + "</td></tr>"
               for x in sorted(qfii, key=lambda x: -(x["pct"] or 0))]
-    body = (f'<p class="rimp"><b>一句話看懂：{esc("；".join(lead))}。</b></p>'
+    ol2 = opt_line(inst)
+    body = (f'<p class="rimp"><b>一句話看懂：{esc("；".join(lead))}。</b></p>' + (f'<p>{esc(ol2)}</p>' if ol2 else "") +
             '<p class="small">這些是被迫或大型的部位：外資用期貨避險或放空、大額交易人集中在誰手上、借股票來放空的量、外資在各產業的持股比重。'
             '金管會 11/21 鼓勵出借人召回借券，借券放空餘額如果大減，代表放空的人被迫買回。</p>'
             + (f'<h3>台指期三大法人（口；未平倉淨額、當天淨買賣）</h3><div class="scroll"><table class="mini"><thead><tr><th>法人</th><th class="r">未平倉淨額</th>'

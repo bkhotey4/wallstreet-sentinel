@@ -768,6 +768,13 @@ def sec_taiwan(eng) -> str:
                         + f'（{pp["since"]} 年以來第 {pp["p"]:.0f} 百分位，中位數 {pp["med"]:.0f}%）',
                         f'{pp["p"]:.0f}th pctile since {pp["since"]}')
             cls_p = "warn" if lo or hi else ""
+            try:                                               # which side moved it (put vs call open interest, ~1 month)
+                dv = TPC.driver(_iso(str(pcr_list[0].get("date") or "")))
+            except Exception:  # noqa: BLE001
+                dv = None
+            if dv and (lo or hi):
+                p_badge += T(f'；和 {dv["from"][5:]} 比，買權未平倉 {dv["dc"]:+.0f}%（{dv["c1"] / 1e4:.1f} 萬口）、賣權 {dv["dp"]:+.0f}%（{dv["p1"] / 1e4:.1f} 萬口）'
+                             '，未平倉是買方和賣方合計，看得出哪一邊變多，看不出是誰在押哪個方向', "")
         else:
             p_badge = T("⚪ 歷史資料不足，不亮燈", "⚪ No history, no light")
             cls_p = ""

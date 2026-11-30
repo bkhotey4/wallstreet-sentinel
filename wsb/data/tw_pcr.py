@@ -31,7 +31,7 @@ TTL = 6 * 3600
 
 
 def parse(page: str) -> Dict[str, Dict]:
-    """{'YYYY-MM-DD': {'oi': 未平倉比 %, 'vol': 成交量比 %}} from one query page."""
+    """{'YYYY-MM-DD': {'oi': 未平倉比 %, 'vol': 成交量比 %, 'p': 賣權未平倉, 'c': 買權未平倉}} from one query page."""
     out = {}
     for r in re.findall(r"<tr.*?</tr>", page or "", re.S):
         c = [re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", "", x))).strip() for x in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", r, re.S)]
@@ -39,7 +39,9 @@ def parse(page: str) -> Dict[str, Dict]:
         if not m:                                              # the page writes 2026/3/31 (no zero padding)
             continue
         try:
-            out[f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"] = {"oi": float(c[6].replace(",", "")), "vol": float(c[3].replace(",", ""))}
+            out[f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"] = {
+                "oi": float(c[6].replace(",", "")), "vol": float(c[3].replace(",", "")),
+                "p": float(c[4].replace(",", "")), "c": float(c[5].replace(",", ""))}       # put / call open interest (口)
         except ValueError:
             continue
     return out
@@ -127,3 +129,17 @@ def pctile(value: float, day: str, d: Optional[Dict] = None) -> Optional[Dict]:
     hist.sort()
     return {"p": sum(1 for v in hist if v < value) / len(hist) * 100, "med": hist[len(hist) // 2], "n": len(hist),
             "since": min(k for k in (d or load())["days"])[:4]}
+
+
+def driver(day: str, d: Optional[Dict] = None, back: int = 21) -> Optional[Dict]:
+    """11-30: which side moved the ratio — put and call open interest now vs about a month (`back` trading days) earlier.
+    Open interest counts both the buyer and the writer, so this says which side grew, not who is betting which way."""
+    days = (d or load()).get("days") or {}
+    ks = [k for k in sorted(days) if k <= day and days[k].get("p") is not None]
+    if len(ks) <= back or ks[-1] != day:
+        return None
+    a, b = days[ks[-1 - back]], days[ks[-1]]
+    if not a.get("p") or not a.get("c"):
+        return None
+    return {"from": ks[-1 - back], "p0": a["p"], "c0": a["c"], "p1": b["p"], "c1": b["c"],
+            "dp": (b["p"] / a["p"] - 1) * 100, "dc": (b["c"] / a["c"] - 1) * 100}

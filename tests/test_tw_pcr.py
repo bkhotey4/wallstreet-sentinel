@@ -18,8 +18,9 @@ PAGE = ("<table><tr><th>日期</th><th>賣權成交量</th><th>買權成交量</
 
 
 def main():
-    assert P.parse(PAGE) == {"2026-11-27": {"oi": 46.67, "vol": 82.07}, "2026-11-26": {"oi": 52.53, "vol": 85.91},
-                             "2026-03-06": {"oi": 120.5, "vol": 50.0}}               # 2026/3/6: no zero padding on the page
+    assert P.parse(PAGE) == {"2026-11-27": {"oi": 46.67, "vol": 82.07, "p": 39714.0, "c": 85100.0},
+                             "2026-11-26": {"oi": 52.53, "vol": 85.91, "p": 73367.0, "c": 139680.0},
+                             "2026-03-06": {"oi": 120.5, "vol": 50.0, "p": 1.0, "c": 1.0}}   # 2026/3/6: no zero padding on the page
     w = P.windows({}, date(2018, 3, 10))
     assert w[0] == (date(2018, 1, 1), date(2018, 1, 31)) and w[-1] == (date(2018, 3, 1), date(2018, 3, 10)), w
     have = {"2018-01-05": {"oi": 1.0}, "2018-02-05": {"oi": 1.0}}
@@ -50,6 +51,12 @@ def main():
         assert "歷史資料不足" in re.sub(r"<[^>]+>", " ", B.sec_taiwan(e))
     finally:
         P.load = real
+    # which side moved it: calls up 40 %, puts flat
+    dd = {f"2026-11-{i:02d}": {"oi": 50.0, "p": 57000.0, "c": 92000.0} for i in range(1, 23)}
+    dd["2026-11-23"] = {"oi": 44.0, "p": 57000.0, "c": 128800.0}
+    dv = P.driver("2026-11-23", {"days": dd}, back=21)
+    assert dv["from"] == "2026-11-02" and round(dv["dc"]) == 40 and round(dv["dp"]) == 0, dv
+    assert P.driver("2026-11-23", {"days": dd}, back=30) is None
     print("test_tw_pcr ok")
 
 
