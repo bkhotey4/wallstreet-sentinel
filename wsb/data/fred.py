@@ -8,7 +8,7 @@ import re
 import logging
 import time
 from datetime import date, timedelta
-from typing import Dict, Optional
+from typing import Dict, List, Optional
 
 import pandas as pd
 
@@ -130,6 +130,7 @@ class FredData:
                   + [i for i in BD_IDS if i.startswith("IRLTLT")]}                      # government bonds: full history for percentiles   # 利率衝擊雷達 needs 1962+ (1987 check)
         sem = asyncio.Semaphore(4)
         ok, fails, last_err = 0, 0, ""
+        limited429: List[str] = []
 
         async def run(sid: str):
             nonlocal ok, fails, last_err
@@ -142,13 +143,18 @@ class FredData:
                 except Exception as e:  # noqa: BLE001
                     fails += 1
                     last_err = _redact(f"{type(e).__name__}: {e}")
-                    log.warning("FRED %s failed: %s", sid, last_err)
+                    if "429" in last_err:           # 11-30: ~20–28 a round, all recovered by the paced second pass below
+                        limited429.append(sid)
+                    else:
+                        log.warning("FRED %s failed: %s", sid, last_err)
                 await asyncio.sleep(0.3)
 
         await asyncio.gather(*(run(s) for s in ids))
         limited = [sid for sid in ids if sid not in self.series] if ok else []
         # FRED allows ~120 calls/min.  11-21: the cap of 30 left whole bursts (40–120 rate-limited series a day, 11-16→11-20)
         # on the archive copy; now every limited series gets one paced second pass (~85/min, at most 200 series).
+        if limited429:
+            log.info("FRED rate-limited %d series on the first pass (retried below): %s", len(limited429), ",".join(limited429[:8]))
         if limited:
             limited = limited[:200]
             await asyncio.sleep(30)
