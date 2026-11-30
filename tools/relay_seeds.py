@@ -58,6 +58,12 @@ def main(feed: Path = FEED) -> dict:
         out["night"] = {"fetched": s.get("fetched"), "session": s.get("session")}
     except Exception as e:  # noqa: BLE001
         out["night"] = {"error": str(e)}
+    try:                                                   # 11-30: Put/Call history for the 台股頁 percentile light
+        from wsb.data import tw_pcr as TPC
+        s = TPC.write_seed(FEED / "tw_pcr_seed.json")
+        out["pcr"] = {"days": len(s.get("days") or {}), "last": max(s.get("days") or {"": 0})}
+    except Exception as e:  # noqa: BLE001
+        out["pcr"] = {"error": str(e)}
     try:
         from wsb.data import tw_msci as MS
         s = MS.write_seed(FEED / "tw_msci_seed.json")

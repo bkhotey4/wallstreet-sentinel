@@ -266,6 +266,7 @@ def main():
     test_parsers()
     test_audit_fixes()
     test_mood()
+    test_adr_note_from_table()
     tmp = Path("/tmp/wsb_siteextra")
     shutil.rmtree(tmp, ignore_errors=True)
     eng = X.make_engine(tmp)
@@ -387,6 +388,24 @@ def main():
     assert "BBB" in h2 and "單一警示（觀察中，1 檔）" in h2
     assert "整體不在過熱狀態" in SITI.sec_exhaust(sg([], []))
     print("SITE EXTRAS TESTS PASSED")
+
+
+
+def test_adr_note_from_table():
+    """11-30: the dividend card's ADR withholding note is built from siteextra.ADR_TAX (the rates the math uses)."""
+    import types
+    from tools import site_intel as SI
+    from wsb.analytics import siteextra as SX
+    row = {"sym": "TSM", "name": "TSMC", "theme": "", "yld": 1.5, "net": 1.2, "tax": 21.0, "rate": 3.0, "ex": None, "paid": 5, "grow": 2, "payout": 30.0}
+    eng = types.SimpleNamespace(sx={"stocks": {"div": {"us": [row], "tw": [], "hk": []}}})
+    real = dict(SX.ADR_TAX)
+    try:
+        SX.ADR_TAX["TSM"] = 22.0
+        h = SI.sec_dividends(eng)
+        assert "台積電 22%" in h and "台積電 21%" not in h, h[-800:]
+    finally:
+        SX.ADR_TAX.clear()
+        SX.ADR_TAX.update(real)
 
 
 if __name__ == "__main__":

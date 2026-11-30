@@ -754,18 +754,23 @@ def sec_taiwan(eng) -> str:
     pcr_list = fu.get("pcr") or []
     if pcr_list and pcr_list[0].get("oi") is not None:
         pcr_val = pcr_list[0]["oi"]
-        if pcr_val < 80:
-            p_badge = T("🔴 空方重壓 (<80%)", "🔴 Strong Put Pressure")
-            cls_p = "dn"
-        elif pcr_val < 100:
-            p_badge = T("🟠 偏空弱勢震盪", "🟠 Bearish Lean")
-            cls_p = "warn"
-        elif pcr_val < 120:
-            p_badge = T("🟡 中性格局", "🟡 Neutral")
-            cls_p = ""
+        # 11-30 backlog: the light was typed (80／100／120%); now the ratio against its own daily history since 2018
+        # (wsb/data/tw_pcr, TAIFEX pcRatio; the cloud reads the PC relay seed).  No bull/bear verdict: Taiwan puts are often
+        # hedges or premium selling, so the badge only says where the ratio sits.
+        try:
+            from wsb.data import tw_pcr as TPC
+            pp = TPC.pctile(pcr_val, _iso(str(pcr_list[0].get("date") or "9999")))
+        except Exception:  # noqa: BLE001
+            pp = None
+        if pp:
+            lo, hi = pp["p"] < 10, pp["p"] >= 90
+            p_badge = T(("🟡 賣權相對少（歷史最低 10%）" if lo else "🟡 賣權相對多（歷史最高 10%）" if hi else "🟢 常態範圍")
+                        + f'（{pp["since"]} 年以來第 {pp["p"]:.0f} 百分位，中位數 {pp["med"]:.0f}%）',
+                        f'{pp["p"]:.0f}th pctile since {pp["since"]}')
+            cls_p = "warn" if lo or hi else ""
         else:
-            p_badge = T("🟢 多方強勁支撐 (>120%)", "🟢 Bullish Support")
-            cls_p = "up"
+            p_badge = T("⚪ 歷史資料不足，不亮燈", "⚪ No history, no light")
+            cls_p = ""
         pcr_box = (f'<div><span>{T("選擇權 Put/Call 未平倉比", "Options Put/Call OI Ratio")}</span>'
                    f'<b class="{cls_p}">{pcr_val:.1f}%</b>'
                    f'<span class="muted small">{p_badge}{_d(pcr_list[0].get("date"))}</span></div>')

@@ -127,6 +127,25 @@ def test_card():
     assert SE.sec_country(types.SimpleNamespace(market=None)) == ""             # no data → no card, never an empty table
 
 
+
+def test_link_corr_and_line():
+    """11-30: 60-day co-movement of each country ETF with SPY / EWT, and the card sentence (three bands, no cause claim)."""
+    import math
+    from wsb.data import country_risk as C
+    from tools import site_euro_asia as S
+    ds = [f"2026-{m:02d}-{d:02d}" for m in range(7, 12) for d in range(1, 29)]
+    base = [100 * (1 + 0.01 * math.sin(i)) ** i for i in range(len(ds))]
+    a = {"d": ds, "c": base}
+    assert abs(C.link_corr(a, {"d": ds, "c": base}) - 1) < 1e-9                   # identical → 1
+    assert C.link_corr(a, {"d": ds[:10], "c": base[:10]}) is None                  # too few common days
+    assert C.link_corr(a, {}) is None
+    rows = [dict(zh="甲", light=2, corr_spy=0.7, corr_tw=0.5), dict(zh="乙", light=1, corr_spy=0.4, corr_tw=0.2),
+            dict(zh="丙", light=1, corr_spy=0.1, corr_tw=0.0), dict(zh="丁", light=0, corr_spy=0.9, corr_tw=0.9)]
+    t = S.link_line(rows)
+    assert "甲（美股 0.70、台股 0.50）和美股、台股一起動" in t and "乙（美股 0.40、台股 0.20）部分連動" in t and "丙" in t and "丁" not in t, t
+    assert "不是誰拖誰" in t and S.link_line(rows[3:]) == ""
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):

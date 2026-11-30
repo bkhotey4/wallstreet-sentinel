@@ -137,6 +137,22 @@ def cr_headline(v: dict) -> str:
     return (f"一句話看懂：{len(rows)} 個新興市場裡，{who}，但還看不到擴散：{wline}" + (f"，{bonds}，沒有明顯落後" if bonds else "") + "。")
 
 
+def link_line(rows) -> str:
+    """11-30 backlog: of the countries with a light, which have been moving with US (SPY) and Taiwan (EWT) stocks over the
+    last 60 trading days.  ≥ 0.6 = moves together (this site's own line); a correlation is co-movement, not cause."""
+    lit = [r for r in rows if r.get("light", 0) >= 1 and r.get("corr_spy") is not None]
+    if not lit:
+        return ""
+    top = lambda r: max(r["corr_spy"], r.get("corr_tw") or -1)   # noqa: E731
+    f = lambda r: f'{r["zh"]}（美股 {r["corr_spy"]:.2f}、台股 {(r.get("corr_tw") or 0):.2f}）'   # noqa: E731
+    groups = ((lambda r: top(r) >= 0.6, "和美股、台股一起動，它那邊的麻煩比較容易傳過來"),
+              (lambda r: 0.3 <= top(r) < 0.6, "部分連動"),
+              (lambda r: top(r) < 0.3, "幾乎各走各的，目前比較像自己的事"))
+    parts = ["、".join(f(r) for r in lit if g(r)) + say for g, say in groups if any(g(r) for r in lit)]
+    out = "亮燈國家和美股、台股最近 60 個交易日的連動（相關係數，1＝完全同步）：" + "；".join(parts)
+    return out + "。（相關是「一起動」，不是誰拖誰；兩邊都在美國交易，同一個時段。0.6／0.3 兩條線是本站自訂的。）"
+
+
 def sec_country(eng) -> str:
     v = _cr(eng)
     rows = (v or {}).get("rows")
@@ -157,7 +173,8 @@ def sec_country(eng) -> str:
                 + (f'現在印尼佔 {idn["share"]:.2f}%。' if idn and idn.get("share") else "") + "規模不大的國家也能引發連鎖反應，關鍵在有沒有擴散。")
     miss = v.get("missing") or []
     res_m = max((r.get("res_month") or "" for r in rows), default="")
-    body = (f'<p class="rimp big2"><b>{T(cr_headline(v), "")}</b></p>'
+    ll = link_line(rows)
+    body = (f'<p class="rimp big2"><b>{T(cr_headline(v), "")}</b></p>' + (f'<p>{T(ll, "")}</p>' if ll else "") +
             f'<div class="scroll"><table class="mini"><thead><tr><th>{T("國家", "")}</th><th class="r">{T("貨幣一年", "")}</th><th class="r">{T("股市離高點", "")}</th>'
             f'<th>{T("踩線的項目", "")}</th></tr></thead><tbody>{main}</tbody></table></div>'
             f'<p class="small">{T("貨幣一年＝這個貨幣對美元一年的變化，負數是貶值；股市＝在美國掛牌、用美元計價的單一國家 ETF，等於外國投資人實際的感受。資料到 " + str(v.get("asof") or "") + "。", "")}</p>'

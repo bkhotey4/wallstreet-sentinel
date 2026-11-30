@@ -15,6 +15,8 @@ from tools.sitekit import guard_safe, T, card, cls, esc, line_chart, num, fold_r
 MK = {"us": ("美股", "US"), "tw": ("台股", "Taiwan"), "hk": ("港股", "Hong Kong")}
 WD = "一二三四五六日"
 
+ADR_ZH = {"TSM": "台積電", "ASML": "艾司摩爾", "NVO": "諾和諾德", "CCJ": "Cameco"}   # names for wsb.analytics.siteextra.ADR_TAX
+
 
 def _sx(eng) -> Dict:
     return getattr(eng, "sx", None) or {}
@@ -109,8 +111,10 @@ def sec_dividends(eng) -> str:
     if not any(dv.values()):
         return ""
     items = [(MK[mk][0] + f" {len(dv.get(mk) or [])}", MK[mk][1], _div_table(dv.get(mk) or [], mk)) for mk in ("us", "tw", "hk")]
-    note = T("殖利率＝年配息 ÷ 現價（自行計算）。美國公司股息對台灣投資人預扣 30%；外國公司 ADR 依母國稅制，表上台積電 21%、艾司摩爾 15%、"
-             "諾和諾德 27%、Cameco 25%（實際以券商扣繳為準），其他非美國公司顯示「—」；"
+    from wsb.analytics.siteextra import ADR_TAX             # 11-30: the rates come from the one table the math uses
+    adr = "、".join(f"{ADR_ZH.get(k, k)} {v:g}%" for k, v in ADR_TAX.items())
+    note = T("殖利率＝年配息 ÷ 現價（自行計算）。美國公司股息對台灣投資人預扣 30%；外國公司 ADR 依母國稅制，表上" + adr
+             + "（實際以券商扣繳為準），其他非美國公司顯示「—」；"
              "台股股息併入綜所稅、單筆 ≥ 2 萬元另扣 2.11% 二代健保補充保費，表上未扣。綠色除息日＝30 天內。"
              "連續年數＝到去年為止、逐年不中斷的完整年度（中間停發一年就歸零重算；增配要比前一年高）。超過 7 天沒更新、"
              "財報幣別與交易幣別不同，或本站股價與 Yahoo 差距過大的個股不列出。高殖利率有時是股價大跌造成，請一併看配息率是否過高。",

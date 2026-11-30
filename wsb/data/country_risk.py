@@ -83,6 +83,28 @@ def fx_stats(c: List[float]) -> Dict:
             "weak": (now / top - 1) * 100 if top else None}
 
 
+LINK = ("SPY", "EWT")          # 11-30 backlog: which countries' trouble has been moving US and Taiwan stocks (US-listed, same session)
+LINK_N = 60
+
+
+def link_corr(a: Dict, b: Dict, n: int = LINK_N) -> Optional[float]:
+    """Correlation of daily returns over the last `n` common trading days (both US-listed, so the same session)."""
+    if not a or not b:
+        return None
+    ma, mb = dict(zip(a.get("d") or [], a.get("c") or [])), dict(zip(b.get("d") or [], b.get("c") or []))
+    ds = sorted(set(ma) & set(mb))[-(n + 1):]
+    if len(ds) < n // 2 + 1:
+        return None
+    ra = [ma[ds[i]] / ma[ds[i - 1]] - 1 for i in range(1, len(ds))]
+    rb = [mb[ds[i]] / mb[ds[i - 1]] - 1 for i in range(1, len(ds))]
+    k = len(ra)
+    xa, xb = sum(ra) / k, sum(rb) / k
+    va, vb = sum((x - xa) ** 2 for x in ra), sum((x - xb) ** 2 for x in rb)
+    if va <= 0 or vb <= 0:
+        return None
+    return sum((x - xa) * (y - xb) for x, y in zip(ra, rb)) / (va * vb) ** 0.5
+
+
 def etf_stats(c: List[float]) -> Dict:
     c = [x for x in c if x]
     if len(c) < 260:
@@ -191,7 +213,7 @@ async def refresh(force: bool = False) -> Dict:
     iso3 = [c[0] for c in COUNTRIES]
     if due(d, ["px"], TTL_PX, now, force):
         d["try_each"]["px"] = now
-        syms = [c[4] for c in COUNTRIES] + [c[5] for c in COUNTRIES if c[5]]
+        syms = [c[4] for c in COUNTRIES] + [c[5] for c in COUNTRIES if c[5]] + list(LINK)
         got = await _prices(syms)
         if len(got) >= len(syms) * 0.7:
             d["px"], each["px"] = {**(d.get("px") or {}), **got}, now
@@ -265,6 +287,8 @@ def build_rows(d: Dict, year: int) -> List[Dict]:
         r: Dict = {"iso3": iso3, "zh": zh, "cur": cur, "fx": fx, "etf": etf}
         r.update(fx_stats((px.get(fx) or {}).get("c") or []))
         r.update(etf_stats((px.get(etf) or {}).get("c") or []) if etf else {})
+        if etf:
+            r["corr_spy"], r["corr_tw"] = (link_corr(px.get(etf) or {}, px.get(x) or {}) for x in LINK)
         r.update(res_stats(res.get(iso3) or {}))
         r["ca"] = year_val((d.get("imf_ca") or {}).get(iso3) or {}, year)
         r["debt"] = year_val((d.get("imf_debt") or {}).get(iso3) or {}, year)
@@ -315,6 +339,6 @@ def view(eng=None, d: Optional[Dict] = None, today: Optional[str] = None) -> Dic
 
 def public(v: Dict) -> Dict:
     """country_risk.json: the lights, the reasons and the alert list, for the push program and the voice editions."""
-    keep = ("iso3", "zh", "cur", "light", "flags", "rate", "fx_w2", "fx_m1", "fx_y1", "weak", "off", "res_y1", "res_month", "mo", "st", "ca", "share")
+    keep = ("iso3", "zh", "cur", "light", "flags", "rate", "fx_w2", "fx_m1", "fx_y1", "weak", "off", "res_y1", "res_month", "mo", "st", "ca", "share", "corr_spy", "corr_tw")
     return {"ts": int(v.get("ts_check") or 0), "asof": v.get("asof"), "spread": v.get("spread"), "alerts": v.get("alerts") or [],
             "rows": [{k: (round(r[k], 2) if isinstance(r.get(k), float) else r.get(k)) for k in keep} for r in v.get("rows") or []]}
