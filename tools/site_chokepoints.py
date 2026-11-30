@@ -59,6 +59,31 @@ def spill_html(ids) -> str:
     return '<h3>接著會傳到哪裡</h3><ul class="small">' + "".join(f"<li>{SPILL[k]}</li>" for k in keys) + "</ul>"
 
 
+def freight_line(blocked: bool, d: Optional[Dict] = None) -> str:
+    """11-30 backlog 「航道加運價」: ships counted on one side, what shipping costs on the other (SCFI, the 產業體檢 card's data).
+    Only the week's move is judged (the site has kept SCFI only since 2026-11-13): ±5% in a week is this site's own line."""
+    if d is None:
+        try:
+            from wsb.data import freight as FRT
+            d = FRT.load()
+        except Exception:  # noqa: BLE001
+            d = {}
+    h = (d or {}).get("scfi") or []
+    if len(h) < 2 or not h[-2][1]:
+        return ""
+    (d0, v0), (d1, v1) = h[-2], h[-1]
+    wk = (v1 / v0 - 1) * 100
+    if wk >= 5:
+        say = "運費這週明顯跳升，" + ("航道的問題可能正在傳到運費。" if blocked else "但航道本身沒有異常，原因要看其他消息。")
+    elif wk <= -5:
+        say = "運費這週明顯下跌，" + ("貨櫃市場沒有把航道問題當成新的衝擊。" if blocked else "航運公司的獲利會先受影響。")
+    else:
+        say = "運費這週沒有大動" + ("：貨櫃市場這週沒有把航道偏低當成新的衝擊。" if blocked else "。")
+    return (f'<p>📦 <b>貨櫃運費</b>（上海出口集裝箱運價指數 SCFI，{esc(d1)}）：{v1:,.0f} 點，比上週（{esc(d0)}）{wk:+.1f}%。{say}'
+            '<span class="small muted">（荷姆茲主要走油輪，貨櫃船主要受紅海、曼德海峽影響；運價和航運股的對照在產業體檢的「貨櫃運價 SCFI × 航運股」卡。'
+            '一週 ±5% 是本站自訂的線，本站 2026-11-13 才開始存運價，還不能和長期比。）</span></p>')
+
+
 def sec_chokepoints(eng) -> str:
     try:
         from wsb.data import chokepoints as CP
@@ -123,7 +148,7 @@ def sec_chokepoints(eng) -> str:
                  f'<a href="{CP.GSCPI_PAGE}" target="_blank" rel="noopener">紐約聯準會</a>每月初更新。≥1 黃、≥2 紅是本站自訂。）</span></p>')
     body = (f'<p class="rimp big2"><b>{esc(lead)}</b></p>'
             + (f'<ul>{"".join(chain)}</ul>' if chain else "")
-            + gline
+            + gline + freight_line(bool(bad))
             + chart
             + f'<details class="sgx"><summary>{T("看七條航道的數字、各走什麼貨、會傳到哪些產業", "Details")}</summary>'
             + table + spill + f'<h3>每條航道走的是什麼</h3><ul class="small">{what}</ul></details>'

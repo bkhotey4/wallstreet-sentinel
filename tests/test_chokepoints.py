@@ -103,5 +103,18 @@ def test_spill_per_route():
     print("ok spill per route")
 
 
+
+def test_freight_line():
+    from tools import site_chokepoints as C
+    d = {"scfi": [["2026-11-20", 3503.7828], ["2026-11-27", 3569.5377]]}           # real SSE numbers
+    t = C.freight_line(True, d)
+    assert "3,570 點" in t and "+1.9%" in t and "沒有把航道偏低當成新的衝擊" in t, t
+    assert "跳升" in C.freight_line(True, {"scfi": [["a", 100.0], ["b", 106.0]]})
+    assert "明顯下跌" in C.freight_line(False, {"scfi": [["a", 100.0], ["b", 94.0]]})
+    assert C.freight_line(True, {"scfi": [["a", 100.0]]}) == ""
+    print("ok freight line")
+
+
 if __name__ == "__main__":
     test_spill_per_route()
+    test_freight_line()
