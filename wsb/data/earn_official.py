@@ -27,6 +27,11 @@ DAY_S = 20 * 3600               # each company's filing list: once a day …
 NEAR_S = 3600                   # … hourly while it is expected to report (a cached calendar row within ±2 days)
 
 
+CAP_S = 7 * 86400               # market caps of the candidate set: once a week
+FLOAT_MIN = 3e10                # candidates: last annual public float ≥ $30B (SEC frames dei/EntityPublicFloat)
+YH = "https://query1.finance.yahoo.com/v8/finance/chart/{s}?range=5d&interval=1d"
+
+
 def load() -> Dict:
     try:
         return json.loads(FILE.read_text(encoding="utf-8")) if FILE.exists() else {}
@@ -106,6 +111,85 @@ def universe(days: Dict[str, Dict], extra: List[str], known: Optional[Dict[str, 
     return out
 
 
+def latest_shares(frames: Dict[str, Dict]) -> Dict[str, float]:
+    """{cik: cover-page shares outstanding}, newest quarter first (valhist keeps the SEC frames for every filer)."""
+    out: Dict[str, float] = {}
+    for k in sorted((k for k in frames if k.startswith("EntityCommonStockSharesOutstanding/")), reverse=True):
+        for cik, v in ((frames[k] or {}).get("v") or {}).items():
+            if v and str(cik) not in out:
+                out[str(cik)] = float(v)
+    return out
+
+
+def cap_candidates(floats: Dict[str, float], shares: Dict[str, float], tmap: Dict[str, Dict], known: Dict[str, Dict]) -> Dict[str, Dict]:
+    """{sym: {cik, shares, float, name}} for filers with a public float ≥ FLOAT_MIN that are not on the list yet; one ticker
+    per CIK (the first in SEC's company_tickers order, normally the main class)."""
+    by_cik: Dict[str, str] = {}
+    for sym, v in tmap.items():
+        c = str(int(v.get("cik") or 0))
+        if c != "0" and c not in by_cik and "-" not in sym:
+            by_cik[c] = sym
+    out = {}
+    for cik, fl in floats.items():
+        c = str(int(cik))
+        sym = by_cik.get(c)
+        if fl < FLOAT_MIN or not sym or sym in known or not shares.get(c):
+            continue
+        out[sym] = {"cik": c, "shares": shares[c], "float": fl, "name": (tmap.get(sym) or {}).get("title") or sym}
+    return out
+
+
+def accept_cap(shares: float, price: float, fl: float) -> Optional[float]:
+    """shares × price when it is plausible next to the public float (0.2–5×); filers sometimes tag the float in the wrong unit,
+    and one class's price × all classes' shares can be far off, so an implausible pair is dropped rather than guessed."""
+    if not shares or not price or not fl:
+        return None
+    cap = shares * price
+    return cap if 0.2 * fl <= cap <= 5 * fl else None
+
+
+async def refresh_caps(st: Dict, tmap: Dict[str, Dict], today: date, budget_s: float = 60) -> int:
+    """Weekly: names that crossed $100B since Nasdaq was blocked (11-10) join `known`, so their 8-K 2.02 reports are picked up."""
+    if time.time() - float(st.get("caps_ts") or 0) < CAP_S:
+        return 0
+    st["caps_ts"] = time.time()
+    try:
+        from . import valhist as V
+        shares = latest_shares((V.load("us") or {}).get("frames") or {})
+        floats: Dict[str, float] = {}
+        for y in (today.year - 2, today.year - 1, today.year):        # public float is an instant at the end of Q2; newer wins
+            try:
+                js = await http.get(f"https://data.sec.gov/api/xbrl/frames/dei/EntityPublicFloat/USD/CY{y}Q2I.json",
+                                    headers=SEC_HDR, timeout=60, retries=1)
+            except Exception:  # noqa: BLE001                         # this year's frame may not exist yet
+                continue
+            floats.update({str(r["cik"]): float(r["val"]) for r in js.get("data") or [] if r.get("val")})
+        if not floats:
+            raise ValueError("no EntityPublicFloat frame")
+    except Exception as e:  # noqa: BLE001
+        log.info("earn_official caps: %s", e if str(e) else type(e).__name__)
+        st["caps_n"] = {"error": str(e) or type(e).__name__, "date": today.isoformat()}
+        return 0
+    known = st.setdefault("known", {})
+    cand = cap_candidates(floats, shares, tmap, known)
+    t0, added = time.time(), 0
+    for sym, c in sorted(cand.items(), key=lambda x: -x[1]["float"]):
+        if time.time() - t0 > budget_s:
+            break
+        try:
+            r = (await http.get(YH.format(s=sym), timeout=20, retries=0))["chart"]["result"][0]
+            px = [x for x in r["indicators"]["quote"][0]["close"] if x]
+        except Exception:  # noqa: BLE001
+            continue
+        cap = accept_cap(c["shares"], px[-1] if px else 0, c["float"])
+        if cap and cap >= 1e11:
+            known[sym] = {"name": c["name"], "mcap": cap, "src": "sec_shares_x_price", "asof": today.isoformat()}
+            added += 1
+        await asyncio.sleep(0.1)
+    st["caps_n"] = {"candidates": len(cand), "added": added, "date": today.isoformat()}
+    return added
+
+
 def _near(days: Dict[str, Dict], sym: str, today: date) -> bool:
     for i in range(-2, 3):
         rec = days.get((today + timedelta(days=i)).isoformat()) or {}
@@ -129,6 +213,10 @@ async def fill(days: Dict[str, Dict], extra: List[str], today: date, back: int, 
         from .edgar_holdings import ticker_map
         tmap = await ticker_map()
     st = load()
+    try:
+        await asyncio.wait_for(refresh_caps(st, tmap, today), 90)
+    except Exception as e:  # noqa: BLE001
+        log.info("earn_official caps: %s", e if str(e) else type(e).__name__)
     seen = st.setdefault("subs", {})                     # sym → {ts, reps}
     since = (today - timedelta(days=back)).isoformat()
     t0, added, calls = time.time(), 0, 0

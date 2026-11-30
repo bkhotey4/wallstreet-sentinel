@@ -71,5 +71,24 @@ def main() -> None:
     print("test_earn_official ok")
 
 
+
+def caps():
+    """11-30: names that crossed $100B after Nasdaq was blocked join the watch list from SEC shares × price."""
+    from wsb.data import earn_official as EO
+    fr = {"EntityCommonStockSharesOutstanding/CY2026Q3I": {"v": {"1": 100.0}},
+          "EntityCommonStockSharesOutstanding/CY2026Q2I": {"v": {"1": 90.0, "2": 50.0}}}
+    sh = EO.latest_shares(fr)
+    assert sh == {"1": 100.0, "2": 50.0}, sh                           # newest quarter wins
+    tmap = {"AAA": {"cik": 1, "title": "Alpha"}, "AAA-B": {"cik": 1}, "BBB": {"cik": 2}, "CCC": {"cik": 3}}
+    c = EO.cap_candidates({"1": 4e10, "2": 1e10, "3": 9e10}, sh, tmap, known={})
+    assert list(c) == ["AAA"] and c["AAA"]["name"] == "Alpha", c       # BBB float too small, CCC has no shares
+    assert EO.cap_candidates({"1": 4e10}, sh, tmap, known={"AAA": {}}) == {}
+    assert EO.accept_cap(1e9, 120.0, 1e11) == 1.2e11
+    assert EO.accept_cap(1e9, 120.0, 1e13) is None                    # float tagged in the wrong unit
+    assert EO.accept_cap(1e9, 120.0, 1e10) is None                    # price × shares far above the float
+    print("caps ok")
+
+
 if __name__ == "__main__":
     main()
+    caps()
