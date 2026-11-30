@@ -10,9 +10,12 @@ export function pick(q, names, news) {
   const rows = [];
   for (const [s, v] of Object.entries(q)) {
     const x = v || {}, e = x.ext || {};
-    const chg = typeof e.chg === "number" ? e.chg : x.chg;
-    if (typeof chg !== "number") continue;
-    rows.push({ s, zh: (names[s] || [])[0] || s, en: (names[s] || [])[1] || x.name || s, chg, sess: typeof e.chg === "number" ? e.sess : "" });
+    // 11-30 (Gemini SITE-2, 11-19): the sheet showed only the after-hours move (CNQ +3.2%) and hid the regular-session close
+    // (−4.63%).  Now both: reg = the regular session vs the previous close, ext = the extended trade vs the regular close.
+    const reg = typeof x.chg === "number" ? x.chg : null, ext = typeof e.chg === "number" ? e.chg : null;
+    if (reg === null && ext === null) continue;
+    const chg = Math.abs(ext ?? 0) > Math.abs(reg ?? 0) ? ext : reg;           // rank by the bigger of the two moves
+    rows.push({ s, zh: (names[s] || [])[0] || s, en: (names[s] || [])[1] || x.name || s, chg, reg, ext, sess: ext !== null ? e.sess : "" });
   }
   rows.sort((a, b) => Math.abs(b.chg) - Math.abs(a.chg));
   const big = rows.filter((r) => Math.abs(r.chg) >= MOVE);
@@ -23,6 +26,17 @@ export function pick(q, names, news) {
       ? new RegExp("(^|[^A-Za-z])" + k.replace(/[^A-Za-z0-9]/g, "") + "(?![A-Za-z])", "i").test(n.t) : n.t.includes(k))).slice(0, 3);
   }
   return out;
+}
+
+const pc = (v) => `${v > 0 ? "+" : ""}${v.toFixed(1)}%`;
+
+export function moveText(r) {
+  const reg = r.reg ?? (r.ext == null ? r.chg : null), ext = r.ext ?? null;
+  if (ext === null) return `今天 ${pc(reg)}`;
+  const lab = r.sess === "pre" ? "盤前" : "盤後";
+  if (reg === null) return `${lab} ${pc(ext)}`;
+  if (r.sess === "pre") return `盤前 ${pc(ext)}（相對上一個收盤；上一個正常盤 ${pc(reg)}）`;
+  return `正常盤收 ${pc(reg)}，${lab}再 ${pc(ext)}（相對收盤；合計 ${pc(((1 + reg / 100) * (1 + ext / 100) - 1) * 100)}）`;
 }
 
 export function sheet(rows, nowSec) {
@@ -37,7 +51,7 @@ export function sheet(rows, nowSec) {
     "回覆格式（每家一段）：", "### 代號｜一句話原因", "- 事實：…（來源網址，時間）", "- 傳聞：…（誰說的，來源網址）", "- 本站漏掉的：…", "",
     "---- 今天的題目 ----"];
   for (const r of rows) {
-    L.push("", `### ${r.s}｜${r.zh}（${r.en}）今天 ${r.chg > 0 ? "+" : ""}${r.chg.toFixed(1)}%${r.sess ? (r.sess === "pre" ? "（盤前）" : "（盤後）") : ""}`);
+    L.push("", `### ${r.s}｜${r.zh}（${r.en}）${moveText(r)}`);
     if (r.heads.length) r.heads.forEach((h) => L.push(`- 本站已有：${h.t}（${h.s || ""}）${h.u || ""}`));
     else L.push("- 本站沒有找到對得上的新聞");
   }
