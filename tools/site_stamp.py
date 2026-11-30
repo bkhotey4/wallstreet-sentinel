@@ -684,6 +684,18 @@ def _sessions_day() -> Optional[str]:
         return None
 
 
+def _guru_period(eng) -> Optional[str]:
+    ms = _g(eng, "gurus", "data", "managers") or {}
+    ps = [f.get("period") for m in ms.values() if isinstance(m, dict) for f in (m.get("filings") or []) if f.get("period")]
+    return max(ps) if ps else None
+
+
+def _form4_day(eng) -> Optional[str]:
+    fs = _g(eng, "insiders", "data", "forms") or {}
+    ds = [f.get("filed") for f in fs.values() if isinstance(f, dict) and f.get("filed")]
+    return max(ds) if ds else None
+
+
 def _g(eng, *path):
     o = eng
     for p in path:
@@ -779,8 +791,9 @@ SOURCES: Dict[str, Tuple[str, str, Callable[[object], Src], int]] = {
     "crypto": ("加密情緒", "Crypto sentiment", lambda e: (_ts(_g(e, "crypto", "ts")), None), 0),
     "treasury": ("美債標售", "Treasury auctions", lambda e: (_ts(_g(e, "treasury", "ts")), None), 0),
     "canary": ("金絲雀", "Canary lights", lambda e: (_ts(_g(e, "canary", "ts")), max([str(r.get("asof"))[:10] for r in (_g(e, "canary", "rows") or []) if r.get("asof")] or [None])), 0),
-    "gurus": ("13F 持倉", "13F filings", lambda e: (_ts(_g(e, "gurus", "data", "ts")), None), 0),
-    "insiders": ("內部人申報", "Form 4", lambda e: (_ts(_g(e, "insiders", "data", "ts")), None), 0),
+    # 11-30: data date = the newest 13F quarter end (filed up to 45 days later, so up to ~150 days old is normal) and the newest Form 4 filing day
+    "gurus": ("13F 持倉", "13F filings", lambda e: (_ts(_g(e, "gurus", "data", "ts")), _guru_period(e)), 150),
+    "insiders": ("內部人申報", "Form 4", lambda e: (_ts(_g(e, "insiders", "data", "ts")), _form4_day(e)), 7),
     "margin": ("FINRA 融資", "FINRA margin", lambda e: (_ts(_g(e, "margin_debt", "ts")), None), 0),
     "taiwan": ("台股籌碼", "Taiwan flows", lambda e: (_ts(_g(e, "taiwan", "ts")), _d(_g(e, "taiwan", "asof"))), 4),
     "street": ("華爾街觀點", "Street views", lambda e: (_ts(_g(e, "street", "ts")), _d(_g(e, "street", "pos", "asof") or _g(e, "street", "asof"))), 10),
