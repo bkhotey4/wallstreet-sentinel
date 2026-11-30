@@ -1,6 +1,30 @@
 {
-  "updated": "2026-11-23",
+  "updated": "2026-11-30",
   "items": [
+    {
+      "title": "The Surprising Stability of Hedge Fund Repo Haircuts",
+      "authors": "Samuel J. Hempel, R. Jay Kahn, Mia R. Kurta, Ioana Neamtu",
+      "source": "Federal Reserve Board, FEDS Notes",
+      "published": "2026-11-25",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/the-surprising-stability-of-hedge-fund-repo-haircuts-20261125.html",
+      "added": "2026-11-30",
+      "summary": "研究集中清算的「保薦回購」（sponsored repo）中，對沖基金與貨幣市場基金的折扣率（haircut）會不會在市場壓力時升高。資料來自 OFR 的清算回購資料（2019 年 11 月至 2026 年 9 月）。貨幣市場基金放款的折扣率約 80% 落在 2%；對沖基金借款的折扣率 2020 年約 0.5%，2021 年底後降到接近零，在 2020 年 3 月、2023 年矽谷銀行倒閉等壓力事件中都沒有明顯上升。",
+      "implication": "對沖基金借美債的折扣率很低且不太變動，代表風險控管可能主要靠別的方式（例如期貨保證金）。折扣率低不等於安全，壓力來時槓桿調整可能透過其他管道發生。",
+      "site_relevance": "與本站「美債」頁及壓力指數 SSI 的資金市場成分有關，可在說明中補充對沖基金回購融資與基差交易槓桿的觀察。",
+      "topic": "風險預警"
+    },
+    {
+      "title": "As Corporate Bond Markets Grow, Is Bank Lending Shrinking?",
+      "authors": "Nina Boyarchenko, Leonardo Elias",
+      "source": "Federal Reserve Bank of New York, Liberty Street Economics",
+      "published": "2026-11-24",
+      "url": "https://libertystreeteconomics.newyorkfed.org/2026/11/as-corporate-bond-markets-grow-is-bank-lending-shrinking/",
+      "added": "2026-11-30",
+      "summary": "分析公司債成長，是來自企業改向債市借錢，還是整體借貸變多。使用美國與 23 個先進經濟體的金融帳戶資料。美國 1996–2019 年公司債占 GDP 增加 9.2 個百分點，其中 6.6 個點來自整體企業信貸變多，而不是從銀行貸款轉移；2021–2024 年美國公司債占 GDP 下降，主因是整體信貸占比回落。",
+      "implication": "公司債市場變大，不一定代表銀行貸款被取代，更多是企業整體借得更多。看公司債風險時，要同時看整體企業負債水準。",
+      "site_relevance": "與本站「AI 視角看公司債」及美國公司債頁有關，可補充公司債占 GDP 與企業整體信貸的長期背景。",
+      "topic": "公司債"
+    },
     {
       "title": "When productivity booms, do interest rates rise?",
       "authors": "Antoine Lepetit, David Miller",
