@@ -31,6 +31,10 @@ FILE = DATA_DIR / "econ_country_risk.json"
 HDR = {"User-Agent": "WallStreet-Sentinel/1.0 (research site; https://wallstreet-sentinel.pages.dev)", "Accept": "application/json"}
 YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/{s}?range=5y&interval=1d"
 IMF = "https://www.imf.org/external/datamapper/api/v1/{ind}"
+# 11-30: FRED has no TRESEG reserves for PHL/EGY/VNM/THA/MYS.  IMF IRFCL (International Reserves and Foreign Currency Liquidity),
+# official reserve assets (IRFCL65) minus gold (IRFCL56) = the same "total reserves excluding gold" as FRED.  Vietnam does not report.
+IRF = ("https://api.imf.org/external/sdmx/2.1/data/IMF.STA,IRFCL/{c}.IRFCLDT1_IRFCL65_USD+IRFCLDT1_IRFCL56_USD..M")
+IRF_HDR = {**HDR, "Accept": "application/vnd.sdmx.data+csv;version=1.0.0"}
 WB = "https://api.worldbank.org/v2/country/all/indicator/{ind}"
 TTL_PX, TTL_RES, TTL_SLOW = 6 * 3600, 7 * 86400, 30 * 86400
 # (ISO3, ISO2, 中文, 貨幣中文, Yahoo 匯率代號 = 1 美元換多少當地貨幣, 美國掛牌的國家 ETF)
@@ -117,6 +121,25 @@ def res_stats(m: Dict[str, float]) -> Dict:
     if len(ks) < 13:
         return {}
     return {"res": m[ks[-1]], "res_month": ks[-1], "res_y1": (m[ks[-1]] / m[ks[-13]] - 1) * 100 if m[ks[-13]] else None}
+
+
+def parse_irfcl(text: str) -> Dict[str, Dict[str, float]]:
+    """IMF IRFCL CSV → {iso3: {'YYYY-MM': reserves ex gold, USD million}}; a month needs both the total and the gold line."""
+    import csv
+    import io
+    tot: Dict[str, Dict[str, float]] = {}
+    gold: Dict[str, Dict[str, float]] = {}
+    for r in csv.DictReader(io.StringIO(text or "")):
+        c, ind, t, v = r.get("COUNTRY"), r.get("INDICATOR") or "", r.get("TIME_PERIOD") or "", r.get("OBS_VALUE")
+        if not c or "-M" not in t or v in (None, ""):
+            continue
+        try:
+            x = float(v) / 1e6
+        except ValueError:
+            continue
+        m = t.replace("-M", "-")
+        (tot if ind.endswith("IRFCL65_USD") else gold if ind.endswith("IRFCL56_USD") else {}).setdefault(c, {})[m] = x
+    return {c: {m: round(v - gold[c][m], 1) for m, v in sorted(ms.items()) if m in gold.get(c, {})} for c, ms in tot.items()}
 
 
 def year_val(series: Dict, year: int) -> Optional[float]:
@@ -233,6 +256,18 @@ async def refresh(force: bool = False) -> Dict:
             except Exception as e:  # noqa: BLE001
                 log.info("country reserves %s: %s", c[0], e if str(e) else type(e).__name__)
             await asyncio.sleep(0.6)
+        miss = [c[0] for c in COUNTRIES if c[0] not in res or c[0] in (d.get("res_imf") or [])]
+        if miss:
+            try:
+                start = f"{datetime.now(timezone.utc).year - 3}-01"
+                got = parse_irfcl(await http.get(IRF.format(c="+".join(miss)), kind="text", headers=IRF_HDR,
+                                                 params={"startPeriod": start}, timeout=90, retries=1))
+                for c3, ms in got.items():
+                    if len(ms) >= 13:
+                        res[c3] = dict(list(ms.items())[-36:])
+                d["res_imf"] = sorted(c3 for c3, ms in got.items() if len(ms) >= 13)
+            except Exception as e:  # noqa: BLE001
+                log.info("country reserves IMF IRFCL: %s", e if str(e) else type(e).__name__)
         if n >= 8:
             d["res"], each["res"] = res, now
         else:
@@ -334,7 +369,8 @@ def view(eng=None, d: Optional[Dict] = None, today: Optional[str] = None) -> Dic
     sp = spreading(rows, _ret3(eng, "EMB") if eng is not None else None, _ret3(eng, "IEF") if eng is not None else None)
     miss = [zh for key, zh in (("res", "外匯存底"), ("imf_ca", "經常帳"), ("wb_mo", "存底可付幾個月進口"), ("wb_st", "短期外債對存底")) if not d.get(key)]
     return {"rows": rows, "spread": sp, "past": past_shares(d), "asof": last, "missing": miss, "alerts": alerts(rows, sp, today),
-            "ts_check": d.get("ts_check"), "week_drop": [r["zh"] for r in week_drop(rows)]}
+            "ts_check": d.get("ts_check"), "week_drop": [r["zh"] for r in week_drop(rows)],
+            "res_imf": [r["zh"] for r in rows if r["iso3"] in (d.get("res_imf") or []) and r.get("res_y1") is not None]}
 
 
 def public(v: Dict) -> Dict:

@@ -175,6 +175,8 @@ def sec_country(eng) -> str:
                 + (f'現在印尼佔 {idn["share"]:.2f}%。' if idn and idn.get("share") else "") + "規模不大的國家也能引發連鎖反應，關鍵在有沒有擴散。")
     miss = v.get("missing") or []
     res_m = max((r.get("res_month") or "" for r in rows), default="")
+    imf_note = ("、".join(v["res_imf"]) + "的存底來自 IMF 國際準備資料（IRFCL，官方準備資產扣掉黃金，和其他國家用的 FRED 數字同一個定義）；"
+                "越南沒有向 IMF 公布這份資料。" if v.get("res_imf") else "")
     ll = link_line(rows)
     body = (f'<p class="rimp big2"><b>{T(cr_headline(v), "")}</b></p>' + (f'<p>{T(ll, "")}</p>' if ll else "") +
             f'<div class="scroll"><table class="mini"><thead><tr><th>{T("國家", "")}</th><th class="r">{T("貨幣一年", "")}</th><th class="r">{T("股市離高點", "")}</th>'
@@ -184,7 +186,7 @@ def sec_country(eng) -> str:
             + "".join(f'<th class="r">{T(h, "")}</th>' if i else f'<th>{T(h, "")}</th>' for i, h in enumerate(
                 ("國家", "1 美元換", "兩週", "一個月", "離 5 年最弱", "存底一年", "可付幾個月進口", "短期外債／存底", "經常帳占 GDP", "政府債占 GDP", "佔全球 GDP")))
             + f'</tr></thead><tbody>{full}</tbody></table></div>'
-            f'<p class="small">{T("離 5 年最弱＝0% 代表現在就是 5 年來最弱；外匯存底資料到 " + (res_m or "（暫缺）") + "。" + ("這次沒抓到的欄位：" + "、".join(miss) + "，下次建置會再試。" if miss else ""), "")}</p></details>'
+            f'<p class="small">{T("離 5 年最弱＝0% 代表現在就是 5 年來最弱；外匯存底資料到 " + (res_m or "（暫缺）") + "。" + imf_note + ("這次沒抓到的欄位：" + "、".join(miss) + "，下次建置會再試。" if miss else ""), "")}</p></details>'
             + (f'<details class="sgx"><summary>{T("規模夠不夠大到引發海嘯？", "Is it big enough")}</summary><p class="note">{T(size + CR_WHY, "")}</p></details>' if size else "")
             + f'<details class="sgx"><summary>{T("燈號怎麼算、資料哪裡來", "How the lights work")}</summary><p class="note">{T(CR_NOTE, "")}</p></details>')
     return card("各國危機雷達：新興市場會不會點火", "Country crisis radar", body, "wide", sub="14 個新興市場的市場壓力與國家帳本，以及有沒有擴散")

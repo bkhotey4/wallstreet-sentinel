@@ -146,6 +146,16 @@ def test_link_corr_and_line():
     assert "不是誰拖誰" in t and S.link_line(rows[3:]) == ""
 
 
+def test_parse_irfcl_reserves_ex_gold():
+    head = "DATAFLOW,COUNTRY,INDICATOR,SECTOR,FREQUENCY,TIME_PERIOD,OBS_VALUE\n"
+    rows = [f"IRFCL,PHL,IRFCLDT1_IRFCL65_USD,S1XS1311,M,2025-M{m:02d},{100e9 + m * 1e9}" for m in range(1, 13)]
+    rows += [f"IRFCL,PHL,IRFCLDT1_IRFCL56_USD,S1XS1311,M,2025-M{m:02d},10000000000" for m in range(1, 12)]   # no gold for Dec
+    rows += ["IRFCL,PHL,IRFCLDT1_IRFCL65_USD,S1XS1311,M,2025-M11,n/a"]
+    g = CR.parse_irfcl(head + "\n".join(rows))
+    assert list(g) == ["PHL"] and len(g["PHL"]) == 11 and "2025-12" not in g["PHL"], g
+    assert g["PHL"]["2025-01"] == 91000.0                     # (101 bn − 10 bn gold) in USD million
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):
