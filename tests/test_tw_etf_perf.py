@@ -97,6 +97,19 @@ def test_page():
     assert "STEP.sec_etf_payout" in src and "sec_etf_traps" not in src
 
 
+
+def test_lead_counts_not_typed():
+    """11-30: the active-ETF lead counts the young ones (was the typed 「多數上市不到一年」); a missing 0050 year is said, not +0%."""
+    import types
+    from tools import site_tw_etf_perf as S
+    act = [{"code": f"00{i}", "name": "x", "days": d, "since": "2026-01-02", "tr": 5.0, "diff": 1.0, "ref": "0050", "aum": 10.0}
+           for i, d in enumerate((300, 400, 100))]
+    eng = types.SimpleNamespace(_tw_etf_perf={"available": True, "active": act, "base": {}, "kinds": {}, "n_px": 3, "rows": []})
+    h = S.sec_etf_active(eng)
+    assert "1 檔上市不到一年（不到一半）" in h and "多數上市不到一年" not in h, h[:400]
+    assert "0050 這次沒有近 1 年資料" in S.sec_etf_rank(eng)
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):

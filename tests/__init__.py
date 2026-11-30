@@ -9,3 +9,28 @@ os.environ.setdefault("WSB_AI_OFF", "0")
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+
+
+def _offline_guard():
+    """11-30 backlog (test_econ / test_expansion hung ~5 min on live network): WSB_OFFLINE already makes wsb.data.http fail fast,
+    but yfinance and plain `requests` calls ignored it (test_econ's full B.build sat in stock_check._weekly → yf history).
+    Under WSB_OFFLINE both now raise ConnectionError at once, so every refresh falls back to its cache like a dead network."""
+    if not os.environ.get("WSB_OFFLINE"):
+        return
+
+    def _no(*a, **k):
+        raise ConnectionError("offline (WSB_OFFLINE)")
+    try:
+        import requests
+        requests.Session.request = _no
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        import yfinance as yf
+        yf.Ticker.history = _no
+        yf.download = _no
+    except Exception:  # noqa: BLE001
+        pass
+
+
+_offline_guard()

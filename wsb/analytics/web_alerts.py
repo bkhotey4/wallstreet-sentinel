@@ -98,7 +98,9 @@ def _vol(eng, out: List[Dict], now: datetime) -> None:
         bad = t not in NEUTRAL and ((sg > 0) if t in BAD_UP else (sg < 0))
         good = t not in NEUTRAL and not bad
         lab = "大幅變動（好的方向）" if good else "異常波動"
-        out.append({"key": f"sigma:{t}:{x['asof']}:{int(np.sign(sg))}", "lv": "watch" if good else "alert", "tab": "markets",
+        step = int((abs(sg) - thr) // 2)                   # 11-30: same 2σ steps as the bot (3σ → 5σ → 7σ shows as new on the site)
+        out.append({"key": f"sigma:{t}:{x['asof']}{'+%g' % (thr + 2 * step) if step else ''}:{int(np.sign(sg))}",
+                    "lv": "watch" if good else "alert", "tab": "markets",
                     "tone": "good" if good else "risk" if bad else "watch",
                     "zh": f"{lab}：{names.get(t, t)} {mv}（{sg:+.1f}σ）",
                     "en": f"{'Big move (healthy direction)' if good else 'Unusual move'}: {t} {mv} ({sg:+.1f}σ)",

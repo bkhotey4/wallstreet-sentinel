@@ -53,7 +53,7 @@ def stale_cards(html: str) -> List[Dict]:
         title = re.sub(r"\s+", " ", title)
         tips = []
         for t in m.group(1).split("；"):
-            mm = re.match(r"\s*(.*?) 檢查 (\d\d-\d\d \d\d:\d\d|—)(?:・資料日 (\S+))?", t)
+            mm = re.match(r"\s*(.*?) 檢查 (\d\d-\d\d \d\d:\d\d|—)(?:・資料[日月] (\S+))?", t)
             if mm:
                 tips.append({"src": mm.group(1), "checked": mm.group(2), "data": mm.group(3)})
         out.append({"card": title[:60], "tips": tips})
@@ -83,7 +83,7 @@ def classify(tips: List[Dict], now: float) -> List[Dict]:
                 pass
             if t.get("data") and lag:
                 try:
-                    age_d = (date.fromtimestamp(now) - date.fromisoformat(t["data"][:10])).days
+                    age_d = (date.fromtimestamp(now) - date.fromisoformat(ST._as_day(t["data"][:10]))).days     # 'YYYY-MM' = month end
                     x["data_age_d"] = age_d
                     if age_d > lag and "why" not in x:
                         x["why"] = "date"

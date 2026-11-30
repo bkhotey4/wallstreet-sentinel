@@ -188,7 +188,7 @@ def bar_html(eng=None) -> str:
             "信用壓力改成「扣掉利率影響」：HYG、LQD 的漲跌減去它們對 7–10 年公債 ETF（IEF）的敏感度 × IEF 漲跌，敏感度由過去一年資料估計，剩下的才算信用；"
             "股票和公債一起跌時，列為「分散失效」。資料取不到時顯示「資料異常」，不當作正常。"
             "這是提醒，不是預測；誰在放空的即時明細沒有免費公開資料，所以用成交量與放空型 ETF 代替。漲跌幅以各市場最近一個交易日計，"
-            "模型判斷（AI 判斷、泡沫分組等）仍每小時更新。報價：Yahoo Finance，約有數分鐘延遲。")
+            "模型判斷（AI 判斷、泡沫分組等）跟著網站重建更新（平日約每 20 分鐘）。報價：Yahoo Finance，約有數分鐘延遲。")
     en = ("Three live layers, checked every minute: fixed thresholds; each market vs its own normal daily move (2x yellow, 3x red, "
           "index futures included for pre-market); SPY/QQQ volume vs the same time on prior days, and short-ETF volume. Reminders, not forecasts.")
     return (f'<div class="lqbar" id="lqbar" hidden data-sig="{sig}" data-ssig="{ssig}" data-cr="{crb}"><div class="lqhead"><b id="lqone"></b><span id="lqst" class="lqst"></span></div>'

@@ -55,6 +55,16 @@ def test_cards():
     assert "韓國綜合" in a and "記憶體" in a and "歐洲銀行股" not in a
 
 
+
+def test_headline_peak_month():
+    """11-30: the peak month is printed; 「歐債危機期間」 only when that month is 2010–2012 (was typed)."""
+    from tools import site_euro_asia as S
+    x = {"zh": "義大利", "spread": 1.2, "pct": 40.0, "max": 5.5, "max_m": "2011-11", "chg6": -0.1}
+    h = S.eu_headline({"hot": [x]})
+    assert "最高 5.50，在 2011-11，歐債危機期間" in h, h
+    assert "歐債危機" not in S.eu_headline({"hot": [{**x, "max_m": "2020-03"}]})
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):

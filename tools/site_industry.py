@@ -186,7 +186,8 @@ def _companies(cos) -> str:
     rows = "".join(
         f'<tr><td class="nw"><b>{esc(c["sym"])}</b><div class="small muted">{esc(c["name"])}</div>'
         f'<div class="small">{T("體質", "Health")} <b class="{_LV[c["body"]]}">{T(c["body"], c["body"])}</b>・{T("大環境拖累", "Macro drag")} '
-        f'<b class="{_LV[c["env_lvl"]]}">{T(c["env_lvl"], c["env_lvl"])}</b></div></td>'
+        f'<b class="{_LV[c["env_lvl"]]}">{T(c["env_lvl"], c["env_lvl"])}</b>'
+        + (f'<span class="muted">{T("（沒有 beta，只看過去衝擊）", " (no beta)")}</span>' if c.get("beta_missing") else "") + '</div></td>'
         f'<td class="small">{li(c["good"])}</td><td class="small">{li(c["future"])}</td><td class="small">{li(c["own"])}</td><td class="small">{li(c["env"])}</td></tr>'
         for c in cos)
     return (f'<h4>{T("主要公司體檢", "Leading companies")}</h4><div class="scroll"><table class="mini co"><thead><tr><th>{T("公司", "Company")}</th>'

@@ -35,7 +35,7 @@ def eu_headline(e: dict) -> str:
         cur = next((r for r in ci.get("rows") or [] if r["now"]), None)
         parts.append(f"歐元區整體壓力{ci['band']}（CISS {ci['now']:.2f}）" + (f"，歷史上這種時候美股 3 個月內大跌機率 {cur['p']:.0f}%（平常 {ci['base']:.0f}%）" if cur and cur.get("p") is not None else ""))
     for x in hot:
-        parts.append(f"但{x['zh']}公債比德國多付 {x['spread']:.2f} 個百分點，是 1999 年以來第 {x['pct']:.0f} 百分位（歐債危機時最高 {x['max']:.2f}），半年 {x['chg6']:+.2f}")
+        parts.append(f"但{x['zh']}公債比德國多付 {x['spread']:.2f} 個百分點，是 1999 年以來第 {x['pct']:.0f} 百分位（最高 {x['max']:.2f}，在 {str(x.get('max_m') or '')[:7]}{'，歐債危機期間' if '2010' <= str(x.get('max_m') or '')[:4] <= '2012' else ''}），半年 {x['chg6']:+.2f}")
     return "一句話看懂：" + "；".join(parts) + "。" if parts else ""
 
 

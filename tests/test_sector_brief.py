@@ -132,6 +132,7 @@ def test_companies():
         assert t in j, (t, j)
     assert "目標價" not in j and "+12%" not in j                   # no analyst price-target figure (site compliance rule)
     assert co["env_lvl"] == "高"
+    assert co["beta_missing"] == (co["beta"] is None)             # 11-30: a missing beta is flagged, never counted as 1.0
     print("ok companies")
 
 

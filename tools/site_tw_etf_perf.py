@@ -41,7 +41,9 @@ def sec_etf_rank(eng) -> str:
     n1 = sum(g["n1"] for g in k.values())
     beat = sum(g["beat1"] for g in k.values())
     meds = sorted(((g["med1"], n) for n, g in k.items() if g.get("med1") is not None and g["n1"] >= 3), reverse=True)
-    lead = (f"一句話看懂：{p['n_px']} 檔有價格資料的 ETF 中，{n1} 檔滿一年；近 1 年含息報酬贏過 0050（{b.get('tr1y', 0):+.0f}%）的有 {beat} 檔"
+    b1 = b.get("tr1y")                                         # 11-30: a missing 0050 history used to print 「0050（+0%）」
+    lead = (f"一句話看懂：{p['n_px']} 檔有價格資料的 ETF 中，{n1} 檔滿一年；"
+            + (f"近 1 年含息報酬贏過 0050（{b1:+.0f}%）的有 {beat} 檔" if b1 is not None else "0050 這次沒有近 1 年資料，不比較誰贏")
             + (f"；各類型中位數最高的是{meds[0][1]}（{meds[0][0]:+.0f}%），最低的是{meds[-1][1]}（{meds[-1][0]:+.0f}%）" if len(meds) >= 2 else "")
             + "。不同類型的用途不同（債券求穩、槓桿短線），要搭配波動和最大回落一起看。")
     sr = []
@@ -208,10 +210,12 @@ def sec_etf_active(eng) -> str:
     with_ref = [x for x in xs if x.get("diff") is not None]
     beat = [x for x in with_ref if x["diff"] > 0]
     old = [x for x in with_ref if x["days"] >= 250]
+    young = [x for x in xs if x["days"] < 250]
     ob = [x for x in old if x["diff"] > 0]
     lead = (f"一句話看懂：{len(xs)} 檔主動式 ETF 中，{len(with_ref)} 檔找得到對照指數，自上市以來 {len(beat)} 檔贏過同期對照"
             + (f"；上市滿一年的 {len(old)} 檔中 {len(ob)} 檔贏" if old else "")
-            + "。多數上市不到一年，時間太短，成績很容易因為一兩個月的行情翻盤。")
+            + (f"。{len(young)} 檔上市不到一年（{'超過一半' if len(young) * 2 > len(xs) else '不到一半'}），時間太短的成績很容易因為一兩個月的行情翻盤。"
+               if young else "。"))
     tr = "".join(
         f'<tr><td>{_nm(x, 10)}<div class="small muted">{T("上市 " + x["since"] + "（" + str(x["days"]) + " 個交易日" + ("，不到半年" if x["days"] < 120 else "") + "）", "")}</div></td>'
         f'<td class="r">{num(x.get("aum"), 0)}</td><td class="r">{_pc(x["tr"])}</td>'

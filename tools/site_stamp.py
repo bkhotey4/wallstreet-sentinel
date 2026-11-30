@@ -29,6 +29,19 @@ def _ts(x) -> Optional[float]:
         return None
 
 
+def _ym(x) -> Optional[str]:
+    s = str(x or "")[:7]
+    return s if len(s) == 7 and s[4] == "-" and s[:4].isdigit() and s[5:].isdigit() else None
+
+
+def _as_day(d: str) -> str:
+    """A 'YYYY-MM' stamp compares as its month end (the staleness check works on full dates)."""
+    if len(d) == 7:
+        y, mo = int(d[:4]), int(d[5:7])
+        return (date(y + mo // 12, mo % 12 + 1, 1) - timedelta(days=1)).isoformat()
+    return d
+
+
 def _d(x) -> Optional[str]:
     if x is None:
         return None
@@ -71,7 +84,7 @@ def _fedres() -> Dict:
 
 def _fedres_date() -> Optional[str]:
     d = _fedres()
-    ds = [(d.get("mpd") or {}).get("sp6m", [[None]])[-1][0], ((d.get("ebp") or [[None]])[-1][0] or "") + "-01" if d.get("ebp") else None]
+    ds = [(d.get("mpd") or {}).get("sp6m", [[None]])[-1][0], ((d.get("ebp") or [[None]])[-1][0] or "")[:7] if d.get("ebp") else None]
     ds = [x for x in ds if x]
     return max(ds) if ds else None
 
@@ -192,7 +205,7 @@ def _bub_end() -> Optional[str]:
     try:
         from wsb.analytics import bubble as BB
         ff = BB.load().get("ff") or {}
-        return (max(max(v) for v in ff.values()) + "-28") if ff else None
+        return str(max(max(v) for v in ff.values()))[:7] if ff else None
     except Exception:  # noqa: BLE001
         return None
 
@@ -201,7 +214,7 @@ def _bub_credit_month() -> Optional[str]:
     try:
         from wsb.analytics import bubble as BB
         c = BB.load().get("credit") or {}
-        return (max(c) + "-01") if c else None
+        return str(max(c))[:7] if c else None
     except Exception:  # noqa: BLE001
         return None
 
@@ -337,7 +350,7 @@ def _twpulse():
     if not last:
         return _ts(d.get("ts")), None
     import pandas as pd
-    return _ts(d.get("ts")), (pd.Timestamp(min(last) + "-01") + pd.offsets.MonthEnd(0)).strftime("%Y-%m-%d")
+    return _ts(d.get("ts")), str(min(last))[:7]                    # 11-30: monthly data shows 資料月, not an invented day
 
 
 def _twbank():
@@ -353,7 +366,7 @@ def _twbank():
     if not last:
         return (_ts(min(ts)) if ts else None), None
     import pandas as pd
-    end = (pd.Timestamp(min(last) + "-01") + pd.offsets.MonthEnd(0)).strftime("%Y-%m-%d")      # 'YYYY-MM' → month end, like other stamps
+    end = str(min(last))[:7]                                        # 11-30: 'YYYY-MM' shown as 資料月
     return (_ts(min(ts)) if ts else None), end
 
 
@@ -632,7 +645,7 @@ def _feed_updated(mod: str, attr: str = "load") -> Optional[str]:
         m = importlib.import_module(f"tools.{mod}")
         if attr == "load_note":
             notes = m.load_note(m.NOTE)
-            return _d(notes[0].get("date") or (str(notes[0].get("month")) + "-28")) if notes else None
+            return (_d(notes[0].get("date")) or _ym(notes[0].get("month"))) if notes else None
         return _d(str(getattr(m, attr)().get("updated") or "")[:10])
     except Exception:  # noqa: BLE001
         return None
@@ -688,11 +701,8 @@ def _tpe_ts(txt) -> Optional[float]:
 
 
 def _month_end(ym: str) -> Optional[str]:
-    try:
-        y, mo = int(ym[:4]), int(ym[5:7])
-        return (date(y + mo // 12, mo % 12 + 1, 1) - timedelta(days=1)).isoformat()
-    except (TypeError, ValueError):
-        return None
+    """11-30: monthly / quarterly data is stamped with its month ('YYYY-MM' → 「資料月」), never an invented day."""
+    return _ym(ym)
 
 
 def _twirs() -> Src:
@@ -964,19 +974,19 @@ def stamp(eng, fname: str, tab: str, now: Optional[float] = None) -> str:
             fetched.append(ts)
         if d:
             dates.append(d)
-            if lag and d < (today - timedelta(days=lag)).isoformat():
+            if lag and _as_day(d) < (today - timedelta(days=lag)).isoformat():
                 old = True
         if ts and now - ts > MAX_AGE_H.get(k, 36) * 3600:
             old = True
         w = datetime.fromtimestamp(ts, TPE).strftime("%m-%d %H:%M") if ts else "—"
-        tips.append(f"{zh} 檢查 {w}" + (f"・資料日 {d}" if d else ""))
+        tips.append(f"{zh} 檢查 {w}" + ((f"・資料月 {d}" if len(d) == 7 else f"・資料日 {d}") if d else ""))
     if not fetched and not dates:
         return pending_stamp(tips)                    # it has sources but none has reported yet: say so, not the build time
     ts = min(fetched) if fetched else None
-    d = max(dates) if dates else None
+    d = max(dates, key=_as_day) if dates else None
     when = datetime.fromtimestamp(ts, TPE).strftime("%m-%d %H:%M") if ts else None
     # a date-only source never claims "最後更新" (it may be a partial pass) — it says the time is not given (11-17)
-    parts = ([f'{T("最後更新", "Updated")} {when}'] if when else []) + ([f'{T("資料日", "data")} {esc(d[5:])}'] if d else [])         + ([T("（來源只標日期）", " (date only)")] if d and not when else [])
+    parts = ([f'{T("最後更新", "Updated")} {when}'] if when else []) + ([(f'{T("資料月", "data month")} {esc(d)}' if len(d) == 7 else f'{T("資料日", "data")} {esc(d[5:])}')] if d else [])         + ([T("（來源只標日期）", " (date only)")] if d and not when else [])
     txt = "🕒 " + "・".join(parts)
     if fname in DETAIL and tips:
         txt += f'<span class="updd">{T("（各來源最後檢查：" + "；".join(tips) + "）", "")}</span>'

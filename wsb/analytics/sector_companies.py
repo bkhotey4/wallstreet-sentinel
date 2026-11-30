@@ -173,10 +173,13 @@ def company(sym: str, name: str, rec: Dict, med_margin: Optional[float], season:
     if shocks:
         mm = [x["months"] if x["months"] is not None else 999 for x in shocks]
         trap = max(mm)
-    env_lvl = ("高" if (sv.get("beta") or 1) >= 1.3 or (trap or 0) >= 36 else "低" if (sv.get("beta") or 1) <= 0.8 and (trap or 0) <= 12 else "中")
+    bt = sv.get("beta")                    # 11-30: a missing beta no longer counts as 1.0 — the level then rests on the shocks alone
+    env_lvl = ("高" if (bt is not None and bt >= 1.3) or (trap or 0) >= 36
+               else "低" if bt is not None and bt <= 0.8 and (trap or 0) <= 12 else "中")
     body = "強" if len(good) >= 3 and len([x for x in own if not x.startswith("本季")]) <= 1 else "弱" if len(own) >= 3 and len(good) <= 1 else "中"
     return {"sym": sym, "name": name, "good": good, "future": fut, "own": own, "env": env, "beta": sv.get("beta"),
-            "rate": sv.get("rate"), "shocks": shocks, "worst": w, "body": body, "env_lvl": env_lvl, "trap": trap, "margin": mg}
+            "rate": sv.get("rate"), "shocks": shocks, "worst": w, "body": body, "env_lvl": env_lvl, "trap": trap, "margin": mg,
+            "beta_missing": bt is None}
 
 
 def build(sector_members: List, fcache: Dict, season_rows: List[Dict], snap: Dict, ahead: List[Dict], px: pd.DataFrame,

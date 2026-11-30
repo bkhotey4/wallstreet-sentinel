@@ -346,7 +346,7 @@ def sec_portfolio(eng) -> str:
              "Holdings and cash stay in THIS browser by default — never uploaded, not in the code or on GitHub; nobody else opening the "
              "URL can see them. 'Sync with Google' stores them in a hidden app-only folder of YOUR Google Drive, so every device signed "
              "in to the same Google account stays in sync; GitHub never sees them. Export / Import still works for manual moves.")
-    note = T("價格跟著本站每小時更新（免費報價約延遲 15 分鐘，非逐筆即時）；今日損益＝股數 ×（現價 − 昨收）。台股輸入數字代號即可（例 2330），"
+    note = T("價格跟著本站重建更新（平日約每 20 分鐘；免費報價約延遲 15 分鐘，非逐筆即時）；今日損益＝股數 ×（現價 − 昨收）。台股輸入數字代號即可（例 2330），"
              "港股請寫 0700.HK；美股直接輸入代號。新台幣合計用網站的美元兌台幣、美元兌港幣匯率（港幣匯率暫缺時以聯繫匯率 7.8 估算並標示）。找不到報價的代號可以手動輸入價格。",
              "Prices follow the hourly site build (~15 min delayed, not tick-by-tick); today's P&L = shares × (price − previous close). "
              "Taiwan: type the number (e.g. 2330); Hong Kong: 0700.HK; US: the ticker. TWD totals use the site's USD/TWD rate; HKD via the "

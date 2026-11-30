@@ -144,16 +144,17 @@ def analyze(portfolio: Dict, chains: Dict[str, Dict], stress_score: Optional[flo
     pos.sort(key=lambda p: -(p.get("risk_contrib_pct") or 0))
     trim = []
     target_cut = cut_frac * (betas.get("SPY") or 1) * V
+    out["beta_assumed"] = betas.get("SPY") is None              # the cut target then assumes a portfolio beta of 1
     cut = 0.0
     for p in pos:
         if cut >= target_cut:
             break
-        b = p["beta"] if p.get("beta") is not None else 1.0
+        b = p["beta"] if p.get("beta") is not None else 1.0     # 11-30: still assumed 1.0 here, but flagged on the row
         if b <= 0.05:                                       # hedges / diversifiers: selling them raises risk
             continue
         sell = min(p["value_usd"] * 0.5, (target_cut - cut) / max(b, 0.3))
         trim.append({"sym": p["sym"], "sell_usd": sell, "shares": math.floor(sell / (p["value_usd"] / p["shares"])) if p.get("shares") else None,
-                     "risk_contrib_pct": p.get("risk_contrib_pct")})
+                     "risk_contrib_pct": p.get("risk_contrib_pct"), "beta_assumed": p.get("beta") is None})
         cut += sell * b
     out["derisk"] = trim
     out["advice"] = advice(stress_score, out)
