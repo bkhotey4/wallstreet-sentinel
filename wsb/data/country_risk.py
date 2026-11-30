@@ -243,7 +243,7 @@ async def refresh(force: bool = False) -> Dict:
         else:
             bad.append(f"prices: only {len(got)}/{len(syms)}")
         _save(d)                                             # a build timeout later keeps what is already here
-    if due(d, ["res"], TTL_RES, now, force):
+    if due(d, ["res"], TTL_RES, now, force) or "res_imf" not in d:      # 11-30: first run after the IMF fill, do not wait a week
         d["try_each"]["res"] = now
         res = dict(d.get("res") or {})
         n = 0
@@ -267,6 +267,7 @@ async def refresh(force: bool = False) -> Dict:
                         res[c3] = dict(list(ms.items())[-36:])
                 d["res_imf"] = sorted(c3 for c3, ms in got.items() if len(ms) >= 13)
             except Exception as e:  # noqa: BLE001
+                d.setdefault("res_imf", [])                 # tried: the next try waits for the weekly refresh
                 log.info("country reserves IMF IRFCL: %s", e if str(e) else type(e).__name__)
         if n >= 8:
             d["res"], each["res"] = res, now
