@@ -62,6 +62,18 @@ def test_refresh_offline_with_fake_get_and_seed_merge():
     assert abs(M.chg(r["days"]["2026-11-27"]) - 1.0) < 1e-9
 
 
+def test_taiwan_card_falls_back_to_relayed_days():
+    """12-01: the cloud's direct MI_MARGN fetch failed and the 台股 card dropped its margin box; it now reads these days."""
+    from wsb.data.taiwan import TaiwanData as TD
+    d = {"days": {"2026-11-20": [100.0, 90.0], "2026-11-21": [90.0, 91.0], "2026-11-24": [91.0, 92.0],
+                  "2026-11-25": [92.0, 93.0], "2026-11-26": [93.0, 94.0], "2026-11-27": [94.0, 99.0]}}
+    m = TD.margin_from_daily("2026-11-30", d)
+    assert m["date"] == "2026-11-27" and abs(m["chg_pct"] - (99 / 94 - 1) * 100) < 1e-9
+    assert abs(m["chg_5d_pct"] - 10.0) < 1e-9                 # 99 vs 90 five sessions earlier
+    assert TD.margin_from_daily("2026-11-26", d)["date"] == "2026-11-26"          # never a day after the flows date
+    assert TD.margin_from_daily("2026-12-20", d) is None                          # more than 10 days stale
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):

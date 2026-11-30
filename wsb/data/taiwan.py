@@ -161,6 +161,26 @@ class TaiwanData:
                                 "chg_bn": (today - prev) / 1e5, "chg_pct": (today / prev - 1) * 100}
         return None
 
+    @staticmethod
+    def margin_from_daily(upto: str, d: Optional[Dict] = None) -> Optional[Dict]:
+        """Latest day on or before `upto` from wsb/data/tw_mg_daily (PC-relayed seed + cloud cache), at most 10 days old.
+        Same keys as _margin; values are already 億元 [previous, balance]."""
+        try:
+            from wsb.data import tw_mg_daily as TMD
+            days = (d or TMD.load()).get("days") or {}
+        except Exception:  # noqa: BLE001
+            return None
+        ks = sorted(k for k, v in days.items() if k <= upto and isinstance(v, (list, tuple)) and len(v) == 2 and v[0] and v[1])
+        if not ks or (date.fromisoformat(upto) - date.fromisoformat(ks[-1])).days > 10:
+            return None
+        k = ks[-1]
+        prev, now = float(days[k][0]), float(days[k][1])
+        m = {"bal_bn": now, "prev_bn": prev, "chg_bn": now - prev, "chg_pct": (now / prev - 1) * 100, "date": k,
+             "chg_5d_pct": None, "src": "tw_mg_daily"}
+        if len(ks) >= 6 and (date.fromisoformat(k) - date.fromisoformat(ks[-6])).days <= 9 and days[ks[-6]][1]:
+            m["chg_5d_pct"] = (now / float(days[ks[-6]][1]) - 1) * 100
+        return m
+
     async def _margin(self, d: date) -> Optional[Dict]:
         js = await http.get("https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN", headers=HDR, timeout=30, retries=1,
                             params={"date": d.strftime("%Y%m%d"), "selectType": "MS", "response": "json"})
@@ -278,6 +298,8 @@ class TaiwanData:
                 except Exception as e:  # noqa: BLE001
                     log.warning("TWSE margin failed: %s", e)
                     HEALTH.fail("twse_margin", e, every=every)
+                if not self.margin:                                   # 12-01: the cloud's direct fetch fails; use the relayed days
+                    self.margin = self.margin_from_daily(flows[0]["date"]) or {}
             HEALTH.ok("twse", len(flows), every=every)
         except Exception as e:  # noqa: BLE001
             log.warning("TWSE failed: %s", e)
