@@ -1,6 +1,7 @@
 """航道監測卡（能源通膨分頁）：IMF PortWatch 每日船隻通過數 → 先動的資產 → 傳到哪些產業。數字全部由 wsb.data.chokepoints 算出。"""
 from __future__ import annotations
 
+import re
 from typing import Dict, Optional
 
 import pandas as pd
@@ -59,6 +60,9 @@ def spill_html(ids) -> str:
     return '<h3>接著會傳到哪裡</h3><ul class="small">' + "".join(f"<li>{SPILL[k]}</li>" for k in keys) + "</ul>"
 
 
+PLA_PAGE = "https://portoflosangeles.org/business/statistics/container-statistics"
+
+
 def freight_line(blocked: bool, d: Optional[Dict] = None) -> str:
     """11-30 backlog 「航道加運價」: ships counted on one side, what shipping costs on the other (SCFI, the 產業體檢 card's data).
     Only the week's move is judged (the site has kept SCFI only since 2026-11-13): ±5% in a week is this site's own line."""
@@ -82,6 +86,47 @@ def freight_line(blocked: bool, d: Optional[Dict] = None) -> str:
     return (f'<p>📦 <b>貨櫃運費</b>（上海出口集裝箱運價指數 SCFI，{esc(d1)}）：{v1:,.0f} 點，比上週（{esc(d0)}）{wk:+.1f}%。{say}'
             '<span class="small muted">（荷姆茲主要走油輪，貨櫃船主要受紅海、曼德海峽影響；運價和航運股的對照在產業體檢的「貨櫃運價 SCFI × 航運股」卡。'
             '一週 ±5% 是本站自訂的線，本站 2026-11-13 才開始存運價，還不能和長期比。）</span></p>')
+
+
+WHY_ZH = (("consumer spending", "消費者持續花錢"), ("replenishing inventor", "零售商補庫存"), ("trade policy", "貿易政策改變"),
+          ("tariff", "關稅"), ("shipping routes", "其他國際航線受阻"), ("front-load", "搶在政策前進貨"), ("holiday", "節慶備貨"))
+
+
+def why_zh(why: str) -> str:
+    """The port's own reasons, phrase by phrase; any part this table does not know is shown in English, quoted."""
+    parts = [p.strip() for p in re.split(r",\s*(?:and\s+)?|\s+and\s+", why or "") if p.strip()]
+    out = []
+    for p in parts:
+        z = next((zh for k, zh in WHY_ZH if k in p.lower()), None)
+        out.append(z or f"「{p}」")
+    return "、".join(dict.fromkeys(out))
+
+
+def port_line(v: Optional[Dict] = None) -> str:
+    """11-30 backlog 「LA/Long Beach 港口吞吐量」: the US end of the same ships — Port of LA loaded imports (wsb/data/port_la)."""
+    if v is None:
+        try:
+            from wsb.data import port_la as PLA
+            v = PLA.view()
+        except Exception:  # noqa: BLE001
+            v = None
+    if not v or v.get("li_yoy") is None:
+        return ""
+    mo = int(v["ym"][5:])
+    rk = f'{v["since"]} 年以來 {mo} 月最多' if v["rank"] == 1 else f'{v["since"]} 年以來 {mo} 月第 {v["rank"]} 多（共 {v["n_years"]} 年）'
+    s3 = "" if v.get("s3_yoy") is None else f'；近 3 個月合計 {v["s3_yoy"]:+.1f}%'
+    ex = "" if v.get("le_yoy") is None else f'；滿櫃出口 {v["le_yoy"]:+.1f}%'
+    big = v["li_yoy"] >= 10
+    say = ("進口明顯變多：美國這一端還在大量買亞洲的貨（對台灣出口、航運股是支撐）" if big else
+           "進口明顯變少：美國這一端買得少了（台灣出口、航運股要留意）" if v["li_yoy"] <= -10 else "進口和去年差不多")
+    why = why_zh(v.get("why") or "")
+    w = (f'港方（<a href="{esc(v["rel_url"])}" target="_blank" rel="noopener">{esc(v["rel_date"])} 新聞稿</a>）說原因是：{esc(why)}。'
+         if why else "")
+    tail = ("若是補庫存或搶在政策前進貨，之後幾個月可能回落，要看下個月。" if big and ("貿易政策" in why or "關稅" in why or "補庫存" in why) else "")
+    return (f'<p>🇺🇸 <b>美國這一端</b>（洛杉磯港，{esc(v["ym"])}）：滿櫃進口 {v["li"] / 1e4:,.1f} 萬 TEU，比去年同月 {v["li_yoy"]:+.1f}%，{rk}{s3}{ex}。'
+            f'{say}。{w}{tail}'
+            f'<span class="small muted">（TEU＝一個 20 呎貨櫃。資料：<a href="{PLA_PAGE}" target="_blank" rel="noopener">洛杉磯港統計頁</a>，每月中旬更新上個月；'
+            '長灘港的統計頁擋自動讀取，沒有放。比去年 ±10% 是本站自訂的線。）</span></p>')
 
 
 def sec_chokepoints(eng) -> str:
@@ -148,7 +193,7 @@ def sec_chokepoints(eng) -> str:
                  f'<a href="{CP.GSCPI_PAGE}" target="_blank" rel="noopener">紐約聯準會</a>每月初更新。≥1 黃、≥2 紅是本站自訂。）</span></p>')
     body = (f'<p class="rimp big2"><b>{esc(lead)}</b></p>'
             + (f'<ul>{"".join(chain)}</ul>' if chain else "")
-            + gline + freight_line(bool(bad))
+            + gline + freight_line(bool(bad)) + port_line()
             + chart
             + f'<details class="sgx"><summary>{T("看七條航道的數字、各走什麼貨、會傳到哪些產業", "Details")}</summary>'
             + table + spill + f'<h3>每條航道走的是什麼</h3><ul class="small">{what}</ul></details>'

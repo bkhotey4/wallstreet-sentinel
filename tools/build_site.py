@@ -1797,6 +1797,11 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
         await asyncio.wait_for(FRT.refresh(), 45)
     except Exception as e:  # noqa: BLE001
         log.warning("freight failed: %s", e if str(e) else type(e).__name__)
+    try:                                           # 洛杉磯港每月貨櫃量（11-30，航道監測卡「美國這一端」）
+        from wsb.data import port_la as PLA
+        await asyncio.wait_for(PLA.refresh(), 90)
+    except Exception as e:  # noqa: BLE001
+        log.warning("port of LA failed: %s", e if str(e) else type(e).__name__)
     try:                                           # DRAMeXchange 記憶體現貨價（11-26）
         from wsb.data import mem_spot as MSP
         await asyncio.wait_for(MSP.refresh(), 60)
