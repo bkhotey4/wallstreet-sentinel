@@ -181,6 +181,11 @@ def alerts(rows: List[Dict], sp: Dict, day: str) -> List[Dict]:
         if r["light"] == 2:
             out.append({"key": f'cr:red:{r["iso3"]}:{month}', "lv": 2, "title": f'各國危機雷達：{r["zh"]}亮紅燈（{len(r["flags"])} 項踩線）',
                         "text": f'{r["zh"]}踩線的項目：' + "、".join(r["flags"]) + "。"})
+        # 11-30 combo (site's own rule): currency within 2% of its 5-year low while reserves fell ≥ 10% in a year = probably defending it
+        if r["light"] != 2 and r.get("weak") is not None and r.get("res_y1") is not None and r["weak"] >= -2 and r["res_y1"] <= -10:
+            out.append({"key": f'cr:defend:{r["iso3"]}:{month}', "lv": 1, "title": f'各國危機雷達：{r["zh"]}貨幣創低、存底大減',
+                        "text": f'{r["zh"]}{r["cur"]}在 5 年最弱附近（一年 {r["fx_y1"]:+.1f}%），外匯存底一年少 {abs(r["res_y1"]):.0f}%：'
+                                "通常代表央行在賣美元撐匯率（推論）。存底撐不住時，貶值常在短時間內加速。"})
     wk = week_drop(rows)
     if len(wk) >= W2_N:
         # one message a month: replayed on 5 years of prices this fires in 22 months (8 of them in 2022, the dollar's strongest year)

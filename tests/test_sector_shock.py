@@ -60,6 +60,7 @@ def main() -> None:
     async def no_news(sess):                                            # live bursts (e.g. 6 newsrooms on NVDA) are not this test's subject
         return {"bursts": [], "items": []}
     P.news_json = no_news
+    P.foi_alert = lambda *a, **k: None                                  # 外資台指期空單創新高 reads the live TAIFEX cache; own test
 
     async def fake_sectors(sess, now):
         return [dict(hits[0], day="2026-11-13", tw=[{"zh": "台積電", "beta": 0.45}])]

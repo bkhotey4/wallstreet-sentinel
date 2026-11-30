@@ -156,6 +156,16 @@ def test_parse_irfcl_reserves_ex_gold():
     assert g["PHL"]["2025-01"] == 91000.0                     # (101 bn − 10 bn gold) in USD million
 
 
+def test_defend_line():
+    from tools import site_euro_asia as S
+    rows = [{"zh": "菲律賓", "cur": "披索", "weak": -0.4, "fx_y1": -7.5, "res_y1": -13.2, "res_month": "2026-10", "mo": 7.3},
+            {"zh": "泰國", "cur": "泰銖", "weak": -10.0, "fx_y1": 2.0, "res_y1": -12.0, "mo": 8.0},
+            {"zh": "印度", "cur": "盧比", "weak": -0.5, "fx_y1": -3.0, "res_y1": 4.8, "mo": 9.0}]
+    t = S.defend_line(rows)
+    assert "菲律賓" in t and "泰國" not in t and "印度" not in t and "本站推論" in t and "7.3 個月" in t, t
+    assert S.defend_line(rows[1:]) == ""
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):

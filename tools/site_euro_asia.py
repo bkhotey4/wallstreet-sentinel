@@ -139,6 +139,22 @@ def cr_headline(v: dict) -> str:
     return (f"一句話看懂：{len(rows)} 個新興市場裡，{who}，但還看不到擴散：{wline}" + (f"，{bonds}，沒有明顯落後" if bonds else "") + "。")
 
 
+def defend_line(rows) -> str:
+    """11-30 combo rule (this site's own): currency within 2% of its 5-year low AND reserves down ≥ 10% in a year = the central bank
+    is probably selling dollars to hold the currency.  An inference: most banks do not publish daily intervention."""
+    out = []
+    for r in rows:
+        if r.get("weak") is None or r.get("res_y1") is None or r["weak"] < -2 or r["res_y1"] > -10:
+            continue
+        mo = (f"存底還夠付 {r['mo']:.1f} 個月進口（3 個月是常用警戒線）" if r.get("mo") is not None else "")
+        out.append(f"{r['zh']}：{r.get('cur') or '貨幣'}在 5 年最弱附近（一年 {r['fx_y1']:+.1f}%），外匯存底一年少 {abs(r['res_y1']):.0f}%（到 {r.get('res_month') or '—'}）"
+                   + (f"，{mo}" if mo else "") + "。")
+    if not out:
+        return ""
+    return ("一邊貨幣創低、一邊存底大減，通常代表央行在賣美元撐匯率（本站推論，多數央行不每天公布干預金額）："
+            + "".join(out) + "撐得住的關鍵是存底還剩多少、資金會不會繼續流出；存底撐不住時，貶值常在短時間內加速。")
+
+
 def link_line(rows) -> str:
     """11-30 backlog: of the countries with a light, which have been moving with US (SPY) and Taiwan (EWT) stocks over the
     last 60 trading days.  ≥ 0.6 = moves together (this site's own line); a correlation is co-movement, not cause."""
@@ -178,7 +194,8 @@ def sec_country(eng) -> str:
     imf_note = ("、".join(v["res_imf"]) + "的存底來自 IMF 國際準備資料（IRFCL，官方準備資產扣掉黃金，和其他國家用的 FRED 數字同一個定義）；"
                 "越南沒有向 IMF 公布這份資料。" if v.get("res_imf") else "")
     ll = link_line(rows)
-    body = (f'<p class="rimp big2"><b>{T(cr_headline(v), "")}</b></p>' + (f'<p>{T(ll, "")}</p>' if ll else "") +
+    dl = defend_line(rows)
+    body = (f'<p class="rimp big2"><b>{T(cr_headline(v), "")}</b></p>' + (f'<p>{T(dl, "")}</p>' if dl else "") + (f'<p>{T(ll, "")}</p>' if ll else "") +
             f'<div class="scroll"><table class="mini"><thead><tr><th>{T("國家", "")}</th><th class="r">{T("貨幣一年", "")}</th><th class="r">{T("股市離高點", "")}</th>'
             f'<th>{T("踩線的項目", "")}</th></tr></thead><tbody>{main}</tbody></table></div>'
             f'<p class="small">{T("貨幣一年＝這個貨幣對美元一年的變化，負數是貶值；股市＝在美國掛牌、用美元計價的單一國家 ETF，等於外國投資人實際的感受。資料到 " + str(v.get("asof") or "") + "。", "")}</p>'
