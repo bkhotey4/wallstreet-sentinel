@@ -132,6 +132,12 @@ def write(feed: Path) -> Dict:
         out["holders"] = len((TWH.write_seed(feed / "tw_holders_seed.json") or {}).get("weeks") or {})
     except Exception as e:  # noqa: BLE001
         out["respress"] = {"error": str(e)}
+    try:                                                # 12-01: TWSE margin days since 2018 (percentile lights)
+        from wsb.data import tw_mg_daily as TMD
+        TMD.refresh()
+        out["tw_mg"] = TMD.write_seed(feed / "tw_mg_daily_seed.json")
+    except Exception as e:  # noqa: BLE001
+        out["tw_mg"] = {"error": str(e)}
     return out
 
 

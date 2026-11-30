@@ -49,9 +49,17 @@ def test_calendar_and_lights():
     assert P.tw_days_after("2026-11-20", 3, closed) == "2026-11-26"       # a holiday pushes it out
     twii = [["2026-11-19", 38427.0], ["2026-11-20", 36033.0]]
     mg = {"2026-11-20": [4843.68, 4352.27]}
-    cal = P.call_calendar(["2026-11-19", "2026-11-20"], twii, mg, {})
+    from datetime import date as _dt, timedelta as _td
+    hist, d0, bal = {"days": {}}, _dt(2024, 1, 1), 3000.0
+    for i in range(400):                                                 # daily changes −1.0% … +1.0%
+        nxt = bal * (1 + ((i % 21) - 10) / 1000)
+        hist["days"][(d0 + _td(days=i)).isoformat()] = [bal, nxt]
+        bal = nxt
+    cal = P.call_calendar(["2026-11-19", "2026-11-20"], twii, mg, {}, hist)
     assert len(cal) == 1 and cal[0]["topup"] == "2026-11-24" and cal[0]["dispose"] == "2026-11-25" and cal[0]["mg"] < -10
-    assert P.mg_light(-10.1) == "🔴" and P.mg_light(-3) == "🟡" and P.mg_light(1) == "🟢"
+    assert P.mg_light(-10.1, "2026-11-20", hist) == "🔴" and P.mg_light(-0.95, "2026-11-20", hist) == "🟡"
+    assert P.mg_light(0.1, "2026-11-20", hist) == "🟢" and P.mg_light(-3, "2024-01-05", hist) == "⚪"   # too little history
+    assert P.mg_big_drop(-1.5, "2026-11-20", hist) and not P.mg_big_drop(0.0, "2026-11-20", hist)
 
 
 def test_lev_etf():

@@ -112,7 +112,7 @@ def body(v: Dict) -> str:
         rows = [f'<tr><td>{_md(m["d"])}</td><td class="r">{m["prev"]:,.1f}</td><td class="r">{m["now"]:,.1f}</td>'
                 f'<td class="r {"dn" if m["diff"] < 0 else "up"}">{_s(m["diff"])}</td><td class="r">{_s(m["pct"], 2)}% {m["light"]}</td></tr>' for m in reversed(mg)]
         out.append(f'<h3>融資餘額（借錢買股，億元）</h3>' + fold_rows(rows, 5, "<tr><th>日期</th><th class='r'>前一天</th><th class='r'>當天</th><th class='r'>增減</th><th class='r'>單日 %</th></tr>", "天")
-                   + f'<p class="note">來源：<a href="{esc(SRC_MG)}" target="_blank" rel="noopener">證交所信用交易統計（MI_MARGN）</a>，約晚上 9 點公布。燈號（自訂）：單日減 5% 以上 🔴、2.5% 以上 🟡。</p>')
+                   + f'<p class="note">來源：<a href="{esc(SRC_MG)}" target="_blank" rel="noopener">證交所信用交易統計（MI_MARGN）</a>，約晚上 9 點公布。燈號：當天增減和 2018 年以來每一天比，最低 1% 🔴、最低或最高 5% 🟡（1%／5% 是本站自訂的線）。</p>')
     cal = v.get("cal") or []
     if cal:
         today = _cut()
@@ -122,7 +122,7 @@ def body(v: Dict) -> str:
                    + fold_rows(rows, 5, "<tr><th>大跌日 T</th><th class='r'>加權指數</th><th class='r'>融資</th><th>補繳期限 T+2</th><th>處分 T+3 起</th></tr>", "天")
                    + f'<p class="note">規則：整戶擔保維持率低於 {floor_on()}%，券商在 T 日收盤後通知，T+2 日前要補繳，沒補的從 T+3 日起可以處分（<a href="{esc(SRC_RULE)}" target="_blank" rel="noopener">證交所說明，2026-07 報導</a>）。'
                    f'證交所 11/23 新聞稿：11/24 起追繳線由 130% 降到 120%，而且 11/24 前已經通知的追繳一律取消、不處分（<a href="{esc(MARGIN_SRC)}" target="_blank" rel="noopener">原文</a>）；表裡標「已取消」的就是這些。'
-                   '交易日已扣掉證交所休市日。列入條件：加權指數單日跌 2% 以上或融資單日減 2.5% 以上。不知道有多少人被追繳，只知道時間。</p>')
+                   '交易日已扣掉證交所休市日。列入條件：加權指數單日跌 2% 以上，或融資單日減幅落在 2018 年以來最低 5%。不知道有多少人被追繳，只知道時間。</p>')
     b = v.get("bfi") or []
     if b:
         rows = [f'<tr><td>{_md(x["d"])}</td><td class="r">{_s(x.get("hedge"))}</td><td class="r">{_s(x.get("self"))}</td>'

@@ -151,11 +151,29 @@ def adr_light(pct: Optional[int]) -> str:
     return "🔴" if pct <= 5 or pct >= 95 else "🟡" if pct <= 15 or pct >= 85 else "🟢"
 
 
-def mg_light(chg_pct: Optional[float]) -> str:
-    """Margin balance down 5% or more in one day = red (11/20 was −10.1%), 2.5% or more = yellow."""
+def mg_light(chg_pct: Optional[float], day: Optional[str] = None, hist: Optional[Dict] = None) -> str:
+    """11-30: the day's % change against every earlier day since 2018 (wsb/data/tw_mg_daily), not the typed −5% / −2.5%:
+    lowest 1 % = 🔴, lowest 5 % or highest 5 % = 🟡; no history = ⚪."""
     if chg_pct is None:
         return "⚪"
-    return "🔴" if chg_pct <= -5 else "🟡" if chg_pct <= -2.5 else "🟢"
+    try:
+        from . import tw_mg_daily as TMD
+        b = TMD.badge(chg_pct, day, hist)
+    except Exception:  # noqa: BLE001
+        b = None
+    return b["emo"] if b else "⚪"
+
+
+def mg_big_drop(chg_pct: Optional[float], day: Optional[str] = None, hist: Optional[Dict] = None) -> bool:
+    """A margin fall in the lowest 5 % of days since 2018 (same history as mg_light)."""
+    if chg_pct is None:
+        return False
+    try:
+        from . import tw_mg_daily as TMD
+        q = TMD.pctile(chg_pct, day, hist)
+    except Exception:  # noqa: BLE001
+        q = None
+    return bool(q and q["p"] <= 5)
 
 
 def tw_days_after(d: str, n: int, closed: Dict[str, str]) -> str:
@@ -174,9 +192,9 @@ def closed_days(days: List[str], now: Optional[datetime] = None) -> List[str]:
     return [d for d in days if not (d == n.date().isoformat() and n.hour < 14)]
 
 
-def call_calendar(days: List[str], twii: List, mg: Dict[str, List[float]], closed: Dict[str, str]) -> List[Dict]:
-    """For each recent day with a big fall (TAIEX ≤ −2% or margin ≤ −2.5%): notice after that close, top up by T+2,
-    disposal from T+3 (TWSE rule as explained in 2026-07)."""
+def call_calendar(days: List[str], twii: List, mg: Dict[str, List[float]], closed: Dict[str, str], hist: Optional[Dict] = None) -> List[Dict]:
+    """For each recent day with a big fall (TAIEX ≤ −2%, or a margin fall in the lowest 5 % of days since 2018): notice after
+    that close, top up by T+2, disposal from T+3 (TWSE rule as explained in 2026-07)."""
     px = dict(map(tuple, twii))
     seq = [d for d, _ in twii]
     out = []
@@ -185,7 +203,7 @@ def call_calendar(days: List[str], twii: List, mg: Dict[str, List[float]], close
         ix = (px[d] / px[seq[i - 1]] - 1) * 100 if i > 0 else None
         m = mg.get(d)
         mc = (m[1] / m[0] - 1) * 100 if m and m[0] else None
-        if (ix is not None and ix <= -2) or (mc is not None and mc <= -2.5):
+        if (ix is not None and ix <= -2) or mg_big_drop(mc, d, hist):
             due = tw_days_after(d, 3, closed)
             out.append({"d": d, "void": voided(d, due), "ix": None if ix is None else round(ix, 2), "mg": None if mc is None else round(mc, 2),
                         "notice": d, "topup": tw_days_after(d, 2, closed), "dispose": due})
@@ -295,7 +313,7 @@ def view_from(d: Dict, nav: Optional[Dict] = None, closed: Optional[Dict[str, st
         if m:
             ch = (m[1] / m[0] - 1) * 100
             mrows.append({"d": day, "prev": m[0], "now": m[1], "diff": round(m[1] - m[0], 1), "pct": round(ch, 2),
-                          "light": mg_light(ch)})
+                          "light": mg_light(ch, day)})
     brows = [dict(bfi[x], d=x) for x in days if x in bfi]
     adr = adr_view(c("TSM"), c("2330.TW"), c("TWD=X"))
     return {"adr": adr, "adr_light": adr_light(adr["pct"] if adr else None), "adr_t": (px.get("TSM") or {}).get("t"),

@@ -733,18 +733,22 @@ def sec_taiwan(eng) -> str:
         bal = mg["bal_bn"]
         c1 = mg.get("chg_pct")
         c1_str = f"{c1:+.2f}%" if c1 is not None else "—"
-        if c1 is not None and c1 <= -2.0:
-            m_badge = T("⚠️ 融資斷頭清洗中（多殺多）", "⚠️ Margin Washout / Panic")
-            cls_m = "dn"
-        elif c1 is not None and c1 >= 1.5:
-            m_badge = T("⚠️ 融資暴增／散戶浮額急增", "⚠️ Margin Spike")
-            cls_m = "warn"
-        elif c1 is None:                                    # no day change: say so, never a green light on missing data
+        # 11-30 backlog: the typed −2% / +1.5% lines are gone; the day's change is ranked against every earlier day since 2018
+        # (wsb/data/tw_mg_daily, TWSE MI_MARGN one day at a time; the 1 % / 5 % tails are this site's own lines).
+        try:
+            from wsb.data import tw_mg_daily as TMD
+            mb = TMD.badge(c1, str(mg.get("date") or "9999"))
+        except Exception:  # noqa: BLE001
+            mb = None
+        if c1 is None:                                      # no day change: say so, never a green light on missing data
             m_badge = T("⚪ 日變化資料缺", "⚪ Daily change missing")
             cls_m = ""
+        elif mb:
+            m_badge = T(f'{mb["emo"]} {mb["zh"]}', f'{mb["emo"]} {mb["p"]:.0f}th pctile since {mb["since"]}')
+            cls_m = mb["cls"]
         else:
-            m_badge = T("🟢 籌碼安定", "🟢 Stable Float")
-            cls_m = "up"
+            m_badge = T("⚪ 歷史資料不足，不亮燈", "⚪ No history, no light")
+            cls_m = ""
         mg_box = (f'<div><span>{T("散戶融資餘額與清洗計", "Margin Balance & Liquidation")}</span>'
                   f'<b class="{cls_m}">{bal:,.0f} 億 ({c1_str})</b>'
                   f'<span class="muted small">{m_badge}{_d(mg.get("date"))}</span></div>')
@@ -1814,6 +1818,11 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
         await asyncio.wait_for(PLA.refresh(), 90)
     except Exception as e:  # noqa: BLE001
         log.warning("port of LA failed: %s", e if str(e) else type(e).__name__)
+    try:                                           # 上市融資每日歷史（11-30，融資燈號和自己的歷史比；2018 起由電腦端一次補齊）
+        from wsb.data import tw_mg_daily as TMD
+        await asyncio.wait_for(asyncio.to_thread(TMD.refresh), 90)
+    except Exception as e:  # noqa: BLE001
+        log.warning("TW margin daily failed: %s", e if str(e) else type(e).__name__)
     try:                                           # DRAMeXchange 記憶體現貨價（11-26）
         from wsb.data import mem_spot as MSP
         await asyncio.wait_for(MSP.refresh(), 60)
