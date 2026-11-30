@@ -266,8 +266,20 @@ def _rows(xs, *keys) -> List[Dict]:
     return [x for x in xs or [] if isinstance(x, dict) and all(x.get(k) for k in keys)]
 
 
+NOBASE = re.compile(r"查無|查不到|找不到|沒有(?:資料|數字|公布)|尚未公布|無資料")
+
+
+def no_base(x: Dict) -> bool:
+    """11-30 backlog (11-19 core-PCE call written with 「9 月核心 PCE 數字：查無」): a call whose own 「現在」 has no base number."""
+    return bool(NOBASE.search(str(x.get("now") or "")))
+
+
+NOBASE_TXT = "⚠️ 寫這題時沒有上一期的實際數字，機率的根據比較弱"
+
+
 def _table(xs: List[Dict]) -> str:
-    rows = "".join(f'<tr><td><b>{_e(x["name"])}</b></td><td>{_e(x["call"])}</td><td class="r">{_e(x.get("prob"))}%</td><td class="r">{_e(str(x.get("by") or "")[5:])}</td></tr>' for x in xs)
+    rows = "".join(f'<tr><td><b>{_e(x["name"])}</b></td><td>{_e(x["call"])}' + (f'<div class="small warn">{NOBASE_TXT}</div>' if no_base(x) else "")
+                   + f'</td><td class="r">{_e(x.get("prob"))}%</td><td class="r">{_e(str(x.get("by") or "")[5:])}</td></tr>' for x in xs)
     return (f'<div class="scroll"><table class="mini"><thead><tr><th>項目</th><th>預判</th><th class="r">機率</th><th class="r">到期</th></tr></thead><tbody>{rows}</tbody></table></div>')
 
 

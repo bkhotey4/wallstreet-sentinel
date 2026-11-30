@@ -135,10 +135,20 @@ def test_stamp():
         assert "最後更新" not in st and "11-07" in st, st
 
 
+
+def test_no_base():
+    """11-30: the 11-19 core-PCE call was written with 「9 月核心 PCE 數字：查無」 — flagged in the table, others not."""
+    from tools import site_forecast as F
+    a = {"name": "10 月核心 PCE", "call": "x", "prob": 60, "by": "2026-11-26", "now": "9 月核心 PCE 數字：查無"}
+    b = {"name": "10 月 CPI", "call": "y", "prob": 70, "by": "2026-11-10", "now": "9 月 CPI 年增 3.7%"}
+    assert F.no_base(a) and not F.no_base(b)
+    assert F._table([a, b]).count("沒有上一期的實際數字") == 1
+
 if __name__ == "__main__":
     test_voice()
     test_regions_and_reads()
     test_outlook()
     test_forecast()
     test_stamp()
+    test_no_base()
     print("FORECAST TESTS PASSED")
