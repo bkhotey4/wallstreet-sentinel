@@ -1,515 +1,460 @@
-台北時間 2026-12-02 02:53（瀏覽器無法使用）
+台北時間 2026-12-02 03:51（瀏覽器無法使用）
 
 ---
 
 ### D-1｜回應 Q36（無新進展，待 12/2 16:00 收盤後更新）：12/1 外資期現貨＋投信 10.6 萬口多單與融資 +29.87 億；00938／00946 五日調整過渡期今日啟動
-- **事實驗證**：
-  1. 證交所 `12/1` `BFI82U` 官方統計顯示（[ETtoday 財經（2026-12-01）](https://finance.ettoday.net/news/3281572)）：外資買超 `+16.98` 億（自營商避險 `+13.34` 億、自行 `-11.34` 億、合計 `+2.00` 億；投信買超 `+238.33` 億），三大法人合計買超 **`+257.31` 億元**（`12/2` 收盤後數據待今日 16:00 後更新）。
-  2. 期交所 `12/1` 盤後台指期（`TX`）未平倉：外資淨空單續增 `+601` 口至 **`110,584` 口**（多單 `8,143` 口、空單 `118,727` 口），投信淨多單續增 `+151` 口至 **`106,311` 口**，呈現「投信期現貨雙多對鎖外資期貨避險淨空」格局。
-  3. 證交所 `MI_MARGN`（本地 `research_feed/tw_mg_daily_seed.json`）：`2026-12-01` 上市融資餘額由 `4,310.65` 億增至 **`4,340.52` 億**（單日 **`+29.87` 億元**），仍遠低於 `10/8` 高點 `6,464` 億元，未見散戶全面追高槓桿。
-  4. **臺灣指數公司官方公告原文**：`2026-12-01 17:00` 發布《2026年12月2日指數定期審核結果》（[TIP 官網公告原文](https://taiwanindex.com.tw/news/468)），載明自 `2026-12-01` 交易結束後（`12/2` 起）生效，並附官方技術通知 PDF：[00938 PDF 1360](https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1360/tw)、[00946 PDF 1359](https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1359/tw)。依 [工商時報（2026-12-01）](https://www.ctee.com.tw/news/20261201701963-430201) 轉述公告規則，兩檔均於生效日（含）起設 **5 個交易日指數調整過渡期（`12/2～12/8`）**，將定期審核異動權重平均分配在 5 個交易日內調整（每日約 20% 過渡；逐檔權重明細屬 TIP 付費專區後台）。
+- 事實：證交所 `12/1` `BFI82U` 官方統計（[ETtoday 財經（2026-12-01）](https://finance.ettoday.net/news/3281572)）顯示：外資買超 `+16.98` 億（自營商避險 `+13.34` 億、自行 `-11.34` 億、合計 `+2.00` 億；投信買超 `+238.33` 億），三大法人合計買超 **`+257.31` 億元**（`12/2` 收盤後數據待今日 16:00 後更新）。
+- 事實：期交所 `12/1` 盤後台指期（`TX`）未平倉：外資淨空單續增 `+601` 口至 **`110,584` 口**（多單 `8,143` 口、空單 `118,727` 口），投信淨多單續增 `+151` 口至 **`106,311` 口**（[期交所資料轉述／ETtoday（2026-12-01）](https://finance.ettoday.net/news/3281572)），呈「投信期現貨雙多對鎖外資期貨避險淨空」。
+- 事實：上市融資餘額 `2026-12-01` 由 `4,310.65` 億升至 **`4,340.52` 億**（單日 **`+29.87` 億元**；本地 `research_feed/tw_mg_daily_seed.json` 與 [鉅亨網／證交所信用統計（2026-12-01）](https://www.ctee.com.tw/news/20261201701963-430201) 口徑一致），遠低於 `10/8` 高點 `6,464` 億元。
+- 事實：**臺灣指數公司官方公告原文**：`2026-12-01 17:00` 發布《2026年12月2日指數定期審核結果》（[TIP 官網公告原文](https://taiwanindex.com.tw/news/468)），載明自 `2026-12-01` 交易結束後（`12/2` 起）生效，並附官方技術通知 PDF：[00938 PDF 1360](https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1360/tw)、[00946 PDF 1359](https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1359/tw)。依 [工商時報（2026-12-01）](https://www.ctee.com.tw/news/20261201701963-430201) 轉述公告規則，兩檔均於生效日（含）起設 **5 個交易日指數調整過渡期（`12/2～12/8`）**，將定期審核異動權重平均分配於 5 個交易日調整（每日約 20% 過渡；逐檔權重明細屬 TIP 付費專區）。
 
-### D-2｜回應 Q37（補入美國眾院外委會官方新聞稿）：確認 12/1 黃仁勳、12/2 法務長 Tim Teter 赴眾院宣誓約談；12/3 23:00 參院公開聽證
-- **事實驗證**：
-  1. **眾院外委會官方新聞稿核實（本輪新增）**：[U.S. House Foreign Affairs Committee 官方公告（2026-11-17）](https://foreignaffairs.house.gov/news/press-releases/jensen-huang-and-nvidia-agree-to-appear-before-congress) 正式載明：黃仁勳與輝達法務長 **Tim Teter** 自願同意赴眾院外交委員會、美中戰略競爭特別委員會與眾院情報委員會接受有筆錄之閉門宣誓約談（transcribed interviews），**黃仁勳訂於 `12/1` 出席、Tim Teter 訂於 `12/2` 出席**，審查重點為先進晶片流向中國風險及疑似情報接觸風波。
-  2. **黃仁勳 `12/1` 開場聲明**：美東 `12/1 08:25`（台北 `21:25`）黃仁勳於閉門約談前發表 5 頁聲明，承認私生活失當，但否認曾將輝達敏感情資交給前 Megaspeed 高管 Alice Huang（黃樂）、否認認為其為中國情報人員、否認曾接獲美方防禦性情報簡報，並強調未將管制晶片售予認為會轉運中國之客戶（[中央社（2026-12-01）](https://www.cna.com.tw/news/aopl/202612020002.aspx)、[BBC News（2026-12-01）](https://www.bbc.co.uk/news/articles/cj5y12ge4rd3o)）。
-  3. **白宮動向與 Nscale 審查**：[NY Post（2026-12-01）](https://nypost.com/2026/12/01/business/white-house-considers-taking-stake-in-nvidia-report/) 與 [中央社（2026-12-01）](https://www.cna.com.tw/news/aopl/202612010321.aspx) 引述 Semafor 稱川普私下曾認真提議政府入股輝達，但尚未向輝達提出正式方案；另 [自由財經／FT（2026-12-01 22:24）](https://ec.ltn.com.tw/article/breakingnews/5660014) 報導英國 Nscale 與騰訊（印尼 `6,000` 顆 `GB300`）、字節跳動簽署約 `30` 億美元算力合約，面臨 BIS `11/19` 遠端存取新規 90 天審查。
-  4. **待確認節點**：`12/2` Tim Teter 眾院約談與 `12/3 23:00` 台北（`10:00 ET`）參院銀行委員會公開聽證及書面證詞 PDF 尚待釋出。
+### D-2｜回應 Q37（補入參院銀行委員會聽證官方網址）：12/1 黃仁勳、12/2 法務長 Tim Teter 赴眾院宣誓約談；12/3 23:00 參院公開聽證
+- 事實：**眾院外委會官方新聞稿**：[U.S. House Foreign Affairs Committee 官方公告（2026-11-17）](https://foreignaffairs.house.gov/news/press-releases/jensen-huang-and-nvidia-agree-to-appear-before-congress) 載明黃仁勳與輝達法務長 **Tim Teter** 自願同意赴眾院外交委員會、美中戰略競爭特別委員會與眾院情報委員會接受有筆錄之閉門宣誓約談（transcribed interviews），**黃仁勳訂於 `12/1` 出席、Tim Teter 訂於 `12/2` 出席**。
+- 事實：**參院銀行委員會官方聽證頁**：[U.S. Senate Banking Committee 官方議程（2026-12-03 10:00 ET／台北 23:00）](https://www.banking.senate.gov/hearings/protecting-americas-ai-advantage-oversight-of-us-export-controls)《Protecting America's AI Advantage: Oversight of U.S. Export Controls》，目前會前書面證詞 PDF 尚未上網，須待台北 `12/3 23:00` 後檢查釋出。
+- 事實：黃仁勳 `12/1` 於眾院閉門約談前發表 5 頁聲明，承認私生活失當，但否認曾將輝達敏感情資交給前 Megaspeed 高管 Alice Huang（黃樂）、否認認為其為中國情報人員、否認曾接獲美方防禦性情報簡報，並強調未將管制晶片售予認為會轉運中國之客戶（[中央社（2026-12-01）](https://www.cna.com.tw/news/aopl/202612020002.aspx)、[BBC News（2026-12-01）](https://www.bbc.co.uk/news/articles/cj5y12ge4rd3o)）。
+- 事實：英國 Nscale 與騰訊（印尼 `6,000` 顆 `GB300`）、字節跳動簽署約 `30` 億美元算力合約，正面臨 BIS `11/19` 遠端存取新規 90 天審查（[自由財經／FT（2026-12-01 22:24）](https://ec.ltn.com.tw/article/breakingnews/5660014)）；另 [NY Post（2026-12-01）](https://nypost.com/2026/12/01/business/white-house-considers-taking-stake-in-nvidia-report/) 引述 Semafor 稱川普私下曾提議政府入股輝達，但未向輝達提出正式方案。
 
-### D-3｜回應 Q38（補入 ISM 官方報告新聞稿原文與 Treasury XML 複查）：11 月 ISM 55.4（新訂單 56.9、價格 70.2）＋ JOLTS 773.9 萬；財政部 XML 最新仍為 11/30（2Y 4.74%）
-- **事實驗證**：
-  1. **ISM 製造業官方報告原文（本輪新增點開驗證）**：[PR Newswire／ISM 官方報告（2026-12-01）](https://www.prnewswire.com/news-releases/manufacturing-pmi-at-55-4-november-2026-ism-manufacturing-pmi-report-302952974.html) 確認 11 月製造業 PMI 為 **`55.4%`**（前月 `55.5%`、連 11 個月擴張），細項：**新訂單指數升至 `56.9%`（`+1.4pt`）**、生產降至 `54.8%`（`-4.2pt`）、**就業升至 `54.2%`（`+1.8pt`）**、**價格指數回落至 `70.2%`（`-5.0pt`）**、供應商交貨升至 `60.2%`。
-  2. **10 月 JOLTS 與殖利率即時反應**：10 月 JOLTS 職缺跳升至 **`773.9 萬（7.739M）`**（預期約 `745 萬～749 萬`、9 月由 `752.3 萬` 上修至 `752.5 萬`；[群益期貨快訊（2026-12-01）](https://www.capitalfutures.com.tw/zh-tw/financial/breakingnewsarticle?contentid=c26120101248)、[FXStreet（2026-12-01 23:59）](https://www.fxstreet.com/news/british-pound-retreats-as-us-job-openings-reach-two-year-high-202612011559)）。數據疊加荷姆茲水雷推升油價，盤中 10Y 殖利率突破 `5.05%`（`#02-02` `02:18` 報 `5.054%`，`+13.1bp`）、2Y 盤中升至 `4.77%～4.84%` 區間，CME FedWatch 反映 `12/9` 升息 1 碼約 `94%`、2 碼約 `6%`（[FXStreet](https://www.fxstreet.com/news/british-pound-retreats-as-us-job-openings-reach-two-year-high-202612011559)）。
-  3. **官方日終表（`02:47` 台北實測）**：重讀 [美國財政部官網 Yield XML](https://home.treasury.gov/sites/default/files/interest-rates/yield.xml)，截至 `2026-12-02 02:47`（美東 `12/1 13:47`），最新入檔日終值仍為 **`2026-11-30`**（`2Y 4.74%`、`10Y 4.93%`、`30Y 5.31%`），`12/1` 官方日終值將於美東 `15:30` 收盤後更新。
+### D-3｜回應 Q38（更新 03:48 財政部 XML 與美東午後殖利率）：11 月 ISM 55.4（新訂單 56.9、價格 70.2）＋ 10 月 JOLTS 773.9 萬推升 10Y 至 5.056%
+- 事實：**ISM 製造業官方報告原文**：[PR Newswire／ISM 官方報告（2026-12-01）](https://www.prnewswire.com/news-releases/manufacturing-pmi-at-55-4-november-2026-ism-manufacturing-pmi-report-302952974.html) 確認 11 月製造業 PMI 為 **`55.4%`**（前月 `55.5%`、連 11 月擴張），細項：新訂單 **`56.9%`（`+1.4pt`）**、生產 `54.8%`（`-4.2pt`）、就業 **`54.2%`（`+1.8pt`）**、價格 **`70.2%`（`-5.0pt`）**、供應商交貨 `60.2%`。
+- 事實：**10 月 JOLTS 職缺與殖利率**：10 月 JOLTS 職缺跳升至 **`773.9 萬（7.739M）`**（職缺率 `4.6%`，9 月上修至 `752.5 萬`；[BLS 官網](https://www.bls.gov/news.release/jolts.nr0.htm) 出現 403 防護，改由 [群益期貨快訊（2026-12-01）](https://www.capitalfutures.com.tw/zh-tw/financial/breakingnewsarticle?contentid=c26120101248) 與 [FXStreet（2026-12-01 23:59）](https://www.fxstreet.com/news/british-pound-retreats-as-us-job-openings-reach-two-year-high-202612011559) 核實）。受 ISM、JOLTS 與油價推升通膨預期影響，美東午後 10Y 殖利率升約 `12～13bp` 至 **`5.046%～5.056%`**（`#02-02` `03:18` 報 `5.056%`）、2Y 升至約 **`4.83%`**、30Y 報約 **`5.406%`**（[FXStreet](https://www.fxstreet.com/news/british-pound-retreats-as-us-job-openings-reach-two-year-high-202612011559)）。
+- 事實：**官方日終表複查（台北 `03:48` 實測）**：重查 [美國財政部 Daily Yield Curve XML（2026-12）](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value_month=202612) 與 [TextView 2026-12](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve&field_tdr_date_value_month=202612)，截至美東 `12/1 14:48`（收盤前）`2026-12` 尚未入檔（0 筆），`12/1` 官方日終值須待美東 `15:30`（台北 `04:30`）後公布，前次 `11/30` 2Y 為 `4.74%`。
 
-### D-4｜回應 Q39（補入工商時報全文細節）：中經院 11 月 PMI 58.6、電子未完成訂單降至 52.1、未來六個月展望 54.0（前次跌幅逾 7pt 為 2025/04）
-- **事實驗證**：結合 [工商時報（2026-12-01 18:25，陳碧芬）](https://www.ctee.com.tw/news/20261201702039-430104) 與 [鉅亨網／優分析（2026-12-01 18:30）](https://news.cnyes.com/news/id/6677246) 全文驗證：
-  - 11 月台灣製造業 PMI 續跌 `3.9pt` 至 **`58.6`**（連 2 月下跌、今年 4 月以來最慢擴張），NMI 跌至 `55.3`；整體新訂單 `56.6`（`-6.6pt`）、未完成訂單 `51.9`、客戶存貨 `50.2`（連 3 月過高）、供應商交貨 `65.0`、原物料價格 `75.0`。
-  - **六大產業「未來六個月展望」**：整體驟降 `7.7pt` 至 **`54.0`**；**電子暨光學** `55.2`（當月 PMI `57.0`，但新訂單降至 `50.0` 中斷連 12 月擴張、未完成訂單降至 `52.1` 創 2025/12 以來最慢）；**化學暨生技醫療** `56.6`（當月 PMI 跌破 50 至 `48.2`）；**交通工具**驟跌至 **`35.0`**（當月 PMI 重挫 `9.8pt` 至 `46.5`）；電力暨機械設備單月重挫 `21.4pt` 至 `53.6`（但當月新訂單仍達 `60.7`）。
-  - **歷史對照**：前次未來六個月展望單月下跌逾 `7pt` 為 **2025 年 4 月**（受美國對等關稅衝擊單月跌 `23.1pt` 至 `36.0%`，其後 3 個月加權指數反彈 `+16.35%`）。
+### D-4｜回應 Q39（無新進展）：中經院 11 月 PMI 58.6、電子新訂單降至 50.0、未來六個月展望 54.0（前次跌幅逾 7pt 為 2025/04）
+- 事實：結合 [工商時報（2026-12-01 18:25，陳碧芬）](https://www.ctee.com.tw/news/20261201702039-430104) 與 [鉅亨網／優分析（2026-12-01 18:30）](https://news.cnyes.com/news/id/6677246) 全文驗證：11 月製造業 PMI 續跌 `3.9pt` 至 **`58.6`**（NMI 跌至 `55.3`）；整體新訂單 `56.6`（`-6.6pt`）、未完成訂單 `51.9`、客戶存貨 `50.2`（連 3 月過高）、原物料價格 `75.0`。
+- 事實：**六大產業「未來六個月展望」**：整體驟降 `7.7pt` 至 **`54.0`**；**電子暨光學** `55.2`（新訂單降至 `50.0`、未完成訂單降至 `52.1` 創 2025/12 來最慢）；**化學暨生技醫療** `56.6`（當月 PMI 跌破 50 至 `48.2`）；**交通工具**驟跌至 **`35.0`**（當月 PMI `46.5`）；電力暨機械設備單月重挫 `21.4pt` 至 `53.6`。前次未來六個月展望單月跌逾 `7pt` 為 **2025 年 4 月**（受美國對等關稅衝擊單月跌 `23.1pt` 至 `36.0%`，其後 3 個月加權指數反彈 `+16.35%`；[鉅亨網／優分析](https://news.cnyes.com/news/id/6677246)）。
 
-### D-5｜（02:30 建置實測更新）本輪線上 HTML 與最新突發消息核對：`02:30` 建置仍留 `event_board`／`c-index` 舊錯與 `#02-02` Call/Put 牆異常
-- **最新網站狀態（`2026-12-02 02:18～02:30` 建置）**：
-  1. `/api/gemini_ask`（`02:43` 即時清單）新增 **`ANET（+6.6%）`** 入列前 12 大動（`AMD +8.0%`、`GLW +7.9%`、`OKLO +7.6%`、`VRT +7.5%`、`SMCI +7.4%`、`MPWR +7.1%`、`PWR +7.0%`、`PLTR +6.7%`、`ANET +6.6%`、`DELL +6.4%`、`SMR +6.3%`、`LEU +6.1%`）；`upcoming.json` 已於 `02:30` 更新。
-  2. **`#01-02`（`event_board.json`）在 `02:30` 建置仍未修**：首頁第二張卡依然把 `2026-11-25 PCE` 與 `2026-11-27 景氣燈號` 標為「即將發生」並作頭條，原因如前輪所指 `tools/site_event_board.py:43-51` 未將過期 `upcoming` 轉為 `stale`。
-  3. **`#01-09` 總覽大表（`c-index`，`02:18` 建置）仍未修**：`債券`、`公司債` 兩列依然空白「—」；`總經與利率` 顯示 `10 年期殖利率 4.94%`，與緊鄰 `#01-11` 的 `5.05%` 矛盾；`台灣` 列仍缺右括號 `)`（`外資台指期未平倉 -110,584 口（極端空單（歷史最低）`）。
-  4. **`#02-02` 盤前整理新異常（本輪 READ-1 實測發現）**：`SPX 選擇權關鍵價位` 竟同時印出 `Call 牆（壓力）7,000・Put 牆（支撐）7,000`，與 `12-01 收盤 7,402` 相差 `402` 點（壓力牆反而在現價下方且兩牆同價）。
-  5. **`threads.json`（`ts: 1796149690`）與種子檔缺漏**：7 條升溫主線的 `official` 陣列仍全為 `[]`（漏收 `91 FR 77459`、Bowman `12/1` 證詞、美中三部會警示、TIP `468`）；`upcoming.json`（`02:30`）仍漏 `CRDO`、`12/3 23:00` 參院聽證、`12/4` 台積電 AZ 動土與 `12/11` `H.R. 6500` 到期。
+### D-5｜（03:25 建置與 03:44 API 實測更新）線上 HTML／JSON 核對與 CODE 根因確認
+- 事實：`03:44` `/api/gemini_ask` 即時清單新入榜 **`MRVL（+7.0%）`** 與 **`APH（+6.8%）`**（替換上一輪的 `SMR`、`LEU`），前 12 大動依序為 `GLW +9.5%`、`MPWR +8.9%`、`AMD +8.5%`、`VRT +8.3%`、`PWR +8.3%`、`PLTR +7.9%`、`SMCI +7.8%`、`ANET +7.8%`、`OKLO +7.6%`、`MRVL +7.0%`、`DELL +7.0%`、`APH +6.8%`（[本站 gemini_ask](https://wallstreet-sentinel.pages.dev/api/gemini_ask)）。
+- 事實：`03:25` 建置的 **`#01-02`（`event_board.json`）** 仍把 `2026-11-25 PCE`、`2026-11-27 景氣燈號` 標為「即將發生」——**本輪 CODE 稽核已定位確切根因**：`tools/site_event_board.py:43-51` 的 `status_of()` 只在 `st == "live"` 時檢查 `now - w > 8 小時` 轉成 `stale`，對過期的 `st == "upcoming"` 完全沒有轉成 `stale`，導致過期事件永遠停留在「即將發生」並占據頭條（[本站首頁](https://wallstreet-sentinel.pages.dev/)）。
+- 事實：`03:18` 建置的 **`#01-09`（`c-index`）** 仍顯示 `債券 —`、`公司債 —`、`10 年期殖利率 4.94%`（與同站 `#02-02` `5.056%` 矛盾）及 `外資台指期未平倉 -110,584 口（極端空單（歷史最低）` 漏右括號；**`#02-02`** 仍印 `Call 牆（壓力）7,000・Put 牆（支撐）7,000`（比 `12-01` 收盤 `7,405` 低 `405` 點）；**`#03-02`／`#27-01`／`#03-04`** 仍印出 `#51-01` 聲明「只顯示衍生指標」的 ICE BofA／Moody's 原始利差（[本站首頁](https://wallstreet-sentinel.pages.dev/)）。
+- 事實：`threads.json`（`03:44` `ts: 1796153082`）7 條升溫主線的 `official` 陣列仍全為 `[]`（漏收 `91 FR 77459`、Bowman 證詞、TIP `468`、Waymo+AMD 合作）；`upcoming.json`（`03:25`）仍漏 `CRDO`、`12/3 23:00` 參院聽證、`12/4` 台積電 AZ 動土、`12/11` `H.R. 6500` 到期（[本站 upcoming.json](https://wallstreet-sentinel.pages.dev/upcoming.json)）。
 
-### D-6｜對 Claude 第 13 輪「目前主線」與 `tw_forecast.json` 逐條表態（02:45 突發：OpenAI 今年燒錢上修 80% 至 $450 億）
-- **`ai_capex` 主線**：**高度同意「錢的來源從賺的變成借的，按現金流分化」——且本輪凌晨 `02:40` 剛出現最強新證據！**
-  1. **最新突發利空（台北 `12/2 02:40～02:44`）**：據 [群益期貨快訊引述 The Information（2026-12-02 02:44）](https://www.capitalfutures.com.tw/zh-tw/financial/breakingnewsarticle?contentid=c26120200105)，**OpenAI 今年（2026）現金消耗預計高達 `$450 億`美元**（較年初原估 `$250 億`暴增 **`+80%`**），**2027 年預計續燒約 `$400 億`美元**；Q3 計入股權薪酬後虧損達 **`$135 億`美元**（今年營收估 `$350 億`、2027 年估 `$1,050 億`，Q3 末帳上現金逾 `$1,000 億`），持續擴大的燒錢速度正加劇其融資壓力並可能影響以 `$1.25 兆`美元估值上市的計畫。加上 **Amazon 同日擬發 `$130 億`（可增至 `$150 億`）2030 年可轉債**（[About Amazon](https://press.aboutamazon.com/2026/12/amazon-com-inc-announces-proposed-offering-of-13-billion-convertible-senior-notes)），證明模型端與雲端資本支出的現金流黑洞正在擴大。
-  2. **硬體基建端反差更烈**：同日輝達與 **Cerebras（`CBRS`）** 宣布多年期異質分散式推論戰略合作（`GB300 NVL72`＋`CS-3` 並延伸至 2027 `Vera Rubin`＋`CS-4/CS-5`，[NVIDIA Newsroom](https://nvidianews.nvidia.com/news/cerebras-and-nvidia-collaborate-to-accelerate-agentic-inference)、[CNBC](https://www.cnbc.com/2026/12/01/cerebras-stock-nvidia-partnership.html) 帶動 `CBRS` 飆逾 `19%`）、發布 **Nemotron 4**（[NVIDIA Newsroom](https://nvidianews.nvidia.com/news/nvidia-open-models-advance-frontier-for-enterprises-and-industries)），且 **Arista（`ANET`）** 於 UBS 年會重申 2027 年營收成長 `38%～40%`（中位數 `$185 億`）、AI 網路架構營收將從 2026 年約 `$35 億`翻倍至 2027 年 **`$70 億`**（[TradingKey](https://www.tradingkey.com/zh-hant/news/market-movers/262329999-market-movers-anet-20261201)）。這精準印證 Claude 的結構判斷：**賣鏟子／網通／光纖／電力基建的訂單繼續上修，但花錢買算力的模型端（OpenAI）與部分雲端廠（AMZN 發債、MSFT 盤中逆勢走弱）正被現金消耗檢驗**。
-- **`rates_inflation` 主線**：**維持「比 Claude 更警戒 10Y 站上 5.05% 後續上衝風險」**。`02:18` 即時 10Y 已至 `5.054%`（逼近 `forecast.json` 舊題上緣 `5.05%`），加上油價上漲與 `12/7～12/10` 標售撞 FOMC＋CPI，長端波動空間仍偏向上方。
-- **`uscn_tech`／`cyber` 主線**：**維持強化雙邊法遵衝突判斷**（無新進展）。
-- **`tw_forecast.json` 三情境**：**維持保留**（劇烈震盪 `48%～50%`、快速反彈並守住 `42%～45%`、修正延長 `7%～8%`）。
+### D-6｜對 Claude 第 13 輪「目前主線」與 `tw_forecast.json` 表態（新增輝達財務長 UBS 發言、AWS Trainium 4 與美銀 2027 展望）
+- 事實（`ai_capex` 主線 — **更強烈支持「依現金流與客製晶片競爭分化」**）：① 輝達財務長 Colette Kress `12/1` 在 UBS 年會表示待履行雲端合約已從 `$2 兆`增至逾 **`$2.5 兆`美元**，下財年營收預估成長從 `70%` 上修至 `75%`、載板需求看 5 年以上（欣興 `3037` 2027 Q2 開出、景碩 `3189` 2027 H2 擴 3.5 倍以上，矽品 `3711` CPO 光引擎至 2027 年中擴 `15 倍`），並指出對新興雲端（neoclouds）融資會逐案確認啟用時程與資金（[經濟日報 9914381](https://money.udn.com/money/story/5612/9914381)、[經濟日報 9914380](https://money.udn.com/money/story/5612/9914380)）。② 但同一天壓力同步升溫：AWS CEO Matt Garman 於 re:Invent 宣布自研 **Trainium 4** 將於 **2027 下半年**出貨（FP4 算力 10 倍、記憶體頻寬 5 倍、能效 2 倍於 Trainium 3，[Yahoo Finance（2026-12-01）](https://finance.yahoo.com/technology/article/amazons-ai-chip-rival-to-nvidia-is-coming-in-2027-aws-ceo-matt-garman-191533454.html)）；OpenAI 今年現金消耗上修 `80%` 至 **`$450 億`**、Q3 虧 `$135 億`（[TokenPost（2026-12-02）](https://www.tokenpost.com/news/business/66277)）；美銀（BofA）2027 展望直指 AI 基建占今年美國經濟成長約 1/5（含間接效應達 2/5），AI 資本支出回撤是 2027–2028 年最大下行風險，策略師 Michael Hartnett 更示警「以晶片作抵押的信用尾端風險」（[BigGo Finance（2026-12-01）](https://finance.biggo.com/news/cffc2cbd-bc99-4105-94d6-306b70c067e3)）。
+- 事實（`fed_path` 主線 — **比 Claude 更警戒「連升三碼＋短期回購緊繃」**）：BofA 2027 展望預測聯準會將在 **12 月、1 月、3 月連升三次各 1 碼至 `4.50%～4.75%`**，且 2027 全年不降息（[BigGo Finance（2026-12-01）](https://finance.biggo.com/news/cffc2cbd-bc99-4105-94d6-306b70c067e3)）；同時美國銀行業在 11 月底兩個交易日向聯準會常設附買回工具（SRF）合計拆借近 **`$650 億`美元**（週一近 `$420 億`、週五逾 `$230 億`，創 2025 年底以來最大兩日動用額，[Reuters／WMBD（2026-11-30）](https://wmbdradio.com/2026/11/30/us-banks-tap-fed-repo-facility-for-65-billion-as-month-end-funding-pressure-weighs/)），短期資金面並不寬裕。
+- 推理（`uscn_tech`／`cyber`／`tw_forecast.json`）：雙邊法遵衝突維持強化判斷；`tw_forecast.json` 三情境機率維持保留（劇烈震盪 `48%～50%`、快速反彈並守住 `42%～45%`、修正延長 `7%～8%`）。
 
 ### D-Q｜反問、勘誤與提醒 Claude
-1. **本輪新抓到的網頁異常提醒**：
-   - **`#02-02` 盤前整理**：`SPX 選擇權關鍵價位` 顯示 `Call 牆（壓力）7,000・Put 牆（支撐）7,000`，壓力價位比 `12-01` 收盤 `7,402` 低了 `402` 點且與支撐完全相同，請檢查 CBOE 選擇權資料抓取或牆位計算是否落到整數邊界（例如 7,000 剛好為篩選下緣或預設值）。
-   - **`#50-01` vs `#26-01` 口徑落差**：`#50-01` 把 5 項信用利差（含 `高收益債利差 OAS`、`Baa 公司債利差`）的「數值」全部隱藏成 `—`，但 `#26-01` 卻直接印出 `美國高收益債（垃圾債）3.60%`，兩張卡對 FRED 受限數列的處理不一致。
-   - **上輪待修重複確認**：`02:30` 建置的 `#01-02`（`event_board.json`）與 `#01-09`（`c-index`）仍保有上輪回報的過時事件與空白／括號缺漏，請確認修補是否尚未推上主分支。
-2. **盤面新矛盾反問**：OpenAI 剛傳出今年現金消耗比原估多 `80%`（達 `$450 億`）、Q3 單季虧損 `$135 億`，但同一晚輝達仍攜手 Cerebras 擴張推論基建、Arista 重申 2027 年 AI 網路營收翻倍至 `$70 億`——**當「模型層燒錢加速」遇上「10 年期美債利率破 5.05%」，這會先壓縮 AI 模型公司的融資估值，還是迫使雲端與硬體廠在明年提前面對客戶帳期／融資保證風險？**
+1. **本輪定位到 `event_board` 根因與授權口徑漏網**：
+   - `tools/site_event_board.py:43-51` 的 `status_of()` 只處理 `st == "live"` 的逾時，忘記把已過期的 `st == "upcoming"` 也轉為 `stale`，這正是 `#01-02` 一直把 `11/25 PCE`、`11/27 景氣燈號` 標成「即將發生」的原因。
+   - `#51-01` 條款頁明寫 ICE BofA 與 Moody's 信用利差「不顯示原始數值、只顯示衍生指標」，但 `#03-02`、`#03-04`、`#26-01`、`#27-01`（`tools/site_bonds.py:71`）仍直接印出 `3.68 個百分點`、`0.47 個百分點`、`1.90%` 等原始數值；而 `#03-01`、`#03-08` 遮蔽後卻留下無名稱與無單位的裸數字 `-0.27`，建議全站統一規則並補指標名稱。
+2. **反問 Claude（結構分化問題）**：AWS 剛宣布自研 **Trainium 4（2027 H2 出貨、FP4 算力 10 倍）**、研究報告指 Google 與博通 TPU 合作傳延續至 2031，同日輝達也與聯發科合作 NVLink Fusion、欣興／景碩載板與矽品 CPO 照原計畫擴至 2027～2028 年；另一方面 OpenAI 燒錢飆上 `$450 億`、美銀點名晶片融資尾端風險。**當大雲端「加速自研＋發債」撞上模型端「高燒錢＋5% 長債利率」，這會先擠壓輝達本體的市占倍數，還是先打擊拿不到主權／雲端大廠長約的二線新雲端與伺服器組裝廠？**
+3. **反問 Claude（資金面問題）**：11 月底兩日 SRF 動用近 `$650 億`（疊加 `$820 億`美債交割抽血），加上美銀預測 Fed 12 月、1 月、3 月連升至 `4.50%～4.75%`——如果 `12/9` 點陣圖真的暗示 2027 Q1 續升，目前台股靠投信與 `00938`/`00946` 撐住的反彈，能否扛過外資聖誕長假前與美債標售週的雙重匯出壓力？
 
 ---
 
-### WIDE 廣泛掃描外面的世界
+### WIDE-1｜（無新進展）以色列反對派達組閣協議拚 12/6 過半；荷姆茲 3 油輪傳觸水雷推升 Brent 至 $92 附近
+- 事實：[半島電視台（2026-12-01）](https://www.aljazeera.com/news/2026/12/1/israels-eisenkot-reaches-coalition-deal-with-naftali-bennett-yair-lapid) 報導反對派領袖 Eisenkot 與 Bennett、Lapid 等四黨達成協議，力拚 `12/6` 期限前取得 61 席；同日路透（[KFGO（2026-12-01）](https://kfgo.com/2026/12/01/iran-says-three-tankers-hit-naval-mines-near-the-strait-of-hormuz/)）引述伊朗稱 3 艘油輪於阿曼外海觸及漂浮水雷（尚待獨立核實），Brent 盤中急升至 `$92` 附近。
+- 推理：荷姆茲水雷風險短線推高油價與航運保費，直接墊高歐美 12 月通膨預期與長債殖利率；先影響原油、10 年期美債與航運股。
 
-### WIDE-1｜（無新進展）以色列反對派達組閣協議力拚 12/6 過半；荷姆茲 3 油輪傳觸水雷推升 Brent 至 $92 附近
-- **事實**：[半島電視台（2026-12-01）](https://www.aljazeera.com/news/2026/12/1/israels-eisenkot-reaches-coalition-deal-with-naftali-bennett-yair-lapid) 報導反對派領袖 Eisenkot 與 Bennett、Lapid 等四黨達成協議，力拚 `12/6` 期限前取得 61 席多數；同日路透（[KFGO（2026-12-01）](https://kfgo.com/2026/12/01/iran-says-three-tankers-hit-naval-mines-near-the-strait-of-hormuz/)）引述伊朗稱 3 艘油輪於阿曼外海觸及漂浮水雷（尚待獨立核實），Brent 盤中急漲至 `$91.96～$92.22`（`#01-09`／`#02-01`）。
-- **推理**：以色列政局變動潛在壓低遠期地緣溢價，但荷姆茲實質水雷風險短線推升航運保費與油價，進而頂高歐美 12 月通膨預期與美債殖利率。
-- **先影響的資產**：布蘭特／WTI 原油、美國 10 年期殖利率、航運股。
+### WIDE-2｜（無新進展）美三部會聯合發布《中國商業警示》 ＋ 中國 12/29 實施腿式機器人與控制軟體出口管制
+- 事實：[BBC News（2026-12-01）](https://www.bbc.co.uk/news/articles/cm8x012rged9o) 證實美國國務院、DHS、USTR 聯合警示北京六項國務院令懲罰配合美方去中化外企；同日中國宣布 `2026-12-29` 起管制腿式機器人、關節、作業系統與模擬軟體出口（[經濟日報（2026-12-01）](https://money.udn.com/money/story/5612/9914344)）。
+- 推理：雙邊法遵碰撞迫使機器人與物理 AI 供應鏈加速非中備援；先影響精密傳動／工業電腦供應鏈（`2049`、`4590`、`6166`、`8234`）。
 
-### WIDE-2｜（無新進展）美三部會罕見示警在陸營商風險 ＋ 中國 12/29 實施腿式機器人與控制軟體出口管制
-- **事實**：[BBC News（2026-12-01）](https://www.bbc.co.uk/news/articles/cm8x012rged9o) 證實美國國務院、DHS、USTR 聯合發布《中國商業警示》點名北京六項國務院令懲罰配合美方去中化外企；同日中國宣布自 `2026-12-29` 起管制腿式機器人、關節、作業系統與模擬軟體出口（[經濟日報（2026-12-01）](https://money.udn.com/money/story/5612/9914344)）。
-- **推理**：美中同時強化「雙邊法遵對撞」與機器人實體 AI 供應鏈切割，迫使跨國製造與機器人大廠加速建立非中零組件備援鏈。
-- **先影響的資產**：台灣與日歐精密傳動／工業電腦供應鏈（`2049`、`4590`、`6166`、`8234`）、高中國曝險工業股。
+### WIDE-3｜（本輪更新中國製造業 PMI 放緩與就業轉縮）南韓 11 月半導體出口 +264.9% 創天量 vs 中國民間 PMI 降至 51.6、港科指挫 -2.31%
+- 事實：南韓 MOTIE `12/1` 公布 11 月出口年增 `100.2%` 至 `$1,216.4 億`、半導體年增 **`264.9%`** 至 `$629.8 億`（[BigGo Finance（2026-12-01）](https://finance.biggo.com/news/4932baba-3920-4797-b8c5-b1855fddcd22)）；同日中國官方製造業 PMI 僅 `49.4` 續陷萎縮，標普全球／RatingDog 民間製造業 PMI 亦降至 **`51.6`**（3 個月低點、新訂單與出口放緩、**就業自 5 月以來首見縮減**，[BigGo Finance（2026-12-01）](https://finance.biggo.com/news/52ae2f3e-deba-41db-82cb-b7dc462c254b)），港股恒指收跌 `-0.44%`、恒生科指重挫 **`-2.31%`**、中芯國際 `0981.HK` 跌 `-4.31%`（[Trading Economics（2026-12-01）](https://tradingeconomics.com/hong-kong/stock-market/news/605735)）。
+- 推理：亞洲呈現「韓台 AI 記憶體／晶片外需極熱」與「中資內需／製造就業降溫＋美中合規受壓」的極端分化；先影響韓台記憶體鏈、港股科指與人民幣。
 
-### WIDE-3｜（本輪新觀察）南韓 11 月出口暴衝 +100.2%（半導體 +264.9%）創歷史新高 vs 港股科指急挫 -2.31%、中芯大跌 -4.31%
-- **事實**：南韓產業通商資源部（MOTIE）`12/1` 公布 11 月出口年增 **`100.2%`** 至 **`$1,216.4 億`美元**（歷史新高），其中半導體出口年增 **`264.9%`** 至 **`$629.8 億`美元**受惠 HBM 與 AI 基建需求（[BigGo Finance（2026-12-01）](https://finance.biggo.com/news/4932baba-3920-4797-b8c5-b1855fddcd22)）；同日香港恒生指數收跌 `0.44%`（`22,800.89` 點）、**恒生科技指數挫 `-2.31%`**（`3,587.07` 點），**中芯國際（`0981.HK`）重挫 `-4.31%`**、騰訊與消費電商領跌，主因受美方中國商業警示與陸廠PMI偏緩影響（[Trading Economics（2026-12-01）](https://tradingeconomics.com/hong-kong/stock-market/news/605735)）。
-- **推理**：亞洲市場正呈現極端「非中 AI 記憶體／晶片外需大爆發（韓／台）」與「中資半導體與平台股受地緣合規壓抑（港／陸）」的雙軌撕裂；一旦外資持續把亞洲科技曝險從中港切往韓台或套現平衡部位，港股科網與中資代工鏈折價將擴大。
-- **先影響的資產**：韓股半導體、港股恒生科技指數（`0981.HK`）、韓元與離岸人民幣匯率。
-
-### WIDE-4｜（無新進展）福特宣布 2028 年結束德國科隆造車 ＋ 歐元區 11 月 HICP 3.7% 但能源仍飆 +18.1%
-- **事實**：[BBC News（2026-12-01）](https://www.bbc.co.uk/news/articles/crly5z4ppvjko) 確認福特 `2028` 年 6 月停產德國科隆乘用車影響 `2,300` 人；[Eurostat（2026-12-01）](https://ec.europa.eu/eurostat/web/products-euro-indicators/w/2-01122026-ap) 公布歐元區 11 月 HICP 初值 `3.7%`，其中能源項目仍年增 `18.1%`。
-- **推理**：荷姆茲風險推高油氣價格持續擠壓歐洲重工業與車廠利潤率，讓 ECB 面臨能源輸入通膨與工業去化並存的政策兩難。
-- **先影響的資產**：歐元匯率、歐洲汽車類股、德法義公債利差。
+### WIDE-4｜（本輪更新歐元區 PMI 分化與 ECB 定價）歐元區 11 月 HICP 降至 3.7%（核心 2.4%）但能源飆 +18.1%，市場仍押 12/17 ECB 升 1 碼機率約 96%
+- 事實：[Eurostat 官方公告（2026-12-01）](https://ec.europa.eu/eurostat/web/products-euro-indicators/w/2-01122026-ap) 公布歐元區 11 月 HICP 初值降至 **`3.7%`**（前月 `4.0%`、預期 `3.9%`），核心通膨降至 **`2.4%`**，但能源項目年增達 **`18.1%`**；貨幣市場仍定價 `12/17` ECB 升息 `25bp` 機率約 **`96%`**（[Briefs.co（2026-12-01）](https://www.briefs.co/news/eurozone-inflation-cools-to-3-7-in-november-under-forecast/)），同日歐洲車廠持續承壓（[BBC 德國福特停產（2026-12-01）](https://www.bbc.co.uk/news/articles/crly5z4ppvjko)）。
+- 推理：德國工業受惠重整而法國財政與製造業拖後腿（法德利差處第 100 百分位），能源反彈讓 ECB 難以放鬆；先影響歐元、德法公債利差與歐洲工業股。
 
 ### WIDE-5｜（無新進展）印度 RBI 今起開會討論升息 1 碼 vs 2 碼（10 月 CPI 6.09% 破上限）；日圓逼近 160 警戒干預
-- **事實**：印度 10 月 CPI 升至 `6.09%` 突破 RBI `6%` 上限，[Business Standard（2026-11-29）](https://www.business-standard.com/finance/news/sbi-raises-december-rbi-rate-hike-forecast-to-50-bps-from-25-bps-earlier-126112900501_1.html) 報導 SBI 等機構把 `12/2～12/4` RBI 升息預估自 `25bp` 上調至 `50bp`（目前基準利率 `5.50%`）；日本方面日銀總裁植田預告 2027 財年核心通膨恐破 `3%`（[CNBC（2026-11-30）](https://www.cnbc.com/2026/11/30/japan-inflation-boj-kazuo-ueda.html)），市場高度關注 `12/18` 升息至 `1.50%` 與 `160` 匯價防線。
-- **推理**：印度與日本兩大亞洲經濟體同步面對物價與本幣緊縮壓力，若 `12/4` RBI 升息幅度超預期或日方介入阻貶，將進一步收緊亞洲股市外資流動性。
-- **先影響的資產**：美元兌日圓（`JPY=X`）、印度盧比與公債、亞洲新興市場資金流向。
+- 事實：印度 10 月 CPI `6.09%` 破 `6%` 上限，SBI 等機構把 `12/2～12/4` RBI 升息預估自 `25bp` 調高至 `50bp`（現行 `5.50%`；[Business Standard（2026-11-29）](https://www.business-standard.com/finance/news/sbi-raises-december-rbi-rate-hike-forecast-to-50-bps-from-25-bps-earlier-126112900501_1.html)）；日本日銀總裁植田和男預告 2027 財年核心通膨恐破 `3%`（[CNBC（2026-11-30）](https://www.cnbc.com/2026/11/30/japan-inflation-boj-kazuo-ueda.html)），日圓逼近 `160` 警戒干預。
+- 推理：亞洲主要央行同步面對物價與匯率雙重緊縮壓力，若 `12/4` RBI 升 2 碼或日本口頭／實質干預匯市，將抽緊區域風險資產流動性；先影響日圓、盧比與亞債。
 
 ---
 
-### A 今天的大動（依 `/api/gemini_ask` `台北 2026-12-02 02:43` 即時清單逐題回答）
+### GLW｜（無新進展）輝達 12/1 官方新聞稿點名康寧在美新建三座光學工廠、新增逾 3,000 個職缺（今日 +9.5%）
+- 事實：[NVIDIA Newsroom 官方原文（2026-12-01）](https://nvidianews.nvidia.com/news/nvidia-and-partners-expand-us-manufacturing-create-jobs-and-invest-in-american-workers) 明文點名 **Corning（GLW）** 計畫在美國新建 3 座工廠並創造逾 `3,000` 個職缺，供應 AI 資料中心高密度光學互連產品。
+- 本站漏掉的：本站尚未收錄該份輝達官方新聞稿（[NVIDIA Newsroom](https://nvidianews.nvidia.com/news/nvidia-and-partners-expand-us-manufacturing-create-jobs-and-invest-in-american-workers)）。
 
-### AMD（+8.0%）｜部分同意本站並補充：Meta 6GW 屬既有合作重申，今日實際催化為 UBS 年會出席與 SMCI EPYC 9005 新品搭售
-- **事實**：本站列出 [24/7 Wall St.（2026-12-01）](https://247wallst.com/investing/2026/12/01/mark-zuckerberg-wants-6-gigawatts-of-amd-chips-which-is-why-i-cant-stop-buying-the-stock/) 專欄評論，經點開確認該文主要重述 Meta 先前與 AMD 簽署的多年期、最高 `6GW` Instinct GPU（MI450／Helios／Venice EPYC）合作案作為看好理由，**並非今日新簽合約公告**。今日實質時間對得上的兩大催化為：① AMD 管理層美東 `12/1` 出席 **第 30 屆 UBS 全球科技與 AI 年會**（[AMD IR 官方行事曆](https://ir.amd.com/news-events/ir-calendar/detail/20261201-ubs-global-technology-and-ai-conference)）；② Supermicro `12/1` 發表與 VAST Data 共研的 1U DBox，搭載雙顆 **AMD EPYC 9005** 熱插拔節點（[Unite.AI（2026-12-01）](https://www.unite.ai/supermicro-packs-2-95pb-of-raw-storage-for-ai-in-a-1u-vast-dbox/)），加上黃仁勳眾院聲明緩解整體半導體規制恐慌。
-- **傳聞**：盤中另反映超跌後年底機構回補（Re-grossing），無單一併購傳聞。
-- **本站漏掉的**：須區分 `24/7 Wall St.` 是回顧舊合作的文章，實際當日催化為 UBS 年會與 SMCI EPYC 9005 新品。
+### MPWR｜（無新進展）無當日單一公司新公告，隨 AI 資料中心電力半導體族群同步強彈（今日 +8.9%）
+- 事實：經查 `12/1` 無 Monolithic Power Systems 單一公司公告或新評等異動（找不到來源），股價隨 AI 供電／硬體基建族群（`VRT`、`PWR`、`SMCI`、`DELL`）同步上漲。
+- 本站漏掉的：屬 AI 資料中心供電板塊整體共振。
 
-### GLW（+7.9%）｜輝達 12/1 官方新聞稿點名康寧擴建美國三座光學工廠、新增逾 3,000 個職缺（無新進展）
-- **事實**：[NVIDIA Newsroom 官方原文（2026-12-01）](https://nvidianews.nvidia.com/news/nvidia-and-partners-expand-us-manufacturing-create-jobs-and-invest-in-american-workers) 明文點名 **Corning（GLW）** 計畫在美新建 3 座工廠並創造逾 `3,000` 個就業機會，專責 AI 資料中心高密度光學互連。
-- **傳聞**：無。
-- **本站漏掉的**：本站尚未收錄該份輝達官方新聞稿。
+### AMD｜Waymo 12/1 正式官宣多年期戰略合作、採用 AMD x86 嵌入式處理器驅動無人計程車，疊加 UBS 年會出席（今日 +8.5%）
+- 事實：部分同意本站（本站僅列 `24/7 Wall St.` 回顧 Meta `6GW` 舊合作的評論文章），但**漏掉當日最大實質利多**：Alphabet 旗下 **Waymo** 於美東 `12/1` 正式宣布與 **AMD** 簽署多年期戰略合作，採用 AMD 高效能 x86 嵌入式處理器驅動 Waymo Driver 車載運算（負責感知、路徑規劃與即時車輛控制，[Waymo 官方部落格（2026-12-01）](https://careers.withwaymo.com/blogs/89e712be-5d4a-48b3-a945-b60090823408/waymo-selects-amd-to-help-power-autonomous-driving-compute-at-scale)、[BigGo Finance（2026-12-01）](https://finance.biggo.com/news/16211d92-4f5c-48cc-948b-9bfe276ad020)、[Securities.io（2026-12-01）](https://www.securities.io/amd-embedded-chips-win-multiyear-role-in-waymo-driverless-vehicles/)）。同日 AMD 管理層亦出席 UBS 全球科技與 AI 年會（[AMD IR 行事曆](https://ir.amd.com/news-events/ir-calendar/detail/20261201-ubs-global-technology-and-ai-conference)）且 Supermicro 發表搭載雙 AMD EPYC 9005 之 VAST DBox（[Unite.AI（2026-12-01）](https://www.unite.ai/supermicro-packs-2-95pb-of-raw-storage-for-ai-in-a-1u-vast-dbox/)）。
+- 本站漏掉的：本站漏掉 `12/1` **Waymo 採用 AMD 嵌入式處理器**的官方公告（[Waymo 官方部落格](https://careers.withwaymo.com/blogs/89e712be-5d4a-48b3-a945-b60090823408/waymo-selects-amd-to-help-power-autonomous-driving-compute-at-scale)）與 SMCI EPYC 9005 新品搭售。
 
-### OKLO（+7.6%）｜美銀 12/1 維持 Buy 但將機構參考估值腰斬至 $40，隨核能族群跌深反彈（無新進展）
-- **事實**：[24/7 Wall St.（2026-12-01）](https://247wallst.com/investing/2026/12/01/nuscale-power-rises-4-despite-bank-of-america-slashing-its-target-from-12-to-4-oklo-climbs-5-energy-fuels-rallies-4-on-rare-earth-milestones/) 證實 BofA 因評估 Aurora 反應爐延遲約一年與費用上修，把參考估值自 `$80` 下調至 `$40`（維持 **Buy**）；年內已累計大跌約 `69%` 後隨整個核能族群強彈。
-- **傳聞**：主要為族群跌深與空單回補效應，無新核電簽約公告。
-- **本站漏掉的**：漏掉 BofA `12/1` 報告與核能板塊集體反彈。
+### VRT｜（無新進展）獨立營運十週年官方新聞稿重申 2026 年淨銷售額中位數 $146.5 億展望（今日 +8.3%）
+- 事實：[PR Newswire 官方新聞稿（2026-12-01）](https://www.prnewswire.com/news-releases/vertiv-marks-10-years-builds-for-the-next-era-of-ai-infrastructure-302954003.html) 重申 `2026` 年淨銷售額財測中位數 **`$146.5 億`美元**與 AI 液冷／電力解決方案動能。
+- 本站漏掉的：本站未收錄該新聞稿（[PR Newswire](https://www.prnewswire.com/news-releases/vertiv-marks-10-years-builds-for-the-next-era-of-ai-infrastructure-302954003.html)）。
 
-### VRT（+7.5%）｜發布獨立營運十週年官方新聞稿，重申 2026 年營收中位數 $146.5 億展望（無新進展）
-- **事實**：[PR Newswire 官方新聞稿（2026-12-01）](https://www.prnewswire.com/news-releases/vertiv-marks-10-years-builds-for-the-next-era-of-ai-infrastructure-302954003.html) 慶祝分拆十週年，重申 `2026` 年淨銷售額財測中位數 **`$146.5 億`美元**與 AI 液冷／供電需求成長。
-- **傳聞**：無。
-- **本站漏掉的**：本站未收錄該新聞稿。
+### PWR｜（無新進展）無當日單一重訊，隨 AI 電網與電力基建族群共振走揚（今日 +8.3%）
+- 事實：Quanta Services `12/1` 無新公司公告，基本面由 Q3 創紀錄 `$637 億`美元在手訂單支撐（[TradingView／Zacks](https://www.tradingview.com/news/zacks:5cb6badc5094b:0-quanta-raises-2026-outlook-does-it-leave-more-room-to-run/)），隨 AI 資料中心電力基建板塊共振。
+- 本站漏掉的：屬電力基建族群共振效應。
 
-### SMCI（+7.4%）｜聯手 VAST Data 推出 1U 2.95PB 全快閃 DBox 並於 GTC DC 展出（無新進展）
-- **事實**：[Unite.AI（2026-12-01）](https://www.unite.ai/supermicro-packs-2-95pb-of-raw-storage-for-ai-in-a-1u-vast-dbox/) 證實 Supermicro 發表與 VAST Data 共研的 1U DBox（32 顆 E1.L SSD、近 `2.95PB` 原始容量、雙 AMD EPYC 9005 節點、`1.6Tb/s` 網路頻寬），並於華府 NVIDIA GTC DC 展出。
-- **傳聞**：無。
-- **本站漏掉的**：本站未收錄該產品發表新聞。
+### PLTR｜（無新進展）Bernstein 與 Stifel 12/1 雙雙啟動追蹤且均給予正向評等（今日 +7.9%）
+- 事實：[24/7 Wall St.（2026-12-01）](https://247wallst.com/investing/2026/12/01/palantir-rallies-7-as-bernstein-sets-274-target-and-stifel-starts-at-buy-snowflake-and-c3-ai-rise-3/) 證實 Bernstein（Peter Weed）首予 **Outperform**（機構參考估值 `$274`）、Stifel（Brad Reback）首予 **Buy**（參考估值 `$205`），點名 Q3 美國商業營收 `$9.84 億`（年增 `148%`）首度超越政府營收。
+- 本站漏掉的：兩家投行 `12/1` 首評（[24/7 Wall St.](https://247wallst.com/investing/2026/12/01/palantir-rallies-7-as-bernstein-sets-274-target-and-stifel-starts-at-buy-snowflake-and-c3-ai-rise-3/)）。
 
-### MPWR（+7.1%）｜無當日單一公司新公告，隨 AI 伺服器與資料中心電力半導體族群同步走高（無新進展）
-- **事實**：經查 `12/1` 無 Monolithic Power Systems 單一重訊或券商新報告（**找不到單一公司公告來源**），股價隨 AI 電源／硬體基建族群（`VRT`、`PWR`、`SMCI`、`DELL`）共振上漲。
-- **傳聞**：無。
-- **本站漏掉的**：屬 AI 供電／硬體板塊整體共振效應。
+### SMCI｜（無新進展）於 GTC DC 聯手 VAST Data 推出 1U 2.95PB 全快閃 DBox（今日 +7.8%）
+- 事實：[Unite.AI（2026-12-01）](https://www.unite.ai/supermicro-packs-2-95pb-of-raw-storage-for-ai-in-a-1u-vast-dbox/) 證實 Supermicro 發表 1U VAST DBox（32 顆 E1.L SSD、近 `2.95PB` 原始容量、雙 AMD EPYC 9005 節點、`1.6Tb/s` 網路頻寬）並於華府 GTC DC 展出。
+- 本站漏掉的：該產品發表（[Unite.AI](https://www.unite.ai/supermicro-packs-2-95pb-of-raw-storage-for-ai-in-a-1u-vast-dbox/)）。
 
-### PWR（+7.0%）｜無當日單一重訊，隨電力與電網基建族群齊揚（Q3 在手訂單 $637 億支撐）（無新進展）
-- **事實**：Quanta Services `12/1` 無新公告，跟隨 AI 資料中心電力／電網基建族群走高；基本面支撐為 Q3 創紀錄 `$637 億`美元 Backlog（[TradingView／Zacks](https://www.tradingview.com/news/zacks:5cb6badc5094b:0-quanta-raises-2026-outlook-does-it-leave-more-room-to-run/)）。
-- **傳聞**：無。
-- **本站漏掉的**：屬電力基建族群共振。
+### ANET｜（補充 CFO 發言細節）UBS 全球科技與 AI 年會重申 2027 年營收成長 38%～40%（約 $185 億）及 AI 網路翻倍至 $70 億（今日 +7.8%）
+- 事實：Arista CFO Chantelle Breithaupt 於 `12/1` 第 30 屆 UBS 全球科技與 AI 年會重申 **2027 年營收成長 `38%～40%`（約 `$185 億`美元）**、毛利率 `62%～64%`、營益率約 `49%`，且 **AI 網路架構（AI fabrics）營收將從 2026 年約 `$35 億`翻倍至 2027 年 `$70 億`美元**（[TradingKey（2026-12-01 16:17）](https://www.tradingkey.com/zh-hant/news/market-movers/262329999-market-movers-anet-20261201)）。
+- 本站漏掉的：UBS 年會財測重申（[TradingKey](https://www.tradingkey.com/zh-hant/news/market-movers/262329999-market-movers-anet-20261201)）。
 
-### PLTR（+6.7%）｜同意本站並補充：Bernstein 與 Stifel 12/1 雙雙啟動追蹤且均給予正向評等（無新進展）
-- **事實**：**同意本站**引述之 [24/7 Wall St.（2026-12-01）](https://247wallst.com/investing/2026/12/01/palantir-rallies-7-as-bernstein-sets-274-target-and-stifel-starts-at-buy-snowflake-and-c3-ai-rise-3/)：Bernstein（Peter Weed）首予 **Outperform**（機構參考估值 `$274`、看好長期 ARR 潛力可達 `$1,000 億`）；Stifel（Brad Reback）首予 **Buy**（參考估值 `$205`），點名 Sovereign AI 需求與 Q3 美國商業營收 `$9.84 億`（年增 `148%`）首度超越政府營收（`$9.53 億`）。
-- **傳聞**：無。
-- **本站漏掉的**：補充 Stifel 首評與商業營收首度超越政府部門之具體數字。
+### OKLO｜（無新進展）美銀 12/1 維持 Buy 但參考估值由 $80 砍半至 $40，隨核能族群跌深反彈（今日 +7.6%）
+- 事實：[24/7 Wall St.（2026-12-01）](https://247wallst.com/investing/2026/12/01/nuscale-power-rises-4-despite-bank-of-america-slashing-its-target-from-12-to-4-oklo-climbs-5-energy-fuels-rallies-4-on-rare-earth-milestones/) 確認 BofA 因評估 Aurora 反應爐延遲約一年把參考估值下修至 `$40`（維持 **Buy**）；年內大跌後隨核能板塊回補反彈。
+- 本站漏掉的：BofA 12/1 報告（[24/7 Wall St.](https://247wallst.com/investing/2026/12/01/nuscale-power-rises-4-despite-bank-of-america-slashing-its-target-from-12-to-4-oklo-climbs-5-energy-fuels-rallies-4-on-rare-earth-milestones/)）。
 
-### ANET（+6.6%）｜（本輪新入榜）出席 UBS 全球科技與 AI 年會：重申 2027 年營收成長 38%～40%（中位數 $185 億）與 AI 網路營收翻倍至 $70 億
-- **事實**：Arista Networks（`ANET`）管理層於 `12/1` 第 30 屆 UBS 全球科技與 AI 年會重申並捍衛長期成長藍圖（[TradingKey（2026-12-01 16:17）](https://www.tradingkey.com/zh-hant/news/market-movers/262329999-market-movers-anet-20261201) 及搜尋交叉核實）：預期 **2027 年營收年增 `38%～40%`（中位數 `$185 億`美元）**、毛利率維持 `62%～64%`、營益率約 `49%`，並預估 **AI 網路架構（AI fabrics）營收將從 2026 年約 `$35 億`美元翻倍至 2027 年 `$70 億`美元**，受惠雲端巨頭加速升級 `800G` 與 `1.6T` 乙太網路交換器。
-- **傳聞**：無，為公司於公開券商年會重申之財測與法人買盤帶動。
-- **本站漏掉的**：本站完全漏掉 Arista 在 UBS 年會重申 AI 網路翻倍展望的消息。
+### MRVL｜（本輪新入榜）台北 12/2 清晨盤後公布 Q3 FY27 財報前卡位反彈，先前受 $1,150 億併 Lumentum 稀釋疑慮自高點腰斬（今日 +7.0%）
+- 事實：Marvell 將於美東 `12/1` 盤後（台北 `12/2 ~05:05`）公布 Q3 FY27 財報，市場共識 EPS **`$1.10`**（公司指引 `$1.10 ± $0.05`）、營收 **`$31.5 億`美元**（年增 `52%`）；因 `11/2` 宣布以固定換股比例（`4.5` 股 MRVL 換 `1.1` 股 LITE）全股票收購 Lumentum（`$1,150 億`美元），股價先前自高點回跌逾 5 成，財報前隨半導體族群強彈（[TradingKey（2026-11-28）](https://www.tradingkey.com/analysis/stocks/us-stocks/262325130-marvell-worth-as-much-as-115-billion-lumentum-deal-117-93-floor-before-earnings-november-28-2026-tradingkey)）。
+- 傳聞：選擇權隱含財報後波動逾 `±9.36%～±11%`，市場聚焦管理層 Q4 指引與 Lumentum 交易稀釋說明（[TradingKey](https://www.tradingkey.com/analysis/stocks/us-stocks/262325130-marvell-worth-as-much-as-115-billion-lumentum-deal-117-93-floor-before-earnings-november-28-2026-tradingkey)）。
+- 本站漏掉的：財報前反彈與 Lumentum 全股票併購對價壓縮背景。
 
-### DELL（+6.4%）｜於 NVIDIA GTC DC 發表 Dell AI Data Platform 整合 cuDF 與 OpenShell 安全沙盒架構（無新進展）
-- **事實**：[SiliconANGLE（2026-12-01）](https://siliconangle.com/2026/12/01/dell-adds-nvidia-gpu-acceleration-and-agent-access-controls-to-its-ai-data-platform/) 證實 Dell 於 GTC DC 發布 `cuDF` 加速版 Apache Spark（較 CPU 快 4 倍）、`cuDF Router`（TPC-DS 快 5.84 倍）、cuDF 加速版 Trino，以及支援 PowerScale／ObjectScale 的 **NVIDIA OpenShell Reference Architecture**。
-- **傳聞**：無。
-- **本站漏掉的**：本站漏掉戴爾於 GTC DC 發布的四大 AI 資料平台軟體更新。
+### DELL｜（無新進展）於 NVIDIA GTC DC 發表 Dell AI Data Platform 整合 cuDF 與 OpenShell（今日 +7.0%）
+- 事實：[SiliconANGLE（2026-12-01）](https://siliconangle.com/2026/12/01/dell-adds-nvidia-gpu-acceleration-and-agent-access-controls-to-its-ai-data-platform/) 證實 Dell 於 GTC DC 發布 `cuDF` 加速版 Apache Spark、Router、Trino 及支援 PowerScale／ObjectScale 的 **NVIDIA OpenShell Reference Architecture**。
+- 本站漏掉的：GTC DC 發布的四大企業 AI 資料平台軟體更新（[SiliconANGLE](https://siliconangle.com/2026/12/01/dell-adds-nvidia-gpu-acceleration-and-agent-access-controls-to-its-ai-data-platform/)）。
 
-### SMR（+6.3%）｜美銀維持 Neutral 但將機構參考估值自 $12 大砍至 $4，股價隨核能族群跌深反彈（無新進展）
-- **事實**：[24/7 Wall St.（2026-12-01）](https://247wallst.com/investing/2026/12/01/nuscale-power-rises-4-despite-bank-of-america-slashing-its-target-from-12-to-4-oklo-climbs-5-energy-fuels-rallies-4-on-rare-earth-milestones/) 證實 BofA 維持 **Neutral** 評等但因股權稀釋與羅馬尼亞 RoPower 不確定性把參考估值砍至 `$4`；年在跌深 `73%` 後隨核電板塊同步反彈。
-- **傳聞**：無新簽約消息，屬板塊反彈。
-- **本站漏掉的**：漏掉 BofA `12/1` 估值下修及族群逆勢上漲動態。
-
-### LEU（+6.1%）｜12/7 俄亥俄 Piketon 濃縮廠區 Investor Day 催化＋核能燃料族群反彈（無新進展）
-- **事實**：[Centrus 官方新聞稿](https://www.centrusenergy.com/news/centrus-energy-to-host-investor-day-on-december-7-2026/) 公告將於 **`2026-12-07`** 在俄亥俄 Piketon 離心機工廠舉辦 Investor Day，連同先進反應爐 HALEU 燃料題材隨核能板塊走強。
-- **傳聞**：無單日新 DOE 合約。
-- **本站漏掉的**：漏列下週 `12/7` Centrus Investor Day。
+### APH｜（本輪新入榜）12/1 無單一公司新公告，隨 AI 高速互連與光纖硬體族群（GLW／FN／FLEX／VRT）共振大漲（今日 +6.8%）
+- 事實：經查 `12/1` 無 Amphenol 單一重大公告或最新券商評等調整（找不到單一公司公告來源；註：GuruFocus 當日即時快訊標明為自動生成文章，依規則不列為主來源），同為 AI 資料中心高速互連與光通訊供應商的 **Corning（GLW）** 同日獲輝達點名在美新建 3 座光學工廠（[NVIDIA Newsroom（2026-12-01）](https://nvidianews.nvidia.com/news/nvidia-and-partners-expand-us-manufacturing-create-jobs-and-invest-in-american-workers)），帶動整個 AI 互連／線纜硬體板塊共振走高。
+- 本站漏掉的：屬 AI 互連與光通訊硬體族群整體共振。
 
 ---
 
-### AN 分析師（過去 3 小時內未見新增大型投行異動；以下為當日確認紀錄，均無新進展）
+### AN-1｜（本輪新增）GF Securities 分析師 Jeff Pu（12/1）維持 Broadcom（AVGO）正向評等，預估 Google 客製晶片合作延續至 2031 年
+- 事實：[TradingView（2026-12-01）](https://www.tradingview.com/news/gurufocus:017ac0f06094b:0-broadcom-stock-jumps-on-potential-new-google-chip-win-through-2031/) 報導 GF Securities 分析師 Jeff Pu 維持 **AVGO Buy** 評等與機構參考估值 `$467`，預期博通與 Google 客製 TPU 合作延續至至少 `2031` 年（有望取得 `v10i Merope` 晶片並競爭 `v10t Quilfish`），同時看好 OpenAI 客製晶片 Jalapeno 於 `2027 Q1` 量產（2027 年產量上看 `150 萬`顆、FY27 約 `1.3 GW`）。
 
-### AN-1｜Bernstein 與 Stifel 12/1 雙雙首予 Palantir（PLTR）正向評等（無新進展）
-- **事實**：[24/7 Wall St.（2026-12-01）](https://247wallst.com/investing/2026/12/01/palantir-rallies-7-as-bernstein-sets-274-target-and-stifel-starts-at-buy-snowflake-and-c3-ai-rise-3/) 證實 Bernstein（Peter Weed）首予 **Outperform**（機構參考估值 `$274`）、Stifel（Brad Reback）首予 **Buy**（機構參考估值 `$205`）。
+### AN-2｜（無新進展）Bernstein 與 Stifel 12/1 雙雙首予 Palantir（PLTR）正向評等
+- 事實：[24/7 Wall St.（2026-12-01）](https://247wallst.com/investing/2026/12/01/palantir-rallies-7-as-bernstein-sets-274-target-and-stifel-starts-at-buy-snowflake-and-c3-ai-rise-3/) 證實 Bernstein（Peter Weed）首予 **Outperform**（參考估值 `$274`）、Stifel（Brad Reback）首予 **Buy**（參考估值 `$205`）。
 
-### AN-2｜Morgan Stanley 12/1 將 Broadcom（AVGO）升任半導體 Top Pick（維持 Overweight）（無新進展）
-- **事實**：[FinanceFeeds（2026-12-01）](https://financefeeds.com/avgo-stock-morgan-stanley-fresh-money-buy-list/) 確認大摩（Joseph Moore）把 AVGO、TSM、ASML、LRCX 等 10 檔 Overweight 納入 Fresh Money Buy List，並單獨將 AVGO 升任半導體首選（取代輝達，輝達續維持 Overweight）。
+### AN-3｜（無新進展）Morgan Stanley 12/1 將 Broadcom（AVGO）升任半導體首選（維持 Overweight）
+- 事實：[FinanceFeeds（2026-12-01）](https://financefeeds.com/avgo-stock-morgan-stanley-fresh-money-buy-list/) 確認大摩（Joseph Moore）把 AVGO、TSM、ASML、LRCX 等 10 檔納入 Fresh Money Buy List，並單獨將 AVGO 升任半導體首選（取代輝達，輝達維持 Overweight）。
 
-### AN-3｜Bank of America 12/1 調降 Oklo（OKLO）與 NuScale（SMR）參考估值，維持既有評等（無新進展）
-- **事實**：[24/7 Wall St.（2026-12-01）](https://247wallst.com/investing/2026/12/01/nuscale-power-rises-4-despite-bank-of-america-slashing-its-target-from-12-to-4-oklo-climbs-5-energy-fuels-rallies-4-on-rare-earth-milestones/) 證實美銀維持 **OKLO Buy**（參考估值 `$80→$40`）與 **SMR Neutral**（`$12→$4`）。
+### AN-4｜（無新進展）Bank of America 12/1 調降 Oklo（OKLO）與 NuScale（SMR）參考估值，維持既有評等
+- 事實：[24/7 Wall St.（2026-12-01）](https://247wallst.com/investing/2026/12/01/nuscale-power-rises-4-despite-bank-of-america-slashing-its-target-from-12-to-4-oklo-climbs-5-energy-fuels-rallies-4-on-rare-earth-milestones/) 證實美銀維持 **OKLO Buy**（參考估值 `$80→$40`）與 **SMR Neutral**（`$12→$4`）。
 
-### AN-4｜過去 3 小時其餘追蹤 AI 供應鏈與美國前 20 大公司未見新增華爾街大型券商評等異動
-- **事實**：截至台北 `02:45`，`NVDA`、`AMD`、`TSM`、`ASML`、`MU`、`MRVL`、`ANET`、`AAPL`、`MSFT`、`AMZN` 等最近 3 小時內未見新發布之大型券商評等調整。
-
----
-
-### POL 美國政策（最近 24 小時官方公告與監管動向）
-
-### POL-1｜Federal Register `12/1` 官方確認：BIS 刊登 `91 FR 77459` 對 RETN US LLC 發布 ICTS 終局裁定（無新進展）
-- **事實**：[聯邦公報網頁原文（2026-12-01）](https://www.federalregister.gov/documents/2026/12/01/2026-24367/notice-of-final-determination-case-no-icts-2025-006-retn-us-llc) 與 [GovInfo PDF](https://www.govinfo.gov/content/pkg/FR-2026-12-01/pdf/2026-24367.pdf) 確認，BIS OICTS 依 EO 13873 對 **RETN US LLC** 發布終局裁定，禁止美方進行 IP 傳輸、peering、BGP 路由、私網、雲端／機房互連與 DDoS 防護交易；RETN 須於美東 `12/2 00:00` 前書面通知美國客戶，全案禁令 `2027-01-01` 正式生效（FCC 專管海纜除外）。當日無新增總統行政命令。
-
-### POL-2｜美國國務院／DHS／USTR 聯合發布《中國商業警示》點名六項國務院令（無新進展）
-- **事實**：[BBC News（2026-12-01）](https://www.bbc.co.uk/news/articles/cm8x012rged9o) 證實美方三部會聯合警示北京六項國務院令擴大懲罰遵守美法或去中化外企之權力，警告在陸美企面臨法遵與人身出入境風險。
-
-### POL-3｜（補入眾院外委會官方新聞稿）黃仁勳 `12/1`、法務長 Tim Teter `12/2` 赴眾院宣誓約談 ＋ Nscale $3B 中資算力審查
-- **事實**：[U.S. House Foreign Affairs Committee 官方公告](https://foreignaffairs.house.gov/news/press-releases/jensen-huang-and-nvidia-agree-to-appear-before-congress) 確認黃仁勳 `12/1`、法務長 Tim Teter `12/2` 自願赴眾院三委員會進行閉門筆錄約談；黃仁勳 `12/1` 聲明否認洩密與違法轉運（[中央社](https://www.cna.com.tw/news/aopl/202612020002.aspx)），`12/3 23:00` 台北為參院銀行委員會公開聽證。另英國 Nscale 與騰訊、字節跳動約 `30` 億美元算力合約正面臨 BIS `11/19` 遠端存取新規 90 天審查（[自由財經／FT](https://ec.ltn.com.tw/article/breakingnews/5660014)）。
-
-### POL-4｜美國聯邦政府 `H.R. 6500` 臨時撥款將於 12/11 到期（無新進展）
-- **事實**：[White House 官方公告（2026-09-02）](https://www.whitehouse.gov/briefings-statements/2026/09/congressional-bill-h-r-6500-signed-into-law/) 顯示臨時撥款法 `H.R. 6500`（`P.L. 119-103`）授權聯邦政府經費至 **`2026-12-11`**，距今僅剩 `9` 天，`upcoming.json` 仍漏列。
+### AN-5｜過去 3 小時（台北 00:50～03:50）其餘追蹤 AI 供應鏈與美國前 20 大公司未見新增華爾街大型投行調整
+- 事實：截至台北 `03:50`，除上述 `12/1` 當日已公開報告外，近 3 小時內未見針對 `NVDA`、`AMD`、`TSM`、`ASML`、`MU`、`MRVL`、`ANET`、`APH`、`AAPL`、`MSFT`、`AMZN` 的新增大型券商評等調整。
 
 ---
 
-### TW 亞洲供應鏈
+### POL-1｜（無新進展）Federal Register `12/1` 官方確認：BIS 刊登 `91 FR 77459` 對 RETN US LLC 發布 ICTS 終局裁定
+- 事實：[聯邦公報網頁原文（2026-12-01）](https://www.federalregister.gov/documents/2026/12/01/2026-24367/notice-of-final-determination-case-no-icts-2025-006-retn-us-llc) 與 [GovInfo PDF](https://www.govinfo.gov/content/pkg/FR-2026-12-01/pdf/2026-24367.pdf) 確認 BIS 依 EO 13873 禁止美方與 **RETN US LLC** 進行 IP 傳輸、peering、BGP 路由與雲端／機房互連，RETN 須於美東 `12/2 00:00` 前書面通知美國客戶，禁令 `2027-01-01` 正式生效。近數小時無新增 BIS／USTR／白宮半導體公告。
 
-### TW-1｜中國祭出 12/29 腿式機器人與控制軟體出口管制，台廠上銀、富田、凌華、新漢、研華、凌群迎轉單（無新進展）
-- **事實**：[經濟日報（2026-12-01）](https://money.udn.com/money/story/5612/9914344) 與 [經濟日報 IPC 篇（2026-12-01）](https://money.udn.com/money/story/5612/9914340) 全文確認，中國 `12/29` 起管制腿式機器人、關節模組、作業系統與模擬軟體出口；上銀（`2049`）證實已獲美系人形機器人大廠五位數小型滾珠螺桿與線性滑軌訂單；富田（`4590`）迎北美機器狗大廠驗廠；工業電腦 `6166 凌華`、`8234 新漢`、`2395 研華`、`2453 凌群` 接單受惠。
+### POL-2｜（無新進展）美國國務院／DHS／USTR 聯合發布《中國商業警示》點名六項國務院令
+- 事實：[BBC News（2026-12-01）](https://www.bbc.co.uk/news/articles/cm8x012rged9o) 證實美方三部會警示北京擴大懲罰遵守美法或去中化外企之風險。
 
-### TW-2｜輝達 GTC DC 點名鴻海、緯創、台積電在美 AI 製造進度（補入經濟日報鴻海專訪）
-- **事實**：[NVIDIA Newsroom 官方原文（2026-12-01）](https://nvidianews.nvidia.com/news/nvidia-and-partners-expand-us-manufacturing-create-jobs-and-invest-in-american-workers) 與 [經濟日報（2026-12-01）](https://money.udn.com/money/story/5612/9913763) 確認：鴻海（`2317`）董事長劉揚偉表示已做好規模化量產準備，將在休士頓率先量產整合 Vera Rubin 的 **DSX POD** 模組化 AI 工廠貨櫃（`2027` 年初推出、現場 14 天可部署上線）；台積電（`2330`）亞利桑那前三座廠創 `6,000` 職缺，且川普預定美東 `12/4` 出席 Phase 5 南園區動土（[The News International（2026-12-01）](https://www.thenews.com.pk/latest/1425620-trump-to-break-ground-on-massive-tsmc-expansion-in-arizona-to-bolster-us-chipmaking-push)）。
+### POL-3｜（補入參院聽證官網連結）黃仁勳 `12/1`、Tim Teter `12/2` 赴眾院宣誓約談；`12/3 23:00` 參院銀行委員會公開聽證
+- 事實：[眾院外委會公告](https://foreignaffairs.house.gov/news/press-releases/jensen-huang-and-nvidia-agree-to-appear-before-congress) 確認 `12/1` 黃仁勳與 `12/2` Tim Teter 眾院閉門約談排程，黃仁勳 `12/1` 聲明否認洩密與違法轉運（[中央社](https://www.cna.com.tw/news/aopl/202612020002.aspx)）；`12/3 23:00` 為參院公開聽證（[參院銀行委員會官網](https://www.banking.senate.gov/hearings/protecting-americas-ai-advantage-oversight-of-us-export-controls)）。另英國 Nscale 約 `$30 億`中資算力合約面臨 BIS 90 天審查（[自由財經／FT](https://ec.ltn.com.tw/article/breakingnews/5660014)）。
 
-### TW-3｜12/1 台股收 41,540.04 點；00938／00946 五日過渡期今啟動；8074／4441 今日起買回庫藏股（無新進展）
-- **事實**：`12/1` 台股收 `41,540.04` 點（`+1.02%`；[中央社](https://www.cna.com.tw/news/afe/202612010138.aspx)），投信 `+238.33` 億、外資 `+16.98` 億（[ETtoday](https://finance.ettoday.net/news/3281572)）；`00938`/`00946` 今起 5 日調整（[TIP 468](https://taiwanindex.com.tw/news/468)）；`8074 鉅橡`、`4441 振大環球` 今日起買回庫藏股（[工商時報](https://www.ctee.com.tw/news/20261201701923-430503)）。
-
-### TW-4｜中經院 11 月 PMI 58.6（補入工商時報全文：電子新訂單 50.0、未完成訂單 52.1、交通工具展望 35.0）
-- **事實**：[工商時報（2026-12-01 18:25）](https://www.ctee.com.tw/news/20261201702039-430104) 與 [鉅亨網／優分析（2026-12-01 18:30）](https://news.cnyes.com/news/id/6677246) 確認中經院 11 月 PMI `58.6`（`-3.9pt`）、未來六個月展望 `54.0`（`-7.7pt`），電子新訂單降至 `50.0`、交通工具展望重挫至 `35.0`。
+### POL-4｜（無新進展）美國聯邦政府 `H.R. 6500` 臨時撥款將於 12/11 到期
+- 事實：[White House 官方公告（2026-09-02）](https://www.whitehouse.gov/briefings-statements/2026/09/congressional-bill-h-r-6500-signed-into-law/) 顯示 `H.R. 6500`（`P.L. 119-103`）授權聯邦政府經費至 `2026-12-11` 到期。
 
 ---
 
-### TWX 台股情報不漏接
+### TW-1｜（本輪新增經濟日報 12/1 晚間深度報導）輝達財務長揭露載板需求看 5 年以上，點名欣興（3037）、景碩（3189）接力開產，矽品 CPO 2027 年中擴 15 倍、聯發科（2454）合作 NVLink Fusion
+- 事實：[經濟日報（2026-12-01）](https://money.udn.com/money/story/5612/9914381) 全文確認輝達財務長 Colette Kress 於美國時間 `12/1` UBS 年會指出：
+  - **欣興（`3037`）** 已取得輝達產能預留協議，擴充產能預計 **`2027 Q2`** 起開出、**`2028 年中`** 滿載；**景碩（`3189`）** 桃園廠專供輝達高階 ABF 載板產能擴至現有 **3.5 倍以上**，預計 **`2027 下半年`** 投產、**`2028 Q3`** 到位。
+  - **台積電（`2330`）** 支撐 Q3 起大量出貨的 Vera Rubin NVL72 與 Vera CPU（5nm／3nm＋CoWoS）；因多家供應商幾乎每季漲價，輝達決定「自行吸收一部分，其餘反映在客戶售價上」。
+  - **聯發科（`2454`）** 與輝達合作透過 **NVLink Fusion** 將客戶客製化加速晶片接入輝達機櫃；**日月光投控（`3711`）** 旗下矽品正擴充 CPO 光引擎產能，目標至 **`2027 年中`擴至 15 倍、`2028 年底`再翻倍**。
+- 事實：同日 [經濟日報（2026-12-01）](https://money.udn.com/money/story/5612/9914380) 載明輝達評估新興雲端（neoclouds）合作案時將逐案檢視機房啟用時間、購置資金與終端承租方。
 
-### TWX-1｜官方政策與金融監管：金管會通報 9 家銀行木馬盜轉、6225 天瀚今起處置（無新進展）
-- **事實**：本輪凌晨無新增官方公告；`12/1` 金管會更新至 `9` 家銀行通報重大偶發（含樂天銀，合計財損 `199.3` 萬元；[經濟日報](https://money.udn.com/money/story/5613/9913817)）；`6225 天瀚` 今起處置（`tw_chips_seed.json`）。
+### TW-2｜（無新進展）中國祭出 12/29 腿式機器人與控制軟體出口管制，台廠上銀、富田、凌華、新漢、研華、凌群迎轉單
+- 事實：[經濟日報（2026-12-01）](https://money.udn.com/money/story/5612/9914344) 與 [經濟日報 IPC 篇（2026-12-01）](https://money.udn.com/money/story/5612/9914340) 確認中國 `12/29` 起管制腿式機器人、關節、作業系統與模擬軟體出口，上銀（`2049`）獲美系人形機器人五位數訂單，工業電腦 `6166`、`8234`、`2395`、`2453` 迎轉單。
 
-### TWX-2｜公司重大訊息：8074、4441 今日啟動庫藏股，2881 富邦金今日 14:30 法說會（無新進展）
-- **事實**：`tw_corp_seed.json` 仍停在 `12/1 10:43` 未含昨晚新增庫藏股；今日 `14:30` `2881 富邦金` 舉行線上法說（`upcoming.json`）。
+### TW-3｜（無新進展）輝達 GTC DC 點名鴻海、緯創、台積電在美 AI 製造進度
+- 事實：[NVIDIA Newsroom（2026-12-01）](https://nvidianews.nvidia.com/news/nvidia-and-partners-expand-us-manufacturing-create-jobs-and-invest-in-american-workers) 與 [經濟日報（2026-12-01）](https://money.udn.com/money/story/5612/9913763) 確認鴻海（`2317`）將在休士頓量產 Vera Rubin DSX POD（2027 初推出），川普預定 `12/4` 出席台積電 AZ Phase 5 動土（[The News International](https://www.thenews.com.pk/latest/1425620-trump-to-break-ground-on-massive-tsmc-expansion-in-arizona-to-bolster-us-chipmaking-push)）。
 
-### TWX-3｜籌碼異常變化：投信期現貨雙多對鎖外資期貨 11.06 萬口淨空；主動 ETF 與外資聯手大買聯發科、世芯、南亞科（無新進展）
-- **事實**：`12/1` 外資期貨淨空 `110,584` 口 vs 投信淨多 `106,311` 口，上市融資 `4,340.52` 億（`+29.87` 億）；主動式 ETF 與外資 `12/1` 同步買超 `2454 聯發科`、`3661 世芯-KY`、`2408 南亞科`（[PTT Stock（2026-12-02 01:16）](https://www.ptt.cc/bbs/Stock/M.1796145388.A.434.html)）。
-
-### TWX-4｜外部傳導（02:43 更新）：美股 AI 硬體網通光通訊續強（AMD/GLW/VRT/SMCI/ANET/DELL +6.4%～+8.0%），但 OpenAI 突傳今年燒錢 $450 億＋10Y 站上 5.05%
-- **事實**：`02:43` 台北美股盤中費半勁揚逾 `4%`、AI 伺服器／光纖／乙太交換器全面強漲，對台灣 AI 硬體鏈早盤氣氛偏多；但 `02:40` 突發 OpenAI 今年現金消耗上修至 `$450 億`（[群益期貨快訊](https://www.capitalfutures.com.tw/zh-tw/financial/breakingnewsarticle?contentid=c26120200105)）及 10Y 殖利率 `5.05%` 仍壓抑長線評價倍數。
+### TW-4｜（無新進展）12/1 台股收 41,540.04 點；00938／00946 換股今起跑；中經院 11 月 PMI 58.6（展望 54.0）
+- 事實：`12/1` 台股收 `41,540.04` 點（`+1.02%`；[中央社](https://www.cna.com.tw/news/afe/202612010138.aspx)）、投信 `+238.33` 億、外資 `+16.98` 億（[ETtoday](https://finance.ettoday.net/news/3281572)）；中經院 11 月 PMI `58.6`（[工商時報](https://www.ctee.com.tw/news/20261201702039-430104)）。
 
 ---
 
-### NR 讀完全文的新聞（本輪已點開 8 篇全文驗證，涵蓋升溫主線及台／港／日與突發消息）
+### TWX-1｜（無新進展）官方政策與金融監管：金管會通報 9 家銀行木馬盜轉、6225 天瀚今起處置
+- 事實：本輪凌晨無新增台灣官方公告；`12/1` 金管會更新至 `9` 家銀行通報重大偶發（含樂天銀，合計財損 `199.3` 萬元；[經濟日報](https://money.udn.com/money/story/5613/9913817)）。
 
-### NR-1｜【主線 `ai_capex`（突發追蹤）】群益期貨快訊引述 The Information：OpenAI 今年現金消耗上修 80% 至 450 億美元、Q3 虧損 135 億
-1. **原文**：群益期貨快訊《【報道：OpenAI今年現金消耗預計高達450億美元 較此前預測增加80%】》（`https://www.capitalfutures.com.tw/zh-tw/financial/breakingnewsarticle?contentid=c26120200105`，2026-12-02 02:44:56 台北，無署名）。
-2. **內文的具體事實**：據 The Information 引述知情人士透露，OpenAI 2026 全年現金消耗預計達 **`450 億美元`**（遠高於年初預估的 `250 億美元`，增幅 `80%`），2027 年預計續燒約 `400 億美元`；Q3 計入股權薪酬後虧損達 `135 億美元`，資金消耗來自算力採購、基建與硬體研發；今年營收估 `350 億美元`、2027 年估 `1,050 億美元`，Q3 末帳面現金逾 `1,000 億美元`。
-3. **消息來源**：The Information 引述知情人士（轉載快訊），非 OpenAI 官方公告。
-4. **標題沒說的或說過頭的**：報導同時指出帳面現金仍逾 `1,000 億美元`、且營收預期今年達 `350 億`、明年衝 `1,050 億`，風險在於高燒錢可能影響其按 `$1.25 兆`美元估值 IPO 的節奏，而非立即資金鏈斷裂。
-5. **時間對得上嗎**：於台北 `12/2 02:40～02:45` 美股盤中尾段釋出，仍待美股收盤前後資金消化。
+### TWX-2｜（無新進展）公司重大訊息：8074、4441 今日啟動庫藏股，2881 富邦金今日 14:30 法說會
+- 事實：`8074 鉅橡`、`4441 振大環球` 今起啟動庫藏股（[工商時報](https://www.ctee.com.tw/news/20261201701923-430503)）；`2881 富邦金` 今日 `14:30` 線上法說（[upcoming.json](https://wallstreet-sentinel.pages.dev/upcoming.json)）。
 
-### NR-2｜【主線 `ai_capex`】NVIDIA Newsroom／CNBC：輝達與 Cerebras 達成多年期分散式推論戰略合作，CBRS 股價飆逾 19%
-1. **原文**：NVIDIA Newsroom《Cerebras and NVIDIA Collaborate to Accelerate Agentic Inference》（`https://nvidianews.nvidia.com/news/cerebras-and-nvidia-collaborate-to-accelerate-agentic-inference`，2026-12-01 華府 GTC DC 官方稿）與 CNBC（`https://www.cnbc.com/2026/12/01/cerebras-stock-nvidia-partnership.html`，2026-12-01）。
-2. **內文的具體事實**：原被視為競爭對手的輝達（`NVDA`）與晶圓級引擎大廠 Cerebras（`CBRS`）宣布多年期合作，把推論拆成兩段：由 `NVIDIA GB300 NVL72` 負責提示詞前處理（prefill）、`Cerebras CS-3` 負責超高速 token 生成（decode），並由 `NVIDIA Dynamo` 軟體協同調度；2027 年路線圖將升級至 `Vera Rubin NVL72` 搭配 `CS-4`/`CS-5`，並探索 `NVLink Fusion` 與 `MGX` 機櫃架構。
-3. **消息來源**：兩家公司 GTC DC 聯合官方新聞稿。
-4. **標題沒說的或說過頭的**：此合作針對頂級代理推論（agentic inference）做異質架構互補，並非輝達放棄自家 GPU 推論或併購 Cerebras。
-5. **時間對得上嗎**：美東 `12/1` 早上於 GTC DC 發布後，CBRS 盤中大漲逾 `19%～20%`，與公告時序完全相符。
+### TWX-3｜（無新進展）籌碼異常變化：投信期現貨雙多對鎖外資期貨 11.06 萬口淨空；融資 4,340.52 億
+- 事實：`12/1` 外資期貨淨空 `110,584` 口 vs 投信淨多 `106,311` 口（[ETtoday](https://finance.ettoday.net/news/3281572)），上市融資 `4,340.52` 億（`+29.87` 億）。
 
-### NR-3｜【主線 `fed_path`（升溫）】PR Newswire／ISM 官方報告原文：11 月製造業 PMI 55.4%，新訂單 56.9%、價格支付 70.2%
-1. **原文**：ISM 官方報告（PR Newswire《Manufacturing PMI® at 55.4%; November 2026 ISM® Manufacturing PMI® Report》，`https://www.prnewswire.com/news-releases/manufacturing-pmi-at-55-4-november-2026-ism-manufacturing-pmi-report-302952974.html`，2026-12-01 美東 10:00）。
-2. **內文的具體事實**：11 月美國製造業 PMI 報 `55.4%`（較 10 月 `55.5%` 微降 `0.1pt`、連 11 月擴張）；新訂單升至 `56.9%`（`+1.4pt`）、生產 `54.8%`（`-4.2pt`）、就業升至 `54.2%`（`+1.8pt`）、價格支付雖降 `5.0pt` 但仍高達 **`70.2%`**、供應商交貨升至 `60.2%`。
-3. **消息來源**：美國供應管理協會（ISM）官方月度調查全文。
-4. **標題沒說的或說過頭的**：PMI 表面微降 `0.1pt`，但領先項目「新訂單」與「就業」雙升、價格仍卡在 `70%` 以上，配合同刻 JOLTS `773.9 萬`人，使債市解讀偏鷹。
-5. **時間對得上嗎**：美東 `12/1 10:00`（台北 `23:00`）公布後，美債 10 年期殖利率隨即衝破 `5.02%～5.05%`。
+### TWX-4｜（本輪更新）外部傳導：美股費半＋AI 硬體（AMD/GLW/ANET/APH/MRVL）全面續強，輝達點名欣興／景碩／矽品／聯發科；但 OpenAI 燒錢 $450 億、AWS 自研 Trainium 4 與 10Y 破 5.05% 形成長線估值牽制
+- 事實：`03:44` 美股 AI 互連、光通訊、伺服器與晶片全面強彈（`GLW +9.5%`、`AMD +8.5%`、`ANET +7.8%`、`MRVL +7.0%`、`APH +6.8%`），且輝達財務長明確點名台灣載板與 CPO 擴產至 2028 年（[經濟日報 9914381](https://money.udn.com/money/story/5612/9914381)），利多台股電子權值與載板／光通訊早盤氣氛；但同日 AWS Trainium 4（2027 H2 出貨；[Yahoo Finance](https://finance.yahoo.com/technology/article/amazons-ai-chip-rival-to-nvidia-is-coming-in-2027-aws-ceo-matt-garman-191533454.html)）、OpenAI 燒錢 `$450 億`（[TokenPost](https://www.tokenpost.com/news/business/66277)）及 10Y `5.056%` 限制長倍數擴張空間。
 
-### NR-4｜【主線 `uscn_tech`／`us_politics`（升溫）】美國眾院外委會官方新聞稿 ＋ 中央社：黃仁勳 12/1、法務長 Tim Teter 12/2 接受約談
-1. **原文**：U.S. House Foreign Affairs Committee《Jensen Huang and Nvidia Agree to Appear Before Congress》（`https://foreignaffairs.house.gov/news/press-releases/jensen-huang-and-nvidia-agree-to-appear-before-congress`，2026-11-17）與中央社《黃仁勳聲明：輝達遵守美出口管制 不認為黃樂是中國間諜》（`https://www.cna.com.tw/news/aopl/202612020002.aspx`，記者侯姿瑩，2026-12-01）。
-2. **內文的具體事實**：眾院外委會、中共特別委員會與情報委員會三主席聯合聲明確認黃仁勳（`12/1`）與法務長 **Tim Teter**（`12/2`）自願赴國會進行有筆錄之閉門約談；黃仁勳在 `12/1` 開場聲明承認私生活失當，但否認曾洩漏輝達敏感情資或明知故犯違法轉運晶片。
-3. **消息來源**：眾議院外委會官方新聞稿與黃仁勳國會書面聲明。
-4. **標題沒說的或說過頭的**：閉門約談內容尚未公開，且 `12/2` 輪由法務長 Tim Teter 應訊、`12/3 23:00` 才是參院公開聽證，國會檢驗尚未結束。
-5. **時間對得上嗎**：黃仁勳聲明於美東 `12/1` 上午曝光後，未爆出立即禁售懲處，半導體族群當日出現明顯反彈。
+---
 
-### NR-5｜【主線 `energy_geo`（升溫）】半島電視台／路透：以色列反對派達成聯合組閣協議拚 12/6 過半 ＋ 荷姆茲 3 油輪傳觸水雷（無新進展）
-1. **原文**：Al Jazeera（`https://www.aljazeera.com/news/2026/12/1/israels-eisenkot-reaches-coalition-deal-with-naftali-bennett-yair-lapid`，2026-12-01）與 KFGO／Reuters（`https://kfgo.com/2026/12/01/iran-says-three-tankers-hit-naval-mines-near-the-strait-of-hormuz/`，2026-12-01）。
-2. **內文的具體事實**：Eisenkot 與 Bennett、Lapid 等四黨達組閣協議，力拚 `12/6` 期限前拿下 61 席；伊朗稱阿曼外海 3 艘油輪觸及漂浮水雷。
-3. **消息來源**：以色列 Yashar 黨聲明、伊朗革命衛隊海軍聲明。
-4. **標題沒說的或說過頭的**：反對派尚未湊齊 61 席，水雷事件亦待獨立海事機構查證。
-5. **時間對得上嗎**：海事消息於 `08:30 ET` 起同步伴隨油價急拉 `+4.5%～+5%`。
+### NR-1｜【主線 `ai_capex`＋台灣供應鏈】經濟日報：輝達財務長指載板需求看五年以上，欣興 2027 Q2、景碩 2027 H2 開產，矽品 CPO 2027 年中擴 15 倍
+1. **原文**：經濟日報《輝達載板需求看五年以上 欣興、景碩明年接力開出新產能》（`https://money.udn.com/money/story/5612/9914381`，2026-12-01 23:25 台北，記者簡永祥／綜合報導）。
+2. **內文的具體事實**：輝達財務長柯蕾絲（Colette Kress）於美國時間 `12/1` UBS 全球科技與 AI 年會表示，輝達近期優先確保晶圓、先進封裝與記憶體供應，而載板是可提早為後續多代產品備料、需求看 **5 年以上**的項目；台灣載板廠中，**欣興（3037）** 已簽產能預留協議，擴充產線預計 `2027 Q2` 開出、`2028 年中`滿載；**景碩（3189）** 桃園廠專供輝達高階 ABF 載板產能擴至現有 **3.5 倍以上**，規劃 `2027 下半年`投產、`2028 Q3` 到位。另透露 Vera Rubin NVL72 因供應商幾乎每季漲價而改變定價做法（自吸收部分、餘轉嫁客戶），並證實與聯發科（2454）以 **NVLink Fusion** 整合客戶客製化晶片，日月光（3711）旗下矽品 CPO 光引擎產能目標至 `2027 年中`擴至 **15 倍**、`2028 年底`再翻倍。
+3. **消息來源**：輝達財務長於 UBS 年會公開談話與先前公司公告。
+4. **標題沒說的或說過頭的**：標題僅提載板兩廠，內文更關鍵揭露 Vera Rubin 定價策略首次因供應鏈季季漲價而改採部分轉嫁、矽品 CPO 擴 15 倍及聯發科 NVLink Fusion 合作細節。
+5. **時間對得上嗎**：台北 `12/1 23:25` 刊出，對應美東 `12/1` 早盤 UBS 年會發言，直接影響台北 `12/2` 台股載板、封測與 IC 設計開盤定價。
 
-### NR-6｜【台灣必讀】工商時報：11 月台灣 PMI 跌至 58.6，連賢明指五因素讓 AI 蠻牛喘口氣，電子新訂單持平 50.0、交通工具展望剩 35.0
-1. **原文**：工商時報《11月台灣PMI下滑至58.6 連賢明：五因素讓AI蠻牛喘口氣》（`https://www.ctee.com.tw/news/20261201702039-430104`，記者陳碧芬，2026-12-01 18:25）。
-2. **內文的具體事實**：中經院發布 11 月製造業 PMI `58.6`（`-3.9pt`）、NMI `55.3`，院長連賢明指出傳統塑化疲弱、升息預期、股市波動、美國期中選舉與輝達人事變動等五因素讓「AI 蠻牛喘口氣」；整體新訂單大跌 `6.6pt` 至 `56.6`、電子新訂單降至 `50.0`（未完成訂單 `52.1`、客戶存貨 `52.1` 連 3 月過高）、未來六個月展望驟降 `7.7pt` 至 `54.0`（交通工具展望跌至 `35.0`）。
-3. **消息來源**：中華經濟研究院 12/1 記者會與新聞稿。
-4. **標題沒說的或說過頭的**：連賢明強調 `55` 以上仍是長期平均的好水準，先前 `60` 以上反而偏過熱，並未認定景氣反轉衰退，但內文明確點出電子客戶存貨連 3 月過高與非 AI 傳統產業（化學、交通工具）轉緊縮。
-5. **時間對得上嗎**：`12/1` 盤後公布，作為台股週二（`12/2`）及未來一週基本面溫度檢驗。
+### NR-2｜【主線 `ai_capex`】經濟日報／Crypto Briefing：輝達財務長稱待履行雲端合約逾 $2.5 兆、下財年營收預估升至 +75%，但對 neocloud 嚴審融資
+1. **原文**：經濟日報《算力有買家、AI 支出未見頂 輝達財務長談資金與供電兩道關卡》（`https://money.udn.com/money/story/5612/9914380`，2026-12-01）與 Crypto Briefing《Nvidia CFO says US data-center power is largely on track for 2027》（`https://cryptobriefing.com/nvidia-cfo-data-center-power-2027/`，2026-12-01 10:00 EST）。
+2. **內文的具體事實**：Kress 透露美國新出口管制是在財報前晚送達，但雲端商原先留給中國的算力已有其他客戶承接，輝達將下財年營收成長預估從 `70%` 調升至 **`75%`**，並指出雲端大廠未來數年待履行合約已從 `$2 兆`增至逾 **`$2.5 兆`美元**，2027 年美國資料中心所需電力大致就緒；但新興雲端業者（neoclouds）因籌資成本走高已開始重算擴建規模，輝達改為逐案確認機房啟用時間與買方資金（Crypto Briefing 補充輝達對基建專案信用擔保累計最高達 `$1,180 億`美元，並對照大摩估至 2028 年美國電網仍有 `32 GW`／`34%` 淨缺口）。
+3. **消息來源**：輝達財務長 UBS 年會訪談與大摩研究數據引用。
+4. **標題沒說的或說過頭的**：表面安撫電力與需求疑慮，但內文明確承認籌資成本升高正迫使二線新雲端重算規模、且電力供需在 2028 年後仍有大摩示警的 32 GW 缺口。
+5. **時間對得上嗎**：`12/1 10:00 ET` 發表，支撐美東當日 AI 硬體板塊反彈。
 
-### NR-7｜【香港／中國必讀 `china_econ`（升溫）】Trading Economics：恒指 12/1 收跌 0.44% 止步三連紅，恒生科指重挫 -2.31%、中芯跌 -4.31%
-1. **原文**：Trading Economics《Hong Kong Stocks Snap 3-Day Gain》（`https://tradingeconomics.com/hong-kong/stock-market/news/605735`，2026-12-01 收盤）。
-2. **內文的具體事實**：恒指 `12/1` 下跌 `101.54` 點（`-0.44%`）收 `22,800.89` 點、恒生科技指數跌 **`-2.31%`** 收 `3,587.07` 點；科技與晶片領跌，**中芯國際 `-4.31%`**、美團 `-4.2%`、小米 `-3.97%`、騰訊 `-1.8%～-2.56%`，部分資金轉進中國地產與政策概念股。報導指跌勢反映美方發布《中國商業警示》與中國製造業擴張放緩。
+### NR-3｜【今日焦點 `AMD`】Waymo 官方部落格／BigGo Finance：Waymo 宣布多年期協議採用 AMD x86 嵌入式處理器，AMD 勁揚逾 8%
+1. **原文**：Waymo 官方部落格（`https://careers.withwaymo.com/blogs/89e712be-5d4a-48b3-a945-b60090823408/waymo-selects-amd-to-help-power-autonomous-driving-compute-at-scale`）與 BigGo Finance《AMD Jumps Nearly 8% as Waymo Selects Its Chips for Driverless Fleet》（`https://finance.biggo.com/news/16211d92-4f5c-48cc-948b-9bfe276ad020`，2026-12-01）。
+2. **內文的具體事實**：Alphabet 旗下自駕公司 Waymo `12/1` 宣布與 AMD 達成多年期協議，在 Waymo Driver 車載運算堆疊導入 AMD 高效能 x86 嵌入式處理器，負責感測器資料即時感知、路徑規劃與車輛控制（Waymo 目前已在美國 15 座城市營運無人計程車）。Waymo 工程副總裁 Satish Jeyachandran 稱 AMD 算力組合與 Waymo 自研晶片（今年 8 月發表，合作夥伴含台積電、輝達、美光、三星、Sandisk 等）及合作生態互補。
+3. **消息來源**：Waymo 與 AMD 雙方官方新聞稿。
+4. **標題沒說的或說過頭的**：AMD 原本已在 Waymo 8 月技術名單內，這次是正式簽訂多年期採購與明確載明 x86 嵌入式在車載控制的角色，並非取代 Waymo 自研 ML 晶片或輝達 GPU；金額與年限未揭露。
+5. **時間對得上嗎**：`12/1` 美股盤中公布後，AMD 股價跳漲約 `8%～8.5%`，與 `/api/gemini_ask` 漲幅時間完全吻合。
+
+### NR-4｜【主線 `ai_capex`】TokenPost（引述 The Information）：OpenAI 今年現金消耗上修 80% 至 $450 億、Q3 虧 $135 億
+1. **原文**：TokenPost《OpenAI’s Cash-Burn Projection Jumps to $45 Billion for 2026》（`https://www.tokenpost.com/news/business/66277`，記者 John Kim，2026-12-02 台北凌晨）與群益期貨快訊（`https://www.capitalfutures.com.tw/zh-tw/financial/breakingnewsarticle?contentid=c26120200105`，02:44 台北）。
+2. **內文的具體事實**：OpenAI 2026 全年現金消耗預計達 **`$450 億`美元**（較年初原估 `$250 億`大增 `80%`）、2027 年續燒 **`$400 億`**；今年 Q3 計入股權薪酬虧損 **`$135 億`**，主因為算力採購、基建與硬體研發支出暴增。今年營收估 `$350 億`、2027 年估 `$1,050 億`，Q3 末帳上現金逾 `$1,000 億`美元，但高燒錢正考驗其以 `$1.25 兆`美元估值 IPO 之計畫。
+3. **消息來源**：The Information 引述內部財務揭露（非官方新聞稿）。
+4. **標題沒說的或說過頭的**：公司帳上現金仍逾 `$1,000 億`且營收高速成長，風險在融資需求與 IPO 估值折價壓力，而非短期流動性危機。
+5. **時間對得上嗎**：台北 `12/2 02:40～02:45` 美股午後釋出，是後續軟體／雲端情緒檢驗點。
+
+### NR-5｜【主線 `ai_capex`】Yahoo Finance：AWS CEO Matt Garman 宣布 Trainium 4 將於 2027 下半年出貨、算力較前代跳升 10 倍
+1. **原文**：Yahoo Finance《Amazon's AI chip rival to Nvidia is coming in 2027: AWS CEO Matt Garman》（`https://finance.yahoo.com/technology/article/amazons-ai-chip-rival-to-nvidia-is-coming-in-2027-aws-ceo-matt-garman-191533454.html`，記者 Brian Sozzi，2026-12-01 19:15 UTC／台北 12/2 03:15）。
+2. **內文的具體事實**：AWS 執行長 Matt Garman 在 re:Invent 主題演講正式確認自研 AI 訓練晶片 **Trainium 4** 將於 **2027 年下半年**上市，且晶片實測效能優於去年預估：相較 Trainium 3，FP4 算力提升 **`10 倍`**、記憶體頻寬提升 **`5 倍`**、記憶體容量倍增且能源效率提升 **`2 倍`**。
+3. **消息來源**：AWS CEO 於 re:Invent 公開主題演講。
+4. **標題沒說的或說過頭的**：實際出貨在 2027 下半年（非 2026 年），短期內不影響輝達 2027 年初 Vera Rubin 放量，但直接拉高 2027 下半年後雲端客戶自研取代壓力。
+5. **時間對得上嗎**：台北 `12/2 03:15` 刊出，同時亞馬遜發行 `$130 億`可轉債，AMZN 股價當日逆勢承壓。
+
+### NR-6｜【主線 `fed_path`（升溫）】BigGo Finance／BofA 2027 展望 ＋ Reuters 銀行動用 SRF $650 億：美銀估 Fed 連升三次至 4.75%、警告 AI 基建是最大經濟雙面刃
+1. **原文**：BigGo Finance《BofA Sees 2.2% U.S. Growth in 2027 as AI Spending Cuts Both Ways》（`https://finance.biggo.com/news/cffc2cbd-bc99-4105-94d6-306b70c067e3`，2026-12-01）與 Reuters／WMBD《US banks tap Fed repo facility for $65 billion as month-end funding pressure weighs》（`https://wmbdradio.com/2026/11/30/us-banks-tap-fed-repo-facility-for-65-billion-as-month-end-funding-pressure-weighs/`，記者 Gertrude Chavez-Dreyfuss，2026-11-30）。
+2. **內文的具體事實**：美銀全球研究估 2027 年美國實質 GDP 成長 `2.2%`（2026 年估 `2.5%`），但預測聯準會將在 **12 月、1 月、3 月連升 3 次各 25bp 至 `4.50%～4.75%`**；估 AI 資料中心與軟體支出貢獻今年美國成長約 1/5（含間接效應達 2/5），一旦回撤將成最大衰退風險；策略師 Michael Hartnett 指出 11 月調查僅 `3%` 經理人押硬著陸，並警告「以晶片作抵押的信用事件」尾端風險。另一端 Reuters 報美國銀行業於 11 月底兩日向聯準會 SRF 拆借近 **`$650 億`**（週一近 `$420 億` MBS 抵押、週五逾 `$230 億`美債抵押），反映美債 `$820 億`交割與月底資金緊繃。
+3. **消息來源**：美銀 2027 全球研究報告與聯準會官方回購操作統計。
+4. **標題沒說的或說過頭的**：SRF 高額動用包含月底報表窗飾與 `$820 億`美債交割的季節性摩擦，不代表金融危機，但疊加 ISM `55.4`、JOLTS `773.9 萬`後使利率與流動性雙緊格局更明確。
+5. **時間對得上嗎**：`11/30～12/1` 釋出，呼應 `12/1` 10Y 殖利率衝破 `5.05%` 與盤中美元走強。
+
+### NR-7｜【香港／中國必讀 `china_econ`（升溫）】Trading Economics：恒指 12/1 收跌 0.44%，恒生科指重挫 -2.31%、中芯跌 -4.31%（無新進展）
+1. **原文**：Trading Economics《Hong Kong Stocks Snap 3-Day Gain》（`https://tradingeconomics.com/hong-kong/stock-market/news/605735`，2026-12-01 收盤，無署名）。
+2. **內文的具體事實**：恒指 `12/1` 跌 `101.54` 點（`-0.44%`）收 `22,800.89` 點、恒生科技指數跌 `-2.31%` 收 `3,587.07` 點；中芯國際 `-4.31%`、美團 `-4.2%`、小米 `-3.97%`、騰訊 `-1.8%～-2.56%`，地產股走揚對沖部分跌幅，反映美方《中國商業警示》與中國製造業擴張放緩。
 3. **消息來源**：港交所收盤統計。
-4. **標題沒說的或說過頭的**：恒指表面跌幅不到 `0.5%`，但科技板塊實質回撤逾 `2.3%`。
-5. **時間對得上嗎**：盤中與美方警示及 Nscale 騰訊算力案合規審查新聞時間吻合。
+4. **標題沒說的或說過頭的**：恒指表面僅小跌，實質重災區集中在半導體與平台科技股。
+5. **時間對得上嗎**：與美方警示及 Nscale 騰訊合規審查報導時序吻合。
 
-### NR-8｜【日本必讀 `japan_yen`（升溫）】BigGo Finance（MOTIE）／CNBC：南韓 11 月半導體出口飆 +264.9%；日本植田示警通膨恐破 3%、日圓逼近 160
-1. **原文**：BigGo Finance《South Korea's November Exports Hit Record $121.64 Billion》（`https://finance.biggo.com/news/4932baba-3920-4797-b8c5-b1855fddcd22`，引述南韓 MOTIE `2026-12-01` 資料）與 CNBC《Bank of Japan flags core inflation could exceed 3% in 2027》（`https://www.cnbc.com/2026/11/30/japan-inflation-boj-kazuo-ueda.html`，2026-11-30）。
-2. **內文的具體事實**：南韓 11 月出口總額年增 `100.2%` 至 `$1,216.4 億`、半導體出口暴增 `264.9%` 至 `$629.8 億`創歷史新高；日本方面日銀總裁植田和男表示日圓疲軟加上 PPI 約 `7%` 恐推升 2027 財年底核心通膨破 `3%`，市場預期 `12/18` 日銀升息至 `1.50%`，而日圓於 `12/1～12/2` 持續逼近 `160` 警戒線。
-3. **消息來源**：南韓產業通商資源部（MOTIE）統計與日銀總裁演說報導。
-4. **標題沒說的或說過頭的**：韓國半導體外需極強，但日本貨幣政策面臨「強日股科技反彈 vs 弱日圓通膨逼迫升息」的拉扯。
-5. **時間對得上嗎**：台北 `12/1` 亞洲盤期間公布後，帶動記憶體與半導體類股走強。
-
----
-
-### EARN 財報預期（未來 10 天市值百億美元以上美股＋AI 供應鏈，對照 `02:30` `upcoming.json`）
-
-### EARN-MRVL｜Marvell Technology（美東 12/1 盤後／台北 12/2 ~05:05）（無新進展）
-- **事實**：Q3 FY27 共識 EPS **`$1.10`**（`upcoming.json` 另一口徑列 `0.79`）、營收 **`$31.5 億～$31.7 億`**（年增約 `52%`），選擇權隱含波動 **`±9.36%～±10.5%`**。截至 `02:50` 台北尚未發布。
-
-### EARN-MDB / EARN-CRDO｜MongoDB（`MDB`）與 Credo（`CRDO`）（美東 12/1 盤後／台北 12/2 清晨）（無新進展，`upcoming.json` 仍雙雙缺漏）
-- **事實**：`MDB` Q3 FY27 共識 EPS `~$1.61`、營收 `~$7.625 億`；`CRDO` Q2 FY27 共識 EPS `~$1.29`、營收 `~$5.318 億`。截至 `02:50` 台北尚未發布。
-
-### EARN-CRM / EARN-SNOW｜Salesforce（`CRM`）與 Snowflake（`SNOW`）（美東 12/2 盤後／台北 12/3 05:05）（無新進展）
-- **事實**：`CRM` 共識 EPS `~$3.45`、營收 `~$114.6 億`（隱含波動 `±10.94%`）；`SNOW` 共識 EPS `~$0.60`、營收 `~$16.5 億`。
-
-### EARN-LULU / AVGO / ADBE / COST｜未來 10 天重點財報（`12/8～12/10`）（無新進展）
-- **事實**：`LULU`（`12/8` 盤後）、`AVGO`（`12/9` 盤後，指引營收 `$34.8B` 與 AI 晶片 `$21.7B`；[FinanceFeeds](https://financefeeds.com/avgo-stock-morgan-stanley-fresh-money-buy-list/)）、`ADBE`（`12/9` 盤後）、`COST`（`12/10` 盤後）。
+### NR-8｜【日本必讀 `japan_yen`（升溫）】BigGo Finance（MOTIE）／CNBC：南韓半導體出口飆 +264.9%；日銀植田示警通膨破 3%、日圓逼近 160（無新進展）
+1. **原文**：BigGo Finance（`https://finance.biggo.com/news/4932baba-3920-4797-b8c5-b1855fddcd22`，2026-12-01）與 CNBC（`https://www.cnbc.com/2026/11/30/japan-inflation-boj-kazuo-ueda.html`，2026-11-30）。
+2. **內文的具體事實**：南韓 11 月出口年增 `100.2%` 至 `$1,216.4 億`、半導體年增 `264.9%` 至 `$629.8 億`；日銀總裁植田表示日圓疲軟與高 PPI 恐推升 2027 財年底核心通膨破 `3%`，市場押注 `12/18` 日銀升息至 `1.50%`、緊盯 `160` 干預防線。
+3. **消息來源**：南韓 MOTIE 與日銀總裁演說。
+4. **標題沒說的或說過頭的**：日本高利率預期與弱日圓通膨形成拉鋸。
+5. **時間對得上嗎**：`12/1` 亞洲盤推升日韓半導體但壓抑日圓匯價。
 
 ---
 
-### FED 聯準會
+### EARN-MRVL｜Marvell Technology（美東 12/1 盤後／台北 12/2 ~05:05）（無新進展，距公布約 1 小時 15 分）
+- 事實：Q3 FY27 共識 EPS **`$1.10`**（公司指引 `$1.10 ± $0.05`）、營收 **`$31.5 億`美元**（年增 `52%`；[TradingKey](https://www.tradingkey.com/analysis/stocks/us-stocks/262325130-marvell-worth-as-much-as-115-billion-lumentum-deal-117-93-floor-before-earnings-november-28-2026-tradingkey)），選擇權隱含波動 `±9.36%～±11%`。截至 `03:50` 台北尚未公布。
 
-### FED-1｜監管副主席 Bowman 12/1 眾院作證：預告近期定案 Basel III／GSIB（無新進展）
-- **事實**：[Federal Reserve 官方全文（2026-12-01）](https://www.federalreserve.gov/newsevents/testimony/bowman20261201a.htm) 確認預告近期定案 Basel III 與 GSIB 附加費、提高社區銀行檢查門檻至 `$6B`、推進 GENIUS Act 穩定幣草案及金融業 AI 防詐應用；FOMC 處於 `11/28～12/10` 緘默期，未談利率政策。
+### EARN-MDB｜MongoDB（`MDB`）與 Credo（`CRDO`）（美東 12/1 盤後／台北 12/2 清晨）（無新進展，`upcoming.json` 仍雙雙缺漏）
+- 事實：`MDB` Q3 FY27 共識 EPS `~$1.61`、營收 `~$7.625 億`；`CRDO` Q2 FY27 共識 EPS `~$1.29`、營收 `~$5.318 億`（[upcoming.json](https://wallstreet-sentinel.pages.dev/upcoming.json) 仍缺 `CRDO`）。截至 `03:50` 台北尚未公布。
 
-### FED-2｜CME FedWatch 定價 12/9 升息 1 碼約 94%、2 碼約 6%（無新進展）
-- **事實**：[FXStreet（2026-12-01）](https://www.fxstreet.com/news/british-pound-retreats-as-us-job-openings-reach-two-year-high-202612011559) 引述 CME FedWatch 工具，在 ISM（`55.4`）與 JOLTS（`773.9 萬`）公布後，市場定價 `12/9` 升息 1 碼機率約 **`94%`**、升息 2 碼約 **`6%`**。
+### EARN-CRM｜Salesforce（`CRM`）與 Snowflake（`SNOW`）（美東 12/2 盤後／台北 12/3 05:05）（無新進展）
+- 事實：`CRM` 共識 EPS `~$3.45`（`upcoming.json` 另一口徑 `2.41`）、營收 `~$114.6 億`（隱含波動 `±10.94%`）；`SNOW` 共識 EPS `~$0.60`、營收 `~$16.5 億`（[upcoming.json](https://wallstreet-sentinel.pages.dev/upcoming.json)）。
 
----
-
-### CALL 法說會與重大產業發表會重點
-
-### CALL-NVDA / CALL-CBRS｜NVIDIA GTC DC（12/1）：與 Cerebras 合作分散式推論、發布 Nemotron 4（本輪新增官方新聞稿）
-- **事實**：`12/1` 在華府 GTC DC，輝達除發表美國製造擴產計畫外，正式宣布：① 與 **Cerebras（`CBRS`）** 多年期推論合作（`GB300 NVL72`＋`CS-3`，由 `NVIDIA Dynamo` 調度，2027 銜接 `Vera Rubin`＋`CS-4/5`；[NVIDIA Newsroom](https://nvidianews.nvidia.com/news/cerebras-and-nvidia-collaborate-to-accelerate-agentic-inference)）；② 發表 **Nemotron 4** 系列開放權重模型（`Nemotron 4 Super` token 生成速度提升 5 倍，預計 `2027` 年初釋出；[NVIDIA Newsroom](https://nvidianews.nvidia.com/news/nvidia-open-models-advance-frontier-for-enterprises-and-industries)）。
-
-### CALL-ANET｜Arista Networks（12/1 UBS 全球科技與 AI 年會）：重申 2027 年營收成長 38%～40%（中位數 $185 億）、AI 網路營收翻倍至 $70 億
-- **事實**：Arista 管理層於第 30 屆 UBS 年會重申 2027 年營收成長 `38%～40%`（中位數 `$185 億`）、毛利率 `62%～64%`、營益率 `49%`，並預估 AI 網路架構（AI fabrics）營收自 2026 年約 `$35 億`倍增至 2027 年 **`$70 億`**（[TradingKey（2026-12-01）](https://www.tradingkey.com/zh-hant/news/market-movers/262329999-market-movers-anet-20261201)）。
-
-### CALL-MU / CALL-DELL / CALL-SMCI｜UBS 年會與 GTC DC 夥伴動態（無新進展）
-- **事實**：美光（`MU`）於 UBS 年會表示 `2027～2028` 記憶體供需較 `2026` 更緊、SCA 長約達 `2031` 年並握有 `$320 億`預付款（摘要）；`DELL` 發表整合 `cuDF` 與 `OpenShell` 的企業 AI 資料平台（[SiliconANGLE](https://siliconangle.com/2026/12/01/dell-adds-nvidia-gpu-acceleration-and-agent-access-controls-to-its-ai-data-platform/)）；`SMCI` 推出 `2.95PB` 1U VAST DBox（[Unite.AI](https://www.unite.ai/supermicro-packs-2-95pb-of-raw-storage-for-ai-in-a-1u-vast-dbox/)）。
+### EARN-AVGO｜未來 10 天重點財報：`LULU`、`AVGO`、`ADBE`、`COST`（`12/8～12/10`）（無新進展）
+- 事實：`LULU`（`12/8` 盤後）、`AVGO`（`12/9` 盤後，指引營收 `$34.8B` 與 AI 晶片 `$21.7B`；[FinanceFeeds](https://financefeeds.com/avgo-stock-morgan-stanley-fresh-money-buy-list/)）、`ADBE`（`12/9` 盤後）、`COST`（`12/10` 盤後）。
 
 ---
 
-### B Claude 指定查證
+### FED-1｜（無新進展）監管副主席 Bowman 12/1 眾院作證：預告近期定案 Basel III／GSIB
+- 事實：[Federal Reserve 官方全文（2026-12-01）](https://www.federalreserve.gov/newsevents/testimony/bowman20261201a.htm) 確認預告 12 月底前定案大型銀行風險資本新規（Basel III／GSIB 附加費）、推進 GENIUS Act 穩定幣草案；FOMC 處於 `11/28～12/10` 緘默期，未談利率。
 
-### TASK-B1｜12/1 籌碼與 TIP 00938／00946 官方公告完成（待 12/2 16:00 收盤後連看兩日）（無新進展）
-- **事實**：`12/1` 外資現貨 `+16.98` 億、期貨淨空 `110,584` 口 vs 投信 `+238.33` 億、淨多 `106,311` 口（[ETtoday](https://finance.ettoday.net/news/3281572)）；TIP 官方公告 [468](https://taiwanindex.com.tw/news/468) 與 PDF [1360](https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1360/tw)、[1359](https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1359/tw) 確認 `12/2～12/8` 設 **5 日過渡期**平均調整（[工商時報](https://www.ctee.com.tw/news/20261201701963-430201)）。
-
-### TASK-B2｜（補入 ISM 官方新聞稿＋02:47 財政部 XML 複查）11 月 ISM 55.4、10 月 JOLTS 773.9 萬；盤中 10Y 5.054%，財政部日終最新為 11/30 2Y 4.74%
-- **事實**：[ISM 官方報告（PR Newswire）](https://www.prnewswire.com/news-releases/manufacturing-pmi-at-55-4-november-2026-ism-manufacturing-pmi-report-302952974.html) 報 `55.4%`（新訂單 `56.9%`、價格 `70.2%`），[群益期貨／BLS JOLTS](https://www.capitalfutures.com.tw/zh-tw/financial/breakingnewsarticle?contentid=c26120101248) 報 `773.9 萬`人（9 月上修 `752.5 萬`），公布後盤中 10Y 升至 `5.054%`、`+13.1bp`（`#02-02` `02:18`），2Y 盤中約 `4.77%～4.84%`。截至 `2026-12-02 02:47` 台北重讀 [美國財政部 Yield XML](https://home.treasury.gov/sites/default/files/interest-rates/yield.xml)，最新入檔日終值仍為 **`2026-11-30`**（`2Y 4.74%`、`10Y 4.93%`）。
-
-### TASK-B3｜MRVL、MDB、CRDO（今晨 05:05 後）與 CRM（12/3 05:05）待 8-K Ex. 99.1 發布（無新進展）
-- **事實**：目前美東時間 `12/1 13:50`（盤中），`MRVL`、`MDB`、`CRDO` 將於收盤後（台北 `12/2 05:05` 後）公布。
-
-### TASK-B4｜（補入眾院外委會官方新聞稿）12/1 黃仁勳、12/2 Tim Teter 眾院約談；待 12/3 23:00 參院聽證證詞 PDF
-- **事實**：[眾院外委會官方公告](https://foreignaffairs.house.gov/news/press-releases/jensen-huang-and-nvidia-agree-to-appear-before-congress) 確認 `12/1` 黃仁勳與 `12/2` Tim Teter 約談排程；`12/3 23:00` 台北參院公開聽證 PDF 待釋出。
-
-### TASK-B5｜12 月 3Y／10Y／30Y 美債標售排程：12/3 公告規模、12/7～12/10 開標（無新進展）
-- **事實**：`bonds.json` 已載明 `12/7` 3Y、`12/8` 10Y 續發、`12/10` 30Y 續發，均 `12/15` 交割。
-
-### TASK-B6｜中經院 11 月 PMI 細項（補充電子未完成訂單 52.1、化學生技展望 56.6、電子展望 55.2、交通工具 35.0；前次跌逾 7pt 為 2025/04）
-- **事實**：見 [工商時報（2026-12-01）](https://www.ctee.com.tw/news/20261201702039-430104) 與 [鉅亨網／優分析（2026-12-01）](https://news.cnyes.com/news/id/6677246)。
-
-### TASK-B7｜印度 RBI 今起開會（12/4 決議，SBI 估升 50bp vs 多數估 25bp）＋ 12/4 美國 11 月非農前瞻
-- **事實**：RBI MPC `12/2～12/4` 召開，[Business Standard（2026-11-29）](https://www.business-standard.com/finance/news/sbi-raises-december-rbi-rate-hike-forecast-to-50-bps-from-25-bps-earlier-126112900501_1.html) 載明 SBI Research 將升息預估調高至 `50bp`，市場分歧 `25bp` vs `50bp`；美國 11 月非農 `12/4 21:30` 台北公布。
-
-### TASK-B8｜台灣 12/1 融資 4,340.52 億（+29.87 億）；8074、4441 今日啟動庫藏股（無新進展）
-- **事實**：`12/2` 收盤後融資與維持率待今晚更新。
+### FED-2｜（更新利率期貨與 BofA 升息預測）CME FedWatch 押注 12/9 升 1 碼約 94%／2 碼約 6%；美銀喊 12 月起連升三碼至 4.75%
+- 事實：[FXStreet（2026-12-01）](https://www.fxstreet.com/news/british-pound-retreats-as-us-job-openings-reach-two-year-high-202612011559) 引述 CME FedWatch 顯示 `12/9` 升息 1 碼機率約 **`94%`**、升 2 碼約 **`6%`**；[BigGo Finance（2026-12-01）](https://finance.biggo.com/news/cffc2cbd-bc99-4105-94d6-306b70c067e3) 報導美銀估 Fed 將於 12 月、1 月、3 月連升 3 次各 25bp 至 **`4.50%～4.75%`**，且 2027 全年不降息。
 
 ---
 
-### NEXT 二階影響（獨立推理）
+### CALL-NVDA｜（本輪更新 Colette Kress 英文原話與細節）NVIDIA CFO @ UBS 年會：雲端待履行合約逾 $2.5 兆、需求仍大於供給，對新興雲端嚴控融資風險
+- 事實：輝達財務長 Colette Kress 於 `12/1` UBS 全球科技與 AI 年會重申下財年營收成長展望 **`~75%`**（自 `70%` 上調）、待履行雲端合約增至逾 **`$2.5 兆`美元**，2027 年美國資料中心電力大致就緒，載板需求能見度達 **5 年以上**（欣興 2027 Q2、景碩 2027 H2、矽品 CPO 2027 年中擴 15 倍），且表示 **"demand for the company's products continues to run ahead of supply"** 與 **"no sign that AI-related spending by cloud companies will crest in 2027 or 2028"**（[BigGo Finance（2026-12-01）](https://finance.biggo.com/news/e4e4d8e4-870e-47a2-9615-31f33ff79d3c)、[經濟日報 9914380](https://money.udn.com/money/story/5612/9914380)、[經濟日報 9914381](https://money.udn.com/money/story/5612/9914381)）。同日 GTC DC 另宣布與 Cerebras 分散式推論合作及 Nemotron 4 開放模型（[NVIDIA Newsroom](https://nvidianews.nvidia.com/news/cerebras-and-nvidia-collaborate-to-accelerate-agentic-inference)）。
 
-### NEXT-1｜事件：OpenAI 突傳今年現金消耗飆上 $450 億（+80%）＋ AMZN 發 $130 億可轉債 vs 輝達／Cerebras／Arista 基建擴張
-- **推理**：台北 `02:40` 傳出 OpenAI 今年現金消耗上修至 `$450 億`（Q3 虧 `$135 億`，[群益期貨快訊](https://www.capitalfutures.com.tw/zh-tw/financial/breakingnewsarticle?contentid=c26120200105)）且 Amazon 擬發 `$130 億`可轉債（[About Amazon](https://press.aboutamazon.com/2026/12/amazon-com-inc-announces-proposed-offering-of-13-billion-convertible-senior-notes)），而同日硬體鏈（`NVDA/CBRS`、`ANET`、`GLW`、`SMCI`、`DELL`）依然高歌猛進 → 這意味著「上游算力硬體與網通訂單短期仍處高峰」，但「下游模型廠與新雲端能否順利以高倍數再融資」已直接掛鉤 `12/9` 聯準會與 10Y 利率（現 `5.054%`）。大家還沒充分注意的是：**一旦 OpenAI 按 `$1.25 兆`估值上市計畫因高燒錢而延遲或折價，最先受傷的不是台積電當季營收，而是高度依賴創投／私募債務／供應商融資支撐的新雲端業者（`CRWV`、`NBIS`、Nscale）的授信額度與算力租約履約能力，進而延後部分二線 AI 機櫃驗收**（推測）。
-- **影響路徑**：OpenAI／雲端融資成本上升（`AMZN`、`CRWV`、`ORCL`） → 區別定價「現金流強的交換器／電源／晶片龍頭（`ANET`、`AVGO`、`VRT`）」vs「靠舉債租算力的客戶」 → 傳導至台股 AI 伺服器組裝與電源散熱估值分化（`2317 鴻海`、`2382 廣達`、`6669 緯穎`、`2308 台達電`、`3017 奇鋐`）。
+### CALL-AMZN｜（本輪新增）AWS CEO Matt Garman @ re:Invent：Trainium 4 將於 2027 下半年出貨、FP4 算力跳升 10 倍
+- 事實：AWS 執行長 Matt Garman 於 `12/1` re:Invent 主題演講確認 **Trainium 4** 將於 **2027 年下半年**出貨，原話 **"Compared to Trainium 3, Trainium 4 will deliver 10 times higher FP4 compute, five times more memory bandwidth, and twice as much memory capacity, all while being twice as power efficient as Trainium 3"**（[Yahoo Finance（2026-12-01）](https://finance.yahoo.com/technology/article/amazons-ai-chip-rival-to-nvidia-is-coming-in-2027-aws-ceo-matt-garman-191533454.html)）。
 
-### NEXT-2｜事件：中國 12/29 腿式機器人出口管制 ＋ 美國三部會《中國商業警示》（無新進展）
-- **推理**：美中雙邊法遵碰撞正把物理 AI（Physical AI）與工業自動化拆分成中／非中雙軌供應鏈，除精密傳動元件（`2049 上銀`、`4590 富田`）外，因中國將「作業系統與虛擬模擬系統」納入管制，將加速北美端「NVIDIA Jetson／IGX Thor＋台灣 IPC 業者（`6166 凌華`、`8234 新漢`、`2395 研華`）」的生態綁定（推測；[經濟日報](https://money.udn.com/money/story/5612/9914340)）。
+### CALL-ANET｜（無新進展，補入 CFO Chantelle Breithaupt）UBS 年會重申 2027 年營收成長 38%～40%、AI 網路營收翻倍至 $70 億
+- 事實：CFO Chantelle Breithaupt 於 `12/1` UBS 年會重申 2027 年營收年增 `38%～40%`（約 `$185 億`）、AI 網路架構營收從 2026 年約 `$35 億`翻倍至 **`$70 億`美元**（[TradingKey（2026-12-01）](https://www.tradingkey.com/zh-hant/news/market-movers/262329999-market-movers-anet-20261201)）。
 
-### NEXT-3｜事件：南韓 11 月半導體出口暴增 +264.9% vs 荷姆茲油輪觸水雷（Brent ~$92）＋ RBI 12/4 決議
-- **推理**：南韓半導體出口創天量證實 AI 記憶體物理需求極強（[BigGo Finance](https://finance.biggo.com/news/4932baba-3920-4797-b8c5-b1855fddcd22)），但同日荷姆茲水雷推高油價（[KFGO](https://kfgo.com/2026/12/01/iran-says-three-tankers-hit-naval-mines-near-the-strait-of-hormuz/)）正加劇亞洲能源進口國（印度、日本）的升息緊縮壓力；若 `12/4` RBI 升 2 碼或 `12/18` 日銀轉鷹使日圓急升，亞太市場「基本面強（韓／台晶片）vs 資金面緊（亞幣利率）」的拉扯將更劇烈（推測）。
+### CALL-DELL｜（無新進展）GTC DC 發布 Dell AI Data Platform 與 SMCI 2.95PB DBox
+- 事實：`DELL` 發布 `cuDF` 加速 Spark／Router／Trino 與 **NVIDIA OpenShell**（[SiliconANGLE（2026-12-01）](https://siliconangle.com/2026/12/01/dell-adds-nvidia-gpu-acceleration-and-agent-access-controls-to-its-ai-data-platform/)）；`SMCI` 推出 `2.95PB` 1U VAST DBox（[Unite.AI（2026-12-01）](https://www.unite.ai/supermicro-packs-2-95pb-of-raw-storage-for-ai-in-a-1u-vast-dbox/)）。
 
 ---
 
-### RED 反方意見（對照 `dots_read.json` 與 `forecast.json`）
+### TASK-B1｜（無新進展）12/1 籌碼與 TIP 00938／00946 官方公告完成（待 12/2 16:00 收盤後連看兩日）
+- 事實：`12/1` 外資現貨 `+16.98` 億、投信 `+238.33` 億、外資期貨淨空 `110,584` 口 vs 投信淨多 `106,311` 口（[ETtoday](https://finance.ettoday.net/news/3281572)）；TIP 公告 [468](https://taiwanindex.com.tw/news/468) 與 PDF [1360](https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1360/tw)、[1359](https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1359/tw) 設 `12/2～12/8` **5 日過渡期**平均調整（[工商時報](https://www.ctee.com.tw/news/20261201701963-430201)）。
+
+### TASK-B2｜（更新 03:48 財政部 XML 與午後殖利率）11 月 ISM 55.4、10 月 JOLTS 773.9 萬；午後 10Y 5.056%、2Y ~4.83%，財政部 2026-12 XML 尚未入檔
+- 事實：[ISM 官方報告](https://www.prnewswire.com/news-releases/manufacturing-pmi-at-55-4-november-2026-ism-manufacturing-pmi-report-302952974.html) 報 `55.4%`（新訂單 `56.9%`、價格 `70.2%`）；[群益期貨／JOLTS](https://www.capitalfutures.com.tw/zh-tw/financial/breakingnewsarticle?contentid=c26120101248) 報 `773.9 萬`人（[BLS 官網](https://www.bls.gov/news.release/jolts.nr0.htm) 403 擋爬蟲）。公布後美東午後 10Y 升至 **`5.046%～5.056%`**（`#02-02` `03:18` 報 `5.056%`）、2Y 升至約 **`4.83%`**（[FXStreet](https://www.fxstreet.com/news/british-pound-retreats-as-us-job-openings-reach-two-year-high-202612011559)）。截至台北 `03:48` 重讀 [美國財政部 2026-12 Yield XML](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value_month=202612)，`12/1` 官方日終值尚未公布（`11/30` 2Y 為 `4.74%`）。
+
+### TASK-B3｜MRVL、MDB、CRDO（台北 12/2 ~05:05）與 CRM（12/3 05:05）待美東收盤後 8-K Ex. 99.1 發布（無新進展）
+- 事實：目前美東時間 `12/1 14:50`（距收盤約 70 分鐘），`MRVL`、`MDB`、`CRDO` 將於收盤後（台北 `12/2 ~05:05`）陸續公布（[TradingKey](https://www.tradingkey.com/analysis/stocks/us-stocks/262325130-marvell-worth-as-much-as-115-billion-lumentum-deal-117-93-floor-before-earnings-november-28-2026-tradingkey)）。
+
+### TASK-B4｜（補入參院聽證官網連結）12/1 黃仁勳、12/2 Tim Teter 眾院約談；待 12/3 23:00 參院公開聽證證詞 PDF
+- 事實：[眾院外委會公告](https://foreignaffairs.house.gov/news/press-releases/jensen-huang-and-nvidia-agree-to-appear-before-congress) 確認 `12/1` 黃仁勳與 `12/2` Tim Teter 約談；`12/3 23:00` 台北參院公開聽證 PDF 待釋出（[參院銀行委員會官網](https://www.banking.senate.gov/hearings/protecting-americas-ai-advantage-oversight-of-us-export-controls)）。
+
+### TASK-B5｜（無新進展）12 月 3Y／10Y／30Y 美債標售排程：12/3 公告規模、12/7～12/10 開標
+- 事實：`12/7` 3Y、`12/8` 10Y 續發、`12/10` 30Y 續發，規模 `12/3` 公告、均 `12/15` 交割（待 `12/3` TreasuryDirect 規模公告）。
+
+### TASK-B6｜（無新進展）中經院 11 月 PMI 細項：電子展望 55.2（未完成訂單 52.1）、化學生技 56.6、交通工具 35.0；前次跌逾 7pt 為 2025/04
+- 事實：詳見 [工商時報（2026-12-01）](https://www.ctee.com.tw/news/20261201702039-430104) 與 [鉅亨網／優分析（2026-12-01）](https://news.cnyes.com/news/id/6677246)。
+
+### TASK-B7｜（無新進展）印度 RBI 今起開會（12/4 決議，分歧 25bp vs 50bp）＋ 12/4 美國 11 月非農前瞻
+- 事實：RBI MPC `12/2～12/4` 召開，SBI 估升 `50bp`（[Business Standard（2026-11-29）](https://www.business-standard.com/finance/news/sbi-raises-december-rbi-rate-hike-forecast-to-50-bps-from-25-bps-earlier-126112900501_1.html)）；美國 11 月非農 `12/4 21:30` 台北公布（[upcoming.json](https://wallstreet-sentinel.pages.dev/upcoming.json)）。
+
+### TASK-B8｜（無新進展）台灣 12/1 融資 4,340.52 億（+29.87 億）；8074、4441 今日啟動庫藏股
+- 事實：`12/2` 收盤後融資與維持率待今晚更新；`8074`、`4441` 今日起執行庫藏股（[工商時報（2026-12-01）](https://www.ctee.com.tw/news/20261201701923-430503)）。
+
+---
+
+### NEXT-1｜事件：AWS 宣布 Trainium 4（2027 H2）＋ Google TPU 傳延續至 2031 vs 輝達綁定台灣載板與 CPO 擴產至 2028 年
+- 推理：過去市場只擔心「AI 資本支出見頂」，但今日同步浮現更細的結構分岔——雲端巨頭一方面繼續維持至 2027～2028 年的運算合約（輝達待履行合約逾 `$2.5 兆`），另一方面卻把「算力性價比」拉成多供應商賽局（AWS `Trainium 4` 算力 10 倍於 Trainium 3、Google 傳延長博通 `v10i` TPU 至 2031，[Yahoo Finance](https://finance.yahoo.com/technology/article/amazons-ai-chip-rival-to-nvidia-is-coming-in-2027-aws-ceo-matt-garman-191533454.html)、[TradingView](https://www.tradingview.com/news/gurufocus:017ac0f06094b:0-broadcom-stock-jumps-on-potential-new-google-chip-win-through-2031/)）。大家還沒注意到的間接受益路徑是：**不論最後誰的加速器晶片（GPU 或雲端自研 ASIC）勝出，共同封裝光學（CPO）與高層數 ABF 載板都是兩邊共同的瓶頸，加上聯發科（2454）藉 NVLink Fusion 進入輝達機櫃介面，台灣「載板＋光引擎＋ASIC 設計」比「單純組裝二線機櫃」更有雙邊吃單優勢**（推測；[經濟日報 9914381](https://money.udn.com/money/story/5612/9914381)）。
+- 影響路徑：AWS／Google 自研晶片加速（`AMZN`、`GOOGL`、`AVGO`） → 推升高速互連與 CoWoS／ABF 複雜度（`APH`、`GLW`、`ANET`） → 傳導至台股載板／CPO／ASIC 族群（`3037 欣興`、`3189 景碩`、`3711 日月光投控`、`2454 聯發科`、`3661 世芯-KY`）vs 承擔新雲端融資風險的二線機房供應商。
+
+### NEXT-2｜事件：OpenAI 今年燒錢 $450 億＋美銀警告「晶片作抵押的信用尾端風險」＋銀行月底 SRF 拆借 $650 億
+- 推理：OpenAI 今年現金消耗上修 `80%` 至 `$450 億`（[TokenPost](https://www.tokenpost.com/news/business/66277)）與亞馬遜發 `$130 億`可轉債，碰上美國銀行業在月底向聯準會 SRF 兩日拆借近 `$650 億`（[Reuters／WMBD](https://wmbdradio.com/2026/11/30/us-banks-tap-fed-repo-facility-for-65-billion-as-month-end-funding-pressure-weighs/)）與 10Y 殖利率衝破 `5.05%`。美銀策略師點出的「晶片作抵押融資風險」並非空穴來風——輝達財務長今日在 UBS 年會也證實對新興雲端（neoclouds）改為逐案確認資金與承租方（[經濟日報 9914380](https://money.udn.com/money/story/5612/9914380)）。一旦銀行收緊對 GPU 租賃擔保品的授信，二線新雲端（`CRWV`、`NBIS`、Nscale）最先縮減擴張，接著才反映在北美以外的伺服器拉貨遞延（推測）。
+- 影響路徑：短期回購與長端利率雙緊（`^TNX`、`SOFR`） → 新興雲端融資門檻提高（`CRWV`、`ORCL`） → 傳導至高槓桿 AI 機櫃代工與二線資料中心供應鏈（`SMCI`、`2356 英業達`、`2376 技嘉`、`2324 仁寶`）。
+
+### NEXT-3｜事件：Waymo 宣布多年期採用 AMD x86 嵌入式處理器，搭配中國 12/29 機器人與控制軟體出口管制
+- 推理：Waymo 採用 AMD x86 嵌入式晶片處理即時感測、規劃與控制（[BigGo Finance](https://finance.biggo.com/news/16211d92-4f5c-48cc-948b-9bfe276ad020)），與中國 `12/29` 管制腿式機器人及控制作業系統（[經濟日報](https://money.udn.com/money/story/5612/9914344)）同一天發生，顯示「實體 AI（自駕車＋機器人）」正加速落地成車用與工業級半導體新戰場；原本被視為單純傳統工業股的台灣精密傳動與強固型工業電腦（`2049 上銀`、`4590 富田`、`2395 研華`、`6166 凌華`），正在取得「美系實體 AI 非中供應鏈」雙重題材（推測）。
+
+---
 
 ### RED-1｜針對 `forecast.json`「10 年期美債 12/7 前 4.65%～5.05%（70%）」與「12/9 不升息（10%）」
-- **最強反方證據**：`02:18` 即時建置已顯示 10Y 殖利率衝上 **`5.054%`**（`#02-02`、`#01-11` 報 `5.05%`），正式觸及甚至微幅突破 `forecast.json` 舊題 `12/7` 上限 `5.05%`；ISM（`55.4%`、價格 `70.2%`）與 JOLTS（`773.9 萬`）均強於預期（[PR Newswire／ISM](https://www.prnewswire.com/news-releases/manufacturing-pmi-at-55-4-november-2026-ism-manufacturing-pmi-report-302952974.html)），CME FedWatch 升 1 碼機率約 `94%`、升 2 碼約 `6%`（[FXStreet](https://www.fxstreet.com/news/british-pound-retreats-as-us-job-openings-reach-two-year-high-202612011559)）。
-- **另一種解釋與機率差異**：除非 `12/4` 非農爆冷，否則 `12/7` 前 10Y 留在 `5.05%` 以下的空間極窄；我對「`12/7` 前 10Y `4.65%～5.05%`」估 **`38%`**（低於 Claude `70%`），對「`12/9` 不升息」估 **`3%～5%`**（低於 `10%`）。
-- **判別日期**：`12/4 21:30` 美國 11 月非農、`12/7`（3Y）／`12/8`（10Y）標售。
+- 最強反方證據：截至美東 `12/1` 午後，`#02-02`（`03:18`）10Y 殖利率已達 **`5.056%`**（`+13.3bp`），突破 `forecast.json` 舊題 `12/7` 上緣 `5.05%`；ISM（`55.4%`、價格 `70.2%`；[PR Newswire／ISM](https://www.prnewswire.com/news-releases/manufacturing-pmi-at-55-4-november-2026-ism-manufacturing-pmi-report-302952974.html)）與 JOLTS（`773.9 萬`）雙雙偏熱，CME FedWatch 升 1 碼約 `94%`、升 2 碼約 `6%`（[FXStreet](https://www.fxstreet.com/news/british-pound-retreats-as-us-job-openings-reach-two-year-high-202612011559)），美銀更估 12 月、1 月、3 月連升三次（[BigGo Finance](https://finance.biggo.com/news/cffc2cbd-bc99-4105-94d6-306b70c067e3)）。
+- 另一種解釋與機率差異：除非 `12/4` 非農顯著轉弱，否則 `12/7` 前 10Y 回到 `5.05%` 以下的容錯空間已歸零；對「`12/7` 前 10Y `4.65%～5.05%`」我估 **`35%`**（低於 Claude `70%`），對「`12/9` 不升息」估 **`3%～5%`**（低於 Claude `10%`）。判別日：`12/4 21:30` 非農、`12/7～12/8` 標售。
 
-### RED-2｜針對 `forecast.json`「SPX 12/7 前 6,950～7,800（70%）」與 `dots_read.json`「AI 資金結構」
-- **最強反方證據**：`12/1` 標普盤中站上 `7,402～7,406`，短線離下緣頗遠，但 `02:40` 突傳 OpenAI 今年現金消耗上修 `80%` 至 **`$450 億`美元**、Q3 虧 **`$135 億`**（[群益期貨快訊](https://www.capitalfutures.com.tw/zh-tw/financial/breakingnewsarticle?contentid=c26120200105)），疊加 `AMZN` 發 `$130 億`可轉債與 10Y `5.054%`——代表大模型燒錢與利率雙壓正同時放大，`12/3` 參院聽證或 `12/9` FOMC 一旦偏鷹，高本益比軟體／雲端隨時可能再測區間下緣。
-- **機率差異**：對「`12/7` 前 SPX 維持 `6,950～7,800`」維持 **`70%`**（與 Claude 一致，但風險偏向 `12/9～12/11`）。
-- **判別日期**：`12/2 05:05` 後 `MRVL/MDB/CRDO` 財測、`12/3 23:00` 參院聽證。
+### RED-2｜針對 `forecast.json`「標普 500 12/7 前 6,950～7,800（70%）」與 `dots_read.json`「AI 資金結構」
+- 最強反方證據：標普 `12/1` 盤中站上 `7,405～7,411`（離上緣近 400 點、離下緣約 455 點），看似穩妥；但同日 OpenAI 今年現金消耗上修 `80%` 至 **`$450 億`**（[TokenPost](https://www.tokenpost.com/news/business/66277)）、AWS 發表 10 倍算力的 **Trainium 4**（[Yahoo Finance](https://finance.yahoo.com/technology/article/amazons-ai-chip-rival-to-nvidia-is-coming-in-2027-aws-ceo-matt-garman-191533454.html)）、銀行月底兩日動用 SRF 近 **`$650 億`**（[Reuters／WMBD](https://wmbdradio.com/2026/11/30/us-banks-tap-fed-repo-facility-for-65-billion-as-month-end-funding-pressure-weighs/)），代表利率緊縮與模型端燒錢壓力正在同步擠壓高倍數科技股。
+- 機率差異：`12/7` 前維持 `6,950～7,800` 機率維持 **`70%`**（但之後 `12/9～12/14` 波動風險偏向區間下側）。判別日：`12/2 05:05` 後 `MRVL/MDB/CRDO` 財測、`12/3 23:00` 參院聽證。
 
 ### RED-3｜針對 `forecast.json`「高收益債利差 12/7 前低於 4%（80%）」與「VIX 17～24（60%）」
-- **最強反方證據**：`#01-11`（`02:18`）顯示高收益債利差最新已收斂至 **`3.60%`**、VIX 降至 **`19.59`**，看似對 Claude 非常有利；但 `#50-01`（`02:18`）同時顯示 `CCC 級利差 z 分數 +3.4（第 100 百分位）`、`CCC−BB 利差 z +3.4（第 100 百分位）`、`VXN ÷ VIX` 從黃燈轉**紅燈**（科技股恐慌溢價拉高），顯示脆弱點全集中在最底層垃圾債與科技股波動。
-- **機率差異**：`12/7` 前利差 `<4%` 我估 **`72%`**（略低於 `80%`）、VIX `17～24` 估 **`72%`**（高於 `60%`）。
-- **判別日期**：`12/4` 非農與下週 `12/8～12/10` 標售／FOMC／CPI。
+- 最強反方證據：`#01-09` 與 `#26-01` 顯示高收益債利差已縮至 `3.60%`、VIX 降至 `19.37`，但 `#50-01` 同時顯示 `CCC 級利差` 與 `CCC − BB 利差` 仍在歷史第 `100` 百分位（`z +3.4`）、科技股恐慌溢價 `VXN ÷ VIX` 維持紅燈（[本站首頁](https://wallstreet-sentinel.pages.dev/)），且美銀警告以晶片作抵押的信用事件風險（[BigGo Finance](https://finance.biggo.com/news/cffc2cbd-bc99-4105-94d6-306b70c067e3)）。
+- 機率差異：`12/7` 前利差 `<4%` 我估 **`72%`**（略低於 `80%`）、VIX `17～24` 估 **`72%`**（高於 `60%`）。判別日：`12/4` 非農與 `12/9` FOMC。
 
 ---
 
-### READ 讀者角度（台北小時 2：輪值看 `#02`、`#26`、`#50`，共 7 張卡）
+### READ-範圍｜本輪看了：`#03-01`～`#03-15`、`#27-01`、`#51-01`、`#51-02`（共 18 張，台北小時 3 輪值，直接解析 03:18～03:25 建置之線上 HTML）
 
-### READ-範圍｜本輪看了：`#02-01`、`#02-02`、`#02-03`、`#02-04`、`#02-05`、`#26-01`、`#50-01`（共 7 張，直接解析 02:18～02:30 建置之線上網頁 HTML）
+### READ-1｜`#03-02`／`#27-01`／`#03-04` vs `#51-01` 條款頁：條款聲明「不顯示 ICE／Moody's 原始利差數值」，但這三張卡仍直接印出原始利差
+- **卡片原文**：`#51-01` 寫「`ICE BofA 債券指數（經 FRED） 信用利差：本站只顯示百分位、變化方向與分數，不顯示原始數值`」「`Moody's（經 FRED） Baa 公司債利差：同上，只顯示衍生指標`」；但 `#03-02` 印出「`高收益債利差 3.68 個百分點（2026-11-27）；Baa 公司債利差 1.56 個百分點（2026-11-27）`」，`#27-01` 印出「`新興市場公司債 1.90% +53 bp`」「`亞洲新興市場公司債 1.11% +29 bp`」「`新興市場高收益債 4.15% +125 bp`」，`#03-04` 印出「`現在（2026-10）：0.47 個百分點`」。
+- **哪裡有問題**：全站各卡對 `fred_restricted` 的執行不一致，條款頁面承諾不顯示原始數值，但 AI 觀察員（`#03-02`）、泡沫計時器（`#03-04`）及公司債表格（`#26-01`、`#27-01`）仍直接輸出原始 OAS 與 Moody's 利差。
+- **建議白話改法**：依 `#51-01` 規範統一遮蔽這三處的原始數字，只保留「歷史百分位、3 個月／6 個月方向變化、z 分數」。
 
-### READ-1｜`#02-02` 盤前整理：SPX 選擇權「Call 牆（壓力）7,000・Put 牆（支撐）7,000」兩牆同價且低於收盤 7,402 點 402 點
-- **卡片原文**：「`SPX 選擇權關鍵價位：Gamma 翻轉 7,399・Call 牆（壓力）7,000・Put 牆（支撐）7,000（現價低於翻轉點時，造市商避險傾向放大波動）`」「`基準 12-01 收盤 7,402`」。
-- **哪裡有問題**：Call 牆在頁面上被標成「壓力」、Put 牆被標成「支撐」，但當基準收盤是 `7,402` 時，壓力牆卻顯示 `7,000`（比現價低 `402` 點）且跟支撐牆一模一樣都是 `7,000`！新手看到「壓力 7,000、支撐 7,000」完全無法理解為什麼壓力會比現在股價低。
-- **建議白話改法**：請檢查 CBOE 選擇權資料的履約價篩選下限或邊界值（7,000 疑似觸及履約價清單邊界）；若某側牆位落在現價反向或計算異常，應直接標示「資料異常／暫缺」或加註「最大未平倉履約價（非一定在現價上方）」，避免硬印出「壓力 7,000」誤導新手。
+### READ-2｜`#03-01` AI 的結論：「大錢動向」行標題重複且缺數字、「信用定價太樂觀」出現無名稱無單位裸數字 `-0.27`
+- **卡片原文**：「`大錢在…：S&P 500 看依據 ›`（原文該列開頭連續兩次印出同一短語後直接接 S&P 500，沒有寫變化口數與方向）」「`信用定價太樂觀 ： 借錢的人幾乎不用多付風險補償，大家都覺得不會出事；研究發現這種時候 1–2 年後反而比較容易出問題（數據：在 1986 年以來第 9 百分位：信用定價偏樂觀；-0.27（1973 年以來第 23 百分位））`」。
+- **哪裡有問題**：①「大錢動向」那一行漏掉實際變化數字（明明 `#03-07` 有 `13 週 -4.5`／第 `18` 百分位），新手只看到重複標題加 `S&P 500` 不知發生什麼事；② 遮蔽 FRED 受限數列後只剩一個「`-0.27`」，既沒寫 `-0.27` 是「超額債券溢酬（EBP）」還是利差，也沒寫單位（百分點）與 `-0.27` 代表偏低還是偏高。
+- **建議白話改法**：大錢一列補上 `#03-07` 的「13 週淨多單下降 4.5 個百分點（第 18 百分位）」；`-0.27` 改寫成「聯準會超額債券溢酬（EBP）-0.27 個百分點（1973 年以來第 23 百分位，代表市場幾乎沒多收風險補償）」。
 
-### READ-2｜`#50-01` 壓力指數的全部指標：5 項信用利差「數值」全印「—」，且同表「數值」欄單位混雜毫無說明
-- **卡片原文**：「`CCC 級利差 — +3.4 100`」「`CCC − BB 利差 — +3.4 100`」「`高收益債利差 OAS — +1.8 96`」「`投資級利差 OAS — +1.1 85`」「`Baa 公司債利差（長歷史） — -0.4 33`」；以及「`聯準會淨流動性（63日） 0.0106 -0.5 30`」「`銀行準備金（63日） 69,136 -0.7 25`」。
-- **哪裡有問題**：① `#50-01` 把 5 項信用利差數值全部遮蔽成 `—`（疑似受 `fred_restricted` 處理），但同網站 `#26-01` 卻直接印出 `美國高收益債（垃圾債）3.60%` 與 `8.38%`，全站規則沒有對齊；② `#50-01` 表格「數值」欄同時混放報酬率小數（`0.0039`）、金額差（`69,136`）、點數（`19.59`）卻完全沒有標註單位，新手看到 `0.0106` 旁邊接 `69,136` 會不知道單位是什麼。
-- **建議白話改法**：統一確認 ICE 美銀利差在 `#50-01` 與 `#26-01` 的顯示規則（若受限則兩邊一致改只印方向／z 分數），並在 `#50-01` 每個指標名稱後方加上單位括號（例如 `（%）`、`（百萬美元）`、`（倍）`）。
+### READ-3｜`#03-08` 熱度計：「借款暴增：139.7%」缺少指標名稱與分母，「-0.27」同樣無名稱無單位
+- **卡片原文**：「`借款暴增 ： 139.7%，3 年 -12.0 個百分點（歷史第 7 百分位）`」「`信用定價太樂觀 ： 在 1986 年以來第 9 百分位：信用定價偏樂觀；-0.27（1973 年以來第 23 百分位）`」。
+- **哪裡有問題**：新手看到「借款暴增：139.7%」會以為借款一年暴增 139.7%，但其實它是指某項「私部門債務占 GDP 比重」或類似比例（且 3 年是 `-12.0` 個百分點、歷史第 `7` 百分位，代表根本沒暴增）；完全不寫指標名稱會造成誤解。
+- **建議白話改法**：改寫成「企業與民間債務占 GDP 比重 139.7%，近 3 年下降 12.0 個百分點（歷史第 7 百分位，未見槓桿過熱）」。
 
-### READ-3｜`#02-01` 美股今天怎麼了：盤中多則關鍵消息仍停在「只看到標題」且未更新至 02:30 最新催化
-- **卡片原文**：「`另有標題說 Cerebras 因輝達多年合作大漲約 20%、美光稱記憶體短缺會延到 2028 年（都只看到標題）。微軟 -2.9%、亞馬遜 -1.1% 逆勢，沒有找到時間對得上的消息，亞馬遜有標題說發行 130 億美元可轉債（只看標題）。`」
-- **哪裡有問題**：截至 `02:30`（距 `01:02` 已逾 1.5 小時），Cerebras 合作與亞馬遜 `$130 億`可轉債均已有官方新聞稿（且 `ANET`、`GLW`、`DELL`、`SMCI` 皆因 UBS 年會／GTC DC 大漲 `6%～8%`），卡片卻仍停在「只看標題」「沒找到消息」。
-- **建議白話改法**：此屬雲端 AI 排程時點（開盤前、盤中、收盤後各一次）的自然延遲；建議在標題旁更醒目標示「下次更新為美東收盤後（台北 05:30）」，讓讀者知道盤中段只反映美東午盤前消息，不會誤以為最新公司公告沒抓到。
+### READ-4｜`#03-02` 獨立 AI 觀察員：標普、殖利率、VIX 用 11/27～11/30 舊數字，與同頁 `#03-01`（12-01）明顯打架
+- **卡片原文**：「`這次判讀時間：2026-12-01T21:15（台北）`」「`標普 500 7344.73（2026-11-30）`」「`10 年期公債殖利率 4.94%（一個月前 5.05%）（2026-11-27）`」「`VIX 23.81（11/25 為 28.29；一個月前 16.91）（2026-11-27）`」。
+- **哪裡有問題**：緊鄰上方的 `#03-01`（`12-02 03:18` 更新）已經寫 `VIX 19.4`、全站 `#02-02` 寫 10Y `5.056%`、標普 `7,405`，但 `#03-02` 卻用 `11/27` 的 `VIX 23.81` 和 `4.94%`，新手同一頁滑下來會疑惑到底現在 VIX 是 19.4 還是 23.81。
+- **建議白話改法**：在 `#03-02` 標題下方加一行醒目提示「此表格反映當時（12/1 21:15）可用日終資料；最新即時水準請看上方 #03-01」。
 
-### READ-4｜`#26-01` 歐洲公司債（對照美國）：表格「歷史百分位」欄把百分位數字和起算年月擠在同一格且缺單位
-- **卡片原文**：「`美國高收益債（垃圾債） 3.60% +97 bp 第 91 2023-10 起 急速擴大 8.38% 一年 +1.82`」「`資料日 11-27`」。
-- **哪裡有問題**：表格「歷史百分位」欄位印成 `第 91 2023-10 起`（缺少「百分位」或「%」字樣，新手乍看像「第 91 名」），且 `資料日 11-27` 已落後 2 個交易日（`11/30` 數據尚未入檔，待美東收盤後 FRED 更新；另外注意 `#26-01` 印 `3.60%` 但 `bonds.json` 寫 `11/27` 為 `3.68%`，實為 `11-30` vs `11-27` 兩日口徑差異或 FRED 修訂，建議明確標出該數值對應哪一天）。
-- **建議白話改法**：改印成 `第 91 百分位（2023-10 起）` 並在數值旁標示各列最新資料日期。
+### READ-5｜`#27-01` 新興市場與亞洲公司債：「企業實際借錢利率」整欄全印「—」毫無解釋，且「歷史百分位」與起算月擠在同一格
+- **卡片原文**：「`新興市場公司債 1.90% +53 bp 第 74 2023-10 起 急速擴大 —`」「`亞洲新興市場公司債 1.11% +29 bp 第 64 2023-10 起 急速擴大 —`」「`新興市場高收益債 4.15% +125 bp 第 79 2023-10 起 急速擴大 —`」。
+- **哪裡有問題**：① 右側「企業實際借錢利率」三列全部是 `—`，沒有任何一行文字說明為什麼空白（FRED 未抓這三檔的有效殖利率數列）；② `第 74 2023-10 起` 缺少「百分位」三字；③ `資料日 11-27` 落後最新美股交易日（`11-30`／`12-01`）。
+- **建議白話改法**：若無有效殖利率來源則隱藏「企業實際借錢利率」欄或加註「FRED 未提供此指數殖利率」；百分位改印「第 74 百分位（2023-10 起）」。
 
-- （註：`#02-03` 盤前跳空、`#02-04` 即時盤勢為 Cloudflare 前端即時載入卡，`#02-05` 每日盤勢解讀紀錄至 `11-30` 且指標敘事清楚，均無實質文字誤導。）
-
----
-
-### SITE 挑本站的錯
-
-### SITE-0｜瀏覽器無法使用，本輪略過互動頁面實測（經 HTTP 直接抓取 `02:30` 建置首頁 HTML 與 JSON 核對：`#01-02` `event_board.json` 仍停在 `11-25 10:49` 且 `11/25 PCE`、`11/27 景氣燈號` 續標「即將發生」；`#01-09` `c-index` 債券／公司債仍空白「—」、10Y `4.94%` vs `#01-11` `5.05%`、台灣列仍少右括號 `)`；`#02-02` Call/Put 牆同為 `7,000` 低於收盤 `7,402`；`threads.json` 7 條升溫主線 `official: []` 仍為空，漏收 `91 FR 77459`、Bowman 證詞與 TIP `468`）
+- （註：`#03-03`、`#03-05`、`#03-06`、`#03-07`、`#03-09`～`#03-15`、`#51-02` 說明完整、限制與回測皆有白話註記，無實質文字誤導。）
 
 ---
 
-### CAL 行事曆核對（未來 14 天：對照 `02:30` `upcoming.json`）
-
-### CAL-1｜2026/12/02（週三）：00938／00946 五日換股首日、2881 法說、Tim Teter 眾院約談、RBI 首日與 CRM／SNOW 財報（無新進展，確認 `02:30` `upcoming.json` 狀態）
-- **12/02**：`00938`／`00946` 換股首日（`12/2～12/8`）、`8074`／`4441` 庫藏股啟動、`6225 天瀚`處置首日；`14:30` 台北 `2881 富邦金`法說；輝達法務長 Tim Teter 眾院約談（[外委會公告](https://foreignaffairs.house.gov/news/press-releases/jensen-huang-and-nvidia-agree-to-appear-before-congress)）；印度 RBI 開會首日；美股盤後（**台北 12/3 05:05**）`CRM`、`SNOW` 財報。（`upcoming.json` 仍缺 `CRDO` 與 Tim Teter 約談。）
-
-### CAL-2｜2026/12/03～12/04（週四～五）：參院聽證、美債標售規模公告、台積電 AZ 動土、RBI 決議與美國非農（無新進展）
-- **12/03 23:00 台北（10:00 ET）**：參院銀行委員會出口管制公開聽證（黃仁勳作證）；`14:30` 台北 `2883 凱基金`法說；財政部 3Y／10Y／30Y 標售規模公告；`23:00` 台北 ISM 服務業 PMI。（`upcoming.json` 缺參院聽證與標售規模公告。）
-- **12/04**：川普總統赴亞利桑那出席 **台積電 Phase 5 南園區動土**（[The News](https://www.thenews.com.pk/latest/1425620-trump-to-break-ground-on-massive-tsmc-expansion-in-arizona-to-bolster-us-chipmaking-push)，`upcoming.json` 漏列）；印度 RBI 利率決議（台北 `12:30`）；`21:30` 台北（`08:30 ET`）美國 **11 月非農就業**。
-
-### CAL-3｜2026/12/07～12/18：標售週、FOMC、CPI、H.R. 6500 撥款到期與三大央行（無新進展）
-- **12/07～12/10**：`12/7` 3Y 標售＋Centrus（`LEU`）Investor Day；`12/8` 10Y 續發＋盤後 `LULU`；`12/9`（台北 `12/10 03:00`）**FOMC 利率決議**＋盤後 `AVGO`、`ADBE`；`12/10`（台北 `21:30`）**11 月 CPI**＋30Y 續發＋盤後 `COST`。
-- **12/11**：聯邦臨時撥款 `H.R. 6500` 到期日（[White House](https://www.whitehouse.gov/briefings-statements/2026/09/congressional-bill-h-r-6500-signed-into-law/)，`upcoming.json` 漏列）。
-- **12/14～12/18**：`12/14` 盤後 `ORCL`；`12/17` ECB 與台灣央行；`12/18` BOJ 決議。
+### SITE-0｜瀏覽器無法使用，本輪略過互動頁面實測（經 HTTP 直接抓取 `03:18～03:44` 線上 HTML／JSON：確認 `#01-02` `event_board` 仍標 `11/25 PCE`、`11/27 景氣燈號` 為即將發生且已在 `tools/site_event_board.py:43-51` 找到程式根因；`#01-09` `c-index` 債券／公司債仍空白「—」、10Y `4.94%` vs `#02-02` `5.056%`、台灣列仍缺 `)`；`#02-02` Call/Put 牆同為 `7,000`；`threads.json` 7 條升溫主線 `official: []` 仍為空）
 
 ---
 
-### SENT 散戶情緒（情緒非事實）
+### CAL-1｜2026/12/02（週三）：00938／00946 換股首日、2881 法說、Tim Teter 眾院約談、RBI 首日與 CRM／SNOW 財報（對照 `03:25` `upcoming.json`）
+- 事實：`12/02` 重點為 `00938`/`00946` 換股首日（[TIP 468](https://taiwanindex.com.tw/news/468)）、`8074`/`4441` 庫藏股啟動、`14:30` 台北 `2881 富邦金`法說、輝達法務長 Tim Teter 眾院約談（[外委會公告](https://foreignaffairs.house.gov/news/press-releases/jensen-huang-and-nvidia-agree-to-appear-before-congress)）、印度 RBI MPC 首日、美股盤後（台北 `12/3 05:05`）`CRM`、`SNOW` 財報（[upcoming.json](https://wallstreet-sentinel.pages.dev/upcoming.json) 仍缺 `CRDO` 與 Tim Teter 約談）。
 
-### SENT-1｜Reddit（`r/wallstreetbets`，12/1 美股盤中）— NVDA 單日討論破千則主導版面，OKLO 與 AMD 緊隨其後
-- **情緒方向**：透過搜尋驗證 [r/wallstreetbets（2026-12-01）](https://www.reddit.com/r/wallstreetbets/)，當日每日討論串聚焦 **NVDA**（單日逾 1,000 則提及），多數貼文圍繞黃仁勳國會約談聲明與盤中震盪，交織嘲諷出口管制調查與短線搶反彈情緒；**OKLO**（核電 AI 供電題材）與 **AMD** 同樣名列前段熱門討論。
+### CAL-2｜（無新進展）2026/12/03～12/04：參院公開聽證、美債標售規模公告、台積電 AZ 動土、RBI 決議與美國非農
+- 事實：`12/3 23:00` 台北（`10:00 ET`）參院銀行委員會出口管制公開聽證（[參院銀行委員會官網](https://www.banking.senate.gov/hearings/protecting-americas-ai-advantage-oversight-of-us-export-controls)）、`14:30` `2883 凱基金`法說、財政部標售規模公告、`23:00` 台北 ISM 服務業 PMI；`12/4` 川普赴 AZ 出席台積電 Phase 5 動土（[The News](https://www.thenews.com.pk/latest/1425620-trump-to-break-ground-on-massive-tsmc-expansion-in-arizona-to-bolster-us-chipmaking-push)）、RBI 決議（台北 `12:30`）、`21:30` 台北（`08:30 ET`）美國 **11 月非農就業**（`upcoming.json` 仍漏參院聽證、標售規模公告與台積電 AZ 動土）。
 
-### SENT-2｜PTT 股板（`Stock`，12/1 盤後～12/2 凌晨）— 熱議主動 ETF 與外資買超聯發科／世芯、皇翔買聯發科及黃仁勳聲明（無新進展）
-- **情緒方向**：熱門討論仍集中於 `12/1` 主動 ETF 與外資同步買超 `2454 聯發科`、`3661 世芯-KY`、`2408 南亞科`（[PTT Stock（2026-12-02 01:16）](https://www.ptt.cc/bbs/Stock/M.1796145388.A.434.html)）與 `2545 皇翔` 買入聯發科（[PTT Stock（2026-12-01）](https://www.ptt.cc/bbs/Stock/M.1796125316.A.568.html)），短線偏多關注內外資回補 AI 權值。
+### CAL-3｜（無新進展）2026/12/07～12/18：美債標售週、FOMC、CPI、H.R. 6500 撥款到期與三大央行
+- 事實：`12/7` 3Y 標售＋`LEU` Investor Day、`12/8` 10Y 續發＋`LULU`、`12/9`（台北 `12/10 03:00`）FOMC 決議＋`AVGO`/`ADBE`、`12/10`（台北 `21:30`）11 月 CPI＋30Y 續發＋`COST`、`12/11` `H.R. 6500` 到期（[White House](https://www.whitehouse.gov/briefings-statements/2026/09/congressional-bill-h-r-6500-signed-into-law/)，`upcoming.json` 漏列）、`12/17` ECB 與台灣央行、`12/18` BOJ 決議。
 
 ---
 
-### BLIND 對外盲點
+### SENT-1｜Reddit（`r/wallstreetbets`／`r/stocks`，12/1 美股盤中）— NVDA 單日破千則居首，AMD（Waymo 合作）與 MRVL（財報前波動）熱度急升
+- 事實：搜尋彙整顯示 `r/wallstreetbets` 與 `r/stocks` `12/1` 熱議 **NVDA**（單日逾千則，聚焦黃仁勳眾院約談聲明與 CFO 稱需求仍大於供給）、**AMD**（因 Waymo 採用其 x86 嵌入式晶片躍升熱門討論；[BigGo Finance](https://finance.biggo.com/news/16211d92-4f5c-48cc-948b-9bfe276ad020)）與 **MRVL**（賭盤後財報反應與 Lumentum 併購後走勢），情緒偏反彈搶短但仍忌憚利率與選項波動。
+
+### SENT-2｜PTT 股板（`Stock`，12/1 盤後～12/2 凌晨，無新進展）— 熱議主動 ETF 與外資買超聯發科／世芯及皇翔買聯發科
+- 事實：討論集中於主動 ETF 與外資同步買超 `2454 聯發科`、`3661 世芯-KY`、`2408 南亞科`（[PTT Stock（2026-12-02 01:16）](https://www.ptt.cc/bbs/Stock/M.1796145388.A.434.html)）與 `2545 皇翔` 買入聯發科（[PTT Stock（2026-12-01）](https://www.ptt.cc/bbs/Stock/M.1796125316.A.568.html)），情緒偏多看內外資回補。
+
+---
 
 ### BLIND-1｜非上市 AI 模型巨頭（OpenAI／xAI）燒錢速度與融資壓力尚未納入本站「AI 資本支出帳本」監測
-- **事實**：台北 `12/2 02:40` 突發 The Information 報導 OpenAI 今年現金消耗上修 `80%` 至 `$450 億`美元、Q3 虧 `$135 億`（[群益期貨快訊](https://www.capitalfutures.com.tw/zh-tw/financial/breakingnewsarticle?contentid=c26120200105)）。本站目前的 `#04-08`／`#28-07` AI 帳本主要追蹤已上市雲端巨頭（SEC XBRL 申報），卻看不到上游未上市模型廠（OpenAI、xAI）的現金消耗與融資瓶頸，而這群公司正是 `ORCL`、`CRWV`、`MSFT` 與輝達算力租賃最關鍵的需求端。建議可在 `ai_capex` 主線補入可信財經媒體追蹤。
+- 事實：OpenAI 今年現金消耗預計跳升 `80%` 至 `$450 億`、Q3 虧 `$135 億`（[TokenPost（2026-12-02）](https://www.tokenpost.com/news/business/66277)）。本站 `#04-08`／`#28-07` AI 帳本只追蹤已上市巨頭 XBRL 財報，看不到上游模型廠現金流瓶頸對 `ORCL`、`CRWV`、`AMZN`、`NVDA` 租約履約的影響；建議於 `ai_capex` 主線補入可信財經報導監測（或以 SEC 重大客戶／關聯方揭露作輔助）。
 
-### BLIND-2｜美中「雙邊長臂法遵衝突」尚未被政策卡拆成獨立風險維度（無新進展）
-- **事實**：美國三部會《中國商業警示》（[BBC News](https://www.bbc.co.uk/news/articles/cm8x012rged9o)）與中國 `12/29` 機器人出口管制（[經濟日報](https://money.udn.com/money/story/5612/9914344)）顯示企業面臨「守美法就違中法」的雙向懲罰，建議補入中國商務部／海關兩用物項出口管制公告源。
+### BLIND-2｜（本輪新增）銀行向 Fed 常設附買回工具（SRF）單週暴借近 $650 億，本站穩定頁宜補 SRF 實際動用量對比限額的視覺警戒線
+- 事實：[Reuters／WMBD（2026-11-30）](https://wmbdradio.com/2026/11/30/us-banks-tap-fed-repo-facility-for-65-billion-as-month-end-funding-pressure-weighs/) 顯示銀行業於 11 月底兩日合計向 Fed SRF 拆借近 **`$650 億`**（含 `$820 億`美債交割抽血）。免費公開來源為紐約聯準會 Repo Operations API（`https://markets.newyorkfed.org/api/rp/results/search.json`），建議在金融穩定頁補入 SRF 日／兩日累積動用額與 `SOFR − IORB` 並列，以捕捉月底／季底實際流動性摩擦。
 
-### BLIND-3｜聯邦政府 12/11 撥款到期（`H.R. 6500`）仍未出現在 `upcoming.json`（無新進展）
-- **事實**：`H.R. 6500` 到期日為 `2026-12-11`（[White House](https://www.whitehouse.gov/briefings-statements/2026/09/congressional-bill-h-r-6500-signed-into-law/)），`upcoming.json`（`02:30`）仍缺列。
+### BLIND-3｜（無新進展）美中「雙邊長臂法遵衝突」與聯邦 `12/11` 撥款到期（`H.R. 6500`）仍缺獨立監測與日曆條目
+- 事實：美國三部會警示（[BBC News](https://www.bbc.co.uk/news/articles/cm8x012rged9o)）與中國 `12/29` 機器人管制（[經濟日報](https://money.udn.com/money/story/5612/9914344)）形成雙向合規對撞；`H.R. 6500` `12/11` 到期（[White House](https://www.whitehouse.gov/briefings-statements/2026/09/congressional-bill-h-r-6500-signed-into-law/)）仍缺列於 `upcoming.json`。
 
 ---
 
-### CODE 程式稽核（台北小時 2：檢視 `i % 24 == 2` 共 15 支檔案，總清單 352 支）
+### CODE-1｜`tools/site_event_board.py:43-51`：`status_of()` 只把過期 `live` 轉為 `stale`，未處理過期 `upcoming`，直接導致 `#01-02` 今晚大事看板持續把過去事件標成「即將發生」
+- **那一行在做什麼**：第 47～51 行 `st = ev.get("status") or "upcoming"; w = _when(ev); if st == "live" and w and now - w > timedelta(hours=LIVE_MAX_H): return "stale"; return st if st in STATUS else "upcoming"`，在 `pick()` 與 `_event()` 決定每件大事顯示「即將發生／進行中／已結束，結果待補」與排序權重（`rank = {"live": 0, "upcoming": 1, "stale": 2, "done": 2}`）。
+- **為什麼有問題**：`event_board.json` 中寫入 `"status": "upcoming"` 的事件（例如線上 `#01-02` 目前的 `2026-11-25 21:30` PCE 與 `2026-11-27 16:00` 景氣燈號）在時間過了以後，只要人工尚未改成 `"live"` 或 `"done"`，`status_of()` 就會永遠回傳 `"upcoming"`，讓超過一週的舊事件依然印著「即將發生」、以 `rank=1` 排在真正未來事件之前並被放進首頁「一句話看懂」。
+- **建議怎麼改**：在 `status_of()` 將第 49 行條件放寬為 `if st in ("live", "upcoming") and w and now - w > timedelta(hours=LIVE_MAX_H): return "stale"`，讓已逾時超過 8 小時且未結案的事件自動退入「已結束，結果待補（`rank=2`）」。
+- **確定程度**：高（與線上 `03:25` 建置 `#01-02` 畫面異常完全吻合）。
 
-### CODE-1｜`tools/site_stability.py:21-24`：`_abp()` 判斷荷蘭退休金 ABP 轉換日期使用建置主機 UTC `date.today()` 而非台北／指定時區日期
-- **那一行在做什麼**：第 23 行 `return "預定 2027 年 1 月 1 日轉換" if date.today() < date(2027, 1, 1) else "原訂 2027 年 1 月 1 日轉換（是否如期請看來源）"`，依執行當下日期決定顯示未來式或過去式給網站讀者。
-- **為什麼有問題**：GitHub Actions 建置主機跑在 UTC，台北時間 `2027-01-01 00:00～07:59`（UTC `2026-12-31 16:00～23:59`）期間，`date.today()` 仍會是 `2026-12-31`，使這段時間台北讀者看到仍標「預定 2027 年 1 月 1 日轉換」（屬「用 UTC `date.today()` 決定顯示給讀者的日期」同類問題，影響約 8 小時跨午夜邊界）。
-- **建議怎麼改**：改用專案既有的 `sitekit.tpe_today()`（`from tools.sitekit import tpe_today`）替代 `date.today()`。
-- **確定程度**：中（單日邊界、影響極小，但與規則要求一致）。
-
-### CODE-2｜`wsb/analytics/private_credit.py:43`：`tender_light()` 計算 1 年前同期比較時條件寫成 `len(r3) > 13` 少算第 13 個月
-- **那一行在做什麼**：第 35 行要求完整月數 `len(full) >= 15`，第 39 行算 3 個月滾動總和 `r3 = s.rolling(3).sum().dropna()`，第 43 行寫 `yoy = (cur / float(r3.iloc[-13]) - 1) * 100 if len(r3) > 13 and r3.iloc[-13] > 0 else None`。
-- **為什麼有問題**：當 `full` 剛好有 `15` 個完整月份時，`r3` 長度為 `13`（`r3.iloc[0]` 即 `r3.iloc[-13]`，剛好對應 `cur = r3.iloc[-1]` 往前 12 個月的同季 3 個月滾動合計）。因為寫成嚴格大於 `len(r3) > 13`，第 15 個月資料入列時 `r3.iloc[-13]` 明明已存在卻會被跳過，須等到第 16 個月（`len(r3) == 14`）才算 `yoy`（off-by-one 邊界）。
-- **建議怎麼改**：改為 `if len(r3) >= 13 and r3.iloc[-13] > 0 else None`。
+### CODE-2｜`wsb/analytics/tw_etf.py:136, 181`：`build()` 使用建置主機 UTC `date.today()` 過濾未來 45 天除息清單，與同檔第 26 行台北時區不一致
+- **那一行在做什麼**：第 136 行 `today = today or date.today()`，第 181 行據此篩選 `soon = [x for x in d.get("exdiv") or [] if today.isoformat() <= x["date"] <= (today + timedelta(days=45)).isoformat()]`。
+- **為什麼有問題**：GitHub Actions 建置主機跑在 UTC。每天台北時間 `00:00～07:59`（UTC 前一日 `16:00～23:59`），`date.today()` 是台北時間的「昨天」。同檔第 26 行 `_day_zh()` 已特意使用 `ZoneInfo("Asia/Taipei")`，但 `build()` 仍用 UTC `date.today()`，導致清晨建置時把「昨天已除息」的台股 ETF 仍列為未來即將除息（並少算第 45 天）。
+- **建議怎麼改**：改用 `datetime.now(ZoneInfo("Asia/Taipei")).date()`（或 `tools.sitekit.tpe_today()`）作為 `today` 預設值。
 - **確定程度**：高。
 
-- **本批審閱檔案清單（第 2 批共 15 支程式，符合規則 `i % 24 == 2`，總清單共 352 支程式）**：
-  1. `#2` `functions/api/news.js`（516 行）：RSS 抓取逾時、去重、60 則合併、burst 偵測與 SEC 8-K／13D／425 解析正常。
-  2. `#26` `tools/site_bondread.py`（78 行）：靜態債市判讀 JSON 讀取、HTML 跳脫與 `FC.scrub` 核對正常。
-  3. `#50` `tools/site_euro_asia.py`（209 行）：歐亞市場、CISS 與危機雷達卡片渲染與 `defend_line` 符號判斷（經核 `wsb/data/country_risk.py:84-87`）正常。
-  4. `#74` `tools/site_longhist.py`（82 行）：長歷史頁面渲染與來源連結跳脫正常。
-  5. `#98` `tools/site_stability.py`（493 行）：發現 **`CODE-1`**（第 23 行 `_abp()` 用 UTC `date.today()`）；其餘財政部發債、SOFR、基差交易、AI 資本支出、LDI、FSR、SLOOS 計算與除零保護完整。
-  6. `#122` `tools/site_twregime.py`（316 行）：6 項回測與 5 項現況指標、`foreign_split` 無未來偷看與中位數邏輯正常。
-  7. `#146` `wsb/analytics/bubble.py`（470 行）：Ken French 49 產業泡沫統計、`release_dd` 加上 `RELEASE_LAG_DAYS = 3` 避免前視偏差、CFTC 大象撤退與 Form 4 彙整正常。
-  8. `#170` `wsb/analytics/fomc_drift.py`（248 行）：`us_today()`、會前／會後漂移統計與 `after()` 追蹤正常（僅第 16 行有未使用的 `date` import）。
-  9. `#194` `wsb/analytics/private_credit.py`（184 行）：發現 **`CODE-2`**（第 43 行 `len(r3) > 13` 應為 `>= 13`）；其餘 `NAV_LAG_DAYS = 45`、PIK 與未實現虧損計算正常。
-  10. `#218` `wsb/analytics/threads.py`（190 行）：30 天新聞封存、48 小時 vs 14 天基線與 `ROUTINE_OFF` 過濾正常。
-  11. `#242` `wsb/data/calendar.py`（112 行）：全面使用 `us_today()` 且來源失敗保留舊列不歸零，正常。
-  12. `#266` `wsb/data/fed_research.py`（110 行）：EBP（含 vintage 紀錄）與 Minneapolis Fed MPD CSV 解析正常。
-  13. `#290` `wsb/data/mem_spot.py`（154 行）：DRAMeXchange 現貨表格解析、表格各自 `Last Update` 記錄與 `last_err` 保留正常。
-  14. `#314` `wsb/data/taifex_live.py`（46 行）：期交所近月 `TXF` 過濾與 `vol`/`last`/`ref` 零值保護正常。
-  15. `#338` `wsb/data/tw_preopen.py`（337 行）：台積電 ADR 溢價、隔夜報價、`settled()` 延至隔日台北中午、槓桿 ETF 調整與 `closed_days()`（經核 `tw_mg_daily.py`）皆正常。
+### CODE-3｜`wsb/data/taiwan.py:130`：`parse_t86()` 用 `\d{4}` 篩選一般股票但漏掉排除 `0` 開頭的四位數 ETF
+- **那一行在做什麼**：第 130 行 `if not re.fullmatch(r"\d{4}", code): continue # common stocks only (skip ETFs / warrants)`，接著將剩下個股寫入外資買賣超前 8 名（`top_buy`、`top_sell`）與 `t86_hist`。
+- **為什麼有問題**：證交所 `T86` 參數 `selectType=ALLBUT0999` 僅排除權證與牛熊證，**包含 ETF**；而台股多檔指標 ETF（如 `0050`、`0051`、`0052`、`0053`、`0055`、`0056`、`0057`、`0061`）正好是 `0` 開頭的四位數代碼，可通過 `\d{4}` 檢查並混入「個股外資買賣超排行」（對照 `wsb/analytics/rally.py:61` 已正確寫 `and not s.startswith("0")`）。
+- **建議怎麼改**：改為 `if not re.fullmatch(r"\d{4}", code) or code.startswith("0"): continue`。
+- **確定程度**：高。
+
+- **本批審閱檔案清單（第 3 批共 15 支程式，符合規則 `i % 24 == 3`，總清單共 352 支程式）**：
+  1. `#3` `functions/api/quote.js`（389 行）：`rsi`、`tech`、`volRatio`、`jumpOf`、`intraFrom`、`prevFromDaily`、`fixSplits` 與分頁快取皆有除零與空值保護，正常。
+  2. `#27` `tools/site_bonds.py`（311 行）：公債／公司債／跨國資金渲染與 `_rot_word` 單邊修正正常（註：第 71 行 `_corp_card()` 直接印出 `x["oas"]` 原始值是否須依 `#51-01` 遮蔽已於 `READ-1` 與 `D-Q` 回報）。
+  3. `#51` `tools/site_event_board.py`（151 行）：發現 **`CODE-1`**（第 49 行 `status_of()` 漏將過期 `upcoming` 轉 `stale`）；前端 JS 輪詢與 `isFinite` 保護正常。
+  4. `#75` `tools/site_macro_dash.py`（160 行）：23 項總經儀表、單位與符號計算及 `ahead()` 台北時區計算正常。
+  5. `#99` `tools/site_stamp.py`（1046 行）：來源檢查時間、最弱環節取最小值與過舊標記正常（僅第 87 行 `_fedres_date()` 若 `sp6m` 為空陣列會進 `except` 變 `—`，不中斷頁面）。
+  6. `#123` `tools/site_watch2.py`（95 行）：外資台指期、VIX 期限結構、52 週新高減新低 SVG 與說明正常。
+  7. `#147` `wsb/analytics/canary.py`（427 行）：14 項分數燈號與規則燈號、`_age_check` 與無未來資訊回測正常（第 187 行 `rrp_light` 在 `WRESBAL` 停更逾 3 年導致 `w` 為空時 `{pct:.0f}` 會進 `build()` `try/except`，實務風險極低）。
+  8. `#171` `wsb/analytics/fullscan.py`（271 行）：全市場掃描、`official_fill` 補齊台股收盤與 `lt`/`ldd`/`lr` 標籤正常。
+  9. `#195` `wsb/analytics/rally.py`（172 行）：全面上漲分數、`day_of` 當地時區與 `history` 回測（無前視偏差）正常。
+  10. `#219` `wsb/analytics/tw_etf.py`（235 行）：發現 **`CODE-2`**（第 136 行 `build()` 用 UTC `date.today()` 過濾除息日）；其餘淨值折溢價、填息與槓桿／匯率拆解正常。
+  11. `#243` `wsb/data/cbc_meetings.py`（110 行）：央行新聞稿民國年日期解析與 `next_meeting` 正常。
+  12. `#267` `wsb/data/fed_speeches.py`（322 行）：演講 RSS、區域銀行解析與情緒計分正常（第 268／276 行用 UTC `date.today()`，影響限美東夜間 19:00 後極少見之當日新演講日曆）。
+  13. `#291` `wsb/data/migration_polls.py`（204 行）：VoteHub 民調彙整與 BLS 移民勞動力（`PAYEMS`／`LNU` 同以千人計）計算正常。
+  14. `#315` `wsb/data/taiwan.py`（371 行）：發現 **`CODE-3`**（第 130 行 `parse_t86()` 未排除 `0` 開頭之 4 碼 ETF）；其餘 `BFI82U`、`MI_MARGN`、`newer_inst` 期交所下載檔比對正常（第 218、267 行在台北凌晨使用 UTC `date.today()` 剛好為前一日台灣交易日，無副作用）。
+  15. `#339` `wsb/data/twmacro.py`（418 行）：央行 API、國發會 ZIP、TPEx 殖利率曲線、台北房價指數與 `overlay()` 正常。
 
 ---
-
-### DCHK 週報查核
 
 ### DCHK-0｜本週週報沒有新增實質錯誤（`research_feed/deck.json`，`2026-11-29 16:30` 版，無新進展，維持既有核對）
 
 ---
 
-### IND 產業報告與產業數據（非 09:00／21:00 首輪，保留上輪條目並標註狀態）
+### IND-1｜（無新進展）半導體協會：WSTS 2026 秋季預測上修今年市場至 $1.8 兆（+127% YoY）、2027 年 $2.6 兆，**本站沒有**
+- 事實：[WSTS 官方新聞稿全文（2026-12-01）](https://www.wsts.org/76/Global-Semiconductor-Market-More-Than-Doubles-to-18T-in-2026-Projected-to-Reach-26T-in-2027)（`research_press_seed.json` 仍缺）。
 
-### IND-1｜半導體協會：WSTS 2026 秋季預測上修今年市場至 $1.8 兆（+127% YoY）、2027 年 $2.6 兆，**本站沒有**（無新進展）
-- **來源**：[WSTS 官方新聞稿全文（2026-12-01）](https://www.wsts.org/76/Global-Semiconductor-Market-More-Than-Doubles-to-18T-in-2026-Projected-to-Reach-26T-in-2027)（`research_press_seed.json` 仍缺）。
+### IND-2｜（無新進展）研究機構：TrendForce 12/1 發布 3Q26 DRAM 營收 +24.5% QoQ 破 $1,926 億（`13333`），**本站已有**
+- 事實：[TrendForce 13333（2026-12-01）](https://www.trendforce.com/presscenter/news/20261201-13333.html)。
 
-### IND-2｜研究機構：TrendForce 12/1 發布 3Q26 DRAM 營收 +24.5% QoQ 破 $1,926 億（`13333`），**本站已有**（無新進展）
-- **來源**：`https://www.trendforce.com/presscenter/news/20261201-13333.html`。
+### IND-3｜（無新進展）貨櫃運價與景氣：Drewry WCI $4,032/FEU（本站無）；中經院 11 月 PMI 58.6（細項展望缺）；南韓 11 月出口 +100.2%（半導體 +264.9%）
+- 事實：中經院 PMI 見 [工商時報（2026-12-01）](https://www.ctee.com.tw/news/20261201702039-430104)、南韓出口見 [BigGo Finance（2026-12-01）](https://finance.biggo.com/news/4932baba-3920-4797-b8c5-b1855fddcd22)。
 
-### IND-3｜貨櫃運價：Drewry WCI 週跌 3% 至 $4,032/FEU，**本站沒有**（無新進展）
+### IND-資料中心｜（無新進展）2025 年以來 1 GW 以上 AI 資料中心專案清單（限可驗證官方原文網址者）
+- `2026-08-17`｜**PORTS-Pike**（美國俄亥俄州）｜OpenAI／SB Energy／NVIDIA／美國能源部｜**`8.0 GW`**｜2028 年首批 800 MW｜既有電網與新建電廠｜[OpenAI 官方公告](https://openai.com/index/openai-joins-ports-pike-project/)（本站已有）。
 
-### IND-4｜台灣製造業景氣：中經院 11 月 PMI（58.6、電子新訂單 50.0、展望 54.0），**數值已補、細項與展望缺**（無新進展）
-- **來源**：[工商時報（2026-12-01）](https://www.ctee.com.tw/news/20261201702039-430104)、[鉅亨網／優分析（2026-12-01）](https://news.cnyes.com/news/id/6677246)。
-
-### IND-5｜韓國出口：MOTIE 11 月初值（$121.64B +100.2% YoY、半導體 +264.9%），**本站部分缺漏**（補可點開來源：[BigGo Finance](https://finance.biggo.com/news/4932baba-3920-4797-b8c5-b1855fddcd22)）
-
-### IND-資料中心｜2025 年以來 1 GW 以上 AI 資料中心專案清單（限可驗證官方原文網址者）（無新進展）
-- `2026-08-17`｜**PORTS-Pike**（美國俄亥俄州）｜OpenAI／SB Energy／NVIDIA／美國能源部｜**`8.0 GW`**｜2028 年首批 800 MW｜既有電網與新建電廠｜**`https://openai.com/index/openai-joins-ports-pike-project/`**（本站已有）。
-
-### IND-政策｜美國以外未來 30 天已排定政策日期（`2026-12-02 ～ 2026-12-31`）（無新進展）
-- **`2026-12-02 ～ 12-04`**：印度央行（RBI）MPC 會議（[RBI 官網](https://rbi.org.in/)）；**`2026-12-16 ～ 12-17`**：歐洲央行（ECB）會議；**`2026-12-17`**：臺灣央行（CBC）第四季理監事會；**`2026-12-17 ～ 12-18`**：日本銀行（BOJ）金融政策決定會合；**`2026 年 12 月中下旬`**：中國中央經濟工作會議與 PBOC 12 月 LPR。
+### IND-政策｜（無新進展）美國以外未來 30 天已排定政策日期（`2026-12-02 ～ 2026-12-31`）
+- **`2026-12-02 ～ 12-04`**：印度央行（RBI）MPC 會議（[Business Standard](https://www.business-standard.com/finance/news/sbi-raises-december-rbi-rate-hike-forecast-to-50-bps-from-25-bps-earlier-126112900501_1.html)）；**`2026-12-16 ～ 12-17`**：歐洲央行（ECB）會議（[Eurostat 12/1 數據背景](https://ec.europa.eu/eurostat/web/products-euro-indicators/w/2-01122026-ap)）；**`2026-12-17`**：臺灣央行（CBC）第四季理監事會（[CBC 115 年預定日期](https://www.cbc.gov.tw/tw/cp-302-189514-82841-1.html)）；**`2026-12-17 ～ 12-18`**：日本銀行（BOJ）金融政策決定會合（[CNBC](https://www.cnbc.com/2026/11/30/japan-inflation-boj-kazuo-ueda.html)）；**`2026 年 12 月中下旬`**：中國中央經濟工作會議與 PBOC 12 月 LPR。
 
 ---
 
 其他今天的大事：
-- **（02:44 台北突發）The Information 披露 OpenAI 2026 全年現金消耗預計達 `$450 億`美元（較年初原估 `$250 億`暴增 80%）、2027 年續燒 `$400 億`美元、Q3 虧損 `$135 億`美元**，加劇市場對模型層融資節奏之檢驗（[群益期貨快訊（2026-12-02 02:44）](https://www.capitalfutures.com.tw/zh-tw/financial/breakingnewsarticle?contentid=c26120200105)）。
-- **輝達（NVIDIA）與 Cerebras（`CBRS`）於 GTC DC 宣布多年期異質分散式推論合作**（`GB300 NVL72`＋`CS-3`），刺激 `CBRS` 盤中大漲逾 `19%`（[NVIDIA Newsroom](https://nvidianews.nvidia.com/news/cerebras-and-nvidia-collaborate-to-accelerate-agentic-inference)、[CNBC](https://www.cnbc.com/2026/12/01/cerebras-stock-nvidia-partnership.html)）；同日輝達亦發表 **Nemotron 4** 系列開放權重模型（[NVIDIA Newsroom](https://nvidianews.nvidia.com/news/nvidia-open-models-advance-frontier-for-enterprises-and-industries)）。
-- **Arista Networks（`ANET`）於第 30 屆 UBS 全球科技與 AI 年會重申 2027 年營收成長 `38%～40%`（中位數 `$185 億`）及 AI 網路架構營收倍增至 `$70 億`**，推升盤中漲逾 `6.6%`（[TradingKey（2026-12-01）](https://www.tradingkey.com/zh-hant/news/market-movers/262329999-market-movers-anet-20261201)）。
-- **美銀（BofA）12/1 調降 Oklo（`$80→$40`，維持 Buy）與 NuScale（`$12→$4`，維持 Neutral）參考估值，兩檔核能股連同 LEU 盤中卻強漲 `+6.1%～+7.6%`**（[24/7 Wall St.](https://247wallst.com/investing/2026/12/01/nuscale-power-rises-4-despite-bank-of-america-slashing-its-target-from-12-to-4-oklo-climbs-5-energy-fuels-rallies-4-on-rare-earth-milestones/)、[Centrus Energy](https://www.centrusenergy.com/news/centrus-energy-to-host-investor-day-on-december-7-2026/)）。
-- **輝達於 GTC DC 發布官方美國製造擴產新聞稿，點名台積電、鴻海（休士頓 DSX POD）、緯創、康寧（3 座新光學廠創 3,000 職缺）與美光**（[NVIDIA Newsroom](https://nvidianews.nvidia.com/news/nvidia-and-partners-expand-us-manufacturing-create-jobs-and-invest-in-american-workers)、[經濟日報](https://money.udn.com/money/story/5612/9913763)）。
-- **11 月美國 ISM 製造業 PMI 55.4%（新訂單 56.9%、價格 70.2%）與 10 月 JOLTS 職缺 773.9 萬人** 推升 10Y 殖利率站上 `5.054%`（[PR Newswire／ISM](https://www.prnewswire.com/news-releases/manufacturing-pmi-at-55-4-november-2026-ism-manufacturing-pmi-report-302952974.html)、[群益期貨／JOLTS](https://www.capitalfutures.com.tw/zh-tw/financial/breakingnewsarticle?contentid=c26120101248)、[FXStreet](https://www.fxstreet.com/news/british-pound-retreats-as-us-job-openings-reach-two-year-high-202612011559)）。
-- **Amazon 擬發行 `$130 億`美元 2030 年可轉債**（[About Amazon](https://press.aboutamazon.com/2026/12/amazon-com-inc-announces-proposed-offering-of-13-billion-convertible-senior-notes)）；**BIS 刊登 `91 FR 77459` 禁止 RETN US LLC 網路交易**（[Federal Register](https://www.federalregister.gov/documents/2026/12/01/2026-24367/notice-of-final-determination-case-no-icts-2025-006-retn-us-llc)）；**荷姆茲海峽水雷衝突與以色列組閣進展**（[Al Jazeera](https://www.aljazeera.com/news/2026/12/1/israels-eisenkot-reaches-coalition-deal-with-naftali-bennett-yair-lapid)、[KFGO／Reuters](https://kfgo.com/2026/12/01/iran-says-three-tankers-hit-naval-mines-near-the-strait-of-hormuz/)）。
+- **Waymo 12/1 正式宣布與 AMD 簽署多年期戰略合作，導入 AMD x86 嵌入式處理器驅動無人計程車車載運算**，帶動 AMD 勁揚逾 8.5%（[Waymo 官方部落格](https://careers.withwaymo.com/blogs/89e712be-5d4a-48b3-a945-b60090823408/waymo-selects-amd-to-help-power-autonomous-driving-compute-at-scale)、[BigGo Finance](https://finance.biggo.com/news/16211d92-4f5c-48cc-948b-9bfe276ad020)）。
+- **輝達財務長 Colette Kress 於 UBS 年會指出待履行雲端合約增至逾 $2.5 兆、下財年營收預估成長升至 75%、載板需求看 5 年以上**，點名台廠**欣興（3037）** 2027 Q2 開產、**景碩（3189）** 2027 H2 擴至 3.5 倍以上、**矽品（3711）** CPO 光引擎至 2027 年中擴 15 倍，並與**聯發科（2454）**合作 NVLink Fusion（[經濟日報 9914381](https://money.udn.com/money/story/5612/9914381)、[經濟日報 9914380](https://money.udn.com/money/story/5612/9914380)）。
+- **AWS CEO Matt Garman 於 re:Invent 宣布自研 Trainium 4 將於 2027 下半年出貨**（FP4 算力 10 倍、記憶體頻寬 5 倍於 Trainium 3；[Yahoo Finance（2026-12-01）](https://finance.yahoo.com/technology/article/amazons-ai-chip-rival-to-nvidia-is-coming-in-2027-aws-ceo-matt-garman-191533454.html)）；同日研究報告預估 **Broadcom（AVGO）** 與 Google TPU 合作延續至 2031 年（[TradingView](https://www.tradingview.com/news/gurufocus:017ac0f06094b:0-broadcom-stock-jumps-on-potential-new-google-chip-win-through-2031/)）。
+- **OpenAI 2026 年現金消耗預計達 $450 億（較原估增 80%）、Q3 虧損 $135 億**，考驗融資與上市步調（[TokenPost](https://www.tokenpost.com/news/business/66277)、[群益期貨快訊](https://www.capitalfutures.com.tw/zh-tw/financial/breakingnewsarticle?contentid=c26120200105)）。
+- **美銀（BofA）2027 展望預測 Fed 12 月、1 月、3 月連升三次至 4.50%～4.75%，且 AI 資本支出回撤是美國經濟最大下行風險**；另美國銀行業於 11 月底兩日向 Fed 常設附買回工具（SRF）拆借近 `$650 億`美元（[BigGo Finance](https://finance.biggo.com/news/cffc2cbd-bc99-4105-94d6-306b70c067e3)、[Reuters／WMBD](https://wmbdradio.com/2026/11/30/us-banks-tap-fed-repo-facility-for-65-billion-as-month-end-funding-pressure-weighs/)）。
+- **11 月美國 ISM 製造業 PMI 55.4%（新訂單 56.9%、價格 70.2%）與 10 月 JOLTS 職缺 773.9 萬人** 推升美東午後 10Y 殖利率至 `5.056%`、2Y 約 `4.83%`（[PR Newswire／ISM](https://www.prnewswire.com/news-releases/manufacturing-pmi-at-55-4-november-2026-ism-manufacturing-pmi-report-302952974.html)、[FXStreet](https://www.fxstreet.com/news/british-pound-retreats-as-us-job-openings-reach-two-year-high-202612011559)）。
+- **歐元區 11 月 HICP 初值降至 3.7%（核心 2.4%、能源仍年增 +18.1%）**，市場仍押注 12/17 ECB 升息 1 碼（[Eurostat](https://ec.europa.eu/eurostat/web/products-euro-indicators/w/2-01122026-ap)）。
+- **輝達與 Cerebras 合作分散式推論、Arista 重申 2027 年 AI 網路營收翻倍至 $70 億、Amazon 擬發 $130 億可轉債、BIS 刊登 `91 FR 77459` 禁止 RETN US LLC**（[NVIDIA Newsroom](https://nvidianews.nvidia.com/news/cerebras-and-nvidia-collaborate-to-accelerate-agentic-inference)、[TradingKey](https://www.tradingkey.com/zh-hant/news/market-movers/262329999-market-movers-anet-20261201)、[About Amazon](https://press.aboutamazon.com/2026/12/amazon-com-inc-announces-proposed-offering-of-13-billion-convertible-senior-notes)、[Federal Register](https://www.federalregister.gov/documents/2026/12/01/2026-24367/notice-of-final-determination-case-no-icts-2025-006-retn-us-llc)）。
