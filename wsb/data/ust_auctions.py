@@ -1,8 +1,8 @@
 """美債標售日曆：美國財政部 TreasuryDirect 官方 API 接下來要標售的公債（2026-11-28 總經缺口盤點：美債供需）。
 
 為什麼：長天期美債標售的需求好壞（得標倍數、尾差）常是殖利率急升的導火線；本站有標售結果，卻沒有「接下來哪幾場」。
-來源：https://www.treasurydirect.gov/TA_WS/securities/upcoming?format=json（公開、免金鑰）。API 的標售日欄位是空的，
-只有「公布日」與「交割日」，所以卡上寫「標售日在兩者之間，以財政部公告為準」，不自己猜。只列中長期公債（Note／Bond），
+來源：https://www.treasurydirect.gov/TA_WS/securities/upcoming?format=json（公開、免金鑰）。標售日在
+competitiveAuctionCloseDate（2026-10 起 auctionDate 改名，舊欄位空白）；兩個都沒有時，卡上才寫「標售日在公布日與交割日之間」。只列中長期公債（Note／Bond），
 國庫券每週都有、量大但對長期利率影響小。"""
 from __future__ import annotations
 
@@ -33,8 +33,12 @@ def parse(rows: List[Dict]) -> List[Dict]:
             amt_b = float(amt) / 1e9 if amt else None
         except ValueError:
             amt_b = None
+        # TreasuryDirect renamed auctionDate → competitiveAuctionCloseDate in Oct 2026 (same fallback as
+        # treasury.parse_auctions / liquidity); this module missed it until 12-01 (Gemini D-Q1 caught the dates)
+        auc = next((r.get(k) for k in ("auctionDate", "competitiveAuctionCloseDate") if r.get(k) not in (None, "")), "")
         out.append({"type": r.get("securityType"), "term": r.get("securityTerm"), "announce": str(r.get("announcementDate") or "")[:10],
-                    "issue": str(r.get("issueDate") or "")[:10], "amount_b": amt_b, "reopen": r.get("reopening") == "Yes"})
+                    "auction": str(auc or "")[:10], "issue": str(r.get("issueDate") or "")[:10], "amount_b": amt_b,
+                    "reopen": r.get("reopening") == "Yes"})
     return sorted(out, key=lambda x: (x["issue"], x["term"] or ""))
 
 

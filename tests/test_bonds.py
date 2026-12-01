@@ -114,6 +114,17 @@ def test_rotation():
     eng._bonds = {"available": True, "rot": r}
     h = SB.sec_gb_rotation(eng)
     assert "一句話看懂：股跌債漲" in h and not [b for b in BANNED if b in h]
+    # one side moving alone must not be described as "neither moved" (Gemini READ-1, 12-01)
+    one = dict(r, state="沒有明顯轉移", spx_1m=-5.6, d10=10.0)
+    eng._bonds = {"available": True, "rot": one}
+    h = SB.sec_gb_rotation(eng)
+    assert "都沒有大幅變動" not in h and "跌了 5.6%" in h
+    one = dict(r, state="沒有明顯轉移", spx_1m=1.0, d10=35.0)
+    eng._bonds = {"available": True, "rot": one}
+    assert "升了 35 bp" in SB.sec_gb_rotation(eng)
+    one = dict(r, state="沒有明顯轉移", spx_1m=1.0, d10=5.0)
+    eng._bonds = {"available": True, "rot": one}
+    assert "都沒有大幅變動" in SB.sec_gb_rotation(eng)
 
 
 def test_mmf_view():

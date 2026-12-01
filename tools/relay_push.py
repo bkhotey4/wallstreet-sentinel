@@ -121,6 +121,8 @@ def write(feed: Path) -> Dict:
         from wsb.data import mem_spot as MSP
         asyncio.run(MSP.refresh())
         out["memspot"] = len((MSP.write_seed(feed / "mem_spot_seed.json") or {}).get("snap") or {})
+        if MSP.load().get("last_err") and float(MSP.load().get("ts") or 0) < float(MSP.load().get("ts_try") or 0):
+            out["memspot_err"] = MSP.load()["last_err"]      # stale since a failed try: say why in relay_push.log
         from wsb.data import freight as FRT
         asyncio.run(FRT.refresh())
         out["freight"] = len((FRT.write_seed(feed / "freight_seed.json") or {}).get("scfi") or [])

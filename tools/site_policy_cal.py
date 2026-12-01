@@ -79,9 +79,12 @@ def _auctions() -> str:
         items = []
     if not items:
         return ""
-    lis = "".join(f'<li>{esc(x["announce"][5:])} 公布規模 → {esc(x["issue"][5:])} 交割：<b>{esc(_term(x["term"]))}{"（增額）" if x.get("reopen") else ""}</b>'
+    lis = "".join(f'<li>{esc(x["announce"][5:])} 公布規模 → '
+                  + (f'<b>{esc(x["auction"][5:])} 標售</b>（美東）→ ' if x.get("auction") else "")
+                  + f'{esc(x["issue"][5:])} 交割：<b>{esc(_term(x["term"]))}{"（增額）" if x.get("reopen") else ""}</b>'
                   + (f'，{x["amount_b"] * 10:,.0f} 億美元' if x.get("amount_b") else "")
                   + '</li>' for x in items[:10])
+    gap = any(not x.get("auction") for x in items[:10])
     return ('<h3>接下來的中長期美債標售</h3><ul class="small">' + lis + '</ul>'
-            '<p class="small muted">標售日在公布日與交割日之間（財政部 API 沒有給確切標售日，以財政部公告為準）。'
+            '<p class="small muted">' + ('沒寫標售日的那幾場，標售日在公布日與交割日之間，以財政部公告為準。' if gap else '標售日來自財政部 TreasuryDirect 官方排程（美東日期）。') +
             '對你的意思：10 年、30 年期標售時，若得標倍數偏低、得標殖利率比市場高（尾差），長期利率常當天急升，房貸與成長股跟著受壓。</p>')

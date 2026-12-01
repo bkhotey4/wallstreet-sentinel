@@ -119,6 +119,8 @@ async def refresh(force: bool = False, now: float = 0) -> Dict:
     except Exception as e:  # noqa: BLE001
         HEALTH.fail("mem_spot", str(e) or type(e).__name__, every=TTL)
         log.info("memory spot: %s", e)
+        # 12-01: the PC relay failed silently from 11-26 to 12-01 while a manual fetch worked; keep the reason on disk
+        d["last_err"] = f"{time.strftime('%Y-%m-%d %H:%M', time.localtime(now))} {type(e).__name__}: {e}"[:300]
         seed = _seed()
         if seed.get("snap") and float(seed.get("ts") or 0) > float(d.get("ts") or 0):
             d.update(snap=seed["snap"], ts=seed["ts"], relayed=True)
@@ -129,6 +131,7 @@ async def refresh(force: bool = False, now: float = 0) -> Dict:
         FILE.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
         return d
     d.update(snap=snap, ts=now, relayed=False)
+    d.pop("last_err", None)
     add_history(d, snap)
     HEALTH.ok("mem_spot")
     FILE.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")

@@ -214,6 +214,23 @@ ROT_WORD = {"股跌債漲": "股票跌、國債漲（利率降）：符合資金
             "股漲債跌": "股票漲、國債跌（利率升）：符合風險偏好升溫的表現",
             "股債齊漲": "股票和國債一起漲：通常是市場預期降息",
             "沒有明顯轉移": "股市和國債利率都沒有大幅變動，看不出資金大舉從股票轉進國債"}
+ROT_SPX, ROT_BP = 3, 20          # same thresholds as wsb.analytics.bonds.rotation
+
+
+def _rot_word(x) -> str:
+    """Wording for the state. 「沒有明顯轉移」 also covers one side moving alone (Gemini READ-1, 12-01):
+    then say which side moved, so the sentence never contradicts the numbers printed next to it."""
+    st = x["state"]
+    if st != "沒有明顯轉移":
+        return ROT_WORD[st]
+    s, d = x.get("spx_1m"), x.get("d10")
+    if s is not None and abs(s) >= ROT_SPX and d is not None and abs(d) < ROT_BP:
+        return (f"股市一個月{'跌' if s < 0 else '漲'}了 {abs(s):.1f}%，但國債利率只動 {d:+.0f} bp（門檻 {ROT_BP} bp）："
+                f"股市有大動，但國債沒有跟著{'被搶買' if s < 0 else '被賣'}，看不出資金在兩邊之間大搬家")
+    if d is not None and abs(d) >= ROT_BP and s is not None and abs(s) < ROT_SPX:
+        return (f"國債利率一個月{'升' if d > 0 else '降'}了 {abs(d):.0f} bp，但股市只動 {s:+.1f}%（門檻 {ROT_SPX}%）："
+                "債市自己在動，股市還沒跟著大幅反應，看不出資金從股票轉進國債")
+    return ROT_WORD[st]
 NOTE_ROT = ("判斷規則：近一個月標普 500 跌 3% 以上、同時 10 年期國債利率降 20bp 以上＝「股跌債漲」（資金轉進國債）；股跌而利率升 20bp 以上＝「股債雙殺」（換現金）。"
             "國債被搶買時價格上漲、利率下降，所以看利率方向就知道錢有沒有進國債。"
             "貨幣市場基金資料來自美國金融研究辦公室（OFR）的貨幣市場基金監測（根據各基金向 SEC 申報，每月、約晚一個月，2010 年起）。"
@@ -226,7 +243,7 @@ def sec_gb_rotation(eng) -> str:
     x = r.get("rot") if r.get("available") else None
     if not x or not x.get("state"):
         return ""
-    lead = (f"一句話看懂：{x['state']}——{ROT_WORD[x['state']]}。（近一個月標普 {x['spx_1m']:+.1f}%、10 年期國債利率 {x['d10']:+.0f} bp）")
+    lead = (f"一句話看懂：{x['state']}——{_rot_word(x)}。（近一個月標普 {x['spx_1m']:+.1f}%、10 年期國債利率 {x['d10']:+.0f} bp）")
     facts = [f"10 年期國債利率 {x['y10']:.2f}%" + (f"、2 年期 {x['y2']:.2f}%" if x.get("y2") is not None else "") + f"（{x['date']}）。"]
     b = x.get("big")
     if b and b["bp"] <= -10:

@@ -142,8 +142,13 @@ def group_rows(eng, items) -> List[Dict]:
         if s.empty:
             continue
         now, then = float(s.iloc[-1]), year_ago(s)
+        try:
+            from wsb.data.fred import restricted
+            lic = restricted(sid)
+        except Exception:  # noqa: BLE001
+            lic = True                     # cannot check the licence → do not print the level
         out.append({"label": label, "now": now, "then": then, "unit": unit, "rank": rank(s), "note": note,
-                    "tone": tone(now, then, worse_up), "asof": s.index[-1].strftime("%Y-%m")})
+                    "tone": tone(now, then, worse_up), "asof": s.index[-1].strftime("%Y-%m"), "restricted": lic})
     return out
 
 
@@ -172,12 +177,18 @@ def _pill(t: str) -> str:
 
 
 def _table(rows: List[Dict]) -> str:
+    # licensed FRED series (settings fred_restricted, e.g. UMich sentiment): direction and percentile only, never the level (Gemini D-Q3, 12-01)
+    lic = '<span class="muted" title="授權限制：只顯示方向與歷史位置">—</span>'
+
     def ago(r: Dict) -> str:
-        return "" if r["then"] is None else f'{r["then"]:.1f}{r["unit"]}'
+        return lic if r.get("restricted") else ("" if r["then"] is None else f'{r["then"]:.1f}{r["unit"]}')
+
+    def cur(r: Dict) -> str:
+        return lic if r.get("restricted") else f'{r["now"]:.1f}{r["unit"]}'
 
     body = "".join(
         f'<tr><td>{r["label"]}<div class="small muted">{r["note"]}</div></td>'
-        f'<td class="r">{r["now"]:.1f}{r["unit"]}</td><td class="r">{ago(r)}</td>'
+        f'<td class="r">{cur(r)}</td><td class="r">{ago(r)}</td>'
         f'<td>{_pill(r["tone"])}</td><td class="r">{r["rank"]}%</td><td class="r muted">{r["asof"]}</td></tr>' for r in rows)
     return ('<div class="scroll"><table class="mini"><thead><tr><th>指標</th><th class="r">現在</th><th class="r">一年前</th>'
             '<th>方向</th><th class="r">在自己歷史的位置</th><th class="r">資料月份</th></tr></thead>'

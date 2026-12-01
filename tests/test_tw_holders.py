@@ -26,6 +26,17 @@ def test_auctions_parse():
              "issueDate": "2026-12-15T00:00:00", "offeringAmount": "39000000000", "reopening": "Yes"}]
     a = U.parse(rows)
     assert len(a) == 1 and a[0]["amount_b"] == 39.0 and a[0]["reopen"] and a[0]["issue"] == "2026-12-15"
+    assert a[0]["auction"] == ""                                    # no date field → empty, card says "between"
+    rows[1]["competitiveAuctionCloseDate"] = "2026-12-08T00:00:00"  # the renamed field TreasuryDirect uses since 2026-10
+    a = U.parse(rows)
+    assert a[0]["auction"] == "2026-12-08"
+    import tools.site_policy_cal as PC
+    orig, U.load = U.load, (lambda: {"items": a})
+    try:
+        h = PC._auctions()
+    finally:
+        U.load = orig
+    assert "12-08 標售" in h and "之間" not in h
 
 
 if __name__ == "__main__":

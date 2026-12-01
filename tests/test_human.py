@@ -40,6 +40,12 @@ def test_human():
     assert "汽油" not in h and "工作與下一代" not in h                     # a missing series leaves no empty row or heading
     assert "不是預測" in h and not any(w in h for w in BANNED)
     assert H.sec_human(fake({})) == ""
+    # licensed series (UMCSENT is in settings fred_restricted): direction + percentile, never the level
+    data2 = {"UMCSENT": pd.Series(np.linspace(50, 77.7, 60), index=pd.date_range("2022-01-01", periods=60, freq="MS"))}
+    rows = H.group_rows(fake(data2), [("UMCSENT", "密大消費者信心", "", False, "")])
+    assert rows and rows[0]["restricted"]
+    t = H._table(rows)
+    assert "77.7" not in t and "授權限制" in t and "改善" in t
 
 
 def render(d):
