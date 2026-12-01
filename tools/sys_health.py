@@ -463,6 +463,11 @@ def slow_source_issues(lines: List[str], now: float, hours: float = 2, min_runs:
         for k, pt in pats.items():
             if re.search(pt, ln):
                 fail[k].add(slot)
+        # 12-01: any other source's "<name> check failed:" counts too.  The Taiwan material-news RSS failed its TLS handshake
+        # on most runs from 11-30 14:29 for 20 hours (logged every run, never in `pats`), so no message told anyone.
+        g = re.search(r"WARNING (.{3,60}?) check failed:", ln)
+        if g:
+            fail.setdefault(g.group(1), set()).add(slot)
     n = len(runs)
     if n < min_runs:
         return []
@@ -470,7 +475,7 @@ def slow_source_issues(lines: List[str], now: float, hours: float = 2, min_runs:
     if not bad:
         return []
     return [{"key": "slow_source", "urgent": False,
-             "text": f"**即時推送的來源變慢**：過去 {hours:g} 小時多數輪次逾時的來源：{'、'.join(bad)}。推送照常跑完，但這些來源的內容可能晚到。"}]
+             "text": f"**即時推送的來源變慢或抓不到**：過去 {hours:g} 小時多數輪次逾時或失敗的來源：{'、'.join(bad)}。推送照常跑完，但這些來源的通知可能晚到或沒送。"}]
 
 
 OFFLINE_PAT = r"getaddrinfo failed|ClientConnectorDNSError|Could not resolve host|Name or service not known"

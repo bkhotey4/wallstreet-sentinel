@@ -57,6 +57,11 @@ def test_slow_source_flagged():
     out = H.slow_source_issues(lines, now)
     assert out and "SEC 最新 8-K 清單（5/8 輪）" in out[0]["text"] and "/api/news" not in out[0]["text"], out
     assert H.slow_source_issues(lines[:6], now) == []      # too few runs to judge
+    # 12-01: a source outside the fixed list that logs "<name> check failed:" on most runs is flagged by its own name
+    tw = [f"2026-11-17 01:{3 * i:02d}:10,000 WARNING Taiwan material news check failed: Cannot connect to host x ssl:default"
+          for i in range(7)]
+    out = H.slow_source_issues(lines + tw, now)
+    assert out and "Taiwan material news（7/8 輪）" in out[0]["text"], out
 
 
 if __name__ == "__main__":

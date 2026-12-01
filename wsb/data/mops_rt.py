@@ -130,9 +130,22 @@ def group(items: List[Dict]) -> List[List[Dict]]:
     return sorted(by.values(), key=lambda g: (-max(x["lv"] for x in g), -max(x["ts"] for x in g)))
 
 
+# 2026-11-30 14:29 起，mopsov 背後有幾台主機只講 TLS 1.2 + RSA 金鑰交換（AES256-GCM-SHA384），
+# Python 預設的加密清單不含 RSA 交換，約 8 次有 7 次握手失敗（sslv3 alert handshake failure），即時重大訊息因此沒送出。
+# 這裡只多允許 RSA+AESGCM；憑證與主機名稱照常驗證，不是關掉安全檢查。
+CIPHERS = "@SECLEVEL=2:ECDH+AESGCM:ECDH+CHACHA20:ECDH+AES:DHE+AES:RSA+AESGCM:!aNULL:!eNULL:!aDSS:!SHA1:!AESCCM"
+
+
+def ssl_ctx():
+    import ssl
+    c = ssl.create_default_context()
+    c.set_ciphers(CIPHERS)
+    return c
+
+
 async def fetch(sess) -> List[Dict]:
     import aiohttp
-    async with sess.get(RSS, headers=HDR, timeout=aiohttp.ClientTimeout(total=20)) as r:
+    async with sess.get(RSS, headers=HDR, timeout=aiohttp.ClientTimeout(total=20), ssl=ssl_ctx()) as r:
         if r.status >= 300:
             raise RuntimeError(f"HTTP {r.status}")
         raw = await r.read()
