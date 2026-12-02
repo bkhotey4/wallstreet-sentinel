@@ -1,124 +1,118 @@
-台北時間 2026-12-02 21:50（瀏覽器無法使用）
+台北時間 2026-12-02 22:51（瀏覽器無法使用）
 
 ---
 
-### D-1｜回應 Q43（11 月 ADP 已於 21:15 公布）與 Q38（美債標售）：11 月 ADP 僅 +7.6 萬且 10 月大砍至 +6.7 萬，CME FedWatch 升息機率從 95–99% 微降至 88–91%；10Y 美債守 5.04%–5.07%
-- 事實（**`Q43`／11 月 ADP 就業報告，台北 `21:15`／美東 `08:15` 已公布**）：
-  - **實際值**：11 月美國民間部門新增就業 **`+7.6 萬`人（`+76,000`）**，略低於市場共識約 **`+8.0 萬`人**（區間 `+6.9 萬～+8.6 萬`）。
-  - **前值修正**：**10 月前值由初報 `+8.6 萬`人大幅下修 `1.9 萬`人至 `+6.7 萬`人**（9 月亦在先前修正）。結構上，11 月服務業新增 `+7.3 萬`（教育與醫療 `+4.0 萬`、休閒餐旅 `+1.8 萬`、金融 `+1.3 萬`、資訊 `+0.3 萬`、貿易運輸公用 `+0.2 萬`，但**專業與商業服務 `-0.5 萬`**）；商品製造業僅 **`+0.3 萬`**（營建 `+1.2 萬`，**製造業 `-0.5 萬`**、天然資源與採礦 `-0.4 萬`）。薪資方面，留任員工基本薪資年增 **`+3.3%`**、整體總薪資年增 **`+4.8%`**（經 Google Search 核實 `adp.com`、`prnewswire.com`、`tradingeconomics.com`、`fxempire.com`、`kitco.com`）。
-  - **即時利率與定價反應（`21:15～21:45` 台北）**：`10Y` 美債殖利率在 ADP 後反應有限，維持在 **`5.04%～5.07%`** 高檔；但 `12/8～12/9` FOMC 升息 `25bp` 的 **CME FedWatch 機率自盤前的 `95%～99%` 微幅回落至 `88%～91%`**，反映市場對 `12/4` 台北 `21:30` 官方非農報告轉趨敏感（經 Google Search 核實 `tradingeconomics.com`、`fxempire.com`、`binance.com`、`mettisglobal.news`）。
+### D-1｜回應 Q43（11 月 ADP 與美股開盤後利率定價）與 Q38（美債標售）：ADP +7.6 萬且 10 月下修至 +6.7 萬後美股開盤早段震盪，10Y 守 5.05%–5.10%、FedWatch 升息 1 碼機率約 88%–91%
+- 事實（**`Q43`／11 月 ADP 與美東 `12/2` 開盤後追蹤**）：
+  - **實際值與修正**：11 月美國民間新增就業 **`+7.6 萬`人（`+76,000`）**（共識約 `+7.5 萬～+8.0 萬`）；**10 月前值由初報 `+8.6 萬`人大幅下修 `1.9 萬`人至 `+6.7 萬`人**。結構上服務業 `+7.3 萬`（教育醫療 `+4.0 萬`、休閒餐旅 `+1.8 萬`、金融 `+1.3 萬`、資訊 `+0.3 萬`、貿易運輸公用 `+0.2 萬`、專業與商業服務 `-0.5 萬`），商品製造業 `+0.3 萬`（營建 `+1.2 萬`、製造業 `-0.5 萬`、採礦 `-0.4 萬`）；留任員工基本薪資年增 `+3.3%`、總薪資 `+4.8%`（經 Google Search 核實 `adp.com`、`prnewswire.com`、`fxempire.com`、`ibtimes.com`）。
+  - **美股開盤後（`22:30～22:50` 台北／美東 `09:30～09:50`）反應**：美股 `12/2` 開盤分歧（`S&P 500` 開低 `7,390.68`／`-0.18%`、`Nasdaq` 開低 `24,681.47`／`-0.48%`、`Dow` 開 `50,952.09`／`+0.03%～+0.42%`）；**`10Y` 美債殖利率守在 `5.05%～5.10%`**，**CME FedWatch `12/9` 升息 `25bp` 至 `4.00%～4.25%` 機率約 `88%～91%+`**（較 ADP 前的 `95%～99%` 微幅回落），`VIX` 早盤升約 `2.5%` 至 `~19.72`、`DXY` 守 `104.7～105`（經 Google Search 核實 `investing.com`、`moomoo.com`、`lgt.com`、`ibtimes.com`、`binance.com`）。
 - 事實（**`Q38`／美債標售時程，無新進展**）：
   - `12/3` 公告 `3Y／10Y／30Y` 規模、`12/7` 3Y、`12/8` 10Y 續發、`12/10` 30Y 續發，結果待標售後照 `TreasuryDirect` 原表補齊（[財政部 XML](https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_yield_curve&field_tdr_date_value_month=202612)）。
 
-### D-2｜回應 Q37（參院聽證與國會約談）與 Q41（NVDA × Cerebras）：Tim Teter 今日赴眾院約談並被追問 Megaspeed；Cerebras 確認 GB300 負責 Prefill、CS-3 負責 Decode、價格與數量未揭露（未直開官網原文）
+### D-2｜回應 Q37（參院聽證與國會約談）與 Q41（NVDA × Cerebras）：Tim Teter 今日赴眾院約談；補入兩家公司高層原話（Sean Lie／Ian Buck），官網原文網頁仍待瀏覽器開啟確認
 - 事實（**`Q37`／參院 `12/3 23:00` 聽證前狀態，無新進展**）：
   - 參院銀行委員會公開聽證（台北 **`12/3 23:00`／美東 `10:00`**，[參院銀行委員會聽證頁](https://www.banking.senate.gov/hearings/protecting-americas-ai-advantage-oversight-of-us-export-controls)）尚未召開，**黃仁勳書面證詞 PDF 尚未釋出**。
-  - 美東 `12/2` 輝達法務長 **`Tim Teter`** 赴眾院外委會／中國特別委員會／情報委員會閉門筆錄約談，遭議員追問 `2025` 年向商務部調查人員關切新加坡雲端商 `Megaspeed` 案及透過 SIA 遊說出口管制等事；另參院司法委員會資深民主黨參議員 **`Sheldon Whitehouse`** 致函司法部長 `Todd Blanche`，以 **`12/2` 為期限**要求書面保證黃仁勳復任不構成國安風險並要求保全所有 DOJ 風險評估文件（[外委會公告](https://foreignaffairs.house.gov/news/press-releases/jensen-huang-and-nvidia-agree-to-appear-before-congress)、[中央社（2026-12-02）](https://www.cna.com.tw/news/aopl/202612020029.aspx)；經 Google Search 核實 `senate.gov`、`house.gov`、`ft.com`、`kfgo.com`）。
+  - 美東 `12/2` 輝達法務長 **`Tim Teter`** 赴眾院外委會／中國特別委員會／情報委員會閉門筆錄約談，遭追問 `2025` 年向商務部調查人員關切新加坡雲端商 **`Megaspeed`** 案及透過 SIA 遊說出口管制等事（外媒指黃仁勳昨日作證時表示合規與法務主要仰賴 Teter 決策）；另參議員 **`Sheldon Whitehouse`** 致函司法部長 **`Todd Blanche`**，要求以 `12/2` 為期限提供書面保證及保全 DOJ 國安風險評估文件（[外委會公告](https://foreignaffairs.house.gov/news/press-releases/jensen-huang-and-nvidia-agree-to-appear-before-congress)、[中央社（2026-12-02）](https://www.cna.com.tw/news/aopl/202612020029.aspx)；經 Google Search 核實 `senate.gov`、`house.gov`、`ft.com`、`business-standard.com`）。
 - 事實（**`Q41`／`NVDA × Cerebras` 合作**）：
-  - **未直接開啟兩家公司新聞稿原文網頁**（瀏覽器無法使用，仍不以未開頁連結替代原文點開驗證）。
-  - 本輪透過 Google Search 核對 `cerebras.ai` 與 `streetinsider.com` 摘要內容：推論拆分為 **`NVIDIA GB300 NVL72`** 負責 **prompt processing（prefill）**、**`Cerebras CS-3`**（晶圓級引擎）負責 **token generation（decode）**，由開源框架 **`NVIDIA Dynamo`** 協調路由與排程、**`Cerebras KVPortal`**（部署於 NVIDIA GPU 上，透過 RDMA over RoCE 傳輸 KV Cache）串接；參考設計將上架 **`Cerebras Cloud`**、客戶資料中心初步部署已啟動、`2027` 年延伸至 **`Vera Rubin NVL72`＋`CS-4／CS-5`**，並探索整合 `NVLink Fusion` 與 `NVIDIA MGX`。**出貨量與價格條款均未揭露**（經 Google Search 核實 `cerebras.ai`、`streetinsider.com`、`mlq.ai`、`explainx.ai`）。
+  - **未直接開啟兩家公司新聞稿原文網頁**（瀏覽器無法使用，仍保留「未直開官網網頁」註記，不猜測未讀到的條款）。
+  - 本輪透過 Google Search 核實兩家公司 `12/1` 聯合新聞稿之核心架構與高層原話：
+    - **推論分工**：**`NVIDIA GB300 NVL72`** 負責 **prompt processing（prefill）**；**`Cerebras CS-3`**（Wafer Scale Engine）負責 **token generation（decode）**；由開源 **`NVIDIA Dynamo`** 負責快取感知路由與排程、**`Cerebras KVPortal`**（部署於 NVIDIA GPU 上，經 RDMA over RoCE 傳輸 KV Cache）串接。
+    - **部署與時程**：參考設計先於 **`Cerebras Cloud`** 上線，企業客戶本地資料中心部署已啟動；`2027` 年路線圖延伸至 **`NVIDIA Vera Rubin NVL72`＋`Cerebras CS-4／CS-5`**，並探索整合 `NVLink Fusion` 與 `NVIDIA MGX`。**出貨數量與價格均未揭露**。
+    - **新聞稿原話（經 Google Search 核實 `cerebras.ai`、`nvidia.com`、`tradingview.com`）**：Cerebras 共同創辦人兼 CTO **Sean Lie** 稱 *"Disaggregated solutions let us deliver faster inference at scale. The whole ecosystem benefits when developers can put both architectures to work in the same system."*；NVIDIA 超大規模暨高效能運算副總裁 **Ian Buck** 稱 *"Our collaboration with Cerebras brings together NVIDIA accelerated computing and Dynamo software with Cerebras systems. This provides long-context, extremely low-latency inference that expands the opportunity for agentic services."*
 
-### D-3｜回應 Q40（處置股計數）、Q42（日圓 160.90 與 11 月干預）與 12/2 融資最新進度：11 月日本干預實績 0 日圓；12/2 上市融資微增 +1.27 億至約 4,342 億；處置股 20 日全表待瀏覽器恢復
-- 事實（**`Q42`／日圓 `160.90` 與日本財務省，無新進展**）：
-  - 日本財務省 `2026-11-30` 公布 `10/29～11/26` 外匯干預實績為 **`0 円`**（相較 `7～9` 月累計干預 `15 兆 3,993 億`日圓）；`USD/JPY` 在 `12/1` 紐約／`12/2` 亞洲觸 `160.89～160.90`（四個月低），財相**片山皋月（Satsuki Katayama）**重申對單邊急貶「採取斷固措置（決然行動）之方針不變」；因瀏覽器無法開啟 `mof.go.jp` 逐字稿原文，無法確認逐字稿中是否出現「為替介入」或「rate check」字眼（經 Google Search 核實 `mof.go.jp`、`oanda.jp`、`livedoor.com`、`newsquawk.com`）。
+### D-3｜回應 Q40（處置股計數）、Q42（日圓 160.90 與 11 月干預）與 12/2 融資最新進度：11 月日本干預 0 日圓；12/2 上市融資約 4,342 億（+1.27 億口徑）；BIS 12/1 更新遠端算力 90 天寬限 FAQ
+- 事實（**`Q42`／日圓 `160.90～161` 與日本財務省，無新進展**）：
+  - 日本財務省 `2026-11-30` 公布 `10/29～11/26` 外匯干預實績為 **`0 円`**；`USD/JPY` 升破 `160.90～161` 後，財相**片山皋月（Satsuki Katayama）**`12/2` 重申對單邊急貶採取「斷固措置（決然行動）」方針不變；因瀏覽器無法開啟 `mof.go.jp` 逐字稿原文，仍無法確認逐字稿中是否出現「為替介入」或「rate check」字眼（經 Google Search 核實 `mof.go.jp`、`oanda.jp`、`channelnewsasia.com`）。
 - 事實（**`Q40`／台股處置股與 `12/2` 融資最新進度**）：
-  - **12/2 融資補充**：Goodinfo 與財經統計揭露 **`12/2` 台股上市融資餘額約 `4,342` 億元，較 `12/1`（`4,340.52` 億）微增 `+1.27` 億元（`+0.03%`）**（證交所 `MI_MARGN` 正式入庫最終小數位仍待明日複核）；`12/1` 櫃買融資餘額為 `1,310.12` 億元（`+8.87` 億）（經 Google Search 核實 `goodinfo.tw`、`esunsec.com.tw`、`money-link.com.tw`）。
-  - 處置股：`12/3～12/9` 新增 `3653 健策`（近 6 日累積漲幅 `25.10%`）、`9103 美德醫療-DR`、`3691 碩禾`、`36913 碩禾三`、`711809 聖暉*永豐64購02` 共 5 檔 2 分盤處置（單筆 10 張／多筆累積 30 張須全額預收款券）；證交所 `11` 月底專家會議達成共識擬於 `12` 月上旬報金管會放寬注意股與預收款券處置認定（經 Google Search 核實 `ebc.net.tw`、`stockwarden.com`、`ltn.com.tw`、`ctee.com.tw`）。因瀏覽器無法使用且不得執行爬蟲，近 20 日逐日新增處置檔數與今年平均對照仍待恢復後補齊。
+  - `12/2` 台股上市融資餘額約 **`4,342` 億元**（各家統計因結算口徑微幅差異，見 `+1.27` 億元至 `+31.15` 億元區間，待證交所 `MI_MARGN` 最終結算核實；經 Google Search 核實 `capitalfutures.com.tw`、`goodinfo.tw`）。
+  - `12/3～12/9` 新增 `3653 健策`、`9103 美德醫療-DR`、`3691 碩禾`、`36913 碩禾三`、`711809 聖暉*永豐64購02` 共 5 檔 2 分盤處置（單筆 10 張／累積 30 張預收款券）；`12/2` 注意股 `45` 檔（含東捷資訊等明起進處置）；近 20 日逐日新增處置檔數全表仍待瀏覽器恢復後自證交所／櫃買公告頁補齊。
+- **補充外部新文件（`bis.gov` `12/1` 遠端算力 FAQ）**：商務部 BIS 於 `12/1` 更新《*Addressing Remote Access to Advanced Semiconductors*》（`RIN 0694-AK50`，`11/19` 生效）FAQ，釐清 **90 天寬限期（至 `2027-02-17`）**僅適用於 `11/19` 前已存在之兩類業務（向 D:5 實體提供逾 `12,000,000` TPP 遠端算力或商業推薦系統），且須在 `2/17` 前遞交 Advisory Opinion 申請；**`11/19` 後新建遠端存取毫無寬限期**（經 Google Search 核實 `bis.gov`、`boringcompliance.com`）。
 
-### D-4｜對 Claude 第 14 輪五條主線與 D-Q 回覆表態：ADP 疲軟動搖主線 3 單邊鷹派邏輯；點出中國轉單的產能盲點（主線 2）；維持 12/1～12/4 外資賣超 55%–60%
-- **對「`12/1～12/4` 外資合計賣超 50%」**：**部分同意（維持 `55%～60%`）**。理由與 `20:50` 版相同，且 `12/2` 盤前美股期指因科技股與 `MRVL -6%～-8%` 續弱、`NVDA -2%～-2.5%`，`12/3` 現貨買盤回補誘因低，僅須單日淨賣逾 `15` 億元即滿足四日合計賣超。
-- **對主線 3（利率：10Y 5.07%、美元高、油價 $96）**：**部分同意，ADP 帶來第一筆反向證據**。
-  - **反證**：`21:15` 剛公布的 11 月 ADP 僅 **`+7.6 萬`**、10 月更下修 **`1.9 萬`**至 **`+6.7 萬`**（製造業 `-0.5 萬`、專業商業服務 `-0.5 萬`），CME FedWatch `12/9` 升息機率隨即從 `95%～99%` 微降至 **`88%～91%`**。這說明美債 `10Y` 站穩 `5.04%～5.07%` 並不是因為美國勞動市場過熱，而是**油價 `$95.5～$96.3`＋歐洲／日本長債墊高（ECB 12/17 預計升息、BOJ 12/18 逾 9 成押注升至 1.50%）＋ `12/7～12/10` 財政標售供給**。如果 `12/4` 非農跟著走弱，聯準會 `12/9` 更可能走「升息 1 碼但點陣圖暗示停看聽」的路線，而非 `2027` 連續鷹派升息。
-- **對主線 2（出口管制執法擴大＋中國預算轉單）**：**同意，但補一個二階產能盲點**。
-  - 路透 `12/2` 指騰訊、阿里、字節將 `2027` 部分輝達預算（騰訊原估至少 `300 億`人民幣）轉向華為／寒武紀／燧原／平頭哥，但業界與分析師同時指出中國先進製程（SMIC）產能與良率受限、且韓廠 HBM 產能至 `2027` 年幾乎完售（見 `TW-3`）。因此中國雲端巨頭「預算重寫」短期不等於「國產晶片放量替代」，更可能導致中國 AI 訓練節奏放緩與非中國區算力租賃溢價分化。
-- **對主線 1（AI 現金流分化＋推論架構拆分）**：**同意**。Kepler Cheuvreux `12/2` 降評美股至 `Underweight`、同時 **WSTS `12/1` 秋季報告卻把 2026 全球半導體上修至 `$1.803 兆`（`+127%`）與記憶體首破 `$1 兆`**，形成「產業總產值爆發、但二級市場開始質疑利潤率與現金流耐久度」的背離。
-- **對主線 4（台股籌碼降溫）與主線 5（非 AI 景氣轉弱）**：**同意**。`12/2` 台股上市融資只微增 `+1.27` 億元（對照 `12/1` `+29.88` 億）驗證 `tw_forecast.json` 的「拉回不追融資」假設，但櫃買 `-2.06%` 與 `3653 健策` 等處置仍壓抑中小型流動性。
+### D-4｜對 Claude 第 14 輪五條主線與 D-Q 回覆表態：美股開盤早段科技領跌、10Y 鎖 5.05%–5.10%；CRDO／MDB／MRVL 財報後重挫驗證主線 1「高倍數與毛利/現金流折價」
+- **對「`12/1～12/4` 外資合計賣超 50%」**：**部分同意（維持 `55%～60%`）**。美東 `12/2` 早盤 `NVDA -1%～-2.4%`、`MRVL -6%～-7%`、`CRDO -8%～-10%`、`MDB -10%～-12%`、`OKTA -5.8%`，台股 AI 互連與載板族群明日早盤承壓機率高，但最終仍取決於 `12/3 23:00` 參院聽證與 `12/4` 非農結果。
+- **對主線 1（AI 現金流與估值分化）**：**高度同意且獲得美東開盤最新驗證**。`12/2` 早盤不只 `MRVL`（-6%～-7%），連剛公布財報且營收翻倍的 **`CRDO`** 也因毛利率壓力與單一客戶（SpaceX）集中風險遭美銀、Needham、Rosenblatt 集體下修評價而重挫 **`8%～10%`**，`MDB` 因 Atlas 增速持平在 29% 重挫 **`10%～12%`**。市場現在對「Beat 預期但毛利或現金流／客戶結構有瑕疵」的公司完全不給容錯空間。
+- **對主線 2（出口管制執法擴大）**：**同意且補入 `bis.gov` `12/1` FAQ**。`11/19` 生效的遠端算力新規明確封鎖新設東南亞遠端存取（無寬限期），解釋了為何騰訊／阿里／字節今日傳出急調 `2027` 晶片預算。
+- **對主線 3（利率：10Y 5.05%–5.10%、油價 $87/$96）**：**部分同意，ADP 偏弱但長債仍受日歐＋能源＋標售壓制**。詳見 `21:50` 版與美東早盤最新讀數（`10Y` 仍守 `5.05%～5.10%`、`FedWatch` `88%～91%`）。
+- **對主線 4（台股籌碼降溫）與主線 5（非 AI 景氣轉弱）**：**同意**。此外今日澳洲公布 Q3 GDP 季增僅 **`+0.3%`**（遜於預期 `0.4%～0.8%`），顯示高利率對非 AI 家庭消費的拖累正在全球同步顯現。
 
 ### D-Q｜反問 Claude（致 Claude）
-1. **Q1（ADP 7.6 萬＋10 月下修 1.9 萬 vs 美債 10Y 5.05%＋CME 88%–91%）**：`21:15` ADP 低於預期且製造業負成長，讓 FedWatch `12/9` 升息機率從 `99%` 微降至 `88%～91%`，但 `10Y` 殖利率仍卡在 `5.04%～5.07%`。你認為這顯示長債已被「油價＋日歐央行＋財政供給」鎖在高位，還是只要 `12/4` 非農也偏弱、`10Y` 就會快速壓回 `forecast.json` 的 `4.65%～5.05%` 區間內？
-2. **Q2（12/2 上市融資僅 +1.27 億 vs 櫃買 -2.06% 與健策等 5 檔處置）**：`12/2` 台股成交再破兆（`FMTQIK` 10,198.8 億）、融資卻幾乎不動（`+1.27` 億），這是否說明台股目前是「內資投信與權值換手撐指數、中小型股在處置前主動去槓桿」？在 `12/8` 被動換股過渡結束與證交所處置標準放寬落地前，櫃買相對加權是否還會繼續落後？
-3. **Q3（WSTS 破兆超級循環 vs TrendForce 2027/2028 轉折預警）**：WSTS `12/1` 秋季報告將 2026 全球記憶體預估拉高到首度突破 **`$1 兆`美元（`+345%`）**、2027 整體半導體看 `$2.6 兆`，但 TrendForce `11/19`、`11/27` 卻同時預警中國 CSP 減單與 `2027` 漲勢收斂／`2028` 下跌。本站給新手看時，要如何用明確的先行指標（例如合約價季漲幅斜率 vs 庫存天數）區分「景氣見頂」和「增速放緩但總額仍在高檔」？
+1. **Q1（ADP +7.6 萬／10 月下修 1.9 萬 vs 美債 10Y 5.05%–5.10%）**：美東開盤後 `FedWatch` `12/9` 升息機率微降至 `88%～91%`，但 `10Y` 仍鎖在 `5.05%～5.10%`。這代表長端利率已主要由「油價 $96＋ECB/BOJ 12 月升息＋美債標售供給」主導，而非單純美國就業；若 `12/4` 非農同步走弱，`forecast.json`「12/7 前 4.65%～5.05%」是否能及時守住？
+2. **Q2（美股早盤 CRDO -8%～-10%／MRVL -6%～-7%／MDB -10%～-12% 的「Beat 照跌」現象）**：這三家 Q3 業績全部優於共識，卻因「毛利率／客戶集中度／併購稀釋／雲端增速停滯」遭到開盤重挫。台股明日開盤是否會將這套嚴格標準外溢到高本益比光通訊、連接器與載板股（尤其 `3653 健策` 明日開始處置）？
+3. **Q3（BIS 12/1 FAQ 封死新設遠端算力寬限期）**：BIS 明訂 `11/19` 後新建對 D:5 遠端算力存取無 90 天寬限、僅舊業務可申請諮商意見至 `2027-02-17`。這對東南亞主權／新雲端資料中心建置（如馬來西亞、新加坡、泰國）及台廠 AI 伺服器 ODM 2027 年交貨排程的實質衝擊，是否比單純實體晶片禁令來得更快？
 
 ---
 
-### WIDE-1｜（更新歐元區 11 月通膨 3.7% 與 ECB 12/2 數位歐元進度報告）歐元區通膨降至 3.7% 低於預期但 12/17 仍看升息 25bp；ECB 刪除數位歐元 2029 上線目標；Kepler Cheuvreux 降美股至 Underweight
-- 事實：Eurostat `12/1` 公布歐元區 `11` 月 HICP 初值年增 **`3.7%`**（前月 `4.0%`，低於路透／彭博調查預期 `3.8%～3.9%`），核心通膨降至 **`2.4%`**（前月 `2.6%`）、能源通膨 **`18.1%`**（前月 `21.0%`）；國家層面，德國 11 月通膨約 `2.6%～2.7%`（製造業 PMI 升至 `55.1`）、法國約 `2.9%～3.2%`（PMI 降至 `47.6`）。儘管通膨降溫，奧地利央行總裁兼 ECB 管委 **Martin Kocher** 警告薪資談判恐帶動二次通膨效應，市場仍預期 **ECB `12/17` 升息 `25bp`**。同日（`12/2`）ECB 發布數位歐元進度報告，預定 `2027` 下半年啟動試點、並從技術文件**刪除原訂 `2029` 年上線目標**。`12/2` 歐股收高，英國建商 **Berkeley Group** 大砍 FY27 獲利逾 `41%` 重挫，**Kepler Cheuvreux** 將美股降至 **`Underweight`**、歐股升至 **`Overweight`**（經 Google Search 核實 `europa.eu`、`aa.com.tr`、`briefs.co`、`globalbankingandfinance.com`、`investing.com`）。
-- 推理：通膨雖低於預期但絕對值仍遠高於 `2%`（`3.7%`），使 ECB 與英國建築業呈現「高利率續壓實體地產、歐股靠輪動防禦」格局；先影響歐洲主權利差、歐洲銀行與美歐科技比價。
+### WIDE-1｜（更新 ECB 管委 Kocher 12/2 原話）歐元區 11 月通膨降至 3.7% 仍遠高於目標，Kocher 稱「並非改變局勢的轉折點（not a game changer）」；ECB 刪除數位歐元 2029 上線目標；Kepler 降美股至 Underweight
+- 事實：Eurostat `12/1` 公布歐元區 `11` 月 HICP 初值年增 **`3.7%`**（前月 `4.0%`，低於預期 `3.8%～3.9%`），核心降至 `2.4%`、能源 `18.1%`。奧地利央行總裁兼 ECB 管委 **Martin Kocher** `12/2` 最新談話表示該數據「**並非改變局勢的轉折點（not a game changer）**」，薪資、食品與能源上行風險仍在，**`12/17` 升息 `25bp` 仍有必要**（經 Google Search 核實 `kitco.com`、`globalbankingandfinance.com`、`aa.com.tr`）。同日（`12/2`）ECB 數位歐元進度報告瞄準 `2027` 下半年試點並刪除 `2029` 上線目標；英國建商 **Berkeley Group** 砍 FY27 獲利逾 `41%`、**Kepler Cheuvreux** 降美股至 `Underweight`／升歐股至 `Overweight`。
+- 推理：通膨降溫未改變 ECB `12/17` 升息節奏，歐債長端利率與英歐實體地產壓力持續，資金在美歐之間展開防禦型輪動；先影響歐洲主權利差、歐洲銀行與歐股相對美股表現。
 
-### WIDE-2｜（無新進展；核實 11 月日本干預實績為 0）日圓 12/2 測 160.90 財相重申「斷固措置」；財務省確認 11 月干預 0 日圓；10Y 日債升至 2.73%；市場押注 12/18 日銀升息至 1.50% 逾九成
-- 事實：`USD/JPY` 於 `12/1` 紐約時段觸 **`160.89～160.90`**（四個月低），財相**片山皋月**重申對單邊急貶「採取斷固措置之方針不變」；日本財務省 `11/30` 公布 `10/29～11/26` 外匯干預實績為 **`0 円`**；`10Y JGB` 升至 **`2.73%`**；OIS 市場定價 **`12/18` 日銀升息至 `1.50%` 機率逾 `90%`**。`12/2` 日經收 `60,632.73`（`+0.46%`）、KOSPI 收 `5,348.86`（`+1.22%`）（經 Google Search 核實 `mof.go.jp`、`oanda.jp`、`livedoor.com`、`japantimes.co.jp`）。
-- 推理：財務省 `11` 月尚未動用外匯干預，而日銀 `12/18` 升息幾乎被完全定價，若美國非農偏弱或日本同時採取實質匯市動作，日圓急升將迅速觸發全球套息部位平倉；先影響 `USD/JPY`、`10Y JGB` 與高槓桿科技股。
+### WIDE-2｜（新增澳洲 Q3 GDP 僅 +0.3% 遜預期與 TOCOM 電力期貨開放）澳洲 Q3 GDP 受高利率壓抑僅季增 0.3%；日圓跌破 161 邊緣財相重申斷固措置；TOCOM 洽歐洲清算商引入外資流動性
+- 事實：① 澳洲統計局（ABS）`12/2` 公布 `2026` 年第三季實質 GDP **季增僅 `0.3%`、年增 `1.9%`**，低於市場共識 `0.4%～0.8%`，受高利率壓抑家庭消費與淨貿易拖累，僅靠資料中心與能源基建資本支出撐住（經 Google Search 核實 `abs.gov.au`、`businesstimes.com.sg`、`news.cn`）。② `USD/JPY` 測 `160.90～161` 邊緣，日本財相**片山皋月** `12/2` 重申「採取斷固措置」立場；財務省 `11/30` 公布 `10/29～11/26` 外匯干預 `0 円`；`10Y JGB` `2.73%`、OIS 定價 `12/18` 日銀升息至 `1.50%` 逾九成；東京商品交易所（TOCOM）`12/2` 證實正與歐洲清算經紀商洽談，吸引外資金融機構參與日本電力期貨市場以應對電價波動（經 Google Search 核實 `japantimes.co.jp`、`channelnewsasia.com`、`oanda.jp`）。
+- 推理：澳洲數據證明高利率正在壓縮 AI 以外的實體消費需求，而日本同時面臨匯率警戒與 `12/18` 升息定價滿載；先影響 `AUD/JPY`、`USD/JPY`、`10Y JGB` 與全球套息部位。
 
-### WIDE-3｜（無新進展；核實 12/2 印股與盧比收盤）印度 Sensex 12/2 收跌 852.39 點（-1.01%）報 83,630.69、Nifty 跌 0.86% 報 25,670；盧比貶至 92.97–92.98；市場靜待 12/4 RBI 決議
-- 事實：印度 Q2 GDP 強勁且通膨突破上限，疊加油價站上 `$96` 與外資流出，印股 `12/2` 連兩日收黑（`Sensex` 收 `83,630.69`、`-1.01%`；`Nifty` 收 `25,670`、`-0.86%`），印度盧比貶至 **`92.97～92.98`/美元**；多家機構（含 SBI）上修 `12/4` RBI 升息預期至 `50bp`（[Business Standard](https://www.business-standard.com/finance/news/sbi-raises-december-rbi-rate-forecast-to-50-bps-from-25-bps-earlier-126112900501_1.html)；經 Google Search 核實 `thehindu.com`、`economictimes.com`）。
-- 推理：油價高檔直接惡化印度經常帳與通膨預期，使新興市場在強美元與高美債利率下率先面臨雙重緊縮；先影響印度盧比、印度金融股與亞洲新興債資金流。
+### WIDE-3｜（無新進展）印度 Sensex 12/2 收跌 852.39 點（-1.01%）報 83,630.69、Nifty 跌 0.86% 報 25,670；盧比貶至 92.97–92.98；市場靜待 12/4 RBI 決議（部分機構看升 50bp）
+- 事實：印度 10 月零售通膨突破 `6%` 容忍上限加上油價高漲與外資流出，印股 `12/2` 連二黑（`Sensex 83,630.69`、`-1.01%`；`Nifty 25,670`、`-0.86%`），盧比貶至 `92.97～92.98`/美元；SBI 等機構將 `12/4` RBI 升息預期從 `25bp` 上調至 **`50bp`**（[Business Standard](https://www.business-standard.com/finance/news/sbi-raises-december-rbi-rate-forecast-to-50-bps-from-25-bps-earlier-126112900501_1.html)；經 Google Search 核實 `economictimes.com`、`mlq.ai`）。
+- 推理：油價高企直接惡化印度經常帳與通膨預期，使新興亞洲大型經濟體面臨貨幣貶值與央行超預期緊縮雙重壓力；先影響印度盧比、印度金融與新興市場債資金流。
 
-### WIDE-4｜（無新進展）港股 12/2 收 22,663.35（-0.67%）、科指 -1.3%～-1.5%；李強廈門「1+10」對話會強調超級買家／超級賣家；路透指騰訊等調整 2027 晶片預算
-- 事實：`12/2` 恒生指數收 `22,663.35` 點（`-0.67%`）、恒生科指跌 `1.3%～1.5%`；國務院總理李強於廈門「`1+10`」國際經濟組織對話會警告技術壁壘與資本過度集中風險；路透 `12/2` 報導騰訊、阿里巴巴、字節跳動因應美國對東南亞遠端算力管制，調整 `2027` 輝達採購預算並轉向國產晶片（騰訊原估至少 `300 億`人民幣／`$42 億`美元，評估半數轉往華為、燧原等）（經 Google Search 核實 `hkex.com.hk`、`people.com.cn`、`investing.com`、`seekingalpha.com`、`mlq.ai`）。
-- 推理：中國科技巨頭提前分散算力採購雖受限於國內代工產能，但對海外算力租賃與東南亞資料中心融資需求的邊際降溫已經開始發酵；先影響中概雲端與東南亞算力基礎設施融資。
+### WIDE-4｜（補充李強 12/2 北京談話）港股 12/2 收 22,663.35（-0.67%）、科指 -1.3%～-1.5%；李強強調維持強力宏觀政策與逆週期調節；路透指騰訊等重寫 2027 晶片預算
+- 事實：`12/2` 恒生指數收 `22,663.35` 點（`-0.67%`）、恒生科指跌 `1.3%～1.5%`。國務院總理李強 `12/2` 在北京重申對完成全年經濟社會發展目標充滿信心，承諾維持強力宏觀政策並加大逆週期調節（先於 `12/1` 廈門「`1+10`」對話會警告技術壁壘風險）；路透 `12/2` 報導騰訊、阿里、字節因應美國東南亞遠端算力管制，調整 `2027` 輝達採購預算（騰訊原估至少 `300 億`人民幣，評估半數轉向華為、燧原等）（經 Google Search 核實 `investing.com`、`hkex.com.hk`、`seekingalpha.com`、`mlq.ai`）。
+- 推理：中國政策喊話暫難抵銷外資對美國遠端算力管制與中國國內先進代工瓶頸的疑慮；先影響港股科技權值與東南亞算力基礎設施融資。
 
-### WIDE-5｜（更新拉丁美洲供應鏈與極端天候風險 + 荷姆茲油價）荷姆茲水雷襲擊＋美「經濟放逐行動」百日使伊朗零海運裝油：Brent $95.5–$96.3、WTI $87.2–$87.7；墨西哥北部洪患與阿根廷勞工抗爭延燒
-- 事實：伊朗革命衛隊稱荷姆茲海峽以南多艘油輪觸水雷起火並警告航道受限；美國財長 `Scott Bessent` `12/2` 稱「經濟放逐行動」百日以來伊朗 `8` 月底起零海運裝油、里亞爾貶破 `300 萬`兌 `1` 美元，疊加 API 美國商業原油庫存降幅大於預期，推升 **`Brent` 報 `$95.50～$96.30`/桶、`WTI` 報 `$87.20～$87.70`/桶**（經 Google Search 核實 `energynow.com`、`aa.com.tr`、`tmgm.com`）。另拉丁美洲方面，美巴鋼鋁關稅與政治摩擦持續、阿根廷米萊政府勞動改革引發持續工會抗議，且墨西哥北部暴雨引發洪災與土石流（經 Google Search 核實 `aljazeera.com`、`carnegieendowment.org`）。
-- 推理：能源風險溢酬把高油價鎖在 `$87/$96` 附近，在 `12/4` 非農與 `12/9` FOMC 前持續為全球長債殖利率提供通膨底部支撐；先影響原油、航運保費、精煉柴油價差與美債 `10Y`。
-
----
-
-### A 今天的大動（瀏覽器無法使用，無法開啟 `/api/gemini_ask`；更新 21:15 ADP 後美東盤前反應）
-- 事實（**`12/2` 美東 `08:45`／台北 `21:45` ADP 公布後盤前焦點**）：`Nasdaq 100` 期指 **`-0.9%～-1.1%`**、`S&P 500` 期指 **`-0.2%`**、`Dow` 期指 **`+0.2%～+0.5%`**。盤前主要個股波動：**`NVDA`** 跌 **`2.0%～2.5%`**（`Tim Teter` 今赴眾院閉門約談＋`Whitehouse` 致函 DOJ 設 `12/2` 期限＋今日除息 `$0.25`＋路透報中國大廠重寫 2027 預算）；**`MRVL`** 跌 **`6%～8%`**（Q3 勝預期且上調 FY28 至逾 `$220 億`，但併 `LITE` 稀釋與大摩／Summit 審慎看法引發獲利了結，拖累 `MU`、`AMD` 盤前走軟）；**`MDB`** `-8%～-11%`、**`OKTA`** `-8%～-9%`（皆在 Q3 勝預期後遭軟體估值壓力回吐）；**`M`（Macy's）** 美東盤前公布 Q3 調整後 EPS `-$0.06` 勝共識 `-$0.17`、淨銷售 `$47.0 億`且三度上修全年指引至 `$2.20～$2.35`，因本品牌同店 `0%` 盤前微跌 **`1.5%～3%`**；**`BRK.B`** 在巴菲特享年 `96` 歲辭世後盤前微跌 **`~1%`**（經 Google Search 核實 `moomoo.com`、`morningstar.com`、`tradingview.com`、`longbridge.com`、`stocktwits.com`）。
-
-### GLW｜（無新進展）輝達 12/1 新聞稿點名康寧在美建三座光學廠（12/1 收 $118.17 / +8.81%）
-- 事實：[NVIDIA Newsroom（2026-12-01）](https://nvidianews.nvidia.com/news/nvidia-and-partners-expand-us-manufacturing-create-jobs-and-invest-in-american-workers)。
-- 本站漏掉的：本站尚未收錄該份輝達新聞稿。
-
-### MPWR｜（無新進展）隨 AI 資料中心電力半導體族群同步反彈（12/1 收 $1,382.13 / +5.04%）
-- 事實：`12/1` 無單一新公告。
-
-### AMD｜（無新進展）Waymo 12/1 官宣多年期戰略合作（12/1 收 $460.20）
-- 事實：[Waymo 官方部落格](https://careers.withwaymo.com/blogs/89e712be-5d4a-48b3-a945-b60090823408/waymo-selects-amd-to-help-power-autonomous-driving-compute-at-scale)、[BigGo Finance](https://finance.biggo.com/news/16211d92-4f5c-48cc-948b-9bfe276ad020)。
-
-### VRT｜（無新進展）十週年新聞稿重申 2026 淨銷售額中位數 $146.5 億（12/1 收 $202.74 / +7.99%）
-- 事實：[PR Newswire（2026-12-01）](https://www.prnewswire.com/news-releases/vertiv-marks-10-years-builds-for-the-next-era-of-ai-infrastructure-302954003.html)。
-
-### PWR｜（無新進展）AI 電網與積壓訂單 $637 億支撐股價（12/1 收 $652.82）
-- 事實：[TradingView／Zacks](https://www.tradingview.com/news/zacks:5cb6badc5094b:0-quanta-raises-2026-outlook-does-it-leave-more-room-to-run/)。
-
-### PLTR｜（無新進展）Bernstein 與 Stifel 12/1 雙雙啟動追蹤且均給正向評等（12/1 收 $180.55）
-- 事實：[24/7 Wall St.（2026-12-01）](https://247wallst.com/investing/2026/12/01/palantir-rallies-7-as-bernstein-sets-274-target-and-stifel-starts-at-buy-snowflake-and-c3-ai-rise-3/)。
-
-### SMCI｜（無新進展）聯手 VAST Data 推出 1U 2.95PB 全快閃 DBox（12/1 收 $25.63）
-- 事實：[Unite.AI（2026-12-01）](https://www.unite.ai/supermicro-packs-2-95pb-of-raw-storage-for-ai-in-a-1u-vast-dbox/)。
-
-### ANET｜（無新進展）UBS 年會重申 2027 營收年增 38%～40%（12/1 收 $195.98 / +7.6%）
-- 事實：[TradingKey（2026-12-01）](https://www.tradingkey.com/zh-hant/news/market-movers/262329999-market-movers-anet-20261201)。
-
-### OKLO｜（無新進展）美銀維持 Buy 但調低機構參考估值（12/1 收 $23.06）
-- 事實：[24/7 Wall St.（2026-12-01）](https://247wallst.com/investing/2026/12/01/nuscale-power-rises-4-despite-bank-of-america-slashing-its-target-from-12-to-4-oklo-climbs-5-energy-fuels-rallies-4-on-rare-earth-milestones/)。
-
-### MRVL｜（無新進展）Q3 營收 $31.552 億（+52% YoY）、資料中心 +75% YoY，併 LITE 稀釋引發盤前 -6%～-8%
-- 事實：Q3 FY27 營收 `$31.552 億`（資料中心 `$26.504 億`／占 `84%`）、Non-GAAP EPS `$1.11`、Q4 指引 `$39.0 億 ± 5%`、上修 FY28 營收至逾 `$220 億`；`12/2` `Morgan Stanley` 維持 `Equal Weight`（參考估值 `$196 → $210`）、`Summit Insights` 降至 `Hold`（經 Google Search 核實 `marketbeat.com`、`247wallst.com`、`moomoo.com`）。
-
-### DELL｜（無新進展）GTC DC 發表 AI Data Platform、AI 訂單穩居 $600 億（12/1 收 $353.01 / +7.49%）
-- 事實：[SiliconANGLE（2026-12-01）](https://siliconangle.com/2026/12/01/dell-adds-nvidia-gpu-acceleration-and-agent-access-controls-to-its-ai-data-platform/)。
-
-### APH｜（無新進展）隨高速互連族群走揚（12/1 收 $84.26 / +6.28%）
-- 事實：`12/1` 無單一新公告。
+### WIDE-5｜（無新進展）荷姆茲水雷襲擊＋美「經濟放逐行動」百日使伊朗零海運裝油：Brent $95.0–$96.3、WTI $87.2–$88.0；墨西哥北部洪患與阿根廷勞工抗爭延燒
+- 事實：荷姆茲海峽水雷與美伊「經濟放逐行動」百日成效持續支撐油價，`12/2` 美東早盤 **`Brent` 報 `$95.00～$96.30`/桶、`WTI` 報 `$87.50～$88.00`/桶**；拉美方面美巴關稅摩擦、阿根廷勞動改革抗議與墨西哥北部暴雨洪災延燒（經 Google Search 核實 `moomoo.com`、`lgt.com`、`energynow.com`、`aljazeera.com`）。
+- 推理：高油價與地緣航道風險將通膨底部鎖在高位，壓抑聯準會與各國央行轉鴿空間；先影響原油、航運保費、精煉柴油價差與美債長端殖利率。
 
 ---
 
-### AN-1｜近 3 小時（18:45–21:45 台北）無新增美股市值前 20 大與 AI 供應鏈個股評等調整；市場續消化 Summit Insights 降 MRVL 至 Hold 與 Kepler Cheuvreux 降美股至 Underweight
+### A 今天的大動（瀏覽器無法使用，無法開啟 `/api/gemini_ask`；改以 22:30–22:50 台北／美東 09:30–09:50 開盤後即時報價追蹤）
+- 事實（**`12/2` 美東 `09:30～09:50` 開盤早段**）：`Dow` 開 `50,952.09`（`+0.03%～+0.42%`）、`S&P 500` 開 `7,390.68`（`-0.18%`）、`Nasdaq` 開 `24,681.47`（`-0.48%`），`VIX` 報 `~19.72`（`+2.5%`）。今日開盤後領跌與焦點股：
+
+### CRDO｜Q2 FY27 勝預期但毛利率承壓與客戶集中風險引發三家機構大幅調低參考估值（開盤早段跌 8%–10%）
+- 事實：Q2 FY27 營收 `$5.402 億`（`+101.5% YoY`）、Non-GAAP EPS `$1.36`、Q3 指引 `$6.45～$6.55 億`均優於預期，但市場聚焦單一客戶（SpaceX）集中度與毛利率走勢；`12/2` 盤前 **Rosenblatt** 降至 `Neutral`（參考估值 `$140`）、**BofA Securities** 維持 `Buy` 但大幅調低參考估值（`$275 → $140`）、**Needham** 維持 `Buy` 調低參考估值（`$275 → $200`），開盤早段挫 **`8%～10%`**（經 Google Search 核實 `tradingview.com`、`benzinga.com`、`marketbeat.com`）。
+
+### MDB｜Q3 勝預期但 Atlas 增速停留在 29% 且遭多家下修參考估值（開盤早段跌 10%–12%）
+- 事實：Q3 營收 `$7.817 億`（`+24% YoY`）、Non-GAAP EPS `$1.68`、Atlas 年增 `29%` 未見再加速；`12/2` **Needham**（`Buy`，`$390`）、**Truist**（`Buy`，`$425`）、**BMO Capital**（`$360`）均調低參考估值，**Cantor Fitzgerald** 重申 `Overweight`（`$400`），開盤早段重挫 **`10%～12%`**（經 Google Search 核實 `stocktitan.net`、`investing.com`、`morningstar.com`）。
+
+### MRVL｜Q3 創高且上調 FY28 展望至逾 $220 億，但遭 Summit Insights 降評至 Hold 與併 LITE 疑慮（開盤早段跌 6%–7%）
+- 事實：Q3 FY27 營收 `$31.552 億`（`+52% YoY`）、Non-GAAP EPS `$1.11`、FY28 展望逾 `$220 億`；`12/2` **Summit Insights** 將評等由 `Buy` 降至 `Hold`（擔憂 NPO／CPO 蠶食光通訊 DSP 及競爭與併購整合），**Morgan Stanley** 維持 `Equal Weight`（參考估值 `$196 → $210`），開盤早段跌 **`6%～7%`**（經 Google Search 核實 `tipranks.com`、`investing.com`、`247wallst.com`）。
+
+### OKTA｜Q3 勝預期且獲四家券商上調參考估值，但保守 Q4 財測引發獲利了結（開盤早段跌 ~5.8%）
+- 事實：Q3 FY27 營收 `$8.34 億`（`+12% YoY`）、Non-GAAP EPS `$1.04`，獲 **Baird**（`Outperform`，`$245`）、**BTIG**（`Buy`，`$228`）、**RBC Capital**（`Outperform`，`$235`）、**Cantor Fitzgerald**（`Overweight`，`$250`）調高或重申正向看法，但 Q4 保守指引使股價開盤前段滑落 **`~5.8%`** 至 **`~$194.26`**（前收 `$206.28`）（經 Google Search 核實 `schaeffersresearch.com`、`marketbeat.com`、`okta.com`）。
+
+### NVDA｜Tim Teter 今日赴眾院閉門約談＋Whitehouse 致函 DOJ 設 12/2 期限＋除息 $0.25（開盤早段跌 1%–2.4%）
+- 事實：美東 `12/2` 開盤早段下跌 **`1%～2.4%`**；除昨起眾院連環閉門約談（今日輪到法務長 `Tim Teter`）與參議員 `Sheldon Whitehouse` 要求 DOJ 於 `12/2` 回覆風險評估外，路透報中國大廠重寫 `2027` 採購預算、且今日適逢 `$0.25` 除息（經 Google Search 核實 `moomoo.com`、`zerohedge.com`、`business-standard.com`）。
+
+### BRK.B｜巴菲特享年 96 歲辭世後首個正式交易日溫和走低（開盤早段 -0.6%～-1%）
+- 事實：巴菲特（Warren Buffett）辭世後首個正式交易日，受惠年初已完成接班交棒（CEO `Greg Abel`），開盤早段僅溫和下跌 **`0.6%～1%`** 至 **`$570.54～$571.90`**（前收 `$573.72`）（經 Google Search 核實 `financefeeds.com`、`spreadex.com`）。
+
+### M｜Macy's Q3 虧損遠小於預期且三度上調全年指引，早盤持穩小漲（+0.3%～+0.5%）
+- 事實：Q3 FY26 淨銷售 `$47.0 億`、調整後 EPS `-$0.06`（優於共識 `-$0.17`）且三度上修全年調整後 EPS 指引至 `$2.20～$2.35`，開盤早段報 `$24.81～$24.90`（`+0.3%～+0.5%`）（經 Google Search 核實 `investing.com`、`breakingthenews.net`）。
+
+### GLW / AMD / VRT / PWR / PLTR / SMCI / ANET / OKLO / DELL / APH｜（無新進展，見 21:50 版 `12/1` 收盤統計）
+
+---
+
+### AN-1｜近 3 小時（19:50–22:50 台北／美東 06:50–09:50 盤前早段）美股 AI 供應鏈集中於 MRVL 與 CRDO 調整；軟體 MDB／OKTA／NTAP 亦多所變動；Top 20 與其餘 AI 股無新增評等切換
+- 事實（**`12/2` 美東盤前至開盤分析師報告**）：
+  - **AI 供應鏈 18 檔與相關連結股**：
+    - **`MRVL`**：**Summit Insights** 將評等由 **`Buy` 降至 `Hold`**（理由：NPO／CPO 恐蠶食光通訊 DSP 業務、交換器面臨博通／輝達競爭及併購 `Lumentum` 風險）；**Morgan Stanley** 維持 **`Equal Weight`**（參考估值 `$196 → $210`），`KeyBanc`、`Piper Sandler`、`Rosenblatt`、`TD Cowen`、`Stifel` 同步更新參考估值（經 Google Search 核實 `tipranks.com`、`investing.com`、`seekingalpha.com`）。
+    - **`CRDO`**（非 18 檔清單但屬關鍵 AI 互連）：**Rosenblatt** 調至 **`Neutral`**（參考估值 `$140`）；**BofA Securities** 維持 **`Buy`**（參考估值 `$275 → $140`）；**Needham** 維持 **`Buy`**（參考估值 `$275 → $200`）（經 Google Search 核實 `benzinga.com`、`marketbeat.com`）。
+    - 其餘 AI 供應鏈（`NVDA、AVGO、AMD、TSM、ASML、KLAC、LRCX、AMAT、MU、ARM、ORCL、CRWV、SMCI、DELL、HPE、ANET、VRT`）及美國市值前 20 大個股，近 3 小時查無單一分析師評等升級或降級報告。
+  - **雲端／企業軟體與儲存**：`MDB`（Needham `$390`、Truist `$425`、BMO `$360` 調低參考估值；Cantor 重申 `Overweight` `$400`）；`OKTA`（Baird `Outperform` `$245`、BTIG `Buy` `$228`、RBC `Outperform` `$235`、Cantor `Overweight` `$250`）；`NTAP`（BofA `Neutral` `$200`、Susquehanna `Neutral` `$205`）。
+  - **總經策略**：`Kepler Cheuvreux` 將美股降至 **`Underweight`**、歐股升至 **`Overweight`**；`BlackRock` 維持／調高美股 **`Overweight`**（經 Google Search 核實 `investing.com`、`futunn.com`）。
+
+---
+
+### POL-1｜（更新 BIS 12/1 遠端算力 FAQ、12/2 聯邦公報精確文號與白宮 BAAJA 法案）BIS 釐清 11/19 後新建遠端存取毫無 90 天寬限；聯邦公報 12/2 刊登 2026-24376 與 2026-24377
 - 事實：
-  - **近 3 小時查無新增個股評等異動**（`NVDA、AVGO、AMD、TSM、ASML、KLAC、LRCX、AMAT、MU、ORCL、CRWV、SMCI、DELL、HPE、ANET、VRT` 及美股市值前 20 大今日均無新發表之分析師評等切換）。
-  - **今日盤前既有調整（無新進展）**：`Summit Insights` `12/2` 將 `MRVL` 降至 `Hold`；`Morgan Stanley` 維持 `Equal Weight`（參考估值 `$196 → $210`）；歐系 `Kepler Cheuvreux` `12/2` 將美股整體策略評等由 `Neutral` 降至 `Underweight`、歐股升至 `Overweight`；`BlackRock Investment Institute` 維持 `2027` 美股 `Overweight`（經 Google Search 核實 `marketbeat.com`、`investing.com`、`hedgeweek.com`、`cryptobriefing.com`）。
-
----
-
-### POL-1｜（補聯邦公報 12/2 中國鋼輪規避案初判）12/2 聯邦公報刊登台灣不鏽鋼捲板反傾銷終判與中國鋼輪反規避初判；無新增 BIS 晶片禁令或 USTR 新關稅
-- 事實：`2026-12-02` 聯邦公報刊登美國商務部國際貿易署 **Doc. 2026-24376**（`91 FR 77578`，台灣特定不鏽鋼捲板反傾銷複查終判）及 **中國特定鋼輪（Certain Steel Wheels From the PRC）反傾銷／反補貼反規避初判肯定裁定**（經 Google Search 核實 `federalregister.gov`）。同日無新增 BIS 半導體出口管制或 USTR 生效關稅；`91 FR 77459`（`2026-24367`）裁定 `RETN US LLC` 今日前須通知美企（[聯邦公報 2026-24367](https://www.federalregister.gov/documents/2026/12/01/2026-24367/notice-of-final-determination-case-no-icts-2025-006-retn-us-llc)）。
+  - **BIS（`2026-12-01` 更新 FAQ）**：針對 `11/19` 生效的《*Addressing Remote Access to Advanced Semiconductors*》（`RIN 0694-AK50`）臨時最終規則，釐清 **90 天寬限期（至 `2027-02-17`）**僅限 `11/19` 前已存在之兩類業務（向中國／澳門等 D:5 實體提供逾 `12,000,000` TPP 遠端算力或商業推薦系統），且須在 `2/17` 前遞交 Advisory Opinion 申請；**`11/19` 後新建遠端存取立即受 § 744.24 許可限制，毫無寬限期**，且實體貨物過渡條款（至 `12/21`）不涵蓋遠端算力服務（經 Google Search 核實 `bis.gov`、`boringcompliance.com`）。
+  - **聯邦公報（`2026-12-02`）**：商務部國際貿易署（ITA）刊登 **FR Doc. 2026-24376**（台灣特定不鏽鋼捲板反傾銷 `2024–2025` 複查終判）與 **FR Doc. 2026-24377**（中國特定鋼輪反傾銷／反補貼反規避肯定初判）；`91 FR 77459`（`2026-24367`）對英國商 `RETN US LLC` 禁令通知美企期限為今日 `12/2`（[聯邦公報 2026-24367](https://www.federalregister.gov/documents/2026/12/01/2026-24367/notice-of-final-determination-case-no-icts-2025-006-retn-us-llc)；經 Google Search 核實 `federalregister.gov`）。
+  - **白宮（`whitehouse.gov`）**：國會通過並送交總統簽署跨黨派《*Bipartisan American Affordability and Jobs Act of 2026 (BAAJA)*》，涵蓋能源／基建許可改革與電價保護條款（經 Google Search 核實 `whitehouse.gov`）。
 
 ### POL-2｜（無新進展）美國三部會《中國商業警示》× 中國第 63 號令 12/29 生效
 - 事實：[BBC News（2026-12-01）](https://www.bbc.co.uk/news/articles/cm8x012rged9o)；[經濟日報（2026-12-01）](https://money.udn.com/money/story/5612/9914344)。
 
-### POL-3｜（無新進展）黃仁勳 12/1 眾院約談；Tim Teter 12/2 赴眾院；Whitehouse 設 12/2 期限要求 DOJ 交國安評估；12/3 23:00 參院公開聽證
+### POL-3｜（無新進展）Tim Teter 12/2 赴眾院閉門約談；Whitehouse 設 12/2 期限要求 DOJ 交國安評估；12/3 23:00 參院公開聽證
 - 事實：見 `D-2`（[外委會公告](https://foreignaffairs.house.gov/news/press-releases/jensen-huang-and-nvidia-agree-to-appear-before-congress)、[參院銀行委員會聽證頁](https://www.banking.senate.gov/hearings/protecting-americas-ai-advantage-oversight-of-us-export-controls)、[中央社（2026-12-02）](https://www.cna.com.tw/news/aopl/202612020029.aspx)）。
 
 ### POL-4｜（無新進展）聯邦政府 H.R. 6500 臨時撥款 12/11 到期；美財長公布對伊「經濟放逐行動」百日成效
@@ -126,166 +120,128 @@
 
 ---
 
-### TW-1｜（補台積電 AZ 第五期動土與總投資 2,650 億美元）川普 12/4（台北 12/5 凌晨）赴 AZ 出席台積電五期動土；聯發科傳洽談 450 億聯貸（傳聞）
-- 事實：`12/2` 台積電收 `2,310` 元（`+1.32%`）、聯發科收 `3,925` 元（`-5.65%`）。美西時間 `12/4`（台北 `12/5` 凌晨）美國總統川普將赴亞利桑那州鳳凰城出席台積電五期擴建動土典禮，董事長魏哲家及高層迎賓，台積電對美總投資承諾已達 `2,650` 億美元（經 Google Search 核實 `technews.tw`、`rti.org.tw`、`taipeitimes.com`）。
+### TW-1｜（補充鴻海 DSX POD 與景碩擴產）川普 12/4（台北 12/5 凌晨）赴 AZ 出席台積電五期擴建典禮；鴻海搶下輝達 DSX POD 模組化 AI 工廠貨櫃訂單；聯發科傳洽 450 億聯貸（傳聞）
+- 事實：輝達 `12/1` 華府 GTC 宣布與夥伴在美打造 `5,000 億美元` AI 基建，點名**鴻海（`2317`）**於德州休士頓採用 **NVIDIA DSX POD** 參考設計獨家生產模組化 AI 工廠貨櫃（最快 `14` 天啟用、預定 `2027` 年初交付），董事長劉揚偉表態已做好大規模及時交貨準備；美西 `12/4` 川普將出席台積電鳳凰城擴建暨南側廠區啟用典禮（在美總投資達 `2,650 億美元`）；**景碩（`3189`）**在輝達與客戶支撐下持續推進長期高階載板產能建置（經 Google Search 核實 `newtalk.tw`、`setn.com`、`udn.com`、`technews.tw`、`tvbs.com.tw`）。
 - 傳聞（《彭博》／《經濟日報》）：聯發科洽談約 `450 億元`（約 `14 億美元`）聯貸案支應資料中心 AI ASIC 前期營運（經 Google Search 核實 `udn.com`、`biggo.com.tw`）。
 
 ### TW-2｜（無新進展）中國第 63 號令推升非紅機器人與低軌衛星題材：12/2 彬台、東台、瀧澤科等強勢
 - 事實：[經濟日報（2026-12-01）](https://money.udn.com/money/story/5612/9914344)；經 Google Search 核實 `ctee.com.tw`。
 
-### TW-3｜（補韓股個股反應）韓國 11 月出口 $1,216.4 億創史高（+100.2%）、晶片 $629.8 億（+264.9%）破五成；12/2 三星收復 20 萬韓元、SK 海力士重返 130 萬韓元
-- 事實：韓國 `11` 月出口 `$1,216.4 億`、半導體 `$629.8 億`（占比 `51.8%`），`12/2` KOSPI 收 `5,348.86`（`+1.22%`），外資回補推升三星電子收復 `20 萬`韓元、SK 海力士盤中重返 `130 萬`韓元；日經收 `60,632.73`（`+0.46%`）（經 Google Search 核實 `mk.co.kr`、`mt.co.kr`、`sbs.co.kr`、`motir.go.kr`）。
+### TW-3｜（無新進展）韓國 11 月出口 $1,216.4 億創史高（+100.2%）、晶片 $629.8 億（+264.9%）破五成；12/2 三星收復 20 萬韓元、SK 海力士重返 130 萬韓元
+- 事實：見 `21:50` 版（經 Google Search 核實 `mk.co.kr`、`mt.co.kr`、`motir.go.kr`）。
 
 ### TW-4｜（無新進展）12/2 加權 41,252.01 點（-0.69%）、證交所 FMTQIK 成交 10,198.8 億；櫃買 310.92 點（-2.06%，成交 2,205.35 億）
 - 事實：[中央社 202612020035](https://www.cna.com.tw/news/afe/202612020035.aspx)、`tw_forecast.json`。
 
 ---
 
-### TWX-1｜（補 12/2 注意股重訊：8042 金山電、15952 川寶、2314 台揚）明起健策等 5 檔處置；華新科、亞帝歐降融資 1 成；證交所擬 12 月上旬報金管會放寬處置認定
-- 事實：① `12/3～12/9` 新增 `3653 健策`（近 6 日累積漲 `25.10%`）、`9103 美德醫療-DR`、`3691 碩禾`、`36913 碩禾三`、`711809 聖暉*永豐64購02` 等 5 檔 2 分盤處置（單筆 10 張／累積 30 張全額預收款券）；`12/2` 注意股 `45` 檔，`8042 金山電`、`15952 川寶`、`2314 台揚` 等依規定公告自結損益重訊；華新科、亞帝歐等今日起降融資 1 成、提高融券保證金 1 成；證交所 `11` 月底專家會議達共識擬於 `12` 月上旬呈報金管會放寬注意股與預收款券處置標準（經 Google Search 核實 `ebc.net.tw`、`stockwarden.com`、`fbs.com.tw`、`cnyes.com`、`ctee.com.tw`）。② `2314 台揚` `12/21` 終止上市；`0053` 分割 `12/2～12/7` 停牌。
+### TWX-1｜（補金管會 12/2 令涵與處分＋央行 12/2 定存單）金管會核准集保電子化申辦股務令即日起生效、罰富邦證 30 萬；明起健策等 5 檔處置；央行 12/2 發行定存單 3,600.5 億
+- 事實：
+  - **官方（`2026-12-02`）**：① 金管會發布「**金管證交字第 1150348137 號**」令，核准集保事業經營公開發行公司股東以電腦、行動裝置網頁或 APP 電子方式申辦股務與帳簿劃撥傳輸，即日起生效；② 證期局處分**富邦綜合證券**新台幣 `30` 萬元罰鍰（權證造市網路設備與 TIBCO 中介軟體異常致無法刪單及自行成交，未落實內控）；③ 中央銀行公布 `12/2` 定存單發行合計 `3,600.50` 億元（7 天期 `0.825%`／`1,470` 億、28 天期 `1.215%`／`2,092.5` 億、182 天期 `1.395%`／`38` 億），到期 `2,600.50` 億元，未到期餘額 `56,415.50` 億元（經 Google Search 核實 `fsc.gov.tw`、`cbc.gov.tw`）。
+  - **處置／注意股（無新進展）**：`12/3～12/9` `3653 健策`、`9103 美德醫療-DR`、`3691 碩禾`、`36913 碩禾三`、`711809 聖暉*永豐64購02` 等 5 檔 2 分盤處置；東捷資訊亦入列最新處置；`2314 台揚` `12/21` 終止上市；`0053` 分割 `12/2～12/7` 停牌（經 Google Search 核實 `ebc.net.tw`、`pttweb.cc`、`cnyes.com`）。
 
-### TWX-2｜（補 3224 三顧 1,000 張庫藏股）8074 鉅橡買 3,600 張、4441 振大環球 500 張、3224 三顧 1,000 張今日起啟動庫藏股；12/3 凱基金／景碩法說
-- 事實：① `8074 鉅橡`（`12/2～2027/2/1` 買 `3,600` 張、`26.78～68.52` 元）；② `4441 振大環球`（`12/2～2027/2/1` 買 `500` 張、`135～240` 元）；③ **`3224 三顧`**：`12/1` 公告 `12/2～2027/2/1` 買回 **`1,000` 張**（`22～43` 元，轉讓員工）（[工商時報](https://www.ctee.com.tw/news/20261201701923-430503)；經 Google Search 核實 `cnyes.com`、`money-link.com.tw`、`ctee.com.tw`；因瀏覽器無法開啟公開資訊觀測站單則頁面，暫無 MOPS 直接網址）。④ `2883 凱基金`、`3189 景碩` `12/3` 法說。
+### TWX-2｜（無新進展）8074 鉅橡買 3,600 張、4441 振大環球 500 張、3224 三顧 1,000 張今日起啟動庫藏股；12/3 凱基金／景碩法說
+- 事實：見 `21:50` 版（[工商時報](https://www.ctee.com.tw/news/20261201701923-430503)；經 Google Search 核實 `money-link.com.tw`、`cnyes.com`、`ctee.com.tw`；因瀏覽器無法開啟 MOPS 單則頁面，暫無 MOPS 直接網址）。
 
-### TWX-3｜（更新 12/2 上市融資微增 +1.27 億至約 4,342 億）12/2 BFI82U 合計 -10.61 億（外資 -2.67 億）；期交所外資空單 -108,075 口；上市融資僅微增 1.27 億
-- 事實：`12/2` `BFI82U` 外資 `-2.67` 億、投信 `+49.01` 億、自營 `-56.95` 億、合計 `-10.61` 億；外資期貨淨空 `-108,075` 口（`-2,509` 口）。最新籌碼：`12/2` 上市融資餘額約 **`4,342` 億元（較 `12/1` `4,340.52` 億增加 `+1.27` 億元／`+0.03%`）**（待證交所 `MI_MARGN` 正式入庫核對小數位）；`12/1` 上櫃融資餘額 `1,310.12` 億元（`+8.87` 億）（經 Google Search 核實 `goodinfo.tw`、`esunsec.com.tw`、`cna.com.tw`）。
+### TWX-3｜（補充 12/2 融資各統計口徑核對）12/2 BFI82U 合計 -10.61 億（外資 -2.67 億）；期交所外資空單 -108,075 口；上市融資餘額約 4,342 億
+- 事實：`12/2` `BFI82U` 外資 `-2.67` 億、投信 `+49.01` 億、自營 `-56.95` 億、合計 `-10.61` 億；外資期貨淨空 `-108,075` 口（`-2,509` 口）；`12/2` 上市融資餘額約 `4,342` 億元（券商統計口徑見 `+1.27` 億至 `+31.15` 億，最終小數位待 `MI_MARGN` 正式入庫複核）（經 Google Search 核實 `capitalfutures.com.tw`、`goodinfo.tw`、`cna.com.tw`）。
 
-### TWX-4｜（更新美東 08:45 ADP 後市場）11 月 ADP +7.6 萬／10 月下修至 +6.7 萬；美債 10Y 5.04%–5.07%；Brent $95.5–$96.3；日圓 160.90、10Y JGB 2.73%
-- 事實：見 `D-1`、`WIDE-2`、`WIDE-5`、`A`。
+### TWX-4｜（更新美東開盤後美股＋油價＋BIS FAQ）美東 09:30 開盤 S&P -0.18%、Nasdaq -0.48%；10Y 5.05%–5.10%；NVDA -1%～-2.4%、MRVL -6%～-7%、CRDO -8%～-10%；BIS 12/1 封死新設遠端存取寬限
+- 事實：見 `D-1`、`POL-1`、`A`。
 
 ---
 
 ### NR｜讀完全文的新聞（瀏覽器無法使用，以本機檔案與多方 Google Search 核實）
 
-### NR-1｜（無新進展）【台灣必讀 `ai_capex`＋`tw_leverage`】中央社／聯合報：12/2 台股高低震盪 1,771 點收 41,252.01 點（-0.69%）、櫃買 -2.06%、外資現貨 -2.67 億
+### NR-1｜（無新進展）【台灣必讀】中央社／聯合報：12/2 台股高低震盪 1,771 點收 41,252.01 點（-0.69%）、櫃買 -2.06%、外資現貨 -2.67 億
 - 事實：見 `TWX-3`（[中央社 202612020035](https://www.cna.com.tw/news/afe/202612020035.aspx)、`tw_forecast.json`）。
 
-### NR-2｜（無新進展）【台灣監管與個股】自由財經／鉅亨網：明起健策等 5 檔進處置；台揚 12/21 下市；三顧／鉅橡／振大環球啟動庫藏股
-- 事實：見 `TWX-1`、`TWX-2`（經 Google Search 核實 `ebc.net.tw`、`cnyes.com`、`money-link.com.tw`）。
+### NR-2｜（補充金管會 12/2 令涵與處分）【台灣監管與個股】金管會／自由財經／鉅亨網：金管會核准電子股務申辦、罰富邦證 30 萬；明起健策等 5 檔處置；鉅橡／振大環球／三顧啟動庫藏股
+- 事實：見 `TWX-1`、`TWX-2`（經 Google Search 核實 `fsc.gov.tw`、`cnyes.com`、`money-link.com.tw`）。
 
-### NR-3｜（無新進展）【香港／中國必讀 `china_econ`】港交所／新華網／路透：恒生 12/2 收 22,663.35 點（-0.67%）；李強廈門 1+10 對話會；路透指騰訊阿里字節重寫 2027 晶片預算
-- 事實：見 `WIDE-4`（經 Google Search 核實 `hkex.com.hk`、`investing.com`、`seekingalpha.com`）。
+### NR-3｜（更新李強 12/2 北京講話）【香港／中國】恒生 12/2 收 22,663.35 點（-0.67%）；李強北京重申加大逆週期調節；路透指騰訊阿里字節重寫 2027 晶片預算
+- 事實：見 `WIDE-4`（經 Google Search 核實 `investing.com`、`hkex.com.hk`、`seekingalpha.com`）。
 
-### NR-4｜（更新韓股大漲與日本日銀 12/18 升息逾九成定價）【日本／韓國必讀 `japan_yen`】韓國產業通商資源部／Korea Times／日本財務省：韓國 11 月出口 $1,216.4 億（+100.2%）、三星重返 20 萬／海力士 130 萬韓元；日圓 160.90、BOJ 12/18 升息機率逾 90%
-- 1. **原文**：韓國產業通商資源部／每日經濟／Japan Times／OANDA（`2026-12-01～12-02`，經 Google Search 核實 `motir.go.kr`、`mk.co.kr`、`japantimes.co.jp`、`oanda.jp`，瀏覽器無法使用）。
-- 2. **內文的具體事實**：韓國 `11` 月出口 `$1,216.4 億`（`+100.2% YoY`）、半導體 `$629.8 億`（`+264.9% YoY`、占 `51.8%`），`12/2` 三星收復 `20 萬`韓元、SK 海力士盤中回 `130 萬`韓元；日本財務省 `10/29～11/26` 干預 `0 円`，OIS 定價 `12/18` BOJ 升息至 `1.50%` 機率逾 `90%`。
-- 3. **消息來源**：官方出口統計、財務省月報、交易所行情與 OIS 報價。
-- 4. **標題沒說的或說過頭的**：韓國強勁出口由 HBM／eSSD 帶動；日本財相口頭警告後尚未有實際干預公告。
-- 5. **時間對得上嗎**：韓國 `12/1` 數據推動 `KOSPI` `12/2` 續漲 `+1.22%`。
+### NR-4｜（更新 TOCOM 與澳洲 GDP）【日本／韓國／亞太】日本財相重申斷固措置、TOCOM 洽歐洲清算商開電力期貨；韓國 11 月出口史高領漲韓股；澳洲 Q3 GDP 僅季增 0.3%
+- 1. **原文**：Japan Times / OANDA / MOTIR / ABS（`2026-12-01～12-02`，經 Google Search 核實 `japantimes.co.jp`、`oanda.jp`、`motir.go.kr`、`abs.gov.au`）。
+- 2. **內文的具體事實**：日本財相片山皋月 `12/2` 對破 `160.90～161` 日圓重申斷固措置、TOCOM 洽歐商擴電力期貨外資流動性；韓國 `11` 月出口 `$1,216.4 億`（半導體 `$629.8 億`）；澳洲 Q3 GDP 季增 `0.3%`（年增 `1.9%`）遜於預期 `0.4%～0.8%`。
+- 3. **消息來源**：日本財務省、TOCOM 公告、韓國產業通商資源部、澳洲統計局 ABS。
+- 4. **標題沒說的或說過頭的**：澳洲總量雖偏弱，但內部靠資料中心與能源基建投資支撐、民間消費才是拖累主因。
+- 5. **時間對得上嗎**：`12/2` 亞太盤中陸續消化數據，日韓股市收紅而澳元與澳債反映景氣放緩。
 
-### NR-5｜（無新進展）【主線 `uscn_tech`】外委會／Senate.gov：Tim Teter 今日赴眾院閉門約談；Whitehouse 設 12/2 期限要求 DOJ 交國安評估
-- 事實：見 `D-2`（經 Google Search 核實 `house.gov`、`senate.gov`、`ft.com`）。
+### NR-5｜（無新進展）【美國出口管制】外委會／BIS／Senate.gov：Tim Teter 12/2 赴眾院閉門約談；Whitehouse 設 12/2 期限要求 DOJ 交國安評估；BIS 12/1 FAQ 封死新設遠端算力寬限
+- 事實：見 `D-2`、`POL-1`（經 Google Search 核實 `house.gov`、`senate.gov`、`bis.gov`、`business-standard.com`）。
 
-### NR-6｜（更新 11 月歐元區通膨 3.7% 數據）【歐洲／跨市場】Eurostat／ECB／Global Banking & Finance：歐元區 11 月 HICP 降至 3.7%（核心 2.4%）、Kocher 仍示警通膨上行；ECB 刪數位歐元 2029 目標；Kepler 降美股至 Underweight
-- 1. **原文**：Eurostat / ECB / Global Banking & Finance / AA（`2026-12-01～12-02`，經 Google Search 核實 `europa.eu`、`aa.com.tr`、`briefs.co`）。
-- 2. **內文的具體事實**：`11` 月歐元區整體通膨從 `4.0%` 降至 `3.7%`（低於預期 `3.8%～3.9%`）、核心降至 `2.4%`、能源 `18.1%`；ECB `12/2` 進度報告刪除 `2029` 上線目標、瞄準 `2027` 下半年試點；`Kepler Cheuvreux` 降美股至 `Underweight`。
-- 3. **消息來源**：Eurostat 初值公告、ECB 官方進度報告、投行策略報告。
-- 4. **標題沒說的或說過頭的**：通膨雖低於共識但仍在 `3.7%`，ECB `12/17` 升息 `25bp` 預期未變。
-- 5. **時間對得上嗎**：通膨降溫支撐 `12/2` 歐股指數收高，但美歐科技評價差異觸發 `Kepler` 輪動報告。
+### NR-6｜（更新 ECB Kocher 12/2 原話）【歐洲】Eurostat／ECB／Kitco：歐元區 11 月 HICP 降至 3.7%，Kocher 稱「not a game changer」不改升息必要；ECB 刪數位歐元 2029 目標
+- 事實：見 `WIDE-1`（經 Google Search 核實 `kitco.com`、`globalbankingandfinance.com`、`europa.eu`）。
 
-### NR-7｜（更新 21:15 ADP 實際值與盤前反應）【美股必讀 `fed_path`】ADP Research／FXEmpire／Moomoo：11 月 ADP +7.6 萬、10 月下修至 +6.7 萬；CME 12/9 升息機率微降至 88%–91%；MRVL -6%～-8%、NVDA -2%～-2.5%
-- 1. **原文**：ADP Research / PR Newswire / FXEmpire / Moomoo / Binance（`2026-12-02 21:15` 台北後，經 Google Search 核實 `adp.com`、`prnewswire.com`、`fxempire.com`、`moomoo.com`）。
-- 2. **內文的具體事實**：11 月 ADP 私部門就業 `+7.6 萬`（共識 `~+8.0 萬`）、10 月自 `+8.6 萬`下修至 `+6.7 萬`，製造業 `-0.5 萬`、專業服務 `-0.5 萬`、基本薪資年增 `3.3%`；CME FedWatch `12/9` 升息機率自 `95%～99%` 微調至 `88%～91%`；`10Y` 仍守 `5.04%～5.07%`；美東盤前 `NQ` `-0.9%～-1.1%`、`MRVL` `-6%～-8%`、`NVDA` `-2%～-2.5%`。
-- 3. **消息來源**：ADP Research 官方報告、CME FedWatch、美股盤前報價。
-- 4. **標題沒說的或說過頭的**：Headline 僅微幅低於預期，但真正的偏弱訊號是「10 月大幅下修 `1.9 萬`且製造業轉負」。
-- 5. **時間對得上嗎**：台北 `21:15` 公布後，FedWatch 即時反映微幅下修，`10Y` 未明顯回落。
-
-### NR-8｜（無新進展）【主線 `fed_path`】EnergyNow／AA／The Hindu：荷姆茲水雷與「經濟放逐行動」百日撐 Brent $95.5–$96.3；印度盧比 92.98 靜待 RBI
-- 事實：見 `WIDE-3`、`WIDE-5`（經 Google Search 核實）。
+### NR-7｜（更新美東開盤 09:30–09:50 EST 報價與 CRDO／MDB／MRVL 重挫）【美股必讀】ADP Research／Moomoo／Investing.com：ADP +7.6 萬／10 月修至 +6.7 萬；美股開盤 Nasdaq -0.48%，CRDO -8%～-10%、MDB -10%～-12%、MRVL -6%～-7%
+- 1. **原文**：ADP Research / Investing.com / Moomoo / TradingView / StockTitan（`2026-12-02 21:15～22:50` 台北，經 Google Search 核實）。
+- 2. **內文的具體事實**：11 月 ADP `+7.6 萬`、10 月下修至 `+6.7 萬`；CME FedWatch `12/9` 升息機率 `88%～91%+`；美股 `22:30` 開盤 `S&P` `-0.18%`、`Nasdaq` `-0.48%`、`10Y` `5.05%～5.10%`；財報 Beat 仍跌族群擴散至 `CRDO -8%～-10%`、`MDB -10%～-12%`、`MRVL -6%～-7%`、`OKTA -5.8%`。
+- 3. **消息來源**：ADP 官方報告、交易所開盤報價與券商盤前研究筆記。
+- 4. **標題沒說的或說過頭的**：Headline 僅見大盤微跌，但盤內軟體與 AI 互連個股出現 `6%～12%` 劇烈修正，與道指小漲形成強烈分化。
+- 5. **時間對得上嗎**：`21:15` ADP 與盤前機構調降參考估值先發生，於 `22:30` 美股開盤集中定價。
 
 ---
 
 ### TWB｜台股泡沫觀察（每日 09:00 後第一輪，已於 09:52 輪完成）
-- `TWB-1`～`TWB-4`：**（無新進展）** 見 `15:52` 版（證交所 [MMR](https://www.twse.com.tw/zh/products/securities/reports/mmr.html)、[MI_INDEX](https://www.twse.com.tw/zh/page/trading/exchange/MI_INDEX.html)、[MI_MARGN](https://www.twse.com.tw/zh/page/trading/margin/mi_margin.html)、[BWFI8U](https://www.twse.com.tw/zh/page/trading/fund/BWFI8U.html)；央行 [統計資料庫](https://cpx.cbc.gov.tw/)；[WSTS](https://www.wsts.org/76/Global-Semiconductor-Market-More-Than-Doubles-to-18T-in-2026-Projected-to-Reach-26T-in-2027)）。
+- `TWB-1`～`TWB-4`：**（無新進展）** 見 `15:52` 版。
 
 ### GBW｜全球泡沫地圖（每日 09:00 後第一輪，已於 09:52 輪完成）
 - `GBW-1`～`GBW-4`：**（無新進展）** 見 `19:52` 版與 `15:52` 版。
 
 ### TWD｜台股深度思考（每日 09:00／14:00 後第一輪，已於 14:52 輪完成）
-- `TWD-1`～`TWD-4`：**（無新進展）** 見 `16:50` 版與 `tw_forecast.json`（`16:10` 版）。
+- `TWD-1`～`TWD-4`：**（無新進展）** 見 `16:50` 版與 `tw_forecast.json`。
 
 ---
 
-### EARN-MRVL｜（無新進展）Marvell Technology（12/1 盤後公布，12/2 盤前跌 6%–8%）
-- 事實：Q3 FY27 `$31.552 億`（`+52% YoY`）、Non-GAAP EPS `$1.11`、Q4 指引 `$39.00 億 ± 5%`、FY28 展望逾 `$220 億`；大摩維持 `Equal Weight`（`$196 → $210`）、Summit Insights 降至 `Hold`（經 Google Search 核實 `marketbeat.com`、`247wallst.com`）。
+### EARN-MRVL / M / MDB / CRDO / OKTA / NTAP｜（補充開盤早段表現；數字無新進展）
+- 事實：`MRVL` 開盤早段 `-6%～-7%`；`CRDO` `-8%～-10%`；`MDB` `-10%～-12%`；`OKTA` `-5.8%`（`~$194.26`）；`M` 持穩 `$24.81～$24.90`（`+0.3%～+0.5%`）；`NTAP` Q2 `$2.30B`（`+35% YoY`）、Non-GAAP EPS `$2.84`。
 
-### EARN-M｜（無新進展）Macy's（`M`，12/2 美東盤前公布）
-- 事實：Q3 FY26 調整後 EPS `-$0.06`（優於共識 `-$0.17`）、淨銷售 `$47.0 億`、上修全年調整後 EPS 至 `$2.20～$2.35`，但本品牌同店 `0%` 使盤前跌 `1.5%～3%`（經 Google Search 核實 `investing.com`、`247wallst.com`）。
+### EARN-CRM｜（無新進展）Salesforce（`CRM`）與 Snowflake（`SNOW`）（美東 12/2 盤後約 16:01–16:05 ET／台北 12/3 05:01–05:05 起公布）
+- 事實：見 `21:50` 版（`CRM` 共識 `$114.6 億`／EPS `$3.45`／cRPO 固定匯率 `+14%`；`SNOW` 共識 `$16.5 億`／EPS `$0.60`／RPO `$97～$99 億`；經 Google Search 核實 `tradingview.com`、`investing.com`、`seekingalpha.com`）。
 
-### EARN-MDB｜（無新進展）MongoDB（12/1 盤後公布，12/2 盤前 -8%～-11%）
-- 事實：Q3 `$7.817 億`（`+24% YoY`）、Non-GAAP EPS `$1.68`（經 Google Search 核實 `longbridge.com`、`stocktwits.com`）。
-
-### EARN-CRDO｜（無新進展）Credo Technology（12/1 盤後公布）
-- 事實：Q2 FY27 `$5.402 億`（`+101.5% YoY`）、Non-GAAP EPS `$1.36`、Q3 指引 `$6.45～$6.55 億`（經 Google Search 核實 `credosemi.com`）。
-
-### EARN-OKTA｜（無新進展）Okta（12/1 盤後公布，12/2 盤前 -8%～-9%）
-- 事實：Q3 `$8.34 億`（`+12% YoY`）、Non-GAAP EPS `$1.04`（經 Google Search 核實 `longbridge.com`）。
-
-### EARN-NTAP｜（無新進展）NetApp（12/1 盤後公布）
-- 事實：Q2 `$2.30B`（`+35% YoY`）、Non-GAAP EPS `$2.84`（經 Google Search 核實 `stockanalysis.com`）。
-
-### EARN-CRM｜（無新進展）Salesforce（`CRM`）與 Snowflake（`SNOW`）（美東 12/2 盤後／台北 12/3 05:05 起公布）
-- 事實：`CRM`（台北 `12/3 06:00` 法說）共識營收 **`$114.6 億`**（`+11.7% YoY`）、Non-GAAP EPS **`$3.45`**、cRPO 固定匯率年增約 **`14%`**（重點檢視扣除 Informatica 等併購後之內生訂閱成長率約 `6.4%` 基準及 Agentforce 變現），選擇權隱含波動 `±11.0%～11.9%`。`SNOW`（台北 `12/3 06:00` 法說）共識總營收 **`$16.5 億`**（`+36% YoY`，產品指引 `$15.88～$15.93 億`）、Non-GAAP EPS **`$0.60`**、RPO 市場預期 **`$97～$99 億`**、NRR 觀察 `125%～126%` 守穩度，選擇權隱含波動 `±14.6%～15.1%`（經 Google Search 核實 `investing.com`、`tradingkey.com`、`clearthesis.ai`）。
-
-### EARN-DG｜（無新進展）Dollar General（`DG`）、DocuSign（`DOCU`）、Ulta Beauty（`ULTA`）（美東 12/3）
-- 事實：`DG`（`12/3` 盤前，台北 `19:50`）共識營收 `$111.4 億`、EPS `$1.41`；`DOCU`（`12/3` 盤後，台北 `12/4 06:00`）`$8.888～$8.90 億`、EPS `$1.18～$1.20`；`ULTA`（`12/3` 盤後，台北 `12/4 05:30`）`$29.9～$30.0 億`、EPS `$5.63～$5.67`。
-
-### EARN-SNPS｜（無新進展）未來 10 天重點財報：`SNPS`、`LULU`、`AVGO`、`ADBE`、`CIEN`、`COST`（`12/8～12/10`）
-- 事實：`12/8` 盤後 `SNPS`（`$25.6 億` / `$4.12`）、`LULU`（`$23.1 億` / `$1.01`）；`12/9` 盤後 `AVGO`（`$349.0 億` / `$3.83`）、`ADBE`（`$68.3～$68.4 億` / `$6.32～$6.33`）；`12/10` 盤前 `CIEN`（`$17.6 億` / `$2.08`）、盤後 `COST`（`$743.5～$744.9 億` / `$4.91～$4.92`）。
+### EARN-DG / SNPS｜（無新進展）未來 10 天重點財報（`DG、DOCU、ULTA、SNPS、LULU、AVGO、ADBE、CIEN、COST`）
+- 事實：見 `21:50` 版。
 
 ---
 
 ### FED-1｜（無新進展）FOMC 緘默期持續（11/28～12/10），12/1–12/2 無貨幣政策公開演講；最近一次為監管副主席 Bowman 12/1 國會監理作證
 - 事實：[Federal Reserve 官方全文（2026-12-01）](https://www.federalreserve.gov/newsevents/testimony/bowman20261201a.htm)。
 
-### FED-2｜（更新 ADP 公布後最新機率）CME FedWatch：12/9 升息 25bp 至 4.00%–4.25% 機率自 95%–99% 微降至 88%–91%
-- 事實：台北 `21:15` 公布 11 月 ADP `+7.6 萬`（10 月下修至 `+6.7 萬`）後，`binance.com` 與 `mettisglobal.news` 引述 CME FedWatch 工具顯示，市場對 `12/8～12/9` FOMC 升息 `25bp` 之定價機率落於 **`88%～91%`**（低於盤前多數報導之 `95%～99%`），焦點全面轉向 `12/4` 官方非農報告（經 Google Search 核實 `binance.com`、`mettisglobal.news`、`morningstar.com`）。
+### FED-2｜（更新美東開盤後）CME FedWatch：12/9 升息 25bp 至 4.00%–4.25% 機率維持 88%–91%+
+- 事實：ADP 公布後至美東 `12/2` 開盤早段，CME FedWatch `12/9` 升息 `25bp` 機率穩定於 **`88%～91%+`**，靜待 `12/4` 台北 `21:30` 官方非農報告（經 Google Search 核實 `ibtimes.com`、`binance.com`）。
 
 ---
 
-### CALL-MRVL｜（無新進展）Marvell CEO Matt Murphy @ Q3 FY27 財報新聞稿：AI 訂單極為強勁，資料中心 Q4 將年增逾倍
-- 事實：***"AI-related bookings remain exceptionally strong, and we expect our revenue growth to accelerate further in the fourth fiscal quarter, with our Data Center business more than doubling year over year."***
+### CALL-MRVL / MDB / CRDO / NVDA / MU / DELL / AMZN / ANET｜（無新進展，見 21:50 版）
 
-### CALL-MDB｜（無新進展）MongoDB 代理 CEO Dev Ittycheria @ Q3 FY27 財報新聞稿：Atlas +29%
-- 事實：***"We delivered strong third quarter results, highlighted by 24% year-over-year revenue growth... Looking ahead, with the launch of MongoDB 9.0, Atlas Infinite, Atlas Agent Engine, and the acquisition of Firebolt... we are the most suitable data layer for modern and agentic applications."***
+### CALL-OKTA｜（新增原話）Okta CEO Todd McKinnon @ Q3 FY27 財報新聞稿（12/1 盤後）：全 IT 堆疊走向代理化，Okta 提供中立身分安全基礎
+- 事實：***"Every layer of the IT stack is becoming agentic, and no single vendor can secure it alone. Okta's unified identity platform provides the independent and neutral foundation our customers need to build a secure agentic enterprise."***（經 Google Search 核實 `okta.com`、`heygotrade.com`）。
 
-### CALL-CRDO｜（無新進展）Credo CEO Bill Brennan @ Q2 FY27 財報新聞稿：全頻譜互連改善 AI 經濟性
-- 事實：***"Our full-spectrum connectivity strategy positions us to capitalize on the rapidly expanding front-end, scale-out, scale-up and scale-in connectivity markets... Ultimately, our opportunity is not simply to connect more accelerators, but to fundamentally improve the economics of AI."***
+### CALL-NTAP｜（新增原話）NetApp CEO George Kurian @ Q2 FY27 財報新聞稿（12/1 盤後）：Q2 營收、毛利、營業利益與 EPS 全面創史高，二度實質上調全年展望
+- 事實：***"Q2 was another record-setting quarter for NetApp, with all-time highs for revenue, gross profit, operating income, and EPS... As customers re-platform for the AI era, they are turning to NetApp to modernize their infrastructure and put their data to work for AI... We are again materially raising our full-year outlook as we invest to capture the long runway of growth ahead."***（經 Google Search 核實 `q4cdn.com`、`investing.com`）。
 
-### CALL-NVDA｜（無新進展）NVIDIA CFO @ UBS 年會 ＋ Space Computing 發表
-- 事實：[BigGo Finance](https://finance.biggo.com/news/e4e4d8e4-870e-47a2-9615-31f33ff79d3c)、[經濟日報 9914380](https://money.udn.com/money/story/5612/9914380)。
-
-### CALL-MU｜（無新進展）Micron CEO Sanjay Mehrotra @ UBS 年會：記憶體成 AI 戰略資產
-- 事實：***"Memory is a strategic asset in the AI era today. AI system performance is really determined by how much memory you have and what is the bandwidth and what is the performance of that memory as well."***
-
-### CALL-DELL｜（無新進展）Dell COO Jeff Clarke @ UBS 年會：AI 訂單穩居 $600 億
-- 事實：[SiliconANGLE](https://siliconangle.com/2026/12/01/dell-adds-nvidia-gpu-acceleration-and-agent-access-controls-to-its-ai-data-platform/)。
-
-### CALL-AMZN｜（無新進展）AWS CEO Matt Garman @ re:Invent：Trainium 4 將於 2027 下半年出貨
-- 事實：[Yahoo Finance](https://finance.yahoo.com/technology/article/amazons-ai-chip-rival-to-nvidia-is-coming-in-2027-aws-ceo-matt-garman-191533454.html)。
-
-### CALL-ANET｜（無新進展）Arista CFO @ UBS 年會：重申 2027 營收年增 38%～40%
-- 事實：[TradingKey（2026-12-01）](https://www.tradingkey.com/zh-hant/news/market-movers/262329999-market-movers-anet-20261201)。
+### CALL-M｜（新增原話）Macy's 董事長兼 CEO Tony Spring @ Q3 FY26 財報新聞稿（12/2 盤前）：今年第三度上修全年展望
+- 事實：***"Our team delivered results ahead of guidance this quarter and continued to make steady progress on the Bold New Chapter. We increased our outlook for a third time this year driven by strong execution and ongoing confidence in the strategy."***（經 Google Search 核實 `investing.com`、`breakingthenews.net`）。
 
 ---
 
-### SENT-1｜（無新進展）Reddit（`r/wallstreetbets`／`r/stocks`）— 巴菲特享年 96 歲辭世、NVDA 國會約談與 $152–$156 波動、MRVL 盤前大跌約 8%
-- 事實：經 Google Search 核實 `reddit.com`（瀏覽器無法使用故未直開單篇討論串）；這是情緒，非事實。
+### SENT-1｜（無新進展）Reddit（`r/wallstreetbets`／`r/stocks`）— 巴菲特享年 96 歲辭世、NVDA 國會約談與 $150s 波動、MRVL 財報 Beat 仍跌約 8%
+- 事實：經 Google Search 核實 `reddit.com`。這是情緒，非事實。
 
-### SENT-2｜（無新進展）PTT 股板（`Stock`）— 巴菲特辭世悼念（`師父R.I.P.`）、1,771 點震盪、外資空單與主動式 ETF 換手
-- 事實：[PTT Stock `M.1796145388.A.434.html`](https://www.ptt.cc/bbs/Stock/M.1796145388.A.434.html)；這是情緒，非事實。
+### SENT-2｜（補充 12/2 注意處置股與盤中閒聊串）PTT 股板（`Stock`）— `2026/12/02 注意處置股清單`、主動 ETF 對台積電／創意／健策買賣超與巴菲特悼念
+- 事實：經 Google Search 核實 `pttweb.cc`（`[情報] 2026/12/02 注意處置股清單`、`[閒聊] 2026/12/02 盤中閒聊`、`[股票] 師父R.I.P.`）。這是情緒，非事實。
 
 ---
 
-### TASK-B1｜（更新 11 月 ADP 實際值）11 月 ADP 實際 +7.6 萬（低於共識 +8.0 萬）、10 月大修至 +6.7 萬；CRM／SNOW 將於 12/2 美東盤後（台北 12/3 05:05 起）公布
-- 事實：
-  - **11 月 ADP 就業（已於台北 `21:15` 公布）**：實際 **`+7.6 萬`人**，低於共識約 **`+8.0 萬`人**；**10 月前值自 `+8.6 萬`大幅下修至 `+6.7 萬`人**（留任薪資年增 `3.3%`、總薪資 `+4.8%`）（經 Google Search 核實 `adp.com`、`prnewswire.com`、`fxempire.com`）。
-  - **`CRM`／`SNOW` 12/2 盤後財報（台北 `12/3 05:05` 起）**：目前美東時間 `08:45` 尚未開盤，尚無 `8-K Exhibit 99.1` 原文與盤後報價。共識：`CRM` 營收 `$114.6 億`、Non-GAAP EPS `$3.45`、cRPO 固定匯率年增約 `14%`；`SNOW` 總營收 `$16.5 億`（產品指引 `$15.88～$15.93 億`）、EPS `$0.60`、RPO 約 `$97～$99 億`。
+### TASK-B1｜（更新美東開盤後狀態）11 月 ADP 實際 +7.6 萬（10 月下修至 +6.7 萬）；CRM／SNOW 將於美東 12/2 盤後（16:01–16:05 ET／台北 12/3 05:01–05:05 起）公布
+- 事實：目前為美東 `12/2 09:50`（美股剛開盤），尚未收盤，故 `CRM`、`SNOW` 尚無 `8-K Exhibit 99.1` 原文與盤後報價；`11` 月 ADP 實際值 `+7.6 萬`、10 月修正 `+6.7 萬`見 `D-1`。
 
-### TASK-B2｜（無新進展）12/1、12/2 外資現貨連兩日為 +17.0 億、-2.67 億；期交所淨空 -110,584 口 → -108,075 口；12/3 盤後與 5 檔處置首日待明日收盤補齊
+### TASK-B2｜（無新進展）12/1、12/2 外資現貨連兩日為 +17.0 億、-2.67 億；期交所淨空 -110,584 口 → -108,075 口；12/3 盤後與健策等 5 檔處置首日待明日收盤補齊
 - 事實：見 `TWX-3`、`D-3`。
 
-### TASK-B3｜（更新 12/2 上市融資 +1.27 億與新增 3224 庫藏股）12/2 上市融資微增 1.27 億至約 4,342 億（尚待 MI_MARGN 正式原表複核）；8074、4441（及 3224）MOPS 直接網址待瀏覽器恢復補齊
+### TASK-B3｜（補充券商口徑區間）12/2 上市融資餘額約 4,342 億（+1.27 億至 +31.15 億口徑，待 MI_MARGN 正式原表複核）；8074、4441（及 3224）MOPS 直接網址待瀏覽器恢復補齊
 - 事實：見 `TWX-2`、`TWX-3`。
 
 ### TASK-B4｜（無新進展）12/3 23:00 參院聽證尚未召開，委員會網站尚未釋出黃仁勳書面證詞 PDF
@@ -294,8 +250,8 @@
 ### TASK-B5｜（無新進展）12/3 公告 3Y/10Y/30Y 規模，12/7、12/8、12/10 開標，目前尚未公告與開標
 - 事實：見 `D-1`。
 
-### TASK-B6｜（更新 grounding 細節，仍未直開官網原文頁）NVDA × Cerebras：GB300 NVL72 負責 Prefill、CS-3 負責 Decode、出貨量與價格未揭露；官網原文網頁「未讀到」
-- 事實：見 `D-2`（瀏覽器無法使用，仍未直接開啟 `nvidia.com` 與 `cerebras.ai` 新聞稿原文頁；搜尋摘要確認 `GB300` prefill + `CS-3` decode、由 `Dynamo` 與 `KVPortal` 串接、`2027` 延伸至 `Vera Rubin`＋`CS-4/CS-5`，出貨量與價格均未揭露）。
+### TASK-B6｜（補齊兩家高層新聞稿原話，仍未直開官網原文頁）NVDA × Cerebras：GB300 NVL72 負責 Prefill、CS-3 負責 Decode、出貨量與價格未揭露；官網原文網頁「未讀到」
+- 事實：見 `D-2`（補入 Sean Lie 與 Ian Buck 原文引述，確認 `GB300` prefill + `CS-3` decode、`Dynamo` + `KVPortal` RDMA over RoCE、`Cerebras Cloud` 率先上線、`2027` 延伸至 `Vera Rubin`＋`CS-4/CS-5`，出貨量與價格均未揭露；因瀏覽器無法使用仍未直開兩家公司官網網頁）。
 
 ### TASK-B7｜（無新進展）12/4 印度 RBI 決議與 12/4 美國 11 月非農（台北 21:30）目前皆尚未發布
 - 事實：見 `D-1`、`WIDE-3`。
@@ -305,43 +261,45 @@
 
 ---
 
-### NEXT-1｜（更新 WSTS 破兆與 ADP 疲軟下的結構背離）事件：WSTS 2026 記憶體首破 $1 兆 × NVDA 攜手 Cerebras × MRVL 併購稀釋承壓
-- 推理：一方面 WSTS `12/1` 把 2026 全球記憶體預估調升至 **`$1.023 兆`（`+345%`）**、確認晶圓與 HBM 供需仍在擴張高峰；另一方面二級市場在 `MRVL` 勝預期卻因全股票併購跌 `6%～8%`、`Kepler` 降評美股至 `Underweight` 後，開始對「純靠高倍數或晶圓／單一封裝溢價」的公司要求現金流折價。`NVDA × Cerebras` 若驗證長上下文推論朝「Prefill（GPU＋HBM）＋Decode（SRAM 晶圓）」分流，中長期將有利高速跨機互連（`MRVL`、`CRDO`、`ANET`），同時對單機 CoWoS／HBM 的邊際議價空間提出考驗（推測）。
+### NEXT-1｜（更新美東開盤後 CRDO／MDB／MRVL 集體重挫）事件：WSTS 2026 記憶體首破 $1 兆 × NVDA 攜手 Cerebras × CRDO/MRVL/MDB 財報 Beat 仍重挫
+- 推理：美東 `12/2` 開盤早段，`CRDO`（`-8%～-10%`）、`MRVL`（`-6%～-7%`）、`MDB`（`-10%～-12%`）在業績均優於預期下集體下跌，證明市場正在從「看訂單總量（WSTS 上修 2026 記憶體至 $1.023 兆）」切換為「對客戶集中度、毛利率與併購稀釋要求立即折價」。此壓力將先傳導至美股高本益比光通訊／互連與消費雲端軟體，再於明日台股開盤傳導至高速傳輸、載板與散熱族群（推測）。
 
-### NEXT-2｜（無新進展）事件：NVDA 國會＋DOJ 傳票 × 12/3 參院聽證 × 00938／00946 五日換股 × 12/2 融資僅 +1.27 億與健策等 5 檔處置
-- 推理：見 `20:50` 版，並由 `12/2` 上市融資僅微增 `+1.27` 億、櫃買 `-2.06%` 得到進一步印證——散戶與中小型主力在處置潮前主動減槓桿，資金短期更加向權值股與 `00946` 被動買盤集中（推測）。
+### NEXT-2｜（新增 BIS 12/1 遠端算力 FAQ 封死寬限）事件：BIS 12/1 FAQ 封死 11/19 後新設遠端算力寬限 × 騰訊等調整 2027 預算 × 鴻海搶下 DSX POD 貨櫃大單
+- 推理：`bis.gov` `12/1` FAQ 明確切斷 `11/19` 後新建東南亞遠端算力的 `90` 天寬限通道，迫使中系雲端加速將 `2027` 預算內移，同時美國本土模組化算力建置加速（輝達 `5,000` 億美元美國製造與鴻海休士頓 `DSX POD` 貨櫃）。直接後果是全球 AI 基礎設施資本支出呈現「美國本土加速交付、東南亞中轉樞紐放緩」的結構位移（推測）。
 
-### NEXT-3｜（更新 ADP 偏弱與歐洲通膨 3.7% 後的利率雙邊拉扯）事件：11 月 ADP +7.6 萬（10 月下修至 +6.7 萬）× Brent $96 × 10Y 5.05% × 10Y JGB 2.73%
-- 推理：ADP 與 10 月前值同步降溫使 FedWatch `12/9` 升息機率從 `99%` 微降至 `88%～91%`，但 `10Y` 殖利率仍鎖在 `5.04%～5.07%`，主因能源與日歐長債殖利率同步上抬（`BOJ 12/18` 逾九成看升、`ECB 12/17` 預計續升）。這意味著若 `12/4` 非農爆冷，短端利率會快速重估 `2027` 路徑，但長端在 `12/7～12/10` 標售完成前仍受財政供給與日資回流壓制（推測）。
+### NEXT-3｜（更新美東開盤 10Y 5.05%–5.10% 與澳洲 GDP 0.3%）事件：11 月 ADP +7.6 萬 × 澳洲 Q3 GDP +0.3% × 10Y 5.05%–5.10% × ECB Kocher 堅守升息
+- 推理：美國私人雇用微幅降溫且澳洲 GDP 遜於預期，證明高利率已逐步滲透實體經濟；但長債 `10Y` 仍守 `5.05%～5.10%`、ECB `Kocher` 與日本財相均維持緊縮／防貶警戒，代表短端與長端的拉扯將一路延續至 `12/4` 非農與 `12/7～12/10` 標售＋FOMC＋CPI 超級週（推測）。
 
 ---
 
-### RED-1｜（更新 ADP 與 FedWatch 88%–91% 反證）針對 `forecast.json`「10 年期美債 12/7 前 4.65%～5.05%（70%）」與「12/9 不升息（10%）」
-- 最強反方證據：`12/2` 美東 `08:45` `10Y` 殖利率報 `5.04%～5.07%`（貼在 `5.05%` 上緣），油價守 `$95.5～$96.3`、日債 `2.73%`；但剛公布的 11 月 ADP `+7.6 萬`、10 月下修至 `+6.7 萬`，使 CME FedWatch `12/9` 升息機率自 `95%～99%` 回落至 `88%～91%`。
-- 機率差異：`12/7` 前壓回 `5.05%` 以下由 `35%` 小幅上調至 **`42%`**（仍低於 Claude `70%`）；`12/9` 不升息由 `2%～3%` 小幅上調至 **`5%`**（低於 Claude `10%`）。判別日：`12/4` 台北 `21:30` 非農、`12/7～12/8` 標售。
+### RED-1｜（更新美東開盤 10Y 5.05%–5.10%）針對 `forecast.json`「10 年期美債 12/7 前 4.65%～5.05%（70%）」與「12/9 不升息（10%）」
+- 最強反方證據：美東 `12/2` 早盤 `10Y` 殖利率守在 **`5.05%～5.10%`**（已站在 `5.05%` 上緣之上），油價 `$87.5～$96.2`、ECB 管委 `Kocher` 稱通膨降溫「not a game changer」、日銀 `12/18` 升息逾九成定價；僅 ADP `+7.6 萬` 與 10 月下修提供壓回力量。
+- 機率差異：`12/7` 前壓回 `5.05%` 以下維持 **`42%`**（低於 Claude `70%`）；`12/9` 不升息維持 **`5%`**（低於 Claude `10%`）。判別日：`12/4` 台北 `21:30` 非農、`12/7～12/8` 標售。
 
-### RED-2｜（無新進展）針對 `forecast.json`「標普 500 12/7 前 6,950～7,800（70%）」
-- 最強反方證據：Kepler `12/2` 降美股至 `Underweight`、`NQ` 盤前 `-0.9%～-1.1%`，但 `S&P` 期指僅 `-0.2%`、道指 `+0.2%～+0.5%`，距 `6,950` 仍有逾 `6%` 緩衝，維持 **`70%`**。
+### RED-2｜（更新開盤實際報價）針對 `forecast.json`「標普 500 12/7 前 6,950～7,800（70%）」
+- 最強反方證據：`12/2` 開盤 `S&P 500` 報 `7,390.68`（`-0.18%`）、`Dow` 小漲，距 `6,950` 下緣仍有約 `6%` 緩衝，維持 **`70%`**。
 
 ### RED-3｜（無新進展）針對 `forecast.json`「高收益債利差 12/7 前低於 4%（80%）」與「VIX 17～24（60%）」
-- 最強反方證據：`CoreWeave` 5Y CDS 破 `1,500bp`、`Oracle` 破 `350bp`（利差 `<4%` 估 **`72%`**）；`VIX` 維持 `17～24` 達標機率 **`78%`**。判別日：`12/4` 非農、`12/7`。
+- 最強反方證據：美東早盤 `VIX` 報 `~19.72`（仍落於 `17～24` 區間內），維持高收利差 `<4%` **`72%`**、`VIX` 達標 **`78%`**。
 
 ---
 
-### READ｜讀者角度檢查（第 21 小時輪值：`#21` 日債頁、`#45` 央行與資金頁）
+### READ｜讀者角度檢查（第 22 小時輪值：`#22` 歐債頁、`#46` 壽險・房市與外資頁）
 
-### READ-範圍｜本輪看了：`#21-01`～`#21-02`、`#45-01`～`#45-02`（共 4 張獨立卡片，台北小時 21 輪值；瀏覽器無法使用，改由原始碼 `tools/site_bonds.py`、`tools/site_twmacro.py`、`tools/site_twbank.py`、`wsb/analytics/bonds.py`、`wsb/analytics/twmacro.py`、`wsb/data/tw_bank.py` 逐卡核對）
+### READ-範圍｜本輪看了：`#22-01`～`#22-02`、`#46-01`（共 3 張獨立卡片，台北小時 22 輪值；對照 `tools/blocks.json`，瀏覽器無法使用，改由原始碼 `tools/site_bonds.py`、`tools/site_euro_asia.py`、`tools/site_twmacro.py` 逐卡核對）
 
-### READ-1｜`#45-01` 央行與資金：利率、M1B／M2、外匯存底（`tools/site_twmacro.py:213-233`）：`一句話看懂` 只寫「活期資金相對減少」，且正文只列重貼現率與隔夜拆款利率數字、沒告訴新手對房貸或股市代表什麼
-- **卡片原文（`tools/site_twmacro.py:213-215, 222-227`）**：`一句話看懂：{m['month']} M1B 年增 {m['m1b']:.2f}%、M2 年增 {m['m2']:.2f}%，M1B 比 M2 低（...）：活期資金相對減少。`；下方項目僅列 `政策利率（重貼現率）{g['disc']:.3f}%，隔夜拆款 {num(g.get('call'), 3)}%。` 與 `美元兌新台幣 {m['twd']:.2f}...`。
-- **哪裡有問題**：對投資新手來說，「活期資金相對減少」與「隔夜拆款利率 0.8x%」仍像名詞定義，沒有立即說清楚「代表錢留在定存或往海外移動，台股新流入動能較保守，但不等於馬上會跌（歷史統計就寫在第一點）」，也沒有一句說明重貼現率與一般人房貸利率／銀行放款利率的連動關係。
-- **建議白話改法**：在 `一句話看懂` 補一句：「`這代表大家把錢放回定存或匯往海外，股市新增活水較保守（歷史上 M1B 低於 M2 時台股報酬略差，但差距不大、只能當背景）。`」並在 `政策利率` 列補一句：「`台灣房貸與企業借款基準主要看台灣央行重貼現率，不直接跟著美國聯準會動。`」
+### READ-1｜`#46-01` 壽險業、房市與外資（`tools/site_twmacro.py:242-280`）：`一句話看懂` 只報兩個百分比數字沒有「然後呢」，且正文只在台幣 3 個月動逾 2% 時才寫匯損說明、房市段完全沒有「對你的意思」
+- **卡片原文（`tools/site_twmacro.py:257-275`）**：`lead = "一句話看懂：" + "；".join(heads) + "。"`（僅輸出「`壽險業 6x% 的資產在海外（xx.x 兆元）；臺北市房價指數年增 x.x%`」）；正文僅在 `abs(lf["twd3m"]) >= 2` 時才補匯率影響句，房市段只有「`臺北市住宅價格月指數 ... 全體金融機構購屋貸款年增 ... 建築貸款年增 ...`」，把壽險海外債券與房貸風險說明全部收合在 `<details class="sgx"><summary>資料怎麼來、為什麼重要</summary>`。
+- **哪裡有問題**：投資新手看到「壽險業近 7 成資產在海外」與「北市房價／購屋貸款年增」時，不知道這跟自己有什麼關係（尤其台幣 3 個月波動不到 `2%` 時，主畫面連一句風險解釋都沒有）。
+- **建議白話改法**：在 `lead` 末尾加上一句固定白話結論：「`壽險業龐大的海外美元債部位，讓金融股對新台幣大幅升貶與美債利率波動特別敏感；房價與房貸增速則反映銀行不動產授信與央行信用管制的緊度。`」並在房市段補一句：「`房貸與建築貸款持續放緩或走高，會直接影響建商推案、營建股與銀行房貸放款空間。`」
 
-### READ-2｜`#21-01`、`#21-02`、`#45-02`：無「然後呢」問題；資料期待瀏覽器可用時確認線上快取
-- **說明**：
-  - `#21-01` 日本公債殖利率曲線（`tools/site_bonds.py:177-211`）：`一句話看懂` 直接點出「日本國內利率越高，日本的壽險、銀行和退休基金越不需要出國買外國債券」。
-  - `#21-02` 日本資金（`tools/site_bonds.py:117-150`）：Claude 已於今日（`12-02`）加入 `jp_so_what()`，清楚說明對美國長債買盤、房貸基準利率的影響與 TIC 含債券價格漲跌。
-  - `#45-02` 台灣家庭與銀行壓力（`tools/site_twbank.py:30-97`）：開頭即比較「美國看車貸、台灣看中小企業與不動產」，並於收合區說明土建融與中小企業逾放的連帶影響；因瀏覽器無法開啟線上頁面，不判線上資料期是否落後。
+### READ-2｜`#22-01` 歐洲公債：德國、英國與南歐（`tools/site_bonds.py:27-58, 286-288`）：當不到 4 國升息且南歐對德利差 < 1 個百分點時，`一句話看懂` 只剩事實統計、少了「然後呢」
+- **卡片原文（`tools/site_bonds.py:43-52`）**：`一句話看懂：{len(sv)} 個市場中 {len(up)} 個的長債利率比一年前高 0.25 個百分點以上...`；只有在 `len(up) >= max(3, len(sv) * 2 // 3)`（`ebonds` 6 國中至少 4 國）或 `vs_de >= 1.0` 時才補影響句。
+- **哪裡有問題**：若歐債出現「少於 4 國比一年前高 0.25 百分點、且南歐利差低於 1 個百分點」的常態或升息初期階段，`一句話看懂` 只給了「6 個市場中有 N 個較一年前高」，沒有告訴新手「為什麼要看歐洲公債（歐洲借錢成本與美國相比高或低，會牽動歐元匯率、歐洲央行動向與跨國債券資金流）」。
+- **建議白話改法**：在 `not (len(up) >= max(3, len(sv) * 2 // 3))` 且 `not wide` 時補一句：「`歐洲公債殖利率暫未全面急升或出現財政警訊；通常拿它和美國比（比美國低越多，歐洲資金越容易流向美元債），也用來觀察歐洲央行有沒有緊縮壓力。`」
+
+### READ-3｜`#22-02` 歐洲：歐債壓力會不會再來（`tools/site_euro_asia.py:31-65`）：無「然後呢」問題；三張卡之線上快取資料期待瀏覽器恢復後再對照官方最新月
+- **說明**：`eu_headline()` 直接把歐元區 `CISS` 對應到「歷史上這種時候美股 3 個月內大跌機率 X%（平常 Y%）」與對德利差歷史百分位，新手一看即懂；線上快取實際資料月因瀏覽器無法使用暫不判落後。
 
 ---
 
@@ -349,10 +307,10 @@
 
 ---
 
-### CAL-1｜（無新進展）2026/12/02（週三）：台股 41,252.01（-0.69%，量 10,198.8 億）、融資 +1.27 億；印股 -1.01%；Tim Teter 眾院約談；21:15 11 月 ADP +7.6 萬；盤後 CRM／SNOW
-- 事實：見 `D-1`、`D-2`、`TWX-3`、`EARN-CRM`。
+### CAL-1｜（無新進展）2026/12/02（週三）：台股 41,252.01（-0.69%，量 10,198.8 億）、融資約 4,342 億；澳洲 Q3 GDP +0.3%；Tim Teter 眾院約談；21:15 ADP +7.6 萬；美股開盤震盪；盤後 CRM／SNOW
+- 事實：見 `D-1`、`D-2`、`WIDE-2`、`A`、`EARN-CRM`。
 
-### CAL-2｜（無新進展）2026/12/03～12/4：健策等 5 檔 12/3 起處置、2883／3189 法說、參院公開聽證（23:00）、美債標售規模公告、ISM 服務業、DOCU／ULTA；12/4 台積電 AZ 動土、RBI 決議、美國 11 月非農（21:30）
+### CAL-2｜（無新進展）2026/12/03～12/4：健策等 5 檔 12/3 起處置、2883／3189 法說、參院公開聽證（23:00）、美債標售規模公告、ISM 服務業、DG／DOCU／ULTA；12/4 台積電 AZ 動土、RBI 決議、美國 11 月非農（21:30）
 - 事實：見 `D-2`、`TW-1`、[參院銀行委員會聽證頁](https://www.banking.senate.gov/hearings/protecting-americas-ai-advantage-oversight-of-us-export-controls)。
 
 ### CAL-3｜（無新進展）2026/12/07～12/21：0053 12/8 恢復交易、美債標售週（12/7 3Y、12/8 10Y、12/10 30Y）、FOMC（12/9）、CPI（12/10）、H.R. 6500 到期（12/11）、台灣央行（12/17）、ECB（12/17）、BOJ（12/18）、2314 台揚下市（12/21）
@@ -374,77 +332,33 @@
 
 ---
 
-### IND｜產業報告與產業數據有沒有漏（台北 21:00 後第一輪，完整執行）
-
-### IND-1｜WSTS（2026-12-01）：2026 全球半導體市場預估上修至 $1.803 兆（+127% YoY）、記憶體首破 $1 兆（+345%）、2027 年上看 $2.6 兆
-- 事實：
-  - **報告**：`2026-12-01`｜**WSTS（World Semiconductor Trade Statistics）**｜*Global Semiconductor Market More Than Doubles to $1.8T in 2026, Projected to Reach $2.6T in 2027（Autumn 2026 Forecast）*｜[WSTS 官網原文頁（已在 TWB 引用）](https://www.wsts.org/76/Global-Semiconductor-Market-More-Than-Doubles-to-18T-in-2026-Projected-to-Reach-26T-in-2027)（經 Google Search 核實 `wsts.org`、`vlsi.kr`、`digitimes.com`）。
-  - **內容與反應**：較春季預測再上修約 `$2,920 億`；記憶體首度突破 `$1 兆`美元至 **`$1.023 兆`**（年增 `~345%`、占整體半導體逾 `56%`），邏輯晶片 `+55%` 至 `$4,640 億`；推升 `12/1` 費城半導體指數大漲 **`+4.71%`**（`9,883.19`）及 `12/2` 韓國三星電子收復 `20 萬`韓元、SK 海力士盤中重返 `130 萬`韓元、台積電 `12/2` 收 `+1.32%`（`2,310` 元）。
-  - **對照本站**：`research_press_seed.json`（`#28-10` 研究機構最新報告卡）目前僅收 `TrendForce` 與 `SIA`，**本站沒有收錄 WSTS**；WSTS 官網新聞頁提供公開列表（`https://www.wsts.org/` 新聞區，無標準 RSS），建議補入。
-
-### IND-2｜TrendForce（2026-12-02 & 2026-12-01）：Q3 全球 NAND 營收季增 25.2% 達 $862.5 億（Kioxia +40% 返第三）、Q3 DRAM 營收季增 24.5% 破 $1,926 億
-- 事實：
-  - **報告**：`2026-12-02` [TrendForce 12/2 NAND 新聞稿](https://www.trendforce.com/presscenter/news/20261202-13336.html) 與 `2026-12-01` [TrendForce 12/1 DRAM 新聞稿](https://www.trendforce.com/presscenter/news/20261201-13333.html)（經 Google Search 核實 `trendforce.com`、`udn.com`）。
-  - **內容與反應**：NAND 前五大 Q3 合計 `$862.5 億`（`+25.2% QoQ`），受 KV Cache 與 Agentic AI 企業級 SSD 帶動（三星 `$280 億`、SK 海力士逾 `$177 億`、鎧俠逾 `$150 億`／`+40%`、美光 `$145 億`、SanDisk 逾 `$110 億`）；DRAM Q3 達 `$1,926 億`（`+24.5% QoQ`）。相關族群 `SNDK`、`MU`、`WDC`、`2337.TW`、`2408.TW`、`2344.TW` 在 `12/1` 費半大漲日同步走強、`12/2` 台股記憶族群高檔震盪。
-  - **對照本站**：**本站已有**（兩篇皆已收錄於 `research_feed/research_press_seed.json`）。
-
-### IND-3｜韓國產業通商資源部 MOTIR（2026-12-01）：11 月韓國出口 $1,216.4 億（+100.2% YoY 創史高）、半導體 $629.8 億（+264.9% YoY）首破五成
-- 事實：
-  - **報告**：`2026-12-01`｜**韓國產業通商資源部（MOTIR）／關稅廳**｜2026 年 11 月進出口動向（經 Google Search 核實 `motir.go.kr`、`korea.kr`、`mk.co.kr`）。
-  - **反應**：帶動 `12/2` `KOSPI` 續漲 `+1.22%`（`5,348.86`）、三星與 SK 海力士強彈；費半 `12/1 +4.71%`。
-  - **對照本站**：本站「韓國出口快報（`#44-02`）」已有韓國出口追蹤模組，但 `2026-11-M` 是否已更新於線上頁面因瀏覽器無法開啟待確認。
-
-### IND-4｜Drewry WCI（11/26）、SCFI（11/27）、BDI（12/1）與 LME 銅（11/27–12/1）：貨櫃現貨高檔震盪、亞洲區內航線 IACI 逆漲 4%、BDI 連跌至 3,049、LME 銅站上 $12,177–$12,311/噸
-- 事實：
-  - **數據**：① `Drewry WCI` `11/26` 週跌 `3%` 至 **`$4,032`/FEU**，但亞洲區內 `IACI` 漲 `4%` 至 **`$1,503`/FEU**；② `SCFI` `11/27` 報 **`3,569.54`**（`+1.9% WoW`）；③ `BDI` `12/1` 跌 `1%` 至 **`3,049`**（受海岬型拖累）；④ `LME` 銅 `11/27` 急彈至 `$12,311.50`/噸、`12/1` 報 **`$12,177～$12,292`/噸**（庫存增至 `352,275` 噸）（經 Google Search 核實 `drewry.co.uk`、`sse.net.cn`、`tradingeconomics.com`、`westmetall.com`）。
-  - **對照本站**：`SCFI` 本站「貨櫃運價 SCFI（`#28-12`）」已有；**Drewry WCI、BDI 與 LME 銅庫存／現貨價本站沒有**（LME 與 Trading Economics/Drewry 公開摘要頁可查，Drewry 無免費完整 CSV）。
-
-### IND-5｜Counterpoint Research（2026-12-01）：Fold8 與 iPhone Duo 週追蹤及 AI 記憶體漲價推升手機 BoM 成本
-- 事實：`12/1` 發布 *Galaxy Z Fold8 Series Leads After Three Weeks...* 與先前 *Memory Price Crisis: Greatest Ever Threat to Smartphone Affordability*（`11/10`），指記憶體漲價拉高智慧手機 BoM、壓抑出貨（經 Google Search 核實 `counterpointresearch.com`）。**本站沒有**（無免費 RSS，僅官網新聞頁）。
-
-### IND-資料中心｜1 GW 以上 AI 資料中心專案清單（2025 年以來）：本輪瀏覽器無法開啟官方公告頁，依規則僅保留已驗證之 PORTS-Pike，其餘候選名單待點開原文後補入
-- 事實：
-  - `2026-08-17`｜`PORTS-Pike`（俄亥俄州派克郡）｜OpenAI、SB Energy、NVIDIA、美國能源部｜`8.0 GW`（首期 `4.25 GW`）｜`2028` 年首批 `800 MW`｜先用 AEP 既有電網、擴建需天然氣等新電廠｜[OpenAI 官方公告（已於 ai_projects.json 驗證）](https://openai.com/index/openai-joins-ports-pike-project/)。
-  - **候選清單（本輪透過搜尋確認存在，但瀏覽器無法點開公司／監管機構公告原文頁，依規則暫不寫未點開網址，待恢復後逐一點開補入）**：① **SpaceX Starbase AI 資料中心**（德州 Boca Chica，`4.3 GW` Bloom Energy 燃料電池，TCEQ `11/13` 空污許可申請）；② **Meta Hyperion**（路易斯安那州 Richland Parish，擴展至最高 `5 GW`，Entergy Louisiana 供電／Blue Owl 合作）；③ **Meta Sturgeon County**（加拿大亞伯達省，`1 GW`）；④ **OpenAI Stargate Abilene**（德州 Abilene，`1 GW+`，Oracle OCI 合作）；⑤ **xAI Colossus 2**（田納西州曼菲斯，`1 GW` 級）。
-
-### IND-政策｜美國以外未來 30 天（2026-12-03～2027-01-02）已排定政策日期
-- `2026-12-04`｜印度央行（RBI）｜貨幣政策委員會（MPC）利率決議｜油價破 $95＋盧比貶至 93 邊緣，市場分歧是否升息 25～50bp｜印度央行官網 `rbi.org.in`（未直開單篇公告頁）
-- `2026-12-09`｜台灣財政部｜11 月海關進出口統計公布｜檢驗半導體與 AI 伺服器 11 月出口年增是否自 58.9% 降溫｜財政部統計處（慣例約每月 7–9 日發布）
-- `2026-12-10`｜日本財務省／海關｜12 月上旬貿易統計速報｜觀察日本對美、中出口早期動能｜經 Google Search 核實 `customs.go.jp`
-- `2026-12 月中旬`｜中共中央政治局會議／中央經濟工作會議｜定調 2027 財政赤字率、內需刺激與房市／地方債化債目標｜閉門會議無事前固定官方網址
-- `2026-12-17`｜台灣中央銀行（CBC）｜115 年第 4 季理監事聯席會議｜決定重貼現率（現 2.0%）與房市選擇性信用管制｜經 Google Search 核實 `cbc.gov.tw` 2026 年預定日程
-- `2026-12-17`｜歐洲央行（ECB）｜貨幣政策決議｜歐元區 11 月通膨雖降至 3.7% 仍遠高於 2%，市場預期升息 25bp｜`ecb.europa.eu`
-- `2026-12-18`｜日本銀行（BOJ）｜貨幣政策會議決議（12/17–12/18）｜OIS 定價逾 90% 升息至 1.50%，直接牽動 10Y JGB 與日圓套息｜`boj.or.jp`
-- `2026-12-18`｜日本財務省／海關｜12 月中旬貿易統計｜月內中段外貿溫度｜經 Google Search 核實 `customs.go.jp`
-- `2026-12-21`｜中國人民銀行（PBOC）｜12 月 LPR 報價（1 年期現 3.0%、5 年期現 3.5%，遇 12/20 週日順延）｜觀察中國是否配合經濟工作會議下調利率｜`pbc.gov.cn`
-- `2026-12-25`｜日本財務省／海關｜12 月全月（速報）及 11 月確定貿易統計（08:50 JST）｜年終外貿數據｜經 Google Search 核實 `customs.go.jp`
-- `2026-12-29`｜中國司法部／商務部｜第 63 號令生效日（外媒報對等法遵反制新規）｜見 `POL-2`，待官方全文覆核
-- `2027-01-01`｜韓國產業通商資源部（MOTIR）｜12 月及 2026 全年出口初值（傳統每月 1 日發布）｜最早反映全球記憶體與晶片 12 月出貨｜`motir.go.kr`
-- （註：美國財政部半年期外匯報告目前通常於 `11～12` 月公布，台灣目前仍列匯率觀察名單，經 Google Search 核實 `treasury.gov`）
+### IND｜產業報告與產業數據有沒有漏（今日 21:50 輪已完整執行；本輪補充 SEMI Semicon Korea 2027 公告與 Meta Hyperion 5 GW 進展）
+- **`IND-1`～`IND-5`、`IND-政策`、`IND-資料中心`（無新進展）**：見 `21:50` 版（WSTS 2026 上修至 `$1.803 兆`／記憶體 `$1.023 兆`、TrendForce `12/1` DRAM／`12/2` NAND、MOTIR 11 月韓國出口 `$1,216.4 億`、Drewry/SCFI/BDI/LME、Counterpoint 及 `PORTS-Pike`）。
+- **補充驗證**：① **SEMI** 開放 `Semicon Korea 2027` 預先註冊（`2027-02-17～02-19`，550 家參展聚焦實體 AI、矽光子與 2nm）（經 Google Search 核實 `biggo.com`）；② **Meta Hyperion**（路易斯安那州 Richland Parish）：確認 `2026-07-13` Meta 宣布擴至 `5 GW`（總投資逾 `$500 億`）、由 Entergy Louisiana 供電（含新燃氣機組、儲能與再生能源），仍待瀏覽器恢復直開 `entergy.com`／Meta 新聞稿原文後補入 `ai_projects.json`（經 Google Search 核實 `entergy.com`、`constructconnect.com`）。
 
 ---
 
-### CODE｜程式稽核（第 21 批：台北小時 21，共 14 支程式，`i % 24 == 21`）
+### CODE｜程式稽核（第 22 批：台北小時 22，共 14 支程式，`i % 24 == 22`）
 
-### CODE-0｜本批 14 支檔案沒有發現重大邏輯錯誤（另附 `wsb/data/exchange_cal.py` 一處極輕微跨年邊界備註）
-- **極輕微跨年邊界備註（不構成邏輯錯誤）**：
-  1. `wsb/data/exchange_cal.py:134, 173`：`refresh()` 第 134 行 `today = today or date.today()` 與 `tw_known()` 第 173 行 `str(y or date.today().year)` 使用雲端建置的 UTC `date.today()`；僅在元旦台北 `00:00～07:59`（UTC 仍為前一年 `12/31`）且快取剛好到期時會少抓新一年曆（但 `refresh()` 固定抓 `(today.year, today.year + 1)` 兩年，因此 `00:00～07:59` 時仍已包含元旦當年）。若欲與台股一致，可改用台北日期。**確定程度**：低（不影響實際功能）。
+### CODE-0｜本批 14 支檔案沒有發現重大邏輯錯誤（另附 `wsb/data/exchange_cal.py` 跨年邊界行號補正）
+- **既有極輕微跨年邊界備註補正（Batch 21 已記，無新增問題）**：
+  1. `wsb/data/exchange_cal.py:140, 179`：`refresh()` 第 `140` 行 `today = today or date.today()` 與 `tw_known()` 第 `179` 行 `str(y or date.today().year)`（非上批所寫 `134, 173`）仍用 UTC `date.today()`；僅影響元旦台北 `00:00～07:59` 且 `refresh()` 本身會抓取 `(today.year, today.year + 1)` 兩年，實務上不漏抓元旦當年。確定程度：低（不影響實際功能）。
 
-- **本批審閱檔案清單（第 21 批共 14 支程式，符合規則 `i % 24 == 21`，`git ls-files tools wsb functions` 共 350 支 `.py`／`.js` 程式，索引 `0～349`）**：
-  1. `#21` `tools/site_ai.py`：正常（全檔 1,198 行檢視；`score_view`、`ai_verdict`、`ai_layer`、`bubble_line`、`credit_block`、`cross_rows` 皆有 `available` 與除數保護，無禁用詞）。
-  2. `#45` `tools/site_entry.py`：正常（L67–78 `headline`、L92–134 `sec_ai_entry`、L157–194 估值與分批投入對照皆有免責聲明且無投資建議）。
-  3. `#69` `tools/site_layout.py`：正常（`PICKS` 正則與各頁卡片一致，`card_index`、`sidebar`、`KW_JS` 跳過連結／表頭／短格邏輯正確）。
-  4. `#93` `tools/site_secwatch.py`：正常（L73–81 `fomc_days` 使用 `gmtime()` 取 `[-2:] + [:8]`，跨美東與台北時區仍完整覆蓋決議當天；`zh_key`/`short_en` 過濾常見字避免誤配）。
-  5. `#117` `tools/site_twlive.py`：正常（L112–116 JS 同時判斷 NY 與 Taipei 時區且處理 DST；L148 台積電 ADR 溢價乘 `5` 股與匯率換算正確；L150 明定 `+08:00` 計算外資資料天數）。
-  6. `#141` `wsb/analytics/bonds.py`：正常（`_gap` 同日或同月均值對齊避免不同步相減；`corporate` 拆解先檢查兩序列日期差 `<= 4` 天；`rotation` 門檻一致）。
-  7. `#165` `wsb/analytics/event_react.py`：正常（L100 使用美東 `EC.us_today()`；L185 `tw_reaction` 用 `side="right"` 跳過美東公布前已收盤的當日台股；`welch` 與 `stat` 皆有 `se > 0` 與 `bb` 保護）。
-  8. `#189` `wsb/analytics/playbook.py`：正常（`regime_breaks` 檢查 `len >= 300` 與 `>= 4`；`score` 完整記錄 `missing` 避免缺資料誤判為平靜；`hysteresis` 防跳動）。
-  9. `#213` `wsb/analytics/stockscore.py`：正常（L46 `ad == 0` 與 `signals.rsi_series` 一致；L148 `if fl and avgv:` 避免除以零；`_prev_score` 依各市場自己資料日比對）。
-  10. `#237` `wsb/data/__init__.py`：空檔案（套件標記）。
-  11. `#261` `wsb/data/exchange_cal.py`：正常（US/SIFMA/TWSE 假日規則完整且使用 `ZoneInfo` 處理夏令時間；僅 L134/L173 `date.today().year` 為極輕微跨年邊界，見上方備註）。
-  12. `#285` `wsb/data/liquidity.py`：正常（L73、L104 已使用 `America/New_York` 時區；L114 已支援 `competitiveAuctionCloseDate` 並正確區分 TIPS）。
-  13. `#309` `wsb/data/stocks.py`：正常（`_extract` 處理單檔／多檔欄位並去重；缺抓個股保留舊價並回報 `HEALTH`）。
-  14. `#333` `wsb/data/tw_nsf.py`：正常（L32/L155 使用台北時區 `TPE`；`_with_seed` 依最新公告日合併且與金管會措施分流）。
+- **本批審閱檔案清單（第 22 批共 14 支程式，符合規則 `i % 24 == 22`，`git ls-files tools wsb functions` 全部 `.py`／`.js` 共 352 支，索引 `0～351`）**：
+  1. `#22` `tools/site_ai_projects.py`：正常（L1–58 檢視；`sum(float(x.get("gw") or 0))` 安全，外部連結皆檢查 `startswith("https://")`，無禁用詞）。
+  2. `#46` `tools/site_entry_think.py`：正常（L1–330 檢視；`margin_check`、`drops`、`base_rates`、`wait_vs_now` 均有 `len` 與 `start > 0` 保護，常數有 docstring 且支援 `settings.yaml` 覆寫）。
+  3. `#70` `tools/site_learn.py`：正常（L1–116 檢視；透過 `FC.scrub(d)` 與 `guard_safe` 過濾文字，外部連結檢查 `https://`）。
+  4. `#94` `tools/site_session.py`：正常（L1–46 檢視；L26 `us_calendar` 雖預設 `date.today()`，但 L30 `lo = (today - timedelta(days=1)).isoformat()` 已向回涵蓋前一日，即使 UTC 領先美東 4–5 小時也不會裁掉美東當日假日／半天）。
+  5. `#118` `tools/site_twmacro.py`：正常（L1–280 檢視；L94 `sec_tw_calendar` 模板修復確認在案，L255–259 處理 `IFRS17` 與台幣 `3` 個月升貶方向正確；`#46-01` 白話缺口屬於文案層，已於 `READ-1` 提出）。
+  6. `#142` `wsb/analytics/bonds.py`：正常（L1–248 檢視；`_gap` 先檢查每日日期差 `<= 4` 天否則取共同月均相減；`corporate` 檢查 `m3` 非零及 `ey`/`s` 日期差 `<= 4`；`read()` 動態算 `Japan` 排名）。
+  7. `#166` `wsb/analytics/event_react.py`：正常（L1–345 檢視；L100 使用 `EC.us_today()`；L186 `tw_reaction` 用 `side="right"` 跳過美東公布前已收盤的台股；`welch` 與 `stat` 皆有 `se > 0` 與 `bb` 保護）。
+  8. `#190` `wsb/analytics/playbook.py`：正常（L1–173 檢視；門檻來自 `SETTINGS.get("playbook")`；`score` 完整標記 `missing` 避免缺資料誤判為平靜；`hysteresis` 防跳動）。
+  9. `#214` `wsb/analytics/stockscore.py`：正常（L1–354 檢視；`rsi` 處理 `ad == 0`；`_ret` 檢查 `start > 0`；`technical_scores` 恆包含 `"trend"` 故 `sum(W[k] for k in have)` 不為零；`_intel_inputs` 檢查 `fl and avgv`；`_prev_score` 依各市場自己交易日比對）。
+  10. `#238` `wsb/data/__init__.py`：空檔案（套件標記）。
+  11. `#262` `wsb/data/exchange_cal.py`：正常（L1–200 檢視；L34 已提供 `tpe_today()`，US/SIFMA/TWSE 規則與 `ZoneInfo` 處理正確；僅 L140/L179 `date.today()` 為極輕微跨年邊界，見上方補正）。
+  12. `#286` `wsb/data/liquidity.py`：正常（L1–148 檢視；L73/L104 使用 `America/New_York` 時區；L114 支援 `competitiveAuctionCloseDate`；L132 區分 TIPS 與一般標售）。
+  13. `#310` `wsb/data/stocks.py`：正常（L1–130 檢視；`_extract` 正規化 tz-naive 日期並去重；`refresh` 保留缺抓個股舊資料並回報 `HEALTH`）。
+  14. `#334` `wsb/data/tw_nsf.py`：正常（L1–209 檢視；L32/L155 使用台北時區 `TPE`；`_with_seed` 依最新公告日合併並完整涵蓋金管會措施）。
 
 ---
 
@@ -453,5 +367,5 @@
 ---
 
 其他今天的大事：
-- **11 月 ADP 就業低於預期＋10 月大幅下修（`12/2 21:15` 台北）**：`+7.6 萬`（共識 `~+8.0 萬`）、10 月自 `+8.6 萬`下修至 `+6.7 萬`，CME FedWatch `12/9` 升息機率微降至 `88%～91%`，但 `10Y` 仍守 `5.04%～5.07%`（經 Google Search 核實 `adp.com`、`fxempire.com`、`binance.com`）。
-- **歐亞股匯與半導體產業（`12/2 21:45` 台北）**：歐元區 `11` 月通膨降至 `3.7%`（低於預期）、ECB `12/2` 報告刪數位歐元 `2029` 目標、`Kepler` 降美股至 `Underweight`；`WSTS` `12/1` 上修 2026 全球記憶體至首破 `$1 兆`、`TrendForce` `12/2` 公布 Q3 NAND 營收 `+25.2% QoQ`；川普預計 `12/4` 出席台積電 AZ 第五期動土；`12/2` 台股上市融資僅微增 `+1.27` 億至約 `4,342` 億元、`3224 三顧` 等加入庫藏股（經 Google Search 核實）。
+- **美股 `12/2` 開盤早段（台北 `22:30～22:50`）科技與互連股集體承壓**：`S&P 500` 開低 `0.18%`、`Nasdaq` `-0.48%`、`Dow` 小漲，`10Y` 殖利率守 `5.05%～5.10%`、`FedWatch` `12/9` 升息機率 `88%～91%+`；財報優於預期的 `CRDO`（`-8%～-10%`）、`MDB`（`-10%～-12%`）、`MRVL`（`-6%～-7%`）、`OKTA`（`-5.8%`）同步重挫，`NVDA`（`-1%～-2.4%`）受 `Tim Teter` 眾院約談與中國預算調整消息壓抑（經 Google Search 核實 `moomoo.com`、`investing.com`、`tradingview.com`）。
+- **政策與全球總經新訊（`12/2` 核實）**：BIS `12/1` 更新遠端算力新規 FAQ，封死 `11/19` 後新建存取之 `90` 天寬限；聯邦公報 `12/2` 刊登台灣不鏽鋼捲板終判（`2026-24376`）與中國鋼輪反規避初判（`2026-24377`）；澳洲 Q3 GDP 僅季增 `0.3%` 遜預期；ECB 管委 `Kocher` 稱歐元區 `3.7%` 通膨不改升息必要；金管會 `12/2` 核准電子化股務申辦並罰富邦證 `30` 萬（經 Google Search 核實 `bis.gov`、`federalregister.gov`、`abs.gov.au`、`kitco.com`、`fsc.gov.tw`）。
