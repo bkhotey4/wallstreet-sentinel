@@ -216,6 +216,43 @@ def parse_wb(js, want: List[str]) -> Dict[str, list]:
     return {r["countryiso3code"]: [str(r["date"]), float(r["value"])] for r in rows if r.get("countryiso3code") in want and r.get("value") is not None}
 
 
+ECB = "https://data-api.ecb.europa.eu/service/data/EXR/D.{cur}.EUR.SP00.A"
+ECB_CUR = {"IDR=X": "IDR", "TRY=X": "TRY", "BRL=X": "BRL", "ZAR=X": "ZAR", "INR=X": "INR", "MXN=X": "MXN", "KRW=X": "KRW",
+           "THB=X": "THB", "PHP=X": "PHP", "MYR=X": "MYR", "CNY=X": "CNY"}
+
+
+def parse_ecb(text: str) -> Dict[str, Dict[str, float]]:
+    """ECB SDMX csvdata → {currency: {date: units per euro}}."""
+    import csv
+    import io
+    out: Dict[str, Dict[str, float]] = {}
+    for row in csv.DictReader(io.StringIO(text or "")):
+        try:
+            out.setdefault(row["CURRENCY"], {})[row["TIME_PERIOD"]] = float(row["OBS_VALUE"])
+        except (KeyError, ValueError, TypeError):
+            continue
+    return out
+
+
+def ecb_usd(per_eur: Dict[str, Dict[str, float]]) -> Dict[str, Dict]:
+    """12-02 (backlog #138): Yahoo's IDR=X jumped −3.5 % for a day and back (17,5xx among 18,2xx; ECB 18,1xx–18,3xx the whole
+    time).  Where the ECB publishes a daily reference rate, local currency per US dollar = (local per euro) ÷ (dollars per euro)."""
+    usd = per_eur.get("USD") or {}
+    out = {}
+    for sym, cur in ECB_CUR.items():
+        loc = per_eur.get(cur) or {}
+        ds = sorted(k for k in loc if usd.get(k))
+        if len(ds) >= 260:
+            out[sym] = {"d": ds, "c": [round(loc[k] / usd[k], 6) for k in ds], "src": "ECB"}
+    return out
+
+
+async def _ecb(start: str) -> Dict[str, Dict]:
+    cur = "+".join(["USD"] + sorted(set(ECB_CUR.values())))
+    text = await http.get(ECB.format(cur=cur), kind="text", params={"startPeriod": start, "format": "csvdata"}, timeout=60, retries=1)
+    return ecb_usd(parse_ecb(text))
+
+
 async def _prices(syms: List[str]) -> Dict[str, Dict]:
     sem = asyncio.Semaphore(4)
 
@@ -243,6 +280,11 @@ async def refresh(force: bool = False) -> Dict:
         d["try_each"]["px"] = now
         syms = [c[4] for c in COUNTRIES] + [c[5] for c in COUNTRIES if c[5]] + list(LINK)
         got = await _prices(syms)
+        try:                                                 # 12-02: official ECB reference rates replace Yahoo where they exist
+            start = f"{datetime.now(timezone.utc).year - 5}-01-01"
+            got.update(await _ecb(start))
+        except Exception as e:  # noqa: BLE001
+            log.info("country ECB fx: %s", e if str(e) else type(e).__name__)
         if len(got) >= len(syms) * 0.7:
             d["px"], each["px"] = {**(d.get("px") or {}), **got}, now
         else:

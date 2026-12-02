@@ -166,6 +166,21 @@ def test_defend_line():
     assert S.defend_line(rows[1:]) == ""
 
 
+def test_ecb_cross_rates():
+    """12-02: local currency per US dollar from ECB reference rates (local per euro ÷ dollars per euro)."""
+    rows = ["KEY,FREQ,CURRENCY,CURRENCY_DENOM,EXR_TYPE,EXR_SUFFIX,TIME_PERIOD,OBS_VALUE"]
+    for i in range(300):
+        day = f"2025-{1 + i // 28:02d}-{1 + i % 28:02d}" if i < 336 else ""
+        rows.append(f"EXR.D.USD.EUR.SP00.A,D,USD,EUR,SP00,A,{day},1.10")
+        rows.append(f"EXR.D.IDR.EUR.SP00.A,D,IDR,EUR,SP00,A,{day},{19800 + i}")
+    rows.append("EXR.D.IDR.EUR.SP00.A,D,IDR,EUR,SP00,A,2026-01-01,")          # a blank observation is skipped
+    per = CR.parse_ecb(chr(10).join(rows))
+    assert len(per["USD"]) == 300 and "2026-01-01" not in per["IDR"]
+    out = CR.ecb_usd(per)
+    assert set(out) == {"IDR=X"} and out["IDR=X"]["src"] == "ECB"
+    assert abs(out["IDR=X"]["c"][0] - 19800 / 1.10) < 1e-3                     # too-short series for the other currencies → left to Yahoo
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):
