@@ -4,11 +4,15 @@ Description and history, not a forecast or advice."""
 from __future__ import annotations
 
 import calendar
+import logging
 from datetime import date
 from typing import Dict, List, Optional
 
 import pandas as pd
-from ..data.exchange_cal import tpe_today as _tpe_today  # noqa: E402  Taipei date on UTC runners (12-02)
+
+from ..data.exchange_cal import tpe_today as _tpe_today  # Taipei date on UTC runners (12-02)
+
+log = logging.getLogger(__name__)
 
 IFRS17 = pd.Timestamp("2026-01-31")   # life insurers' balance sheets moved to IFRS 17 (保險合約負債) from January 2026
 GRADES = [("twAAA", "twAAA（最高評等）"), ("twAA", "twAA"), ("twA", "twA"), ("twBBB", "twBBB（投資級最低一級）")]
@@ -361,6 +365,16 @@ def calendar_rows(d: Dict, today: Optional[date] = None) -> List[Dict]:
         exp = f"{ey}-{em:02d}"
         if r["last"] and r["last"] < exp:
             r["lag"] = exp
+    try:                                                       # 12-02: the agencies' own announced dates (主計總處預告發布時間表)
+        from ..data import tw_relcal as RC
+        rc = RC.refresh()
+        for r, nm in zip(rows, ("消費者物價指數", "海關進出口貿易初步統計", "外銷訂單統計", None, "景氣指標－景氣對策信號")):
+            nr = RC.next_release(rc, nm, today) if nm else None
+            if nr:
+                r.update(when=date.fromisoformat(nr["date"]), official=RC.PAGE, by=bool(nr.get("by")), at=nr.get("time") or "",
+                         covers=nr.get("period"))
+    except Exception as e:  # noqa: BLE001
+        log.info("TW release calendar unavailable: %s", e)
     q = [m for m in (3, 6, 9, 12)]
     y = today.year
     cands = [_third_thursday(y, m) for m in q] + [_third_thursday(y + 1, 3)]
@@ -376,7 +390,7 @@ def calendar_rows(d: Dict, today: Optional[date] = None) -> List[Dict]:
     rows.append(cbc_row)
     for r in rows:                                              # usual timing, not an announced date
         r["approx"] = not r.get("official")
-        r["when_zh"] = f"約 {r['when']:%m-%d}" if r["approx"] else f"{r['when']:%m-%d}"
+        r["when_zh"] = f"約 {r['when']:%m-%d}" if r["approx"] else (f"{r['when']:%m-%d} 以前" if r.get("by") else f"{r['when']:%m-%d}")
     return sorted(rows, key=lambda r: r["when"])
 
 

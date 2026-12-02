@@ -140,6 +140,12 @@ def write(feed: Path) -> Dict:
         out["tw_mg"] = TMD.write_seed(feed / "tw_mg_daily_seed.json")
     except Exception as e:  # noqa: BLE001
         out["tw_mg"] = {"error": str(e)}
+    try:                                                # 12-02: 主計總處預告發布時間表 (stat.gov.tw)
+        from wsb.data import tw_relcal as TRC
+        TRC.refresh()
+        out["tw_relcal"] = TRC.write_seed(feed / "tw_relcal_seed.json")
+    except Exception as e:  # noqa: BLE001
+        out["tw_relcal"] = {"error": str(e)}
     return out
 
 
