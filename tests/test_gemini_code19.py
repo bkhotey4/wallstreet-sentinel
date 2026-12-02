@@ -38,7 +38,15 @@ def test_us_dates():
     assert S._us_today().year >= 2026
 
 
+def test_jp_so_what():
+    from tools import site_bonds as B
+    assert "少一個買盤" in B.jp_so_what(-1.0, -5) and "方向相反" in B.jp_so_what(0.5, -11)
+    assert "多一個買盤" in B.jp_so_what(0.5, 3) and B.jp_so_what(None, None) == ""
+    assert "少一個買盤" in B.jp_so_what(None, -11)
+
+
 if __name__ == "__main__":
+    test_jp_so_what()
     test_calib_words()
     test_us_dates()
     print("ok test_gemini_code19")

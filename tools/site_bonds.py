@@ -99,6 +99,21 @@ def _corp_card(r, keys=None, title=("公司債：美國、歐洲、新興市場�
     return card(*title, body, "wide")
 
 
+def jp_so_what(sum5, chg6) -> str:
+    """So-what for Japan's bond flows (Gemini READ-1, 12-02). Weekly MOF and half-year TIC can point opposite ways;
+    say so instead of picking one. TIC amounts include price changes, so a fall is not all selling."""
+    sell = [x < 0 for x in (sum5, chg6) if x is not None]
+    if not sell:
+        return ""
+    if all(sell):
+        return ("日本是美債最大的海外買家，少買時美國長債少一個買盤，房貸與企業借錢的基準利率較難降下來；"
+                "不過 TIC 金額含債券價格漲跌，減少不全等於在賣。")
+    if not any(sell):
+        return "日本資金買回外債，美國長債多一個買盤，有助壓住長期利率；TIC 金額也含債券價格漲跌，增加不全等於在買。"
+    return ("近幾週和半年的方向相反：日本是美債最大的海外買家，要等週資料連續同一方向，才算美國長期利率少了或多了一個買盤；"
+            "TIC 金額也含債券價格漲跌，增減不全等於買賣。")
+
+
 def _flow_card(r, show=("mof", "tic"), title=("跨國資金：日本資金回流、誰在買賣美債", "Cross-border bond flows")) -> str:
     mof = (r["flows"].get("mof") or {}) if "mof" in show else {}
     tic = (r["flows"].get("tic") or {}) if "tic" in show else {}
@@ -128,11 +143,7 @@ def _flow_card(r, show=("mof", "tic"), title=("跨國資金：日本資金回流
     lead = "一句話看懂：" + "；".join(x for x in (
         (f"日本投資人最近 5 週賣超外國債券 {abs(mof['sum5']):.1f} 兆日圓" if mof and mof["sum5"] < 0 else f"日本投資人最近 5 週買超外國債券 {mof['sum5']:.1f} 兆日圓" if mof else ""),
         (f"日本持有的美債半年{'減少' if jp['chg6'] < 0 else '增加'} {abs(jp['chg6']):.0f}%" if jp and jp.get("chg6") is not None else "")) if x) + "。"
-    jp_sell = (mof and mof["sum5"] < 0) or (jp and (jp.get("chg6") or 0) < 0)
-    if lead != "一句話看懂：。":  # so-what (Gemini READ-1, 12-02): what the numbers mean, and what TIC does not prove
-        lead += ("日本是美債最大的海外買家，少買時美國長債少一個買盤，房貸與企業借錢的基準利率較難降下來；"
-                 "不過 TIC 金額含債券價格漲跌，減少不全等於在賣。" if jp_sell else
-                 "日本資金買回外債，美國長債多一個買盤，有助壓住長期利率；TIC 金額也含債券價格漲跌，增加不全等於在買。")
+    lead += jp_so_what(mof["sum5"] if mof else None, jp.get("chg6") if jp else None) if lead != "一句話看懂：。" else ""
     body = (f'<p class="rimp big2"><b>{T(lead, "")}</b></p>' + "".join(parts)
             + f'<p class="small"><a class="golink" href="#stability" data-p="stability">{T("外國央行託管的美債、日圓套利交易（金融穩定頁）→", "Custody & yen carry →")}</a></p>'
             f'<details class="sgx"><summary>{T("資料怎麼來", "Sources")}</summary><p class="note">{T(NOTE_FLOW, "")}</p></details>')
