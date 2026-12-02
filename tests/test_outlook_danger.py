@@ -54,6 +54,16 @@ def main():
     q_tw = lambda t: {"chg_pct": -2.0, "asof": "2026-10-13"} if t == "^TWII" else None            # noqa: E731
     assert DG.in_session("tw", q_tw, datetime(2026, 10, 13, 10, 30, tzinfo=tpe)) == "2026-10-13"
     assert DG.in_session("tw", q_tw, datetime(2026, 10, 13, 13, 45, tzinfo=tpe)) is None
+    # 12-02: NYSE half day (day after Thanksgiving) closes at 13:00 New York
+    q_hd = quotes({"^GSPC": -1.0}, asof="2026-11-27")
+    assert DG.in_session("us", q_hd, datetime(2026, 11, 27, 12, 0, tzinfo=ny)) == "2026-11-27"
+    assert DG.in_session("us", q_hd, datetime(2026, 11, 27, 14, 0, tzinfo=ny)) is None
+    # 12-02: pre-open countdown skips TWSE settlement-only days before Lunar New Year (official file, not national holidays)
+    from wsb.analytics import premarket as PM
+    from wsb.data import exchange_cal as XC
+    if XC.tw_known(y=2026):
+        nxt = PM.next_open(datetime(2026, 2, 11, 14, 0, tzinfo=tpe), tpe, 9, 0, market="tw")
+        assert nxt.date().isoformat() > "2026-02-13", nxt
 
     # ---------------------------------------------------------------- outlook on the synthetic market
     st = StressEngine(T.m, T.fr).compute()

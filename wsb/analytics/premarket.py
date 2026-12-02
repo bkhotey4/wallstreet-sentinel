@@ -26,8 +26,18 @@ US_CLOSE = [("^GSPC", "標普 500", "S&P 500"), ("^NDX", "那指 100", "Nasdaq 1
 
 
 def _closed(day, market: str) -> bool:
-    """Exchange holiday: NYSE calendar for the US, national holidays for Taiwan (python-holidays).
-    Without the package only weekends count (the page then says the calendar is unavailable)."""
+    """Exchange holiday from the site's shared calendar (12-02, backlog #98/#164): NYSE rules for the US, the TWSE official
+    holiday file for Taiwan (typhoon days and settlement-only days included).  python-holidays' national list is only the
+    fallback for a Taiwan year the official file does not cover yet; without either, only weekends count."""
+    try:
+        from ..data.freshness import closed_days
+        if market == "us":
+            return day.isoformat() in closed_days("us", day.year)
+        from ..data import exchange_cal as XC
+        if XC.tw_known(y=day.year):
+            return day.isoformat() in closed_days("tw", day.year)
+    except Exception:  # noqa: BLE001
+        pass
     try:
         import holidays
         cal = holidays.financial_holidays("NYSE", years=day.year) if market == "us" else holidays.country_holidays("TW", years=day.year)

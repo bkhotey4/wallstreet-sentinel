@@ -46,7 +46,15 @@ def in_session(mkt: str, q: Callable[[str], Optional[dict]], now: Optional[datet
     (holidays have no fresh bar), else None."""
     m = MARKETS[mkt]
     loc = (now or datetime.now(ZoneInfo("UTC"))).astimezone(ZoneInfo(m["tz"]))
-    if loc.weekday() >= 5 or not (m["open"] <= loc.time() < m["close"]):
+    close = m["close"]
+    if mkt == "us":                                     # 12-02: NYSE 13:00 half days (day after Thanksgiving, Christmas Eve, 7/3)
+        try:
+            from ..data import exchange_cal as XC
+            if loc.date().isoformat() in XC.us_early(loc.year, loc.year):
+                close = dtime(13, 0)
+        except Exception:  # noqa: BLE001
+            pass
+    if loc.weekday() >= 5 or not (m["open"] <= loc.time() < close):
         return None
     a = q(m["anchor"]) or {}
     today = loc.strftime("%Y-%m-%d")
