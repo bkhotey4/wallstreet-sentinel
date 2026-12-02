@@ -20,6 +20,7 @@ from typing import Dict, Optional
 from ..config import DATA_DIR
 from . import http
 
+from .exchange_cal import tpe_today as _tpe_today  # noqa: E402  Taipei date on UTC runners (12-02)
 log = logging.getLogger(__name__)
 SEED = Path(__file__).resolve().parents[2] / "research_feed" / "tw_foreign_month_seed.json"
 FILE = DATA_DIR / "econ_tw_foreign_month.json"
@@ -62,7 +63,7 @@ async def refresh(today: Optional[date] = None) -> Dict:
     d = _read(FILE)
     if time.time() - float(d.get("ts") or 0) < EVERY:
         return d
-    today = today or date.today()
+    today = today or _tpe_today()
     prev = date(today.year - (today.month == 1), 12 if today.month == 1 else today.month - 1, 1)
     m = dict(d.get("m") or {})
     for x in (prev, today):

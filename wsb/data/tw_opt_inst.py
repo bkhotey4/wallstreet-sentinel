@@ -21,6 +21,7 @@ from typing import Dict, List, Optional
 
 from ..config import DATA_DIR
 
+from .exchange_cal import tpe_today as _tpe_today  # noqa: E402  Taipei date on UTC runners (12-02)
 log = logging.getLogger(__name__)
 FILE = DATA_DIR / "econ_tw_opt_inst.json"
 SEED = Path(__file__).resolve().parents[2] / "research_feed" / "tw_opt_inst_seed.json"
@@ -83,7 +84,7 @@ def refresh(force: bool = False, today: Optional[date] = None, post=None, pause:
     post = post or _post
     days = dict(d.get("days") or {})
     got = 0
-    today = today or date.today()
+    today = today or _tpe_today()
     for a, b in windows(days, today):
         rows = {}
         for back in range(4):                     # an end date with no data yet (today, a weekend) gets an error page

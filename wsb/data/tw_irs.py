@@ -18,6 +18,7 @@ from typing import Dict, List, Optional
 
 from ..config import DATA_DIR
 
+from .exchange_cal import tpe_today as _tpe_today  # noqa: E402  Taipei date on UTC runners (12-02)
 log = logging.getLogger(__name__)
 URL = "https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1"
 FILE = DATA_DIR / "econ_tw_irs.json"
@@ -74,7 +75,7 @@ def fetch(today: Optional[date] = None, timeout: float = 20.0) -> List[Dict]:
     """Blocking (requests): this month and next, listed and OTC.  Raises when nothing at all came back."""
     from .mops_rt import mops_session
     sess = mops_session()
-    today = today or date.today()
+    today = today or _tpe_today()
     rows: List[Dict] = []
     for typek, board in (("sii", "上市"), ("otc", "上櫃")):
         for y, m in months_ahead(today):

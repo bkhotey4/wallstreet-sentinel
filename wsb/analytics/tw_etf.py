@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 from ..data import tw_etf as D
+from ..data.exchange_cal import tpe_today as _tpe_today  # noqa: E402  Taipei date on UTC runners (12-02)
 
 PREM_WARN = 1.0            # |premium| ≥ 1 % of NAV: you pay (or receive) noticeably more / less than the assets are worth
 MIN_AUM = 10.0             # 億元: tiny ETFs are left out of the premium list (thin quotes)
@@ -133,7 +134,7 @@ def one(code: str, d: Dict, nav: Dict, today: date) -> Dict:
 
 def build(eng=None, d: Optional[Dict] = None, today: Optional[date] = None) -> Dict:
     d = D.load() if d is None else d
-    today = today or date.today()
+    today = today or _tpe_today()
     nav = d.get("nav") or {}
     if not nav and not d.get("px"):
         return {"available": False}

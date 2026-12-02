@@ -18,6 +18,7 @@ from typing import Dict, List, Optional
 from ..config import DATA_DIR
 from .tw_preopen import HDR, U_MG, parse_mg
 
+from .exchange_cal import tpe_today as _tpe_today  # noqa: E402  Taipei date on UTC runners (12-02)
 log = logging.getLogger(__name__)
 FILE = DATA_DIR / "econ_tw_mg_daily.json"
 SEED = Path(__file__).resolve().parents[2] / "research_feed" / "tw_mg_daily_seed.json"
@@ -69,7 +70,7 @@ def refresh(force: bool = False, max_n: int = 15, pause: float = 3.0, today: Opt
     if not force and now - float(d.get("ts") or 0) < TTL and d.get("days"):
         return load()
     get = get or _get
-    today = today or date.today()
+    today = today or _tpe_today()
     seed = _load(SEED).get("days") or {}
     days, tried = dict(d.get("days") or {}), dict(d.get("tried") or {})
     lo = start or (today - timedelta(days=40))

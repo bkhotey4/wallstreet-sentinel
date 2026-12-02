@@ -20,6 +20,7 @@ from typing import Dict, List, Optional
 
 from ..config import DATA_DIR
 
+from .exchange_cal import tpe_today as _tpe_today  # noqa: E402  Taipei date on UTC runners (12-02)
 log = logging.getLogger(__name__)
 URL_TSB = "https://mopsov.twse.com.tw/mops/web/ajax_t35sc09"
 URL_INS = "https://openapi.twse.com.tw/v1/opendata/t187ap12_L"
@@ -70,7 +71,7 @@ def parse_buybacks(page: str, board: str) -> List[Dict]:
 def fetch_buybacks(today: Optional[date] = None, days: int = 45) -> List[Dict]:
     from .mops_rt import mops_session
     sess = mops_session()
-    today = today or date.today()
+    today = today or _tpe_today()
     rows: List[Dict] = []
     for typek, board in (("sii", "上市"), ("otc", "上櫃")):
         r = sess.post(URL_TSB, data={"encodeURIComponent": 1, "step": 1, "firstin": 1, "off": 1, "TYPEK": typek,
@@ -133,7 +134,7 @@ def refresh(force: bool = False) -> Dict:
         have = {(x["code"], x["date"], x["who"], x["shares"]): x for x in d.get("insiders") or []}
         for x in new:
             have.setdefault((x["code"], x["date"], x["who"], x["shares"]), x)
-        cut = (date.today() - timedelta(days=KEEP_DAYS)).isoformat()
+        cut = (_tpe_today() - timedelta(days=KEEP_DAYS)).isoformat()
         d["insiders"] = sorted((x for x in have.values() if (x.get("date") or "") >= cut), key=lambda x: x.get("date") or "", reverse=True)
         d["ins_fetched"] = _tpe_now()
     except Exception as e:  # noqa: BLE001

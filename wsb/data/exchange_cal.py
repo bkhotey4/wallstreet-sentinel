@@ -31,6 +31,12 @@ US_OPEN, US_CLOSE, US_EARLY = (9, 30), (16, 0), (13, 0)
 TW_OPEN, TW_CLOSE = (9, 0), (13, 30)
 
 
+def tpe_today() -> date:
+    """Today's date in Taipei (12-02).  The site builds on UTC runners, where date.today() is still yesterday from 00:00 to
+    07:59 Taipei time; every Taiwan module asks this instead (tools/sitekit.tpe_today is the same rule for page code)."""
+    return datetime.now(TPE).date()
+
+
 # ------------------------------------------------------------------ US (rules, no network)
 def us_holidays(y0: int, y1: int) -> Dict[str, str]:
     """{iso date: holiday name} for NYSE full-day closures."""

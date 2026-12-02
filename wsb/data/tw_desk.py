@@ -24,6 +24,7 @@ from typing import Callable, Dict, List, Optional
 from ..config import DATA_DIR
 from . import http
 
+from .exchange_cal import tpe_today as _tpe_today  # noqa: E402  Taipei date on UTC runners (12-02)
 log = logging.getLogger(__name__)
 FILE = DATA_DIR / "econ_twdesk.json"                 # econ_* is kept between CI builds
 TTL = 6 * 3600
@@ -312,7 +313,7 @@ async def refresh(force: bool = False) -> Dict:
 def flow_view(d: Optional[Dict] = None, today: Optional[date] = None, sizes: Optional[Dict] = None, seed: Optional[Dict] = None) -> Dict:
     from .forced_flows import _opens
     d = load() if d is None else d
-    today = today or date.today()
+    today = today or _tpe_today()
     us_open, tw_open, us_early = _opens()
     if sizes is None:
         try:
@@ -502,7 +503,7 @@ def _get_big5(url: str) -> Optional[str]:
 
 async def refresh_rev(budget_s: float = REV_BUDGET, today: Optional[date] = None) -> Dict:
     import asyncio
-    today = today or date.today()
+    today = today or _tpe_today()
     d = rev_load()
     months: Dict[str, Dict] = d.get("months") or {}
     try:                                                   # the newest month from the OpenAPI archive the site already keeps

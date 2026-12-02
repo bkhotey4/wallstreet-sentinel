@@ -19,6 +19,7 @@ from typing import Dict, List, Optional
 
 from ..config import DATA_DIR
 
+from .exchange_cal import tpe_today as _tpe_today  # noqa: E402  Taipei date on UTC runners (12-02)
 log = logging.getLogger(__name__)
 FILE = DATA_DIR / "econ_tw_macro2.json"
 SEED = Path(__file__).resolve().parents[2] / "research_feed" / "tw_macro2_seed.json"
@@ -114,7 +115,7 @@ def parse_stat(page: str, rows: Optional[Dict[str, Dict]] = None, today: Optiona
             v = str(x.get("Value") or "").replace(",", "")
             if dm and re.fullmatch(r"-?\d+(\.\d+)?", v):
                 ym = f"{dm.group(1)}-{int(dm.group(2)):02d}"
-                if ym > (today or _date.today().isoformat()[:7]):
+                if ym > (today or _tpe_today().isoformat()[:7]):
                     continue                 # 11-29: the CPI page carries 2027/1/1 = 1.96 (a full-year forecast), shown as "2027-01"
                 rows.setdefault(ym, {"ym": ym}).setdefault(key, float(v))
     return rows
@@ -130,7 +131,7 @@ def fetch_stat() -> List[Dict]:
 def latest_stat(d: Dict, key: str):
     """(ym, value) of the newest month that has `key`, or None."""
     from datetime import date as _date
-    now_ym = _date.today().isoformat()[:7]
+    now_ym = _tpe_today().isoformat()[:7]
     for r in reversed(d.get("stat") or []):
         if r.get(key) is not None and str(r.get("ym") or "") <= now_ym:     # 11-29: skip a cached future (forecast) row
             return r["ym"], r[key]

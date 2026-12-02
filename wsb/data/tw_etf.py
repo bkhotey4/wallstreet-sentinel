@@ -24,6 +24,7 @@ from typing import Dict, List, Optional
 from ..config import DATA_DIR
 from . import http
 
+from .exchange_cal import tpe_today as _tpe_today  # noqa: E402  Taipei date on UTC runners (12-02)
 log = logging.getLogger(__name__)
 FILE = DATA_DIR / "econ_tw_etf.json"          # econ_* is kept between CI builds
 UA = {"User-Agent": "Mozilla/5.0 (WallStreet Sentinel research site)"}
@@ -322,7 +323,7 @@ async def refresh(force: bool = False) -> Dict:
     codes = tracked(d.get("nav") or {})
     hold = d.setdefault("holders", {})
     last = max(hold) if hold else None
-    if force or not last or (date.today() - date.fromisoformat(last)).days >= 6:
+    if force or not last or (_tpe_today() - date.fromisoformat(last)).days >= 6:
         try:
             t = await http.get(TDCC_URL, kind="bytes", headers=UA, timeout=60)
             p = parse_tdcc(t.decode("utf-8", "replace"), set(codes) | set((d.get("nav") or {}).keys()))

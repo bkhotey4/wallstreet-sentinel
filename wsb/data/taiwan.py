@@ -20,6 +20,7 @@ from ..health import HEALTH
 from .. import store
 from . import http
 
+from .exchange_cal import tpe_today as _tpe_today  # noqa: E402  Taipei date on UTC runners (12-02)
 log = logging.getLogger(__name__)
 CFG = SETTINGS.get("taiwan", {})
 HDR = {"Accept": "application/json, text/plain, */*", "Referer": "https://www.twse.com.tw/"}
@@ -215,7 +216,7 @@ class TaiwanData:
     # ------------------------------------------------------------ futures
     async def _futures(self) -> Dict:
         base = "https://openapi.taifex.com.tw/v1/"
-        today = date.today()
+        today = _tpe_today()
         inst, daily, pcr, dl = await asyncio.gather(
             http.get(base + "MarketDataOfMajorInstitutionalTradersDetailsOfFuturesContractsBytheDate", timeout=40, retries=1),
             http.get(base + "DailyMarketReportFut", timeout=40, retries=1),
@@ -264,7 +265,7 @@ class TaiwanData:
     async def refresh(self) -> None:
         every, got = 1800, False
         try:
-            flows, d = [], date.today()
+            flows, d = [], _tpe_today()
             tries = 0
             while len(flows) < 5 and tries < 12:
                 if d.weekday() < 5:

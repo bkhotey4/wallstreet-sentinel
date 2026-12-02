@@ -8,6 +8,7 @@ from datetime import date
 from typing import Dict, List, Optional
 
 import pandas as pd
+from ..data.exchange_cal import tpe_today as _tpe_today  # noqa: E402  Taipei date on UTC runners (12-02)
 
 IFRS17 = pd.Timestamp("2026-01-31")   # life insurers' balance sheets moved to IFRS 17 (保險合約負債) from January 2026
 GRADES = [("twAAA", "twAAA（最高評等）"), ("twAA", "twAA"), ("twA", "twA"), ("twBBB", "twBBB（投資級最低一級）")]
@@ -301,7 +302,7 @@ def _third_thursday(y: int, m: int) -> date:
 
 
 def calendar_rows(d: Dict, today: Optional[date] = None) -> List[Dict]:
-    today = today or date.today()
+    today = today or _tpe_today()
     try:                                                        # official TWSE holidays (wsb/data/exchange_cal.py, 2026-11-16)
         from ..data.exchange_cal import tw_closed
         closed = set(tw_closed())

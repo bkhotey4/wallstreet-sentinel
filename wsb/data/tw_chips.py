@@ -24,6 +24,7 @@ from typing import Dict, List, Optional
 
 from ..config import DATA_DIR
 
+from .exchange_cal import tpe_today as _tpe_today  # noqa: E402  Taipei date on UTC runners (12-02)
 log = logging.getLogger(__name__)
 FILE = DATA_DIR / "econ_tw_chips.json"
 SNAP = DATA_DIR / "econ_tw_fin_snap.json"
@@ -468,7 +469,7 @@ def fetch_quarter(year_roc: int, season: int) -> Dict[str, Dict]:
 
 def latest_quarters(today: Optional[date] = None, n: int = 3) -> List[tuple]:
     """The last n quarters whose filing deadline has passed (Q1 May 15, Q2 Aug 14, Q3 Nov 14, Q4 with the annual report Mar 31)."""
-    today = today or date.today()
+    today = today or _tpe_today()
     out = []
     y, q = today.year, 4
     while len(out) < n and y > today.year - 3:
