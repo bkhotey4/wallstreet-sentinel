@@ -730,7 +730,7 @@ def sec_ai_quake(eng) -> str:
             f'<th class="r">{T("1950–" + a["split"] + " 年", "In sample")}</th><th class="r">{T(a["split"] + " 年後（樣本外）", "Out of sample")}</th>'
             f'<th class="r">{T("天數", "Days")}</th></tr></thead><tbody>{rows}</tbody></table></div>')
     note = T(f"地震學的大森定律：大地震後，餘震頻率依 K／(t + c)^p 遞減。金融市場也有同樣規律（Lillo & Mantegna 2003；Petersen 等 2010）。"
-             f"本站用標普 500 自 1928 年的日線，把單日漲跌 ≥{a['main']:.0f}% 當主震、≥{a['after']:.0f}% 當餘震；"
+             f"本站用標普 500 自 {a.get('data_from') or '1928'} 年的日線，把單日漲跌 ≥{a['main']:.0f}% 當主震、≥{a['after']:.0f}% 當餘震；"
              f"以 1950–{a['split']} 年擬合的衰減指數 p ≈ {num(f.get('p'), 2)}（{f.get('n_main', 0)} 次主震）。"
              f"樣本外的頻率比樣本內高（近 30 年 ≥{a['after']:.0f}% 的日子變多），但「越接近主震、越容易再震」的排序完全成立。"
              "限制：它只能描述主震之後的餘震，第一次大震本身預測不到；也不分漲跌方向。",

@@ -132,7 +132,7 @@ def aftershock(spx: pd.Series, c: Dict) -> Dict:
     rec = r.iloc[-20:]
     bg_now = float(big[-250:].mean())
     since_s = pd.Series(since, index=ix)
-    return {"available": True, "_since": since_s, "rows": rows, "cur": cur, "days_since": t_now, "last_main": lastd.strftime("%Y-%m-%d"),
+    return {"available": True, "_since": since_s, "data_from": str(ix[0].year), "rows": rows, "cur": cur, "days_since": t_now, "last_main": lastd.strftime("%Y-%m-%d"),
             "last_main_r": float(r[lastd]), "p_now": rows[cur]["oos"], "fit": f, "next": nx, "split": c["split"][:4],
             "main": c["main"], "after": c["after"], "bg_now": bg_now * 100, "p_bg": (1 - (1 - bg_now) ** nx) * 100,
             "recent_max": float(rec.abs().max()), "recent_max_d": rec.abs().idxmax().strftime("%Y-%m-%d"),
