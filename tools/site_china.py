@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Optional
 
-from tools.sitekit import T, card, esc
+from tools.sitekit import T, card, esc, tpe_today
 
 
 def _pc(x: Optional[float], d: int = 1) -> str:
@@ -28,8 +28,8 @@ def sec_china(eng) -> str:
     ex, im, imf, mk = v.get("exp"), v.get("imp"), v.get("imf") or {}, v.get("mkt") or {}
     if not ex and not mk:
         return ""
-    y = str(date.today().year)
-    y1 = str(date.today().year + 1)
+    y = str(tpe_today().year)
+    y1 = str(tpe_today().year + 1)
     parts = []
     if ex and ex.get("yoy") is not None:
         parts.append(f"中國 {_ym(ex['date'])}出口比去年同期 <b>{_pc(ex['yoy'])}</b>"

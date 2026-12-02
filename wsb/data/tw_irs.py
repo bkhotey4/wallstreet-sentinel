@@ -72,14 +72,15 @@ def months_ahead(today: date, n: int = 2) -> List[tuple]:
 
 def fetch(today: Optional[date] = None, timeout: float = 20.0) -> List[Dict]:
     """Blocking (requests): this month and next, listed and OTC.  Raises when nothing at all came back."""
-    import requests
+    from .mops_rt import mops_session
+    sess = mops_session()
     today = today or date.today()
     rows: List[Dict] = []
     for typek, board in (("sii", "上市"), ("otc", "上櫃")):
         for y, m in months_ahead(today):
             got: List[Dict] = []
             for attempt in range(3):                       # 11-22: one of the four replies came back empty → 127 rows instead of 228
-                r = requests.post(URL, data={"encodeURIComponent": 1, "step": 1, "firstin": 1, "off": 1, "TYPEK": typek,
+                r = sess.post(URL, data={"encodeURIComponent": 1, "step": 1, "firstin": 1, "off": 1, "TYPEK": typek,
                                              "year": y, "month": f"{m:02d}", "co_id": ""}, headers=UA, timeout=timeout)
                 r.encoding = "utf-8"
                 got = parse(r.text, board) if r.ok else []

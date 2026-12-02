@@ -530,7 +530,21 @@ def relay_issues(st: Dict, now: float, stale_h: float = RELAY_STALE_H) -> List[D
         return [{"key": "relay_stale", "urgent": False,
                  "text": f"**電腦端接力停了**：上次跑完是 {(now - ts) / 3600:.0f} 小時前（應每 3 小時一次）。"
                          "台股月營收、法說會、籌碼等資料網站會停在上一版。"}]
-    return []
+    return relay_source_issues(last)
+
+
+def relay_source_issues(last: Dict) -> List[Dict]:
+    """12-02: the run as a whole succeeded, but single sources inside it failed for days without a word — 記憶體現貨價
+    ('Event loop is closed', 11-26→12-01) and 庫藏股 (MOPS TLS handshake).  One line per failing source, deduped per key."""
+    bad = []
+    for k, v in ((last or {}).get("seeds") or {}).items():
+        if isinstance(v, dict) and v.get("error"):
+            bad.append((k, str(v["error"])))
+        elif k.endswith("_err") and v:
+            bad.append((k[:-4], str(v)))
+    return [{"key": f"relay_src_{k}", "urgent": False,
+             "text": f"**電腦端接力的一個來源失敗（{k}）**：{e[:140]}。其他來源照常上傳；這一項網站會停在上一版，連續出現就要修。"}
+            for k, e in bad]
 
 
 def _relay_state() -> Dict:

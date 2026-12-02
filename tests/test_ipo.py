@@ -33,6 +33,7 @@ def test_cover_and_offer():
     assert I.offer_price("This is the initial public offering of ... The initial public offering price is $17.00 per share.") == 17.0
     assert I.offer_price("The initial public offering price of our ordinary shares is US$4.00 per ordinary share.") == 4.0
     assert I.offer_price("PRICE US$9.25 PER ADS") == 9.25
+    assert I.offer_price("We will offer our shares at a fixed price of US$1.5 per Share for the duration of the offering.") == 1.5  # 12-02 Uptrend
     assert I.parse_cover("units ... to complete our initial business combination within 24 months")["spac"]
     blank = I.parse_cover(I.text_of("<p>initial public offering price per share will be between $ and $ . Nasdaq Global Market under the symbol “ZZ”</p>"))
     assert "lo" not in blank and blank["symbol"] == "ZZ"

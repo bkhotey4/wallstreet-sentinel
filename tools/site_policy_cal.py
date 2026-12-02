@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 from typing import Dict, List
 
-from tools.sitekit import card, esc, fold_rows
+from tools.sitekit import card, esc, fold_rows, tpe_today
 
 HORIZON = 60
 
@@ -30,7 +30,7 @@ def rows(docs: List[Dict], today: date, horizon: int = HORIZON) -> List[Dict]:
 def sec_policy_calendar(eng=None) -> str:
     from wsb.data import fed_register as FR
     d = FR.load()
-    today = date.today()
+    today = tpe_today()
     rs = rows(d.get("docs") or [], today)
     if not rs:
         return ""

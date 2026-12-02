@@ -143,6 +143,26 @@ def ssl_ctx():
     return c
 
 
+def mops_session():
+    """requests.Session using ssl_ctx() — for every requests-based mopsov fetcher (庫藏股、法說會、營收、財報).
+    2026-12-02: relay_seeds 'corp' still hit the same handshake failure because only the aiohttp RSS path had the fix."""
+    import requests
+    from requests.adapters import HTTPAdapter
+
+    class _A(HTTPAdapter):
+        def init_poolmanager(self, *a, **kw):
+            kw["ssl_context"] = ssl_ctx()
+            return super().init_poolmanager(*a, **kw)
+
+        def proxy_manager_for(self, *a, **kw):
+            kw["ssl_context"] = ssl_ctx()
+            return super().proxy_manager_for(*a, **kw)
+
+    s = requests.Session()
+    s.mount("https://", _A())
+    return s
+
+
 async def fetch(sess) -> List[Dict]:
     import aiohttp
     async with sess.get(RSS, headers=HDR, timeout=aiohttp.ClientTimeout(total=20), ssl=ssl_ctx()) as r:

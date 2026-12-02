@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Dict, List, Optional
 
-from tools.sitekit import card, esc, fold_rows
+from tools.sitekit import card, esc, fold_rows, tpe_today
 
 DIR_ZH = {"down": "標題：價格／需求往下", "up": "標題：價格／需求往上"}
 BENCH = {"tw": "^TWII", "us": "^GSPC"}
@@ -63,7 +63,7 @@ def rows_of(items: List[Dict], close, names: Dict[str, str]) -> List[Dict]:
 
 
 def _lead(rows: List[Dict], today: Optional[date] = None, days: int = 14) -> str:
-    today = today or date.today()
+    today = today or tpe_today()
     recent = [r for r in rows if (today - date.fromisoformat(r["date"])).days <= days]
     if not recent:
         return "一句話看懂：最近兩週 TrendForce／SIA 沒有新的新聞稿。"

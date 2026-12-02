@@ -68,11 +68,12 @@ def parse_buybacks(page: str, board: str) -> List[Dict]:
 
 
 def fetch_buybacks(today: Optional[date] = None, days: int = 45) -> List[Dict]:
-    import requests
+    from .mops_rt import mops_session
+    sess = mops_session()
     today = today or date.today()
     rows: List[Dict] = []
     for typek, board in (("sii", "上市"), ("otc", "上櫃")):
-        r = requests.post(URL_TSB, data={"encodeURIComponent": 1, "step": 1, "firstin": 1, "off": 1, "TYPEK": typek,
+        r = sess.post(URL_TSB, data={"encodeURIComponent": 1, "step": 1, "firstin": 1, "off": 1, "TYPEK": typek,
                                          "d1": roc(today - timedelta(days=days)), "d2": roc(today), "RD": 1}, headers=UA, timeout=20)
         r.encoding = "utf-8"
         rows += parse_buybacks(r.text, board) if r.ok else []

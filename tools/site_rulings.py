@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 import pandas as pd
 
-from tools.sitekit import T, card, esc, fold_rows
+from tools.sitekit import T, card, esc, fold_rows, tpe_today
 from tools.site_fedreg import _mv, day_move
 
 RECENT = 30
@@ -20,7 +20,7 @@ def sec_rulings(eng) -> str:
         return ""
     if not items:
         return ""
-    cut = (date.today() - timedelta(days=RECENT)).isoformat()
+    cut = (tpe_today() - timedelta(days=RECENT)).isoformat()
     recent = [x for x in items if x.get("date", "") >= cut]
     cnt = Counter(RL.SRC_ZH.get(x["src"], x["src"]) for x in recent)
     mk = [x for x in recent if x.get("topic")]

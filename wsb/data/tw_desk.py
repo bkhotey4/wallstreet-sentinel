@@ -495,8 +495,8 @@ def months_back(today: date, n: int) -> List[str]:
 
 
 def _get_big5(url: str) -> Optional[str]:
-    import requests
-    r = requests.get(url, headers=UA, timeout=30)
+    from .mops_rt import mops_session
+    r = mops_session().get(url, headers=UA, timeout=30)
     return r.content.decode("big5", "replace") if r.status_code == 200 else None
 
 

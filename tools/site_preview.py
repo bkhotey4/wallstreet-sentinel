@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from tools.sitekit import card, guard_safe
+from tools.sitekit import card, guard_safe, tpe_today
 
 FILE = Path(__file__).resolve().parents[1] / "research_feed" / "earn_preview.json"   # public repo only
 CALLS = {"樂觀": "up", "中性": "", "悲觀": "dn"}
@@ -164,7 +164,7 @@ def sec_earn_preview(eng) -> str:
         today = us_today().isoformat()
     except Exception:  # noqa: BLE001
         from datetime import date
-        today = date.today().isoformat()
+        today = tpe_today().isoformat()
     big = _mcaps()
     up = sorted([x for x in items if not x.get("outcome") and str(x["date"]) >= today],
                 key=lambda x: (str(x["date"]), -big.get(str(x["sym"]).upper(), 0.0)))

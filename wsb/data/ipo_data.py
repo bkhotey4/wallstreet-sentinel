@@ -48,7 +48,7 @@ HEAD_BYTES = 2_500_000
 FIN_BYTES = 16_000_000          # whole prospectus: the quarterly table sits in MD&A (Anthropic's at ~5.5 MB of 14.8 MB)
 FIN_PER_RUN = 6
 TL_V = 2                    # bump when timeline() learns a new form: every filer's submissions are read once more
-OFFER_V = 2                     # bump when offer_price / the 424B4 read learns a new pattern: recent pricings are read once more
+OFFER_V = 3                   # bump when offer_price / the 424B4 read learns a new pattern: recent pricings are read once more
 OFFER_RETRY_DAYS = 120          # the "recently listed" table's window
 OFFER_PER_RUN = 6               # 424B4 re-reads per build (800 KB each)
 FINAL_KEYS = ("shares", "sell_shares", "sell_seen", "gs_shares", "gs_days", "pp", "pp_total", "ioi_usd", "vote_ctrl")
@@ -215,7 +215,8 @@ def offer_price(t: str) -> Optional[float]:
     for pat in (r"initial public offering price (?:per (?:share|ADS|ordinary share|unit) )?(?:of (?:our|the|each) [\w\s]{0,40}?)?(?:of|is|was)\s+(?:US)?\$\s?([\d.,]+)",
                 r"initial public offering price\s+(?:US)?\$\s?([\d.,]+)\s+(?:US)?\$\s?[\d,]{6,}",
                 r"offering price[^$]{0,40}(?:US)?\$\s?([\d.,]+) per (?:share|ordinary share|ADS|unit)",
-                r"price (?:US)?\$\s?([\d.,]+) per (?:share|ADS|ordinary share)", r"Price to (?:the )?public[^$]{0,30}(?:US)?\$\s?([\d.,]+)"):
+                # 12-02: self-underwritten direct listings (Uptrend Holdings 424B4): "at a fixed price of US$1.5 per Share"
+                r"price (?:of )?(?:US)?\$\s?([\d.,]+) per (?:share|ADS|ordinary share)", r"Price to (?:the )?public[^$]{0,30}(?:US)?\$\s?([\d.,]+)"):
         m = re.search(pat, t[:60000], re.I)
         if m and _num(m.group(1)) and 0.5 <= _num(m.group(1)) <= 5000:
             return _num(m.group(1))

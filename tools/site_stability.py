@@ -12,7 +12,7 @@ from typing import Dict, List, Optional
 
 import pandas as pd
 
-from tools.sitekit import T, card, esc, guard_safe, num, spark
+from tools.sitekit import T, card, esc, guard_safe, num, spark, tpe_today
 
 COVERAGE = Path(__file__).resolve().parents[1] / "research_feed" / "coverage.json"   # public site repo root, never synced over
 TAB = "stability"
@@ -21,7 +21,7 @@ TAB = "stability"
 def _abp() -> str:
     """The ABP transition date is a fixed plan; the tense is not — after the day it reads as a past plan, not a future one."""
     from datetime import date
-    return "預定 2027 年 1 月 1 日轉換" if date.today() < date(2027, 1, 1) else "原訂 2027 年 1 月 1 日轉換（是否如期請看來源）"
+    return "預定 2027 年 1 月 1 日轉換" if tpe_today() < date(2027, 1, 1) else "原訂 2027 年 1 月 1 日轉換（是否如期請看來源）"
 
 
 def _v(eng) -> Dict:

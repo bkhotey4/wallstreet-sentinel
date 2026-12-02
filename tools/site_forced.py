@@ -132,7 +132,7 @@ def _tax_loss(eng) -> List[Dict]:
         us = (universe().get("us") or {}).get("symbols") or {}
     except Exception:  # noqa: BLE001
         return []
-    y = date.today().year
+    y = tpe_today().year
     out = []
     for s, (zh, _en) in us.items():
         if s not in cl.columns:
@@ -174,7 +174,7 @@ def sec_rebalance(eng) -> str:
     except Exception:  # noqa: BLE001
         return ""
     pm = v.get("pension") or {}
-    today = date.today()
+    today = tpe_today()
     parts = []
     if pm:
         q_end = date.fromisoformat(pm["q_end"])
@@ -208,7 +208,7 @@ def sec_exchange_cal(eng) -> str:
     try:
         from wsb.data import exchange_cal as XC
         d = XC.load()
-        rows = XC.upcoming(date.today(), 75, d)
+        rows = XC.upcoming(tpe_today(), 75, d)
     except Exception:  # noqa: BLE001
         return ""
     if not rows:
@@ -228,7 +228,7 @@ def sec_exchange_cal(eng) -> str:
         trs += (f'<tr><td class="nw"><b>{_md(r["date"])}</b></td><td class="{"dn" if r["us"] == "closed" else "warn" if r["us"] == "early" else ""}">{us}</td>'
                 f'<td class="{"dn" if r["tw"] == "closed" else ""}">{tw}</td></tr>')
     from wsb.data.exchange_cal import us_session_tpe
-    now = us_session_tpe(date.today())
+    now = us_session_tpe(tpe_today())
     note = (f"美股一般交易時間在台北是 {esc(now)}（美國夏令時間時早一小時，系統自動換算）。美股休市與半天依紐約證交所的固定規則推算"
             "（python-holidays 的 NYSE 行事曆；半天＝感恩節隔天、聖誕夜、7/3，美東 13:00 收盤）；國喪、天災等臨時休市算不出來，以交易所公告為準。"
             f'台股讀證交所官方「<a href="{XC.TW_PAGE}" target="_blank" rel="noopener">市場開休市日期</a>」，'

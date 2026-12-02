@@ -7,7 +7,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Dict, List, Optional
 
-from tools.sitekit import card, esc, fold_rows
+from tools.sitekit import card, esc, fold_rows, tpe_today
 
 SRC = "https://www.yuantaetfs.com/product/detail/006203/ratio"
 
@@ -34,7 +34,7 @@ def sec_tw_msci(eng=None, today: Optional[date] = None) -> str:
     snaps = d.get("snaps") or {}
     if not snaps:
         return ""
-    today = today or date.today()
+    today = today or tpe_today()
     day = max(snaps)
     cur = snaps[day].get("stocks") or {}
     rv = reviews(today)

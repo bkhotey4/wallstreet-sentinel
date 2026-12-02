@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Dict
 
 from tools.site_forecast import _e, _json, _rows, _score, _src, _table, _why
-from tools.sitekit import card
+from tools.sitekit import card, tpe_today
 
 FILE = Path(__file__).resolve().parents[1] / "research_feed" / "tw_forecast.json"   # public repo only
 KIND = {"事實": "up", "假設": "warn", "推論": "warn"}
@@ -71,7 +71,7 @@ def sec_tw_forecast(eng) -> str:
     calls = _rows(d.get("calls"), "name", "call")
     if not calls or not d.get("one"):
         return ""
-    today = date.today().isoformat()
+    today = tpe_today().isoformat()
     live = [x for x in calls if not x.get("result") and str(x.get("by") or "9999")[:10] >= today]
     overdue = [x for x in calls if not x.get("result") and str(x.get("by") or "9999")[:10] < today]
     paths = _rows(d.get("paths") or d.get("scenarios"), "name")

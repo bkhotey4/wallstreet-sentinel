@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Dict, List, Optional
 
-from tools.sitekit import T, card, cls, esc, num, fold_rows
+from tools.sitekit import T, card, cls, esc, num, fold_rows, tpe_today
 
 
 def _md(s: Optional[str]) -> str:
@@ -253,7 +253,7 @@ def lead(b: Dict) -> str:
     up = t.get("upcoming") or []
     s += f"；台股已公告 {len(up)} 家即將掛牌" + ("（" + "、".join(f"{r['name']} {_md(r.get('list'))}" for r in up) + "）" if up else "")   # every one of them (11-17: said 4, named 3)
     from datetime import date as _date, timedelta as _td
-    since = (_date.today() - _td(days=CANCEL_SHOW_DAYS)).isoformat()
+    since = (tpe_today() - _td(days=CANCEL_SHOW_DAYS)).isoformat()
     off = [r for r in (t.get("cancelled") or []) if (r.get("list") or "") >= since]
     if off:
         s += "（" + "、".join(r["name"] for r in off) + " 已取消這次承銷，不列入）"

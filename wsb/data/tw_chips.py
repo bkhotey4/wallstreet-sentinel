@@ -449,11 +449,12 @@ def parse_t163(page: str) -> Dict[str, Dict]:
 
 
 def fetch_quarter(year_roc: int, season: int) -> Dict[str, Dict]:
-    import requests
+    from .mops_rt import mops_session
+    sess = mops_session()
     out: Dict[str, Dict] = {}
     for typek in ("sii", "otc"):
         for attempt in range(3):
-            r = requests.post(U_T163, data={"encodeURIComponent": 1, "step": 1, "firstin": 1, "off": 1, "TYPEK": typek,
+            r = sess.post(U_T163, data={"encodeURIComponent": 1, "step": 1, "firstin": 1, "off": 1, "TYPEK": typek,
                                             "year": year_roc, "season": f"{season:02d}"}, headers=UA, timeout=60)
             r.encoding = "utf-8"
             got = parse_t163(r.text) if r.ok else {}

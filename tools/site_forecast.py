@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Dict, List
 
-from tools.sitekit import card, guard_safe
+from tools.sitekit import card, guard_safe, tpe_today
 from tools import feedcheck as FC
 
 log = logging.getLogger(__name__)
@@ -309,7 +309,7 @@ def sec_forecast(eng) -> str:
     # 2026-11-16 (same root cause as the earnings preview): "live" = not scored AND not yet due.  A past-due call waiting for
     # its result must not keep sitting in the live table and push the newer calls down.
     from datetime import date
-    today = date.today().isoformat()
+    today = tpe_today().isoformat()
     live = [x for x in calls if not x.get("result") and str(x.get("by") or "9999")[:10] >= today]
     overdue = [x for x in calls if not x.get("result") and str(x.get("by") or "9999")[:10] < today]
     paths = _rows(d.get("paths"), "name")

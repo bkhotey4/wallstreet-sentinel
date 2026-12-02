@@ -23,6 +23,15 @@ def test_overnight_gap_quiet_but_long_stop_flagged():
     assert S.relay_issues({"running": True, "last": {"ts": NOW - 13 * 3600}}, NOW) == []
 
 
+def test_single_source_failure_flagged():
+    """12-02: memspot_err / corp.error inside an otherwise good run."""
+    last = {"ts": NOW - 600, "seeds": {"rev": {"fetched": "x"}, "corp": {"error": "SSLError handshake"},
+                                       "memspot": 5, "memspot_err": "2026-12-02 09:05 RuntimeError: Event loop is closed"}}
+    out = S.relay_issues({"running": False, "last": last}, NOW)
+    assert sorted(x["key"] for x in out) == ["relay_src_corp", "relay_src_memspot"]
+    assert S.relay_issues({"running": False, "last": {"ts": NOW - 600, "seeds": {"rev": {"fetched": "x"}, "etf": 5}}}, NOW) == []
+
+
 def test_prepare_aborts_leftover_rebase():
     import inspect
     src = inspect.getsource(RP.prepare)
