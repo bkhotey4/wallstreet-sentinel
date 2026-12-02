@@ -574,6 +574,15 @@ def _ipo(k: str):
         return None
 
 
+def _finra_month(e) -> Optional[str]:
+    """12-02: FINRA margin is monthly; stamp its newest month (資料月), not the fetch time alone."""
+    try:
+        s = e.margin_debt.series
+        return s.index[-1].strftime("%Y-%m") if len(s) else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def _twf(k: str):
     try:
         from wsb.data import tw_futures as TWF
@@ -794,7 +803,7 @@ SOURCES: Dict[str, Tuple[str, str, Callable[[object], Src], int]] = {
     # 11-30: data date = the newest 13F quarter end (filed up to 45 days later, so up to ~150 days old is normal) and the newest Form 4 filing day
     "gurus": ("13F 持倉", "13F filings", lambda e: (_ts(_g(e, "gurus", "data", "ts")), _guru_period(e)), 150),
     "insiders": ("內部人申報", "Form 4", lambda e: (_ts(_g(e, "insiders", "data", "ts")), _form4_day(e)), 7),
-    "margin": ("FINRA 融資", "FINRA margin", lambda e: (_ts(_g(e, "margin_debt", "ts")), None), 0),
+    "margin": ("FINRA 融資（每月）", "FINRA margin (monthly)", lambda e: (_ts(_g(e, "margin_debt", "ts")), _finra_month(e)), 60),
     "taiwan": ("台股籌碼", "Taiwan flows", lambda e: (_ts(_g(e, "taiwan", "ts")), _d(_g(e, "taiwan", "asof"))), 4),
     "street": ("華爾街觀點", "Street views", lambda e: (_ts(_g(e, "street", "ts")), _d(_g(e, "street", "pos", "asof") or _g(e, "street", "asof"))), 10),
     "fedres": ("聯準會研究資料", "Fed research data", lambda e: (_ts(_fedres().get("ts")), _fedres_date()), 40),
@@ -856,7 +865,7 @@ SOURCES: Dict[str, Tuple[str, str, Callable[[object], Src], int]] = {
     "capexq": ("SEC 季報（資本支出／營收）", "SEC quarterly", lambda e: (_ts(_cxl("ts")), None), 0),
     "stockchk": ("SEC 季報＋每週股價（個股體檢）", "SEC filings + weekly prices", lambda e: (_ts(_sck("ts")), None), 0),
     "fundgl": ("財報（SEC／FinMind／Yahoo 年報）", "Filings (SEC / FinMind / Yahoo)", lambda e: (_ts(_fgl("ts")), None), 0),
-    "ipo": ("IPO 申報（SEC／證交所／櫃買）", "IPO filings (SEC / TWSE / TPEx)", lambda e: (_ts(_ipo("ts")), None), 0),
+    "ipo": ("IPO 申報（SEC／證交所／櫃買）", "IPO filings (SEC / TWSE / TPEx)", lambda e: (_ts(_ipo("ts")), _d((_ipo("us") or {}).get("disc_to"))), 3),
     "estrev": ("Nasdaq 分析師獲利預估（Zacks）", "Nasdaq EPS estimates (Zacks)", lambda e: (_ts(_erv("ts")), _d(_erv("asof"))), 4),
     "evreact": ("Nasdaq 經濟日曆歷史", "Nasdaq calendar history", lambda e: (_ts(_evr("ts")), _d(_evr("asof"))), 45),
     "twfoi": ("外資台指期部位（FinMind）", "TAIFEX foreign OI", lambda e: (_ts(_twf("ts_check")), _twf_date()), 5),

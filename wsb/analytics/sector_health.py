@@ -12,7 +12,7 @@ from ..data import fundamentals as FU
 # the AI build-out: the spenders, and the ones that finance it with debt (shown even when outside the tracked list)
 def ai_ledger() -> List[str]:
     from ..config import SETTINGS
-    return list((SETTINGS.get("sector_health") or {}).get("ai_ledger") or ["MSFT", "GOOGL", "AMZN", "META", "ORCL", "CRWV"])
+    return list((SETTINGS.get("sector_health") or {}).get("ai_ledger") or list(__import__("wsb.ai_names", fromlist=["GROUP"]).GROUP))
 
 
 AI_LEDGER = ai_ledger()

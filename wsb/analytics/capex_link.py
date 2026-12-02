@@ -25,7 +25,7 @@ log = logging.getLogger(__name__)
 FILE = DATA_DIR / "econ_capex_link.json"
 TTL = 7 * 86400
 PV = 2                                  # parser version: a cache made by an older parser is re-read at once
-BUYERS = ("MSFT", "GOOGL", "AMZN", "META", "ORCL")
+from ..ai_names import CORE as BUYERS  # noqa: E402  one shared list (wsb/ai_names.py)
 SUPPLIERS = (("NVDA", "輝達"), ("AVGO", "博通"), ("AMD", "超微"), ("MRVL", "邁威爾"), ("MU", "美光"), ("AMAT", "應用材料"), ("LRCX", "科林研發"),
              ("KLAC", "科磊"), ("ANET", "Arista 網通"), ("VRT", "Vertiv 散熱電源"), ("DELL", "戴爾"), ("SMCI", "美超微"), ("ETN", "伊頓電氣"),
              ("GEV", "GE Vernova 電網"), ("VST", "Vistra 電力"), ("CEG", "Constellation 電力"))

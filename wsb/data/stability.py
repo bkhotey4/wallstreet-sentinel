@@ -43,8 +43,7 @@ AIVIEW_URL = "https://raw.githubusercontent.com/bkhotey4/wallstreet-sentinel/mai
 # contract → (中文, 名目面額 $) ; 2 年期一口 20 萬美元，其餘 10 萬
 FUTURES = {"042601": ("2 年", 200_000), "044601": ("5 年", 100_000), "043602": ("10 年", 100_000),
            "043607": ("超長 10 年", 100_000), "020601": ("30 年", 100_000), "020604": ("超長 30 年", 100_000)}
-AI_GROUP = ("MSFT", "GOOGL", "AMZN", "META", "ORCL", "CRWV")
-AI_NAMES = {"MSFT": "微軟", "GOOGL": "Alphabet", "AMZN": "亞馬遜", "META": "Meta", "ORCL": "甲骨文", "CRWV": "CoreWeave"}
+from ..ai_names import GROUP as AI_GROUP, NAMES as AI_NAMES  # noqa: E402  one shared list (wsb/ai_names.py)
 GUIDE_KEEP = "anticipates maintaining nominal coupon and FRN auction sizes"
 
 

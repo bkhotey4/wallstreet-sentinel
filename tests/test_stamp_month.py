@@ -28,6 +28,17 @@ def main():
         S.SOURCES.clear()
         S.SOURCES.update(real)
         S.sources_for = real_for
+    # 12-02: FINRA margin carries its month, the IPO card the day SEC filings were scanned through
+    import pandas as pd
+
+    class _E:
+        pass
+    e = _E()
+    e.margin_debt = _E()
+    e.margin_debt.series, e.margin_debt.ts = pd.Series([1.0, 2.0], [pd.Timestamp("2026-09-30"), pd.Timestamp("2026-10-31")]), time.time()
+    assert S.SOURCES["margin"][2](e)[1] == "2026-10" and S.SOURCES["margin"][3] > 0
+    e.margin_debt.series = pd.Series(dtype=float)
+    assert S.SOURCES["margin"][2](e)[1] is None
     print("test_stamp_month ok")
 
 

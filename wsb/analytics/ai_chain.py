@@ -12,10 +12,12 @@ from typing import Dict, List, Optional
 import numpy as np
 import pandas as pd
 
+from ..ai_names import HYPERSCALERS
+
 CHAIN = (("核心晶片", "Core chips", ("NVDA", "AVGO", "AMD", "TSM", "2330.TW")),
          ("半導體設備", "Equipment", ("ASML", "AMAT", "LRCX", "KLAC")),
          ("記憶體", "Memory", ("MU",)),
-         ("雲端巨頭", "Hyperscalers", ("MSFT", "GOOGL", "AMZN", "META")),
+         ("雲端巨頭", "Hyperscalers", HYPERSCALERS),
          ("甲骨文與新雲端", "Oracle & neoclouds", ("ORCL", "CRWV", "NBIS")),
          ("伺服器與組裝", "Servers & ODMs", ("SMCI", "DELL", "2317.TW", "2382.TW", "3231.TW", "2376.TW")),
          ("網通與散熱", "Networking & cooling", ("ANET", "VRT", "3017.TW", "2308.TW")),

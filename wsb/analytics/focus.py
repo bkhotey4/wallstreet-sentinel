@@ -147,7 +147,8 @@ def earnings(eng, today: date) -> Optional[Dict]:
         cache = DD.load()
         cap = ocf = 0.0
         used = []
-        for s in ("MSFT", "GOOGL", "AMZN", "META", "ORCL"):
+        from ..ai_names import CORE
+        for s in CORE:
             b = (cache.get(s) or {}).get("bs") or {}
             if b.get("capex_ttm") and b.get("ocf_ttm"):
                 cap += b["capex_ttm"]
