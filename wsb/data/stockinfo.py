@@ -281,6 +281,12 @@ def _tv_at_spot(ks: Dict[float, Dict[str, float]], spot: float, max_gap: float =
     return None
 
 
+def _us_today() -> date:
+    """CBOE expiries are US-Eastern dates; the cloud build runs in UTC (12-02 Gemini CODE-2)."""
+    from zoneinfo import ZoneInfo
+    return datetime.now(ZoneInfo("America/New_York")).date()
+
+
 def parse_cboe(js: Dict, today: Optional[date] = None, max_days: int = 70, max_spread: float = 0.4) -> Dict:
     """→ {"spot", "rows": [{"exp", "days", "k", "c", "p", "st", "mv"}]} — one straddle per expiry, estimated AT spot (mid prices;
     quotes with no bid or a bid/ask spread wider than 40% of mid are dropped).  k / c / p = the nearest strike's legs (display).
@@ -289,7 +295,7 @@ def parse_cboe(js: Dict, today: Optional[date] = None, max_days: int = 70, max_s
     spot = _f(d.get("current_price")) or _f(d.get("close"))
     if not spot:
         raise ValueError("no spot")
-    today = today or date.today()
+    today = today or _us_today()
     by: Dict[str, Dict[float, Dict[str, float]]] = {}
     for o in d.get("options") or []:
         m = _OSYM.match(str(o.get("option", "")))
@@ -327,7 +333,7 @@ def live_rows(rec: Dict, today: Optional[date] = None, max_age_days: float = 3) 
     ok = rec.get("ok_ts") or rec.get("ts")
     if ok is not None and time.time() - float(ok) > max_age_days * 86400:
         return []
-    today = today or date.today()
+    today = today or _us_today()
     out = []
     for r in rec.get("rows") or []:
         try:

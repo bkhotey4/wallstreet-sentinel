@@ -128,6 +128,11 @@ def _flow_card(r, show=("mof", "tic"), title=("跨國資金：日本資金回流
     lead = "一句話看懂：" + "；".join(x for x in (
         (f"日本投資人最近 5 週賣超外國債券 {abs(mof['sum5']):.1f} 兆日圓" if mof and mof["sum5"] < 0 else f"日本投資人最近 5 週買超外國債券 {mof['sum5']:.1f} 兆日圓" if mof else ""),
         (f"日本持有的美債半年{'減少' if jp['chg6'] < 0 else '增加'} {abs(jp['chg6']):.0f}%" if jp and jp.get("chg6") is not None else "")) if x) + "。"
+    jp_sell = (mof and mof["sum5"] < 0) or (jp and (jp.get("chg6") or 0) < 0)
+    if lead != "一句話看懂：。":  # so-what (Gemini READ-1, 12-02): what the numbers mean, and what TIC does not prove
+        lead += ("日本是美債最大的海外買家，少買時美國長債少一個買盤，房貸與企業借錢的基準利率較難降下來；"
+                 "不過 TIC 金額含債券價格漲跌，減少不全等於在賣。" if jp_sell else
+                 "日本資金買回外債，美國長債多一個買盤，有助壓住長期利率；TIC 金額也含債券價格漲跌，增加不全等於在買。")
     body = (f'<p class="rimp big2"><b>{T(lead, "")}</b></p>' + "".join(parts)
             + f'<p class="small"><a class="golink" href="#stability" data-p="stability">{T("外國央行託管的美債、日圓套利交易（金融穩定頁）→", "Custody & yen carry →")}</a></p>'
             f'<details class="sgx"><summary>{T("資料怎麼來", "Sources")}</summary><p class="note">{T(NOTE_FLOW, "")}</p></details>')

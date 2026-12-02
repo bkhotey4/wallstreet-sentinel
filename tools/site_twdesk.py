@@ -321,14 +321,27 @@ def _b3(t: Dict) -> str:
     return f"{t['brier'] / t['np']:.3f}" if t.get("np") else "—"
 
 
+# 技巧分數在 ±0.02 以內視為與「照平均比例猜」差不多（定義，非市場數據）
+SKILL_TIE = 0.02
+
+
 def calib_lead(v: Dict) -> str:
     e = v.get("earn") or {}
     parts = []
     if e.get("n"):
         bias = {b["k"]: b for b in e.get("bias") or []}
         up = bias.get("上修")
-        parts.append(f"財報預覽已有 {e['n']} 筆對得出答案：我們押的最可能結果只對了 {_pc0(e['top_hit'])}，"
-                     f"整體分數比「每次都照過去的平均比例猜」還差（技巧分數 {e['skill']:+.2f}，0 代表一樣、負的代表比較差）")
+        sk = e.get("skill")
+        th = e.get("top_hit")
+        only = "只" if th is not None and th < 0.5 else ""
+        if sk is None:
+            cmp_ = "整體分數還算不出來"
+        else:
+            word = ("比「每次都照過去的平均比例猜」好" if sk > SKILL_TIE else
+                    "比「每次都照過去的平均比例猜」還差" if sk < -SKILL_TIE else
+                    "跟「每次都照過去的平均比例猜」差不多")
+            cmp_ = f"整體分數{word}（技巧分數 {sk:+.2f}，0 代表一樣、正的代表比較好、負的代表比較差）"
+        parts.append(f"財報預覽已有 {e['n']} 筆對得出答案：我們押的最可能結果{only}對了 {_pc0(th)}，{cmp_}")
         if up and up["real"] - up["said"] > 0.1:
             parts.append(f"最大的偏差是太悲觀：我們給「財測上修」平均 {_pc0(up['said'])} 的機率，實際上修的比例是 {_pc0(up['real'])}")
     bt = v.get("by_topic") or {}

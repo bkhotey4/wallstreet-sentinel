@@ -108,7 +108,8 @@ def reading(vs: List[Dict]) -> str:
     eq = [k for k in ("SPY", "QQQ") if k in s5]
     if eq:
         tot = sum(s5[k] for k in eq)
-        parts.append(f"{'＋'.join(eq)} 近 5 個交易日合計淨{'流入' if tot >= 0 else '流出'} {_yi(tot)}。")
+        parts.append(f"{'＋'.join(eq)} 近 5 個交易日合計淨{'流入' if tot >= 0 else '流出'} {_yi(tot)}"
+                     "（股票 ETF 申贖多由造市商對沖調度，單週進出不代表後市方向）。")
     if not parts:
         d1 = [v for v in live.values() if v["d1"]["amt"] is not None]
         if not d1:
@@ -128,7 +129,9 @@ def reading(vs: List[Dict]) -> str:
 
 def build(d: Optional[Dict] = None, today: Optional[date] = None) -> Dict:
     d = DF.load() if d is None else d
-    today = today or date.today()
+    if today is None:  # US ETFs: issuer dates are US-Eastern business days; cloud builds run in UTC (12-02 CODE-3)
+        from ..data.econcal import us_today
+        today = us_today()
     recs = d.get("funds") or {}
     vs, missing = [], []
     for f in DF.FUNDS:
