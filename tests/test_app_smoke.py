@@ -167,6 +167,9 @@ async def main():
     eng.market, eng.fred = T.m, T.fr
     eng.stress_engine.market, eng.stress_engine.fred = T.m, T.fr
     eng.holdings = {"NVDA": {"shares": 15, "cost": 50, "currency": "USD", "name": "NVDA"}}
+    # since 10-28 recompute re-reads the holdings file each time; keep this test on its fake position, never the owner's file
+    from wsb.analytics import portfolio as PF
+    PF.load_holdings = lambda *a, **k: dict(eng.holdings)
     await eng.recompute()
     assert eng.stress is not None and eng.portfolio and not eng.portfolio.get("error"), eng.portfolio
     eng.ready = True

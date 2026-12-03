@@ -144,6 +144,48 @@ export function parse(xml, f) {
   return out;
 }
 
+// ---- 台股重大訊息（2026-12-04）：公開資訊觀測站的官方即時 RSS（Big5，列出前一日 17:30 以後所有公司的重大訊息）。
+// 只留 /sec_watch.json 的 tw（本站公開追蹤的台股，不含任何持股）；標題只有「(2330)台積電-重大訊息」，主旨在 description。
+// 標紅類別與 wsb/data/mops_rt.py 的 RULES 等級 2 相同（主旨關鍵字比對，不是讀懂內容）；法說會邀請、股東會這類例行公告不列。
+export const MOPS = "https://mopsov.twse.com.tw/nas/rss/mopsrss201001.xml";
+const MOPS_RED = [
+  ["營運事故", /火災|爆炸|災害|地震|停工|停產|停電|毒化|外洩|資安|遭駭|駭客|網路攻擊/],
+  ["財務危機", /退票|違約|無法(?:償還|清償)|重整|破產|解散|停止買賣|終止上市|終止上櫃|變更交易方法|全額交割|繼續經營/],
+  ["司法與裁罰", /搜索|約談|起訴|檢調|羈押|訴訟|仲裁|假扣押|假處分|裁罰|罰鍰|處分書/],
+  ["高層異動", /(?:董事長|總經理|執行長|財務長|財務主管|會計主管|稽核主管|發言人).{0,12}(?:異動|辭任|辭職|解任|請辭|變動|逝世|新任|接任)/],
+  ["澄清媒體報導", /澄清|媒體報導|報導/],
+  ["更正財報", /(?:更正|重編|補正).{0,20}(?:財務報告|財報|營收|損益)|會計師.{0,12}(?:保留意見|否定意見|無法表示)/],
+];
+const MOPS_ROUTINE = /法人說明會|法說|受邀參加|業績發表|股東會|股東常會|更名|背書保證|資金貸與|董事會決議召開|停止過戶/;
+
+export function parseMops(xml, tw) {
+  const out = [];
+  if (!xml || !tw) return out;
+  const open = /<item[\s>]/g;
+  for (let m; out.length < 40 && (m = open.exec(xml));) {
+    const end = xml.indexOf("</item>", m.index);
+    if (end < 0) break;
+    const it = xml.slice(m.index, end);
+    open.lastIndex = end;
+    const pick = (tg) => { const x = it.match(pickRx(tg)); return x ? unesc(x[1]) : ""; };
+    const h = pick("title").match(/^\(([0-9A-Za-z]{4,6})\)\s*(.*?)\s*-\s*重大訊息/);
+    if (!h || !tw[h[1]]) continue;
+    const subj = pick("description"), u = pick("link").replace(/^http:\/\//, "https://"), d = Date.parse(pick("pubDate"));
+    if (!subj || !/^https:\/\//.test(u) || !d) continue;
+    const red = MOPS_RED.find(([, rx]) => rx.test(subj));
+    if (!red && MOPS_ROUTINE.test(subj)) continue;
+    const tags = ["台股"].concat(red && red[0] === "高層異動" ? ["人事"] : []);
+    out.push({ t: tw[h[1]] + "（" + h[1] + "）" + (red ? "〔" + red[0] + "〕" : "") + "：" + subj, u, s: "公開資訊觀測站", o: "mops",
+               ts: Math.floor(d / 1000), lang: "zh", off: true, tags, sym: h[1] + ".TW", lv: red ? 2 : 1 });
+  }
+  return out;
+}
+
+// Big5 bytes → text; null when this runtime's TextDecoder has no Big5 (then the feed is simply skipped)
+export function big5(buf) {
+  try { return new TextDecoder("big5").decode(buf); } catch (e) { return null; }
+}
+
 // every item once, newest first: SEC alerts live 72 h, headlines 36 h; the same title from two feeds of one newsroom counts once
 export function dedupe(lists, nowSec) {
   const seen = new Set();
@@ -157,7 +199,9 @@ export function merge(lists, nowSec) {
   const al = all.filter((x) => x.alert).slice(0, 10);              // SEC alerts are never pushed out by a busy news day
   // 11-21: official sources (central banks, the House China committee…) likewise — the committee's 11/20 report was cut by the
   // 60-newest cap, so neither the page nor the story-thread archive saw it
-  const of = all.filter((x) => !x.alert && x.off && !x.q).slice(0, 10);
+  // 12-04: 台股重大訊息 at most 4 of those 10 slots (red ones first), so a busy filing evening never hides the central banks
+  const mo = all.filter((x) => !x.alert && x.o === "mops").sort((a, b) => (b.lv || 0) - (a.lv || 0) || b.ts - a.ts).slice(0, 4);
+  const of = mo.concat(all.filter((x) => !x.alert && x.off && !x.q && x.o !== "mops")).slice(0, 10);
   const rest = all.filter((x) => !x.alert && !x.off && !x.q).slice(0, 60 - al.length - of.length);
   return al.concat(of, rest).sort((a, b) => b.ts - a.ts);
 }
@@ -486,7 +530,7 @@ export async function onRequest(ctx) {
   const key = new Request(new URL("/api/news", ctx.request.url).toString());
   const hit = await cache.match(key);
   if (hit) return hit;
-  let watch = {};
+  let watch = {}, mopsOk = false;
   try {
     const wr = await tfetch(new URL("/sec_watch.json", ctx.request.url).toString(), { cf: { cacheTtl: 600 } }, 3000);
     if (wr.ok) watch = (await wr.json()) || {};
@@ -505,8 +549,18 @@ export async function onRequest(ctx) {
   }
   const sec = await secP;
   res.push(sec);
+  let mops = [];
+  try {                                             // 公開資訊觀測站：Big5, so read bytes; tracked names only (watch.tw)
+    if (watch.tw) {
+      const r = await tfetch(MOPS, { headers: { "user-agent": "Mozilla/5.0 (WallStreet Sentinel news)" }, cf: { cacheTtl: 60 } }, 6000);
+      const txt = r.ok ? big5(await r.arrayBuffer()) : null;
+      mops = txt ? parseMops(txt, watch.tw) : [];
+      mopsOk = txt != null && /<rss/.test(txt);
+    }
+  } catch (e) { /* source down: the rest still goes out */ }
+  res.push(mops);
   const now = Math.floor(Date.now() / 1000);
-  const ok = FEEDS.filter((f, i) => res[i].length).map((f) => f.s).concat(sec.length ? ["SEC 申報"] : []);
+  const ok = FEEDS.filter((f, i) => res[i].length).map((f) => f.s).concat(sec.length ? ["SEC 申報"] : [], mopsOk ? ["公開資訊觀測站"] : []);
   let bs = [];
   try {
     const labels = {};

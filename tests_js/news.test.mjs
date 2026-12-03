@@ -166,3 +166,25 @@ console.log("news tests 2 ok");
   assert.equal(y[0].t, "SEC 申報：Zscaler（ZS）併購案的公開說明文件（Form 425，另一方：CrowdStrike Holdings, Inc.）");
   console.log("news tests 425 ok");
 }
+{ // 12-04: 公開資訊觀測站即時重大訊息 (real Big5 sample of 12-04 00:00) — tracked names only, routine notices dropped
+  const { readFileSync } = await import("node:fs");
+  const { parseMops, big5, MOPS } = await import("../functions/api/news.js");
+  const txt = big5(readFileSync(new URL("./mops_sample.xml", import.meta.url)));
+  assert.ok(txt && txt.includes("公開資訊觀測站重大訊息") && MOPS.startsWith("https://mopsov.twse.com.tw/"));
+  const tw = { "2308": "台達電", "2886": "兆豐金", "2880": "華南金", "2887": "台新新光金", "2408": "南亞科" };
+  const xs = parseMops(txt, tw);
+  assert.ok(xs.length >= 3 && xs.every((x) => tw[x.sym.split(".")[0]] && x.off && x.o === "mops" && x.tags[0] === "台股"));
+  assert.ok(!xs.some((x) => /受邀參加法人說明會/.test(x.t)));            // 台達電's 法說會 invitation is routine
+  assert.ok(xs.every((x) => /^https:\/\/mopsov\.twse\.com\.tw\//.test(x.u) && x.ts > 1796000000));
+  assert.equal(parseMops(txt, {}).length, 0);
+  const red = parseMops("<rss><item><title>(2330)台積電-重大訊息</title><link><![CDATA[https://mopsov.twse.com.tw/x]]></link>"
+    + "<description><![CDATA[本公司南科廠區火災說明]]></description><pubDate>Thu, 3 Dec 2026 21:13:23 +0800</pubDate></item></rss>", { "2330": "台積電" });
+  assert.equal(red[0].t, "台積電（2330）〔營運事故〕：本公司南科廠區火災說明"); assert.equal(red[0].lv, 2);
+  // at most 4 MOPS items in the official lane; red first; central banks keep their slots
+  const now = 1796400000;
+  const many = Array.from({ length: 9 }, (_, i) => ({ t: "公司" + i + "：營收", u: "https://m/" + i, s: "公開資訊觀測站", o: "mops", off: true, ts: now - i * 60, tags: ["台股"], lv: 1 }));
+  const fed = [{ t: "Fed statement", u: "https://fed/1", s: "聯準會", o: "fed", off: true, ts: now - 7200, tags: ["利率"] }];
+  const mm = merge([many, [{ ...red[0], ts: now - 5000 }], fed], now);
+  assert.equal(mm.filter((x) => x.o === "mops").length, 4); assert.ok(mm.some((x) => x.lv === 2) && mm.some((x) => x.o === "fed"));
+  console.log("news tests mops ok");
+}

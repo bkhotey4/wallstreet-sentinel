@@ -1,7 +1,7 @@
 """SEC 人事申報警報的名單：每次建置寫 sec_watch.json（公開），給 /api/news 的 Cloudflare 函式比對 SEC 最新 8-K。
 
 名單＝本站追蹤池（公開的那份）＋財報日曆裡出現過、市值 ≥ 1,000 億美元的公司；用 SEC 官方 ticker → CIK 對照。
-不含任何持股資料。格式 {"ts":…, "ciks": {"1045810": ["NVDA", "輝達"], …}, "names": {"NVDA": ["輝達", "Nvidia"], …}, "fomc": ["2026-12-09", …]}。
+不含任何持股資料。格式 {"ts":…, "ciks": {"1045810": ["NVDA", "輝達"], …}, "names": {"NVDA": ["輝達", "Nvidia"], …}, "fomc": ["2026-12-09", …], "tw": {"2330": "台積電", …}}。
 fomc 是聯準會排定的會議日：/api/news 看到聯準會在其他日子發利率聲明，就當成非例行動作。
 
 names 是給「多家媒體同時報導」比對標題用的（2026-11-14）：[中文名, 英文名（可用 | 分隔多個寫法）]。英文名來自追蹤池的英文簡稱，
@@ -98,4 +98,6 @@ def build(eng) -> Dict:
         if cik and str(int(cik)) not in out:
             zh = names[s][0] if s in names else (big.get(s) or {}).get("name") or s
             out[str(int(cik))] = [s, zh]
-    return {"ts": int(time.time()), "ciks": out, "names": names_of(names, big, [v[0] for v in out.values()]), "fomc": fomc_days()}
+    # 12-04: 本站公開追蹤的台股（代號 → 中文名），給 /api/news 篩公開資訊觀測站的即時重大訊息；只用公開追蹤池，不含持股
+    tw = {s.split(".")[0]: v[0] for s, v in ((universe().get("tw") or {}).get("symbols") or {}).items()}
+    return {"ts": int(time.time()), "ciks": out, "names": names_of(names, big, [v[0] for v in out.values()]), "fomc": fomc_days(), "tw": tw}
