@@ -291,6 +291,17 @@ def gemini_unknown_groups(reply: str) -> List[str]:
     return sorted(c for c in codes if c not in known)
 
 
+def gemini_parse_fault(reply: str) -> str:
+    """11-19 evening: runs 16:40–20:37 parsed to 3 items while the file held 57–69k chars, and the card said 「查了 0 家公司」.
+    A long reply with few parsed company blocks is a parser fault, not a short answer: say so ('' when fine)."""
+    from wsb.data import gemini_reply as GR
+    body = reply.split(GR.SEP, 1)[1] if GR.SEP in reply else reply
+    n = len((GR.parse(reply) or {}).get("items") or [])
+    if len(body) > 30000 and n < 10:
+        return f"Gemini 回答 {len(body):,} 字只解析出 {n} 家公司：多半是 wsb/data/gemini_reply.parse 停在半路（日期行或標題格式變了），不是回答太短"
+    return ""
+
+
 LAG = re.compile(r"資料期：本站\s*(\d{4}-\d{2}(?:-\d{2})?|\d{4}Q\d)\s*｜\s*官方\s*(\d{4}-\d{2}(?:-\d{2})?|\d{4}Q\d)\s*｜\s*(https?://\S+)")
 OFFICIAL = ("stat.gov.tw", "mof.gov.tw", "moea.gov.tw", "cbc.gov.tw", "ndc.gov.tw", "fsc.gov.tw", "twse.com.tw", "tpex.org.tw", "taifex.com.tw",
             "stlouisfed.org", "bea.gov", "bls.gov", "census.gov", "federalreserve.gov", "treasury.gov", "sec.gov", "dgbas.gov.tw")
@@ -534,6 +545,7 @@ def main() -> Dict:
         gr = Path(__file__).resolve().parents[2] / "wallstreet-sentinel" / "research_feed" / "gemini_reply.md"
         rep["gemini_groups"] = gemini_unknown_groups(gr.read_text(encoding="utf-8")) if gr.exists() else []
         rep["read"] = read_items(gr.read_text(encoding="utf-8")) if gr.exists() else {}
+        rep["gemini_parse"] = gemini_parse_fault(gr.read_text(encoding="utf-8")) if gr.exists() else ""
     except Exception as e:  # noqa: BLE001
         rep["gemini_groups"], rep["gemini_groups_error"] = [], str(e)
     OUT.write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -601,6 +613,8 @@ def summary(rep: Dict) -> str:
         lines.append("Gemini READ：寫了等於沒寫（讀卡片原文確認後改寫）：" + "；".join(f"{x['card']} {x['text']}" for x in rd["wording"][:10]))
     if rd.get("scope"):
         lines.append("Gemini READ 本輪範圍：" + rd["scope"])
+    if rep.get("gemini_parse"):
+        lines.append("⚠ " + rep["gemini_parse"])
     if rep.get("gemini_groups"):
         lines.append("⚠ Gemini 回答有網站不認得的段落代碼（加到 tools/site_gemini.py GROUP 和 order）：" + "、".join(rep["gemini_groups"]))
     lines.append(f"即時推送超時：" + ("；".join(i["text"] for i in rep.get("overrun") or []) or "沒有"))

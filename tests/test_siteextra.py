@@ -112,7 +112,8 @@ def test_parsers():
     assert len(ch["rows"]) == 3 and ch["rows"][0]["k"] == 500 and 1 < ch["rows"][0]["mv"] < 10, ch["rows"]
     assert ch["rows"][0]["mv"] < ch["rows"][2]["mv"], "longer expiry → bigger straddle"
     d0 = (date.today() + timedelta(days=4)).isoformat()
-    assert SI.straddle_after(ch, d0)["days"] == 4 and SI.straddle_after(ch, d0, after_close=True)["days"] == 11
+    # 12-04: the fixture counts from the local (Taipei) date; live_rows defaults to New York's, a day behind before 13:00 Taipei
+    assert SI.straddle_after(ch, d0, today=date.today())["days"] == 4 and SI.straddle_after(ch, d0, after_close=True, today=date.today())["days"] == 11
     assert GEO.grade("China launches live-fire drills around Taiwan")[0] == 2
     assert GEO.grade("Russia begins full-scale invasion")[0] == 3 and GEO.grade("共軍宣布封鎖台海")[0] == 3
     assert GEO.grade("Leaders hold talks")[0] == 1 and GEO.grade("Stocks rally")[0] == 0
@@ -148,7 +149,7 @@ def test_audit_fixes():
     assert SI.parse_cboe(wide)["rows"] == []
     # build-time rows: days recomputed, expired dropped, stale records hidden
     rec = {**SI.parse_cboe(cboe_fixture(today=date.today() - timedelta(days=5))), "ts": time.time()}
-    lr = SI.live_rows(rec)
+    lr = SI.live_rows(rec, date.today())                              # same local date as the fixture
     assert [r["days"] for r in lr] == [6, 27], lr
     assert SI.live_rows({**rec, "ok_ts": time.time() - 4 * 86400}) == []
     # geo keywords
@@ -217,7 +218,7 @@ def test_mood():
     rb = MO.rule_backtest(h)
     assert rb["available"] and len(rb["rows"]) >= 8 and rb["base"]["n"] > 1000
     assert all(r["verdict"] in ("warn", "rev", "none", "n") for r in rb["rows"])
-    em = MO.expected_move({"SPY": SI.parse_cboe(cboe_fixture())}, h)
+    em = MO.expected_move({"SPY": SI.parse_cboe(cboe_fixture(today=SI._us_today()))}, h)   # 12-04: live_rows counts from New York's date
     b = em["rows"][0]["bands"]
     assert em["available"] and b[0]["zh"] == "本週" and b[0]["lo"] < 500 < b[0]["hi"] and b[0]["rv_sd"] and b[1]["days"] == 32, b
     print("  mood ok")

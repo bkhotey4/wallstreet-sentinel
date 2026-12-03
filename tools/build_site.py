@@ -1823,6 +1823,11 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
         await asyncio.wait_for(asyncio.to_thread(TMD.refresh), 90)
     except Exception as e:  # noqa: BLE001
         log.warning("TW margin daily failed: %s", e if str(e) else type(e).__name__)
+    try:                                           # 台積電權重與外資持股市值比（12-04，每月底一筆；2018 起由電腦端補齊）
+        from wsb.data import tw_mktcap as TMC
+        await asyncio.wait_for(asyncio.to_thread(TMC.refresh), 90)
+    except Exception as e:  # noqa: BLE001
+        log.warning("TW market cap failed: %s", e if str(e) else type(e).__name__)
     try:                                           # DRAMeXchange 記憶體現貨價（11-26）
         from wsb.data import mem_spot as MSP
         await asyncio.wait_for(MSP.refresh(), 60)

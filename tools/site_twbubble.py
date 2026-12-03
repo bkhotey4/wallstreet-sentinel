@@ -163,6 +163,36 @@ def replay_text(r: Optional[Dict]) -> str:
             + '樣本只有幾年、幾次多頭與修正，不能當成規律。</p>')
 
 
+def concentration(cv: Dict) -> tuple:
+    """(visible line, details html) for 台積電占上市總市值 and 外資持股市值比 (wsb/data/tw_mktcap, 12-04)."""
+    if not cv or cv.get("tsmc_pct") is None:
+        return "", ""
+    t, f = cv["tsmc_pct"], cv["foreign_pct"]
+    tp, fp = cv.get("tsmc_p"), cv.get("foreign_p")
+    pos = lambda p: f"，{cv['since']} 年以來每月底的第 {p:.0f} 百分位" if p is not None else ""
+    y1 = cv.get("tsmc_1y")
+    so = ("一家公司就占大盤四成以上：台股漲跌越來越由台積電決定，指數創高不代表多數股票在漲" if t >= 40
+          else "台積電占大盤三成以上：指數的漲跌有很大一塊是台積電一家的表現" if t >= 30 else "台積電權重還不到三成")
+    line = (f'<p class="small"><b>集中度</b>：台積電占上市總市值 <b>{t:.1f}%</b>{pos(tp)}'
+            + (f"（一年前 {y1:.1f}%）" if y1 is not None else "") + f"——{esc(so)}。"
+            f'外資持有上市股票市值的 <b>{f:.1f}%</b>{pos(fp)}'
+            + (f"（一年前 {cv['foreign_1y']:.1f}%）" if cv.get("foreign_1y") is not None else "")
+            + (f"——比例越高，外資資金進出對指數的影響越大。" if f >= 45 else "。")
+            + f'<span class="muted">（{esc(cv["date"])}）</span></p>')
+    rows = [f'<tr><td>{esc(k)}</td><td class="r">{a:.1f}%</td><td class="r">{b:.1f}%</td></tr>'
+            for (k, a), (_, b) in reversed(list(zip(cv.get("tsmc") or [], cv.get("foreign") or [])))]
+    det = ('<h4>集中度與外資持股（每月底）</h4>'
+           f'<div class="g3"><div><div class="small muted">台積電占上市總市值（%）</div>{spark(_ser(cv["tsmc"]), 160, 36)}</div>'
+           f'<div><div class="small muted">外資持股市值比（%）</div>{spark(_ser(cv["foreign"]), 160, 36)}</div></div>'
+           + (f'<p class="small">期間最低 {cv["tsmc_min"][1]:.1f}%（{esc(cv["tsmc_min"][0])}）、最高 {cv["tsmc_max"][1]:.1f}%（{esc(cv["tsmc_max"][0])}）。</p>'
+              if cv.get("tsmc_min") else "")
+           + fold_rows(rows, 12, '<tr><th>日期</th><th class="r">台積電占總市值</th><th class="r">外資持股市值比</th></tr>', "個月")
+           + '<p class="small muted">本站自算：證交所「外資及陸資投資持股統計」每檔的發行股數與外資持股數 × 「每日收盤行情」收盤價，'
+             f'只算上市普通股（{cv.get("n", 0):,} 檔，不含 ETF、特別股）；和證交所月報的官方數字可能差一點，趨勢可比。'
+             f'<a href="https://www.twse.com.tw/zh/trading/foreign/mi-qfiis.html" target="_blank" rel="noopener">證交所</a></p>')
+    return line, det
+
+
 def sec_tw_bubble(eng) -> str:
     from wsb.data import tw_bubble as B
     v = _v(eng) or {}
@@ -176,6 +206,12 @@ def sec_tw_bubble(eng) -> str:
                  f'<span class="small muted">{"z " + format(x["z"], "+.1f") if x["z"] is not None else "歷史累積中"}・{esc(x["date"])}</span></div>'
                  for x in inds)
     body += f'<div class="kv">{kv}</div>'
+    try:                                           # 12-04: 台積電權重與外資持股市值比（證交所兩張日表自算）
+        from wsb.data import tw_mktcap as TMC
+        cline, cdet = concentration(TMC.view())
+    except Exception:  # noqa: BLE001
+        cline, cdet = "", ""
+    body += cline
     head = ('<tr><th>指標</th><th class="r">現在</th><th class="r">z（離平均幾個標準差）</th><th class="r">在自己歷史的位置</th>'
             '<th class="r">期間最高</th><th>來源</th></tr>')
     det = fold_rows([_row(x) for x in inds], 10, head, "項")
@@ -191,6 +227,7 @@ def sec_tw_bubble(eng) -> str:
         det += replay_text(B.replay(B.load()))
     except Exception:  # noqa: BLE001
         pass
+    det += cdet
     det += hypothesis(v)
     sc = _score_rows(v.get("score") or {})
     if sc:
@@ -201,8 +238,8 @@ def sec_tw_bubble(eng) -> str:
     body += ('<p class="note">燈號規則：和自己過去的平均差幾個標準差（z），z ≥ 2 → 🔴、z ≥ 1 → 🟡，歷史少於 24 筆不亮燈。'
              '指數與成交看近 3 年每日；當沖與融資每週一筆、近 3 年；估值每月一筆、近 5 年。'
              '本益比與淨值比用全體上市普通股的中位數，不受台積電權重影響；融資與成交金額會隨市場長大，要一起看。'
-             '還沒納入：台積電占大盤權重、外資持股比長期走勢、新開戶數（證交所沒有免費的每日資料，待補）。'
-             '資料：臺灣證券交易所（每日成交、當日沖銷、信用交易、本益比殖利率淨值比）。描述現況，不是預測，也不是投資建議。</p>')
+             '還沒納入：新開戶數（證交所沒有免費的每日資料）。'
+             '資料：臺灣證券交易所（每日成交、當日沖銷、信用交易、本益比殖利率淨值比、外資持股統計）。描述現況，不是預測，也不是投資建議。</p>')
     h = card(f"{'🔴' if v.get('red_n') else '🟡' if v.get('hot_n') else '🟢'} 台股泡沫觀察：熱度、槓桿、估值和自己的歷史比",
              "Taiwan bubble watch", body, "wide", sub="當沖比重、融資餘額、成交熱度、離均線距離、本益比與淨值比")
     return h.replace('<section class="card', '<section id="twbubble" class="card', 1)

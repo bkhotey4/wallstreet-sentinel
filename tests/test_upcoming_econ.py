@@ -55,6 +55,16 @@ def test_earn_unconfirmed_date():
     assert "日曆商推估" in SE._earn_tile(got["BHP"]) and "日曆商推估" not in SE._earn_tile(got["CRM"])
 
 
+
+def test_released_today_list():
+    """11-19 evening: macro_voice wrote 「今晚九點公布」 for reports already out — upcoming.json now lists what is out today."""
+    now = datetime(2026, 11, 13, 22, 0, tzinfo=SE.TPE)                       # 09:00 New York, CPI out at 08:30
+    got = SE.released_list(_eng(), now, rel={"WMT"})
+    assert {"kind": "earnings", "sym": "WMT", "zh": got[0]["zh"]} == got[0]
+    assert [x["key"] for x in got if x["kind"] == "macro"] == ["cpi"] and got[1]["tpe"] == "2026-11-13 21:30"
+    assert [x for x in SE.released_list(_eng(), datetime(2026, 11, 14, 22, 0, tzinfo=SE.TPE), rel=set())] == []   # next day: nothing
+
+
 if __name__ == "__main__":
-    test_econ_items_window_and_dedupe(); test_econ_items_unavailable(); test_earn_unconfirmed_date()
+    test_econ_items_window_and_dedupe(); test_econ_items_unavailable(); test_earn_unconfirmed_date(); test_released_today_list()
     print("ok")

@@ -492,6 +492,39 @@ def _sec_note(cal: Dict) -> str:
             "外國公司（申報 6-K）與未來的財報日不在官方資料裡，沿用擋掉前的紀錄。")
 
 
+def guide_map(rel: Dict = None, today: str = None) -> Dict[str, str]:
+    """{sym: 「營收 $5.65–6.15B・毛利率 41%（07-21 財報）」}: the company's own next-quarter guidance from its last release
+    (wsb/data/earn_release, 8-K 2.02 text), shown beside the Zacks EPS estimate (11-19 Gemini SITE-5).  Releases older than
+    120 days are skipped: that guidance is for a quarter already reported."""
+    from datetime import date, timedelta
+    if rel is None:
+        try:
+            from wsb.data import earn_release as ER
+            rel = ER.load()
+        except Exception:  # noqa: BLE001
+            rel = {}
+    cut = ((date.fromisoformat(today) if today else date.today()) - timedelta(days=120)).isoformat()
+    last: Dict[str, Dict] = {}
+    for v in (rel or {}).values():
+        if isinstance(v, dict) and v.get("sym") and str(v.get("date") or "") >= cut and v.get("guide"):
+            if str(v["date"]) > str((last.get(v["sym"]) or {}).get("date") or ""):
+                last[v["sym"]] = v
+    out = {}
+    for sym, v in last.items():
+        parts = []
+        for g in v["guide"]:
+            if g.get("period") != "next_q" or g.get("lo") is None:
+                continue
+            rng = (f'{g["lo"]:g}' if g.get("single") or g["lo"] == g["hi"] else f'{g["lo"]:g}–{g["hi"]:g}')
+            if g["metric"] == "revenue" and g.get("unit") == "B" and not any(p.startswith("營收") for p in parts):
+                parts.append(f"營收 {'$' if (g.get('cur') or 'USD') == 'USD' else ''}{rng}B")
+            elif g["metric"] == "gross_margin" and not any(p.startswith("毛利率") for p in parts):
+                parts.append(f"毛利率 {rng}%")
+        if parts:
+            out[sym] = "・".join(parts) + f"（{str(v['date'])[5:]} 財報）"
+    return out
+
+
 def sec_earn_cal(eng) -> str:
     te = getattr(eng, "techearn", None) or {}
     cal = (te.get("calendar") or {}) if te else {}
@@ -508,9 +541,14 @@ def sec_earn_cal(eng) -> str:
     def nm(x):
         th = f'<span class="thc">{esc(x["theme"])}</span>' if x.get("theme") else ""
         return f'<td class="nw"><b>{esc(x["name"])}</b><span class="tk">{esc(x["sym"])}</span>{th}</td>'
+    try:
+        gm = guide_map()
+    except Exception:  # noqa: BLE001
+        gm = {}
     up = "".join(f'<tr data-k="{"t" if x["tech"] else "c" if x["cur"] else "o"}"><td class="nw">{esc(x["date"][5:])} {_wd(x["date"])}</td><td>{tm(x["time"])}</td>{nm(x)}'
                  f'<td class="r">{num(x["eps_f"], 2)}</td><td class="r muted">{num(x["n_est"], 0)}</td><td class="r muted">{num(x["eps_ly"], 2)}</td>'
-                 f'<td class="r {cls(x["g"])}">{num(x["g"], 0, sign=True, pct=True)}</td></tr>' for x in cal.get("up", [])[:120])
+                 f'<td class="r {cls(x["g"])}">{num(x["g"], 0, sign=True, pct=True)}</td><td class="small">{esc(gm.get(x["sym"], ""))}</td></tr>'
+                 for x in cal.get("up", [])[:120])
     just = f' <span class="muted small">{T("今天已公布，數字待更新", "out today, numbers pending")}</span>'
     past = "".join(f'<tr data-k="{"t" if x["tech"] else "c" if x["cur"] else "o"}"><td class="nw">{esc(x["date"][5:])}{just if x.get("just") else ""}</td>{nm(x)}'
                    f'<td class="r">{num(x["eps"], 2)}</td><td class="r muted">{num(x["eps_f"], 2)}</td><td class="r {cls(x["surp"])}">{num(x["surp"], 1, sign=True, pct=True)}</td>'
@@ -520,11 +558,11 @@ def sec_earn_cal(eng) -> str:
     body = (f'<div class="fmctl">{sel}</div><h4>{T("即將公布（21 天內）", "Upcoming (21 days)")}</h4>'
             f'<div class="scroll"><table class="mini ecal"><thead><tr><th>{T("日期", "Date")}</th><th>{T("時段", "Time")}</th><th>{T("公司", "Company")}</th>'
             f'<th class="r">{T("EPS 預期", "EPS est.")}</th><th class="r">{T("分析師數", "# est.")}</th><th class="r">{T("去年同期", "Last yr")}</th>'
-            f'<th class="r">{T("預期年增", "Implied growth")}</th></tr></thead><tbody>{up}</tbody></table></div>'
+            f'<th class="r">{T("預期年增", "Implied growth")}</th><th>{T("公司自己的下季指引", "Company guidance")}</th></tr></thead><tbody>{up}</tbody></table></div>'
             f'<h4>{T("最近 7 天已公布", "Reported in the last 7 days")}</h4><div class="scroll"><table class="mini ecal"><thead><tr><th>{T("日期", "Date")}</th>'
             f'<th>{T("公司", "Company")}</th><th class="r">{T("EPS 實際", "EPS")}</th><th class="r">{T("預期", "Est.")}</th><th class="r">{T("驚喜", "Surprise")}</th>'
             f'<th class="r">{T("前後兩日股價", "2-day move")}</th></tr></thead><tbody>{past}</tbody></table></div>')
-    note = T("資料：Nasdaq 財報日曆（EPS 預期來自 Zacks 彙整）。這個預期通常把員工股票酬勞算成費用，所以軟體與科技公司的數字，常明顯低於公司自己的財測和媒體引用的「非 GAAP」預期；比較時要先確認是同一種算法。日期為美東；盤後公布的股價反應出現在隔天。兩日股價＝財報日前一個交易日收盤到之後第一個交易日收盤（只算追蹤池）。" + _sec_note(cal),
+    note = T("資料：Nasdaq 財報日曆（EPS 預期來自 Zacks 彙整）。這個預期通常把員工股票酬勞算成費用，所以軟體與科技公司的數字，常明顯低於公司自己的財測和媒體引用的「非 GAAP」預期；比較時要先確認是同一種算法。日期為美東；盤後公布的股價反應出現在隔天。兩日股價＝財報日前一個交易日收盤到之後第一個交易日收盤（只算追蹤池）。「公司自己的下季指引」＝公司上一份財報新聞稿（SEC 8-K 2.02）寫的下一季營收與毛利率範圍，由程式從原文抽出，有寫才列；它和 Zacks 的 EPS 預期是兩回事，不能直接比。" + _sec_note(cal),
              "Source: Nasdaq earnings calendar (Zacks consensus). US dates.")
     return card("美股財報日曆", "US earnings calendar", body + f'<p class="note">{note}</p>', "wide")
 

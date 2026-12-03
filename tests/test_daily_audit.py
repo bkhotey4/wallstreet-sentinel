@@ -62,6 +62,13 @@ def test_read_items():
     assert "READ" not in A.gemini_unknown_groups(r)
 
 
+def test_gemini_parse_fault():
+    from tools import daily_audit as A
+    assert A.gemini_parse_fault("以下是 Gemini 的回答\n短短的回答") == ""            # short answer, few items: fine
+    bad = A.gemini_parse_fault("以下是 Gemini 的回答\n" + "沒有日期行的長文。" * 5000)   # 11-19: long file, parser stopped early
+    assert "只解析出 0 家公司" in bad, bad
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):

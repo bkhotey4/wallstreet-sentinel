@@ -157,6 +157,8 @@ const MOPS_RED = [
   ["更正財報", /(?:更正|重編|補正).{0,20}(?:財務報告|財報|營收|損益)|會計師.{0,12}(?:保留意見|否定意見|無法表示)/],
 ];
 const MOPS_ROUTINE = /法人說明會|法說|受邀參加|業績發表|股東會|股東常會|更名|背書保證|資金貸與|董事會決議召開|停止過戶/;
+// 12-04 live check: 金控 file several 「代子公司…取得／處分…公司債」 a day — treasury trades of a subsidiary, not company news
+const MOPS_SUB_BOND = /代.{0,4}子公司.{0,60}(?:取得|處分).{0,60}(?:公司債|金融債|債券|票券|受益憑證|基金)/;
 
 export function parseMops(xml, tw) {
   const out = [];
@@ -173,7 +175,7 @@ export function parseMops(xml, tw) {
     const subj = pick("description"), u = pick("link").replace(/^http:\/\//, "https://"), d = Date.parse(pick("pubDate"));
     if (!subj || !/^https:\/\//.test(u) || !d) continue;
     const red = MOPS_RED.find(([, rx]) => rx.test(subj));
-    if (!red && MOPS_ROUTINE.test(subj)) continue;
+    if (!red && (MOPS_ROUTINE.test(subj) || MOPS_SUB_BOND.test(subj))) continue;
     const tags = ["台股"].concat(red && red[0] === "高層異動" ? ["人事"] : []);
     out.push({ t: tw[h[1]] + "（" + h[1] + "）" + (red ? "〔" + red[0] + "〕" : "") + "：" + subj, u, s: "公開資訊觀測站", o: "mops",
                ts: Math.floor(d / 1000), lang: "zh", off: true, tags, sym: h[1] + ".TW", lv: red ? 2 : 1 });

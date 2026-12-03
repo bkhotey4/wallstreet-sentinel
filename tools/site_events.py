@@ -294,6 +294,33 @@ JS = r"""
 ECON_MIN_IMP = 2      # ★★ and up from the econ calendar (本週重要經濟數據): PCE, GDP, PPI, retail, ISM, JOLTS, FOMC minutes …
 
 
+def released_list(eng, now: datetime, rel: set = None) -> list:
+    """11-19 evening: macro_voice wrote 「今晚九點公布」 at 20:01 for reports already filed.  What is already out today (New York
+    date): results filings at the SEC (released_today) and econ-calendar rows marked released, each with its time when known."""
+    et_now = now.astimezone(ET)
+    day = et_now.strftime("%Y-%m-%d")
+    syms = released_today(day) if rel is None else rel
+    out = []
+    try:
+        from wsb.data.stocks import universe
+        names = {k: v[0] for k, v in ((universe().get("us") or {}).get("symbols") or {}).items()}
+    except Exception:  # noqa: BLE001
+        names = {}
+    for s in sorted(syms):
+        out.append({"kind": "earnings", "sym": s, "zh": names.get(s) or s})
+    for e in (getattr(eng, "econ_view", None) or {}).get("events") or []:
+        if not e.get("released") or not e.get("utc"):
+            continue
+        try:
+            t = datetime.fromisoformat(str(e["utc"]).replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if t.astimezone(ET).strftime("%Y-%m-%d") == day and t <= now:
+            out.append({"kind": "macro", "key": e.get("key"), "zh": e.get("zh"), "tpe": t.astimezone(TPE).strftime("%Y-%m-%d %H:%M"),
+                        **({"actual": e.get("actual")} if e.get("actual") is not None else {})})
+    return out
+
+
 def econ_items(eng, now: datetime, days: int, have: set) -> list:
     """11-23: upcoming.json carried only the countdown's FOMC/CPI/NFP/witching, so in Thanksgiving week it showed no macro event
     while 總經 already had PCE and GDP (11-25 21:30 Taipei) with previews — the voice routines read this file.  Add the econ
@@ -392,6 +419,7 @@ def upcoming(eng, now=None, days: int = 7) -> dict:
                     "volume_x": r.get("med")})
     out += tw_items(now, days)
     out.sort(key=lambda x: x["tpe"])
-    return {"asof": now.strftime("%Y-%m-%d %H:%M"), "days": days, "items": out,
+    return {"asof": now.strftime("%Y-%m-%d %H:%M"), "days": days, "items": out, "released": released_list(eng, now),
             "note": "財報時間：盤後以美東 16:05、盤前以 08:00 估，實際以公司公告為準。unconfirmed＝日曆沒有時段也沒有分析師預估，日子可能是推估的，不要寫成確定日期。"
+                    "released＝今天（紐約日期）已經公布的財報與總經數據：寫「已公布」，不要寫「今晚幾點公布」。"
                     "tw_macro＝台灣央行理監事會（央行公告的日期；date_only＝公告沒寫決議時間，不要寫幾點）；tw_conf＝台灣 50 成分股自辦法說會（公開資訊觀測站）。"}

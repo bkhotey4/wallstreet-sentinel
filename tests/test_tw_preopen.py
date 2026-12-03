@@ -115,7 +115,16 @@ def test_card_words():
     adr = _series(300, 0, lambda k: 1000 / 32 * 5 * 1.10)
     d = {"px": {"TSM": {"c": adr, "t": 1795190400}, "2330.TW": {"c": tw}, "TWD=X": {"c": fx}, "^TWII": {"c": tw}},
          "mg": {tw[-1][0]: [4843.68, 4352.27]}, "bfi": {tw[-1][0]: {"hedge": -290.2, "foreign": -95.1}}, "ts": 1795190400, "px_ts": 1795190400}
-    v = P.view_from(d, {}, {})
+    # 12-04: the margin light and the call calendar compare with the 2018+ day history; fake it so the test never reads the cache
+    from datetime import date as _d, timedelta as _td
+    from wsb.data import tw_mg_daily as TMD
+    real_load = TMD.load
+    hist = {(_d(2020, 1, 1) + _td(days=i)).isoformat(): [1000.0, 1000.0 * (1 + ((i * 37) % 21 - 10) / 1000)] for i in range(600)}
+    TMD.load = lambda: {"days": hist}
+    try:
+        v = P.view_from(d, {}, {})
+    finally:
+        TMD.load = real_load
     h = S.body(v)
     assert "一句話看懂" in h and "百分位" in h and "融資" in h and "T+3" in h, h[:300]
     for bad in ("目標價", "上漲空間", "低估", "高估", "買進", "賣出", "買點", "何時買", "加碼參考區", "進場參考區", "精選池"):

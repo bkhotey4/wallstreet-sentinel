@@ -140,6 +140,12 @@ def write(feed: Path) -> Dict:
         out["tw_mg"] = TMD.write_seed(feed / "tw_mg_daily_seed.json")
     except Exception as e:  # noqa: BLE001
         out["tw_mg"] = {"error": str(e)}
+    try:                                                # 12-04: 台積電權重、外資持股市值比 (TWSE MI_QFIIS × MI_INDEX)
+        from wsb.data import tw_mktcap as TMC
+        TMC.refresh()
+        out["tw_mktcap"] = TMC.write_seed(feed / "tw_mktcap_seed.json")
+    except Exception as e:  # noqa: BLE001
+        out["tw_mktcap"] = {"error": str(e)}
     try:                                                # 12-02: 主計總處預告發布時間表 (stat.gov.tw)
         from wsb.data import tw_relcal as TRC
         TRC.refresh()

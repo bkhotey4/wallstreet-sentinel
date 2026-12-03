@@ -136,9 +136,23 @@ def _models(eng, out: List[Dict], now: datetime) -> None:
     for r in rules.get("rows", []):
         base = r.get("base_dd5", (rules.get("base") or {}).get("dd5"))     # same years as the rule's own events
         if r.get("verdict") == "warn" and r.get("now"):
-            out.append({"key": f"rule:{r['k']}:{r.get('last')}", "lv": "alert", "tab": "mood",
-                        "zh": f"有預警力的規則觸發：{r['zh']}", "en": f"Back-tested warning rule fired: {r['en']}",
+            lv, zh, en = "alert", f"有預警力的規則觸發：{r['zh']}", f"Back-tested warning rule fired: {r['en']}"
+            back = vix_back_below(r, (eng.market.q("^VIX") or {}).get("price"))
+            if back:                                    # 12-04 (Gemini SITE-7): the rule stays "now" 5 sessions; say VIX is back under the line
+                lv, zh, en = "watch", f"{r['zh']}（{r.get('last') or ''} 觸發）已回到門檻下：VIX 現在 {back[1]:.1f}，低於 {back[0]:.0f}", f"{r['en']} fired, VIX back below"
+            out.append({"key": f"rule:{r['k']}:{r.get('last')}" + (":back" if back else ""), "lv": lv, "tab": "mood", "zh": zh, "en": en,
                         "detail": f"回測：之後 20 日內再跌 5% 的機率 {r['dd5']:.0f}%（同期間任何一天 {base:.0f}%），{r.get('since', '')} 年起共 {r['n']} 次" if base is not None and r.get("dd5") is not None else ""})
+
+
+def vix_back_below(rule: Dict, vix_now) -> Optional[tuple]:
+    """(line, vix) when a 「VIX 升破 N」 rule fired in the last few sessions but VIX is now under N again; else None."""
+    import re
+    m = re.match(r"VIX 升破 (\d+(?:\.\d+)?)", str(rule.get("zh") or ""))
+    try:
+        v = float(vix_now)
+    except (TypeError, ValueError):
+        return None
+    return (float(m.group(1)), v) if m and v < float(m.group(1)) else None
 
 
 def _bottom(eng, out: List[Dict], now: datetime) -> None:

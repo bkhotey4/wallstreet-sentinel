@@ -28,6 +28,23 @@ def test_pieces():
     assert t == "Revenue was $57.0 billion\nup 62%"
 
 
+def test_guide_map():
+    """美股財報日曆: the company's own next-quarter range from its last release; old releases and year guidance are skipped."""
+    from tools import site_econ as S
+    rel = {"TXN|2026-10-21": {"sym": "TXN", "date": "2026-10-21", "guide": [
+               {"metric": "revenue", "period": "next_q", "lo": 4.22, "hi": 4.58, "single": False, "cur": "USD", "unit": "B"},
+               {"metric": "revenue", "period": "year", "lo": 17.0, "hi": 17.0, "single": True, "cur": "USD", "unit": "B"}]},
+           "TXN|2026-07-21": {"sym": "TXN", "date": "2026-07-21", "guide": [
+               {"metric": "revenue", "period": "next_q", "lo": 5.65, "hi": 6.15, "single": False, "cur": "USD", "unit": "B"}]},
+           "OLD|2026-05-01": {"sym": "OLD", "date": "2026-05-01", "guide": [
+               {"metric": "gross_margin", "period": "next_q", "lo": 40, "hi": 40, "single": True, "unit": "%"}]}}
+    g = S.guide_map(rel, today="2026-12-04")
+    assert g == {"TXN": "營收 $4.22–4.58B（10-21 財報）"}, g
+
+
+
 if __name__ == "__main__":
+    test_guide_map()
+    print("ok test_guide_map")
     test_pieces()
     print("ok test_pieces")

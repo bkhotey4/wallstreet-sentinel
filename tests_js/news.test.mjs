@@ -177,6 +177,7 @@ console.log("news tests 2 ok");
   assert.ok(!xs.some((x) => /受邀參加法人說明會/.test(x.t)));            // 台達電's 法說會 invitation is routine
   assert.ok(xs.every((x) => /^https:\/\/mopsov\.twse\.com\.tw\//.test(x.u) && x.ts > 1796000000));
   assert.equal(parseMops(txt, {}).length, 0);
+  assert.ok(!xs.some((x) => /代本公司之子公司.*取得.*公司債/.test(x.t)));    // 兆豐金's subsidiary bond purchase is treasury routine
   const red = parseMops("<rss><item><title>(2330)台積電-重大訊息</title><link><![CDATA[https://mopsov.twse.com.tw/x]]></link>"
     + "<description><![CDATA[本公司南科廠區火災說明]]></description><pubDate>Thu, 3 Dec 2026 21:13:23 +0800</pubDate></item></rss>", { "2330": "台積電" });
   assert.equal(red[0].t, "台積電（2330）〔營運事故〕：本公司南科廠區火災說明"); assert.equal(red[0].lv, 2);

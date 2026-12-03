@@ -100,6 +100,14 @@ def test_ribbon_on_page():
     assert "{SA.RIBBON_HTML}</header>" in src
 
 
+def test_vix_rule_back_below_line():
+    from wsb.analytics import web_alerts as WA
+    r = {"zh": "VIX 升破 25", "last": "2026-11-18"}
+    assert WA.vix_back_below(r, 22.4) == (25.0, 22.4)          # 11-19 Gemini SITE-7: fell back to 22 → say so
+    assert WA.vix_back_below(r, 26.0) is None and WA.vix_back_below(r, None) is None
+    assert WA.vix_back_below({"zh": "高收益債急跌"}, 10) is None
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):

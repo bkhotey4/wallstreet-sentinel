@@ -19,7 +19,10 @@ def main():
     n = EO.add_ism(days, date(2026, 11, 29), 7)
     assert n == 2, n
     ev = {e["key"]: e for e in ME.events_for_day("2026-12-01", days["2026-12-01"]["rows"])}
-    assert ev["ism_mfg"]["utc"] == "2026-12-01T15:00:00Z" and not ev["ism_mfg"]["released"], ev
+    # a time-only row counts as released once its time has passed on the wall clock (12-04: this test failed from 12/1 on)
+    from datetime import datetime, timezone
+    passed = datetime.now(timezone.utc) >= datetime(2026, 12, 1, 15, tzinfo=timezone.utc)
+    assert ev["ism_mfg"]["utc"] == "2026-12-01T15:00:00Z" and ev["ism_mfg"]["released"] == passed, ev
     # a day that already has Nasdaq's ISM rows is left alone
     days2 = {"2026-12-01": {"ts": 0, "rows": [{"name": "ISM Manufacturing PMI", "utc": "2026-12-01T15:00:00Z",
                                                 "actual": "", "cons": "48.6", "prev": "48.7"}], "final": False}}
