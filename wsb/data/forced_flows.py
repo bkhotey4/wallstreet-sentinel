@@ -301,7 +301,8 @@ async def refresh(force: bool = False) -> Dict:
     try:
         z1 = await _z1()
     except Exception as e:  # noqa: BLE001
-        bad.append(f"z1: {e if str(e) else type(e).__name__}")
+        from ..health import redact                         # aiohttp errors carry the URL (and the API key)
+        bad.append("z1: " + redact(str(e) or type(e).__name__))
     if px:
         us, tw, ec = _opens()
         v = build(px, z1 or (d.get("view") or {}).get("_z1") or {}, date.today(), us, tw, ec)

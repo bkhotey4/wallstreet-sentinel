@@ -21,8 +21,9 @@ def test_ipo_selling_holders_seen_but_not_read():
 def test_health_table_covers_more_ai_files():
     from tools import site_routines as SR
     names = [e[0] for e in SR.EXPECT]
-    for f in ("earn_after_more.json", "earn_after_asia.json", "earn_after_rest.json", "event_board.json"):
+    for f in ("earn_after_more.json", "earn_after_asia.json", "earn_after_rest.json"):
         assert f in names, f
+    assert "event_board.json" not in names      # 12-03: hand-written + auto calendar fill, no routine writes it
 
 
 def test_revenue_yoy_share_counts_only_known():

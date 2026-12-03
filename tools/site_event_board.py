@@ -46,8 +46,10 @@ def status_of(ev: Dict, now: datetime) -> str:
     the start a "live" event is "stale" = finished, result not written yet."""
     st = ev.get("status") or "upcoming"
     w = _when(ev)
-    if st == "live" and w and now - w > timedelta(hours=LIVE_MAX_H):
-        return "stale"
+    if st in ("live", "upcoming") and w and now - w > timedelta(hours=LIVE_MAX_H):
+        return "stale"                   # 12-03: 11/25 PCE still said 即將發生 eight days later and led the board
+    if st == "upcoming" and w and now >= w:
+        return "live"
     return st if st in STATUS else "upcoming"
 
 
@@ -96,7 +98,8 @@ def _event(ev: Dict, now: Optional[datetime] = None) -> str:
            + (f'<p class="small"><b>事前的機率</b>：{_e(b["odds"])}</p>' if b.get("odds") else "")
            + _list("要盯什麼", b.get("watch")))
     if not pre:
-        pre = '<p class="small muted">待事前分析：事件前一天會寫上往上／往下的力量、機率與要盯的數字。</p>'
+        pre = ('<p class="small muted">這一件是從本站日曆自動帶入的，還沒有手寫的事前分析；財報的事前判斷在「財報前瞻」，總經數據的看法在每日口播。</p>'
+               if ev.get("auto") else '<p class="small muted">待事前分析：事件前一天會寫上往上／往下的力量、機率與要盯的數字。</p>')
     now = (_list("實際發生什麼（記錄）", ev.get("facts"))
            + (f'<p class="small"><b>結果</b>：{_e(a["result"])}</p>' if a.get("result") else "")
            + (f'<p class="small"><b>事前對了／錯了什麼</b>：{_e(a["lesson"])}</p>' if a.get("lesson") else ""))
@@ -122,13 +125,50 @@ def render(d: Dict, now: Optional[datetime] = None) -> str:
             + "".join(_event(e, now) for e in evs[:2])
             + (f'<details class="sgx"><summary>接下來還有 {len(evs) - 2} 件大事</summary>' + "".join(_event(e, now) for e in evs[2:]) + "</details>" if len(evs) > 2 else "")
             + f'<p class="note">現價每 {POLL_S} 秒從本站報價服務更新（Yahoo Finance，約有延遲）；「離參考價位」＝現價比參考價位高或低多少。'
-              f'事前分析與機率是寫在事件之前的解讀，不是預測保證，對錯都會留著。看板最後更新 {_e(d.get("updated") or "—")}。'
+              f'事前分析與機率是寫在事件之前的解讀，不是預測保證，對錯都會留著。手寫分析最後更新 {_e(d.get("updated") or "—")}；'
+              f'未來 {AUTO_DAYS} 天的日曆事件每次建置自動補上。'
               f'<span class="evstamp"></span>不構成投資建議。</p>')
     return card("今晚大事看板：事前怎麼看、現在發生什麼", "Event board", body, "wide")
 
 
+AUTO_DAYS = 3                            # calendar events this close are always on the board
+AUTO_MCAP_T = 0.5                        # earnings of companies worth ≥ $500B (the daily task's 72-hour bar)
+AUTO_KINDS = ("macro", "index", "tw_macro")
+
+
+def auto_events(items: List[Dict], have: List[Dict]) -> List[Dict]:
+    """12-03: the board is hand-written and nobody had touched it since 11-25, so NFP 12/4 and ISM 12/3 were missing while
+    11/25 PCE still led it.  Fill the next AUTO_DAYS days from upcoming.json (the same list the countdown and voice
+    routines read); a hand-written event within 3 hours of the same time wins."""
+    taken = [w for w in (_when(e) for e in have) if w]
+    out = []
+    for x in items or []:
+        if not (x.get("kind") in AUTO_KINDS or (x.get("kind") == "earnings" and (x.get("mcap_t") or 0) >= AUTO_MCAP_T)):
+            continue
+        w = _when({"when_tpe": x.get("tpe")})
+        if not w or any(abs((w - t).total_seconds()) <= 3 * 3600 for t in taken):
+            continue
+        ev = {"name": x.get("zh") or x.get("sym") or x.get("key"), "when_tpe": x["tpe"][:16], "status": "upcoming", "auto": True,
+              "one": f'{x.get("zh") or x.get("sym")}：台北 {x["tpe"][5:16].replace("-", "/")}' + ("（日期未經公司確認）" if x.get("unconfirmed") else "")
+                     + "。從本站日曆自動帶入，事前解讀看「財報前瞻」與每日口播。"}
+        if x.get("kind") == "earnings" and x.get("sym"):
+            ev["symbols"] = [{"s": x["sym"], "label": x.get("zh") or x["sym"], "note": "財報當天的股價反應"}]
+            if x.get("preview"):
+                ev["before"] = {"odds": str(x["preview"])}
+        out.append(ev)
+        taken.append(w)
+    return out
+
+
 def sec_event_board(eng) -> str:
-    return render(load())
+    d = load()
+    try:
+        from tools import site_events as SEVT
+        items = SEVT.upcoming(eng, days=AUTO_DAYS).get("items") or []
+    except Exception:  # noqa: BLE001  the hand-written board still renders
+        items = []
+    d["events"] = list(d.get("events") or []) + auto_events(items, d.get("events") or [])
+    return render(d)
 
 
 CSS = (".evb{margin:8px 0 10px;padding:8px 10px;border:1px solid var(--bd);border-radius:10px}.evb h3{margin:2px 0 6px}"

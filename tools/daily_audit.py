@@ -468,6 +468,9 @@ def main() -> Dict:
         sp = H.read_tail(DATA_DIR / "sec_push.log")
         rep["offline"] = H.offline_issues(sp, time.time())
         rep["overrun"] = [] if rep["offline"] else H.overrun_issues(sp, time.time()) + H.slow_source_issues(sp, time.time())
+        import re as _re                                      # 12-03: a FRED 429 printed the raw api_key into the log
+        if _re.search(r"(?:api_?key|token)=(?!\*\*\*)[^&\s'\"]{6,}", str(sp), _re.I):
+            rep["selfcheck"].append("**金鑰外洩**：sec_push.log 有沒遮住的 api_key/token（錯誤訊息帶了完整網址）；找出那個來源，錯誤字串改用 wsb.health.redact。")
     except Exception as e:  # noqa: BLE001
         rep["selfcheck"], rep["overrun"] = [], []
         rep["selfcheck_error"] = str(e)

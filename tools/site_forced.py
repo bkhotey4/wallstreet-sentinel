@@ -176,6 +176,9 @@ def sec_rebalance(eng) -> str:
     pm = v.get("pension") or {}
     today = tpe_today()
     parts = []
+    if pm and date.fromisoformat(pm["q_end"]) < today:      # stale cache across a quarter end (Gemini READ 12-03): no "還有 -1 天"
+        parts.append(f"上一季已在 {_md(pm['q_end'])} 結束，新一季的退休基金再平衡估算等下一次資料更新後再算。")
+        pm = {}
     if pm:
         q_end = date.fromisoformat(pm["q_end"])
         mv = pm["move"]

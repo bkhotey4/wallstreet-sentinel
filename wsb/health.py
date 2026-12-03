@@ -4,9 +4,19 @@ Used by /status and stamped into every AI prompt so the model knows what is
 stale or missing (never fabricates a number that failed to load)."""
 from __future__ import annotations
 
+import re
 import time
 from dataclasses import dataclass
 from typing import Dict, Optional
+
+
+_SECRET_Q = re.compile(r"((?:api_?key|apikey|token|access_token|key|secret|password)=)[^&\s'\"]+", re.I)
+
+
+def redact(msg: str) -> str:
+    """aiohttp/requests errors carry the full URL, query key included (12-03: a FRED
+    429 printed api_key into sec_push.log and HEALTH). Mask any key-like query value."""
+    return _SECRET_Q.sub(r"\g<1>***", msg or "")
 
 
 @dataclass
@@ -49,7 +59,7 @@ class Health:
 
     def fail(self, name: str, err: Exception | str, every: int = 600) -> None:
         s = self._get(name, every)
-        s.last_err, s.error = time.time(), str(err)[:200]
+        s.last_err, s.error = time.time(), redact(str(err))[:200]
 
     def summary(self) -> str:
         parts = []

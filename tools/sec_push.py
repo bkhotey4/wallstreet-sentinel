@@ -1708,7 +1708,7 @@ async def run_once(now: Optional[float] = None) -> int:
                         note_lag("mops", min(x["ts"] for x in g), time.time())
                     await asyncio.sleep(1)
         except Exception as e:  # noqa: BLE001
-            log.warning("Taiwan material news check failed: %s", e)
+            log.warning("Taiwan material news check failed: %s", str(e) or type(e).__name__)
         try:                                               # 多家媒體同時報導（3 家以上）＋影響
             for b in burst_todo(nj.get("bursts") or [], bsent, now) if left("burst") else []:
                 w = await want("burst:" + b["key"], "burst")

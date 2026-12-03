@@ -33,7 +33,8 @@ EXPECT = (
     ("earn_after_more.json", "財報後解讀（更多公司）", "Post-earnings reads (more)", 48, True),
     ("earn_after_asia.json", "財報後解讀（亞洲）", "Post-earnings reads (Asia)", 48, True),
     ("earn_after_rest.json", "財報後解讀（其他市場）", "Post-earnings reads (rest)", 48, True),
-    ("event_board.json", "今晚大事看板", "Tonight's event board", 48, True),   # stopped 11-20 22:15, nothing flagged
+    # event_board.json removed 12-03: no routine writes it (hand-written in sessions; the next 3 days now fill from
+    # upcoming.json in tools/site_event_board.auto_events), so its age is not a routine failure.
     ("forecast.json", "一個月預判", "One-month calls", 96, False),
     ("bonds.json", "債市深度判讀", "Bond deep read", 24, True),        # runs Mon–Fri (US)
     ("feed.json", "學術動態", "Research feed", 168, False),
