@@ -306,8 +306,16 @@ def released_list(eng, now: datetime, rel: set = None) -> list:
         names = {k: v[0] for k, v in ((universe().get("us") or {}).get("symbols") or {}).items()}
     except Exception:  # noqa: BLE001
         names = {}
+    try:                                        # names the tracked list lacks (RY, CM, KR…): the earnings calendar's own row name
+        import json
+        import re
+        from wsb.config import DATA_DIR
+        cal = json.loads((DATA_DIR / "earn_days.json").read_text(encoding="utf-8"))
+        en = {r.get("sym"): re.sub(r"\s*\(The\)$", "", str(r.get("name") or "")) for r in ((cal.get(day) or {}).get("rows") or [])}
+    except Exception:  # noqa: BLE001
+        en = {}
     for s in sorted(syms):
-        out.append({"kind": "earnings", "sym": s, "zh": names.get(s) or s})
+        out.append({"kind": "earnings", "sym": s, "zh": names.get(s) or en.get(s) or s})
     for e in (getattr(eng, "econ_view", None) or {}).get("events") or []:
         if not e.get("released") or not e.get("utc"):
             continue
