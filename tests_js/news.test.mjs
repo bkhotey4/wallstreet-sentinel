@@ -74,6 +74,10 @@ const only = { s: "B", o: "b", lang: "en", only: ["科技", "台股", "分析師
 assert.equal(parse(rss("TSMC Is Reportedly Setting Credit Limits for AI Customers"), only).length, 1);
 assert.deepEqual(parse(rss("Nvidia price target lowered to $220 from $240 at UBS"), only)[0].tags, ["科技", "分析師"]);
 assert.equal(parse(rss("Invest $100,000 in These 4 Dividend Stocks"), only).length, 0);
+// 12-03: CISA's RSS dates carry a 2-digit year ("Wed, 02 Dec 26 12:00:00 +0000"); it must read as 2026, not 1926 or be dropped
+const cisa = parse(`<rss><item><title>Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities</title><link>https://www.cisa.gov/news-events/news/x</link><pubDate>Wed, 02 Dec 26 12:00:00 +0000</pubDate></item></rss>`,
+  { s: "美國資安署 CISA", o: "cisa", lang: "en", off: true, all: true });
+assert.ok(cisa.length === 1 && cisa[0].off && cisa[0].ts === Date.parse("2026-12-02T12:00:00Z") / 1000);
 
 const NAMES = { NVDA: ["輝達", "Nvidia"], META: ["", "Meta|Facebook"], TSM: ["台積電", "TSMC"] };
 const mm = matcher(NAMES);

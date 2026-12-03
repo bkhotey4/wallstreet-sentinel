@@ -31,6 +31,10 @@ const FEEDS = [
   // added 2026-11-21 (self-review): 金管會 announced a full ban on short-selling below the previous close on a Saturday and no
   // source on this page carried it.  Taiwan's regulator is first-hand for the forced flows the 台股 pages track.
   { s: "金管會", o: "fsc", u: "https://www.fsc.gov.tw/RSS/Messages?serno=201202290009&language=chinese", lang: "zh", off: true, all: true },
+  // added 2026-12-03 (Gemini 代班): the ONCD/NSA/CISA joint statement that frontier AI models broke "some cryptography currently in
+  // use" (12/2) sent CRWD/PANW/NET up ~9–11% the next morning, and no feed here carried it — only CNA's retelling a day later.
+  // CISA's RSS is the official copy (its pubDate uses a 2-digit year, "02 Dec 26"; Date.parse reads it as 2026, see the test).
+  { s: "美國資安署 CISA", o: "cisa", u: "https://www.cisa.gov/news.xml", lang: "en", off: true, all: true },
   // added 2026-11-14 so that "three newsrooms report the same thing within 45 minutes" has enough newsrooms to count
   { s: "自由時報財經", o: "ltn", u: "https://news.ltn.com.tw/rss/business.xml", lang: "zh", biz: true },
   { s: "經濟日報", o: "udn", u: "https://money.udn.com/rssfeed/news/1001/5591?ch=money", lang: "zh", biz: true },
