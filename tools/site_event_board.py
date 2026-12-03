@@ -140,13 +140,22 @@ def auto_events(items: List[Dict], have: List[Dict]) -> List[Dict]:
     """12-03: the board is hand-written and nobody had touched it since 11-25, so NFP 12/4 and ISM 12/3 were missing while
     11/25 PCE still led it.  Fill the next AUTO_DAYS days from upcoming.json (the same list the countdown and voice
     routines read); a hand-written event within 3 hours of the same time wins."""
-    taken = [w for w in (_when(e) for e in have) if w]
+    import re
+
+    def toks(s) -> set:                  # ASCII words + CJK bigrams: "FOMC 利率決議" ~ "聯準會利率決議（FOMC）"
+        s = str(s or "")
+        cjk = re.findall(r"[一-鿿]+", s)
+        return {w.upper() for w in re.findall(r"[A-Za-z]{2,}", s)} | {c[i:i + 2] for c in cjk for i in range(len(c) - 1)}
+
+    # same time AND a shared word = the same event (12-03: ISM 23:00 was dropped as a "duplicate" of Jensen Huang's testimony)
+    taken = [(w, toks(e.get("name"))) for e in have for w in [_when(e)] if w]
     out = []
     for x in items or []:
         if not (x.get("kind") in AUTO_KINDS or (x.get("kind") == "earnings" and (x.get("mcap_t") or 0) >= AUTO_MCAP_T)):
             continue
         w = _when({"when_tpe": x.get("tpe")})
-        if not w or any(abs((w - t).total_seconds()) <= 3 * 3600 for t in taken):
+        nm = toks(" ".join(str(x.get(k) or "") for k in ("zh", "sym", "key")))
+        if not w or any(abs((w - t).total_seconds()) <= 3 * 3600 and (nm & tk) for t, tk in taken):
             continue
         ev = {"name": x.get("zh") or x.get("sym") or x.get("key"), "when_tpe": x["tpe"][:16], "status": "upcoming", "auto": True,
               "one": f'{x.get("zh") or x.get("sym")}：台北 {x["tpe"][5:16].replace("-", "/")}' + ("（日期未經公司確認）" if x.get("unconfirmed") else "")
@@ -156,7 +165,7 @@ def auto_events(items: List[Dict], have: List[Dict]) -> List[Dict]:
             if x.get("preview"):
                 ev["before"] = {"odds": str(x["preview"])}
         out.append(ev)
-        taken.append(w)
+        taken.append((w, nm))
     return out
 
 
