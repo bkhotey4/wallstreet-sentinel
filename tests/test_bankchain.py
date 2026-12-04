@@ -78,7 +78,7 @@ FV = {"n12": 4, "assets12": 644.0, "latest": {"name": "Small Bank", "city": "X, 
 
 
 def _c(**st):
-    return [{"id": k, "state": v, "score": 90, "value": 1.0, "unit": "%", "asof": "2026-12-03"} for k, v in st.items()]
+    return {"rows": [{"id": k, "state": v, "score": 90, "value": 1.0, "unit": "%", "asof": "2026-12-03"} for k, v in st.items()]}
 
 
 def test_steps_and_lead():

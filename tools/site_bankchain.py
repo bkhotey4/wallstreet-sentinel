@@ -20,7 +20,9 @@ HUGE_FAIL = 50_000
 
 
 def _canary(eng) -> Dict[str, Dict]:
-    return {r.get("id"): r for r in (getattr(eng, "canary", None) or []) if isinstance(r, dict)}
+    cv = getattr(eng, "canary", None) or {}
+    rows = cv.get("rows") or [] if isinstance(cv, dict) else cv        # the engine keeps {"rows": [...], ...}
+    return {r.get("id"): r for r in rows if isinstance(r, dict)}
 
 
 def _st(r: Optional[Dict]) -> str:
@@ -41,7 +43,9 @@ def _ctxt(r: Optional[Dict]) -> str:
         return r["value_txt"]
     if r.get("licensed") or r.get("value") is None:
         return f"分數 {num(r.get('score'), 0)}（0～100，越高越緊）" if r.get("score") is not None else (r.get("note") or "沒有資料")
-    return f"{r['value']:,.2f}{r.get('unit') or ''}（分數 {num(r.get('score'), 0)}）"
+    u, v = r.get("unit") or "", r["value"]
+    txt = (f"{v * 10:,.0f} 億美元" if u == "$B" else f"{v:+.2f}%" if u == "%" else f"{v:,.2f}{u}")
+    return f"{txt}（分數 {num(r.get('score'), 0)}，0～100，越高越緊）"
 
 
 def kre_rel(market) -> Optional[Dict]:
