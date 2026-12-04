@@ -29,6 +29,14 @@ def test_match_and_view():
     assert gone == []
 
 
+def test_crypto_and_encryption():
+    # 12-04: bitcoin hit a 2-year low on the US AI-encryption warning and no thread caught it
+    assert T.match("Bitcoin plunges to 2-year low as AI encryption warnings spark ‘panic’") == ["cyber", "crypto"]
+    assert "crypto" in T.match("比特幣跌破兩年低點 加密貨幣市場恐慌")
+    assert "crypto" not in T.match("Microsoft outlines new cloud strategy") and "crypto" not in T.match("Gold mining stocks rally")
+    assert T.match("NSA warns post-quantum cryptography timelines must move up") == ["cyber"]
+
+
 def test_push_rules():
     import tools.sec_push as P
     d = {"days": 2, "threads": [{"id": "uscn_tech", "zh": "美中科技脫鉤", "state": "升溫", "n48": 3, "base": 0.5, "why": "w", "items": []},
@@ -82,6 +90,7 @@ def test_china_econ_catches_market_headlines():
 if __name__ == "__main__":
     test_china_econ_catches_market_headlines()
     test_match_and_view()
+    test_crypto_and_encryption()
     test_push_rules()
     test_card()
     print("ok threads")

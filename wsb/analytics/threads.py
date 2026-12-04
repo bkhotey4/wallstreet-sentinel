@@ -103,7 +103,9 @@ THREADS = [
     ("cyber", "資安事件與資安股",
      ["駭客", "遭駭", "資安", "網攻", "網路攻擊", "個資外洩", "資料外洩", "勒索軟體", "盜轉", "微軟當機", "系統當機", "cyberattack", "cyber attack",
       "cyberattacks", "hack", "hacked", "hackers", "data breach", "breach", "ransomware", "service outage", "system outage", "CrowdStrike",
-      "Palo Alto Networks", "zero-day"],
+      "Palo Alto Networks", "zero-day",
+      # 12-04: ONCD/NSA/CISA 12/2 「AI 已影響部分現行加密」— the encryption angle said neither "hack" nor "breach"
+      "encryption", "cryptography", "post-quantum", "加密演算法", "密碼學", "後量子"],
      [("CRWD", "CrowdStrike"), ("PANW", "Palo Alto"), ("^TWII", "台股加權")],
      "駭客入侵銀行或大型系統當機，會讓金融監管加嚴、企業資安支出增加；台股資安股常在事件後幾天集體漲停，事件本身則可能讓被駭公司的股價與信用受傷。"),
     # 11-28 gap review: Democrats won the midterms (House 258+ seats and the Senate, BBC 11-22) and the site had no thread for what the
@@ -119,6 +121,15 @@ THREADS = [
       "chip tariffs", "半導體關稅", "晶片關稅", "CHIPS Act", "晶片法案"],
      [("TSM", "台積電 ADR"), ("^SOX", "費城半導體"), ("^TWII", "台股加權")],
      "美國以國家安全為由對半導體等產品課關稅（232 條款），稅率與豁免條件直接決定台積電與台灣供應鏈在美國的成本，以及赴美設廠的壓力。"),
+    # 12-04 daily audit: IBIT −12% in one day (−34.5% in 20 days), Strategy's preferred −8.7× normal, after the 12/2 US statement
+    # that AI has weakened some current encryption; 16 threads and none for crypto. Second order: bitcoin miners that turned into
+    # AI data-center hosts borrow against coins and converts, so a crash reaches AI capacity funding.
+    ("crypto", "加密資產與比特幣",
+     ["比特幣", "以太幣", "加密貨幣", "虛擬貨幣", "穩定幣", "幣安", "挖礦", "礦商", "bitcoin", "bitcoins", "BTC", "ether", "Ethereum",
+      "crypto", "cryptocurrency", "cryptocurrencies", "stablecoin", "stablecoins", "Coinbase", "Binance", "MicroStrategy", "MSTR",
+      "IBIT", "bitcoin miner", "bitcoin miners", "spot bitcoin ETF"],   # not bare "Strategy" / "mining": too many false hits
+     [("BTC-USD", "比特幣"), ("MSTR", "Strategy"), ("COIN", "Coinbase")],
+     "比特幣是最敏感的風險資產，急跌常先於其他高風險股票；持幣公司（Strategy）與轉型做 AI 資料中心的礦商靠比特幣和可轉債借錢，幣價重挫會牽動它們的融資與 AI 機房擴建。"),
 ]
 ASCII = re.compile(r"^[ -~’]+$")
 
