@@ -60,6 +60,7 @@ from tools import site_twbank as STB
 from tools import site_twbubble as STBB
 from tools import site_twregime as STRG
 from tools import site_tw_rebound as STRB
+from tools import site_bankchain as SBC
 from tools import site_twdesk as STD
 from tools import site_twpaper as STPP
 from tools import site_twpreopen as STPO
@@ -1459,7 +1460,7 @@ def render(eng, ai_text: str = "", ai_engine: str = "") -> str:
             ("history", "時光機", "Time machine", [S2.sec_timemachine]),
             ("research", "學術研究", "Research", [SRS.sec_research_now, SRS.sec_research_feed, SRS.sec_research_points, SRS.sec_research_bonds]),
             ("ai", "AI 視角看風險", "AI view of risk", [SAI.sec_ai_brief, SOB.sec_ai_observer, SAI.sec_ai_score, SAI.sec_ai_bubble, SCH.sec_ai_chain, SAIP.sec_ai_projects, SCX.sec_ai_capex, SAI.sec_ai_elephant, SAI.sec_ai_heat, SAI.sec_ai_turb, SAI.sec_ai_flock, SAI.sec_ai_quake, SAI.sec_ai_analog, SAI.sec_ai_cross, SAI.sec_ai_intro]),
-            ("stability", "金融穩定監測", "Financial stability", [SST.sec_st_brief, SST.sec_st_refunding, SST.sec_st_funding, SST.sec_st_basis, SST.sec_st_ldi, SST.sec_st_fsr, SST.sec_st_sloos, SST.sec_st_ai, STR.sec_tr_fsi, STR.sec_tr_custody, STR.sec_tr_dollar, STR.sec_tr_yen, SST.sec_st_coverage]),
+            ("stability", "金融穩定監測", "Financial stability", [SST.sec_st_brief, SST.sec_st_refunding, SST.sec_st_funding, SST.sec_st_basis, SST.sec_st_ldi, SST.sec_st_fsr, SBC.sec_bank_chain, SST.sec_st_sloos, SST.sec_st_ai, STR.sec_tr_fsi, STR.sec_tr_custody, STR.sec_tr_dollar, STR.sec_tr_yen, SST.sec_st_coverage]),
             ("tools", "工具", "Tools", [SLV.sec_lookup, SPTK.sec_tracker, SLV.sec_watch, SCA.sec_sizing, S4.sec_fees]),
             ("inputs", "指標明細", "All inputs", [sec_indicators]),
             ("about", "條款與隱私", "Terms & privacy", [SL_.sec_terms, SL_.sec_privacy])]
@@ -1844,6 +1845,11 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
         await asyncio.wait_for(asyncio.to_thread(STRB2.refresh_inst, 12), 60)
     except Exception as e:  # noqa: BLE001
         log.warning("TW inst daily failed: %s", e if str(e) else type(e).__name__)
+    try:                                           # FDIC 倒閉銀行名單（12-04，銀行連鎖倒閉鏈）
+        from wsb.data import fdic_failures as FDF
+        await asyncio.wait_for(asyncio.to_thread(FDF.refresh), 60)
+    except Exception as e:  # noqa: BLE001
+        log.warning("FDIC failures failed: %s", e if str(e) else type(e).__name__)
     try:                                           # DRAMeXchange 記憶體現貨價（11-26）
         from wsb.data import mem_spot as MSP
         await asyncio.wait_for(MSP.refresh(), 60)

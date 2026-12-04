@@ -386,13 +386,20 @@ def _tw_rebound(eng, out: List[Dict], now: datetime) -> None:
     out.extend(RB.alert_items(*RB.load_rows()))
 
 
+def _bank_chain(eng, out: List[Dict], now: datetime) -> None:
+    """銀行連鎖倒閉鏈 (12-04): only the gate links — deposits leaving fast, or a large FDIC failure in the last 10 days."""
+    from tools import site_bankchain as BC
+    fv, _bk, _kr, ss = BC._view(eng)
+    out.extend(BC.alert_items(ss, fv))
+
+
 def build(eng) -> Dict:
     now = datetime.now(timezone.utc)
     out: List[Dict] = []
     for f in (lambda: _danger(eng, out), lambda: _stress(eng, out, now), lambda: _vol(eng, out, now), lambda: _models(eng, out, now), lambda: _bottom(eng, out, now),
               lambda: _stability(eng, out, now), lambda: _rally(eng, out, now), lambda: _momentum(eng, out, now), lambda: _regime(eng, out, now),
               lambda: _dip(eng, out, now), lambda: _patterns(eng, out, now), lambda: _rates(eng, out, now),
-              lambda: _tw_rebound(eng, out, now)):
+              lambda: _tw_rebound(eng, out, now), lambda: _bank_chain(eng, out, now)):
         try:
             f()
         except Exception:  # noqa: BLE001  (one broken rule must not hide the others)
