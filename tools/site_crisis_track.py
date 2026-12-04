@@ -45,7 +45,8 @@ def sec_crisis_track(eng) -> str:
     orows = "".join(f'<tr><td>{T(f"6 個月內跌 ≥ {th}%", f"Fall ≥ {th}% within 6 months")}</td><td class="r"><b>{num(od[th]["cond"], 0)}%</b></td>'
                     f'<td class="r">{num(od[th]["base"], 0)}%</td><td class="r">{num(od[th]["cond"] / od[th]["base"] if od[th]["cond"] is not None and od[th]["base"] else None, 1)}×</td></tr>'
                     for th in (10, 15, 20))
-    now_txt = (f"目前 SSI {r['now']:.0f}，標普離 52 週高點 {r['dd_now']:+.1f}%。SSI 已經高於 {r['n_scored']} 次危機中 {r['beats']} 次在「跌滿 10% 之前」的最高值。"
+    stamp = "、".join(sorted({x for x in (r.get("ssi_asof"), r.get("asof")) if x}))
+    now_txt = (f"目前（資料到 {stamp or '—'}）SSI {r['now']:.0f}，標普離 52 週高點 {r['dd_now']:+.1f}%。SSI 已經高於 {r['n_scored']} 次危機中 {r['beats']} 次在「跌滿 10% 之前」的最高值。"
                f"歷史上 SSI ≥ {r['band']:.0f} 的 {od[10]['n']:,} 個交易日，之後 6 個月的表現：")
     note = T("危機＝標普從 52 週高點下跌 15% 以上，直到回到高點 5% 以內才算結束。「提前」＝從危機前 3 個月起，到標普第一次跌滿 10% 那天為止，SSI 第一次到達門檻比那天早幾個交易日。"
              "假警報＝SSI 由下往上穿越門檻（之前至少 20 天在門檻下）後 6 個月內，標普沒有從當天再跌 10%。"

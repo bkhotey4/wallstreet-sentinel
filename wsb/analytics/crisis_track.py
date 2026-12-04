@@ -131,4 +131,5 @@ def build(eng) -> Dict:
     hi52 = full.iloc[-252:].max()
     return {"available": True, "rows": rows, "summary": summary, "levels": c["levels"], "since": start.strftime("%Y-%m"),
             "now": now, "band": band, "odds": odds, "beats": beats, "n_scored": len(sc),
-            "dd_now": float(full.iloc[-1] / hi52 - 1) * 100, "cfg": c}
+            "dd_now": float(full.iloc[-1] / hi52 - 1) * 100, "cfg": c,
+            "asof": f"{full.index[-1]:%Y-%m-%d}", "ssi_asof": f"{ssi.index[-1]:%Y-%m-%d}"}

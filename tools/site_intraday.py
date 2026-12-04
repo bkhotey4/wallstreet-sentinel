@@ -122,6 +122,9 @@ def sec_intraday(eng) -> str:
             "歷史上約三分之二的日子收在範圍內；Gamma 翻轉點、Call 牆、Put 牆來自每小時更新的 CBOE 選擇權資料。類股用 11 個 SPDR 類股 ETF，"
             "防禦型＝醫療、必需消費、公用事業、不動產。量能＝今天到目前為止的成交量 ÷ 前 4 個交易日同一時段的平均。"
             "這裡只描述盤中現況，不預測收盤，也不是投資建議。報價：Yahoo Finance，約有數分鐘延遲。")
+    oa = (getattr(getattr(eng, "options", None), "spx", None) or {}).get("asof")
+    if oa:                                         # 待辦 #163: the walls come from a snapshot, say which one
+        note += f"這次用的 Gamma 翻轉點與牆：CBOE {oa}。"
     body = (f'<div id="idbox" data-lv="{lv}" data-why="{wy}"><p class="small muted" id="idst">🕒 {T("等待即時報價…", "Waiting for live quotes…")}</p><p class="rimp big2"><b id="idone">{T("一句話看懂：美股開盤後，這裡每分鐘自動整理盤勢。", "Live read of the US session appears here.")}</b></p>'
             f'<div id="idwhyb" hidden><p><b>{T("🤔 為什麼？同時間發生的事", "Why? What moved at the same time")}</b></p><ul id="idwhy"></ul>'
             f'<p><b>{T("📅 和前幾天比：哪裡變了方向", "Compared with recent days")}</b></p><ul id="idtr"><li class="muted">{T("載入最近 20 天的走勢…", "Loading the last 20 days…")}</li></ul>'

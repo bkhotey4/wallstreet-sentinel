@@ -320,5 +320,7 @@ def sec_ipo(eng) -> str:
            "禁售期到期＝定價日加禁售天數（招股書沒寫用 180 天）。"
            "台股：證交所公開申購公告（承銷價、申購期間、抽籤日、掛牌日、中籤率）、櫃買中心興櫃行情（興櫃均價、申請上市櫃日期）、FinMind 季報。"
            "限制：只有公開資料；已下市或改名的公司股價可能抓不到；樣本不大。這是整理與歷史統計，不是申購或買賣建議。")
+    if b.get("fetched"):
+        body += f'<p class="small muted">資料更新：{esc(b["fetched"])}（台北）。</p>'
     body += f'<details class="small"><summary>{T("資料來源、怎麼算、限制", "Method and limits")}</summary><p class="note">{T(how, "")}</p></details>'
     return card("IPO 觀察：誰要上市、什麼時候、招股書重點（美股／台股）", "IPO watch: US and Taiwan", body, "wide")

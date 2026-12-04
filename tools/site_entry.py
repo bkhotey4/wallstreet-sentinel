@@ -15,6 +15,15 @@ NOTE_AI = ("三個 AI 工具都只用市場數據：VIX 水準與變化、標普
            "研究上，短期（一年內）的漲跌本來就很難預測，所以「抓不到時點」是誠實的結果，不是程式壞掉。")
 
 
+def _stamp(eng) -> str:
+    """「資料到 …」 from the S&P series every entry card reads (待辦 #163: cards with a now-reading and no data date)."""
+    try:
+        s = eng.market.series("^GSPC").dropna()
+        return f'<p class="small muted">資料到 {s.index[-1]:%Y-%m-%d}（標普 500 收盤）。</p>' if len(s) else ""
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 def _ai(eng):
     r = getattr(eng, "_entry_ai", None)
     if r is None:
@@ -130,7 +139,7 @@ def sec_ai_entry(eng) -> str:
             f'<div class="scroll"><table class="mini"><thead><tr><th>{T("工具", "Tool")}</th><th class="r">AUC</th><th>{T("狀態", "State")}</th>'
             f'<th>{T("今天的讀數", "Now")}</th><th>{T("對照", "Baseline")}</th></tr></thead><tbody>{rows}</tbody></table></div>'
             f'<details class="sgx"><summary>{T("AI 怎麼判斷、為什麼不採計", "Method")}</summary><p class="note">{T(NOTE_AI, "")}</p></details>'
-            f'<p class="note">{T(DISCLAIMER, "")}</p>')
+            + _stamp(eng) + f'<p class="note">{T(DISCLAIMER, "")}</p>')
     return card("AI 視角看進場：環境、價格、時點", "AI view of entry conditions", body, "wide")
 
 
@@ -150,7 +159,7 @@ def sec_bull_env(eng) -> str:
             f'<ul class="dlst">{"".join(_ok_li(x) for x in bull)}</ul>'
             f'<p class="small"><a class="golink" href="#rotation" data-p="rotation">{T("類股寬度細節 →", "Breadth →")}</a>　'
             f'<a class="golink" href="#mood" data-p="mood">{T("情緒與部位 →", "Mood →")}</a></p>'
-            f'<p class="note">{T("這些是交易台判斷「多頭健不健康」的常用指標：漲勢是否擴散到多數股票、資金偏好景氣股還是防禦股、獲利預估方向、信用與利率。全部健康不代表不會跌，只代表這波上漲的基礎比較廣。" + DISCLAIMER, "")}</p>')
+            + _stamp(eng) + f'<p class="note">{T("這些是交易台判斷「多頭健不健康」的常用指標：漲勢是否擴散到多數股票、資金偏好景氣股還是防禦股、獲利預估方向、信用與利率。全部健康不代表不會跌，只代表這波上漲的基礎比較廣。" + DISCLAIMER, "")}</p>')
     return card("多頭健康度：漲勢有沒有廣度", "Is the rally healthy?", body, "wide")
 
 
@@ -164,7 +173,7 @@ def sec_cheap(eng) -> str:
         f'<td class="r">{x["p10"]:+.1f}% ～ {x["p90"]:+.1f}%</td><td class="r">{x["neg"]:.0f}%</td></tr>' for x in v["rows"])
     lead = ("一句話看懂：" + _val_line(v).replace("價格：", "") + "。估值很少能告訴你明年漲跌，但對之後 10 年的平均報酬有參考價值（相關係數 "
             + f"{v['corr']:.2f}）。")
-    note = (f"資料：聯準會 Z.1 美國企業股票總市值 ÷ 名目 GDP（{v['since']} 年起，季資料），最新一季用標普漲跌推到今天。報酬用同一個總市值的 10 年年化成長代替（不含股息，也受新上市與買回影響），"
+    note = (f"資料：聯準會 Z.1 美國企業股票總市值 ÷ 名目 GDP（{v['since']} 年起，季資料），最新一季（{v.get('z1_q') or '—'}）用標普漲跌推到 {v.get('px_asof') or '今天'}。報酬用同一個總市值的 10 年年化成長代替（不含股息，也受新上市與買回影響），"
             f"10 年後才知道答案，所以最後一筆是 {v['last']} 年。季資料互相重疊，實際獨立樣本只有幾段。估值高可以維持很多年，它不是時點訊號。" + DISCLAIMER)
     body = (f'<p class="rimp big2"><b>{T(lead, "")}</b></p>'
             f'<div class="scroll"><table class="mini"><thead><tr><th>{T("巴菲特指標（股市總市值／GDP）", "Buffett indicator")}</th><th class="r">{T("季數", "Quarters")}</th>'

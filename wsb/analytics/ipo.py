@@ -294,6 +294,9 @@ def build(eng=None, today: Optional[date] = None) -> Optional[Dict]:
         except Exception:  # noqa: BLE001
             return None
     out = {"us": us_view(d, px, ser("^GSPC"), today), "tw": tw_view(d, px, ser("^TWII"), today), "asof": today.isoformat()}
+    if d.get("ts"):                                  # when SEC / TWSE / TPEx were last read (待辦 #163)
+        from datetime import datetime, timezone, timedelta as _td
+        out["fetched"] = datetime.fromtimestamp(float(d["ts"]), timezone(_td(hours=8))).strftime("%Y-%m-%d %H:%M")
     try:
         from ..ai import ipo_ai
         ai = ipo_ai.load()

@@ -97,6 +97,7 @@ def test_cards_render_without_advice_words():
     assert "一句話看懂" in t and "不採計" in t and "採計" in t and "不是投資建議" in t
     assert not [b for b in BANNED if b in t], [b for b in BANNED if b in t]
     assert "1 個通過檢驗" in t                                       # dd10 passes in this fixture
+    assert "資料到 " in t and "（標普 500 收盤）" in t                # 待辦 #163
 
 
 def test_page_is_in_the_stock_group():

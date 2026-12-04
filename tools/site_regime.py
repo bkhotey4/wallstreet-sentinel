@@ -61,7 +61,8 @@ def sec_regime_split(eng) -> str:
              "Fed 方向看聯邦基金利率 6 個月變化（±0.25 個百分點），股債關係看標普與公債報酬的 60 日相關性。事件太少的環境不算 AUC。"
              "AUC 0.5＝隨機；這是模型可信度的檢查，不是預測。",
              "The walk-forward crash-odds record split by Fed direction and stock–bond sign. AUC 0.5 = random. A credibility check, not a forecast.")
-    return card("依環境拆開看模型準不準", "Model accuracy by regime", body + f'<p class="note">{note}</p>', "wide")
+    stamp = f'<p class="small muted">現在的環境依 {esc(r["asof"])} 的資料判斷。</p>' if r.get("asof") else ""
+    return card("依環境拆開看模型準不準", "Model accuracy by regime", body + stamp + f'<p class="note">{note}</p>', "wide")
 
 
 def sec_analogs(eng) -> str:
@@ -87,6 +88,7 @@ def sec_analogs(eng) -> str:
         zh = ("目前的總經組合（CPI 年增 " + num(now.get("cpi"), 1) + "%、油價年增 " + num(now.get("oil"), 0) + "%、聯邦基金利率 6 個月 "
               + num(now.get("ff6"), 2, sign=True) + "、10 年期 " + num(now.get("y10"), 2) + "%、失業率 12 個月 " + num(now.get("un12"), 1, sign=True)
               + "）最接近「" + best["name"] + "」開始時的狀態。相似不代表會照著走，只是提供對照。")
+        zh += ("（資料到 " + r["asof"] + "）") if r.get("asof") else ""
         lead = "<p>" + T(zh, "Today's macro mix is closest to the start of " + best["name"] + ". Similar is not a forecast.") + "</p>"
     body = (lead + f'<div class="scroll"><table><thead><tr><th>{T("期間", "Episode")}</th><th>{T("日期", "Dates")}</th>'
             f'<th class="r">{T("標普", "S&P")}</th><th class="r">{T("期間最大回撤", "Max drawdown")}</th><th class="r">{T("10 年期", "10-year")}</th>'

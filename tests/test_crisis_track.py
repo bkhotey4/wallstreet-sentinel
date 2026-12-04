@@ -54,6 +54,7 @@ def main():
     from tools import site_crisis_track as SCT
     h = SCT.sec_crisis_track(e)
     assert "危機預警成績單" in h and "沒先亮" in h and "假警報" in h and "不是預測" in h
+    assert "資料到 " in h
     print("all crisis track tests passed")
 
 

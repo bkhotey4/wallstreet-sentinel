@@ -72,6 +72,7 @@ def sec_est_rev(eng) -> str:
            f'<li>{T("財報季時，已公布的公司換到新的一季，預估變動通常比較大。", "Changes run larger in earnings season as names roll to a new quarter.")}</li>'
            f'<li>{T(f"涵蓋：本站美股追蹤名單加上財報日曆上市值 100 億美元以上的公司。{cnt} 家有近期資料；超過 {stale} 天沒更新的公司不列入。", f"Coverage: our US list plus calendar names ≥ $10B. {cnt} have recent data.")}{cvt}</li>'
            f'<li>{hist}</li></ul></details>')
-    body = (f'<p class="rimp big2"><b>{lead}</b></p>{tbl}{mv}{how}'
+    stamp = (f'<p class="small muted">{T("資料到 " + str(v["asof"]) + "。", "Data as of " + str(v["asof"]) + ".")}</p>' if v.get("asof") else "")
+    body = (f'<p class="rimp big2"><b>{lead}</b></p>{tbl}{mv}{how}{stamp}'
             f'<p class="note">{T("資料：Nasdaq 公開的分析師預估（Zacks 提供）。預估會變，也可能全錯；只描述分析師怎麼改數字，不是投資建議。", "Source: Nasdaq public analyst data (Zacks). Estimates change and can be wrong; a description only, not advice.")}</p>')
     return card("分析師預期修正趨勢", "Analyst estimate revisions", body, "wide", sub=T("下一季獲利預估往哪邊修、修得多快", "Which way next-quarter EPS estimates are moving, and how fast"))

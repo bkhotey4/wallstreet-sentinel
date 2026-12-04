@@ -112,7 +112,8 @@ def valuation_10y(eng) -> Optional[Dict]:
                      "p90": float(f.quantile(0.9)), "neg": float((f < 0).mean() * 100), "now": bool((lo <= now <= hi) or (i == 3 and now > hi))})
     corr = float(np.corrcoef(df["r"], df["f"])[0, 1])
     return {"now": now, "pct": pct, "rows": rows, "corr": corr, "since": df.index[0].strftime("%Y"), "last": df.index[-1].strftime("%Y"),
-            "above_max": bool(now > float(df["r"].max()))}
+            "above_max": bool(now > float(df["r"].max())), "z1_q": f"{q_end:%Y-%m}",
+            "px_asof": f"{spx.index[-1]:%Y-%m-%d}" if len(spx) else None}
 
 
 def phased(eng) -> Optional[Dict]:

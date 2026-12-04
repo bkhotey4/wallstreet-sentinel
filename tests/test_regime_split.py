@@ -98,12 +98,13 @@ def test_readings_and_cards():
              {"dim": "sb", "key": "same", "zh": "股債同向（公債不避險）", "days": 400, "events": 3, "auc": None, "share": 9.0}]}],
          "analogs": {"episodes": [{"name": "2022 暴力升息", "start": "2022-01-03", "end": "2022-10-12", "spx_pct": -25.0, "spx_maxdd": -27.0,
                                    "y10_bp": 230.0, "ff_pp": 3.0, "oil_pct": 15.0, "cpi_peak": 9.1, "unrate_pp": -0.4, "similarity": 71.0}],
-                     "now": {"cpi": 3.4, "oil": 40.0, "ff6": 0.5, "y10": 5.28, "un12": 0.3}}}
+                     "now": {"cpi": 3.4, "oil": 40.0, "ff6": 0.5, "y10": 5.28, "un12": 0.3}, "asof": "2026-12-03"}, "asof": "2026-12-03"}
     rd = SRG.readings(r)
     assert rd[0]["lv"] == "alert" and "0.51" in rd[0]["zh"] and any(x["lv"] == "watch" and "3 次事件" in x["zh"] for x in rd)
     h = SRG.sec_regime_split(types.SimpleNamespace(regime_split=r))
     assert "依環境拆開" in h and "◀" in h and "0.70" in h
     h2 = SRG.sec_analogs(types.SimpleNamespace(regime_split=r))
+    assert "依 2026-12-03 的資料判斷" in h and "資料到 2026-12-03" in h2
     assert "最接近「2022 暴力升息」" in h2 and "+230bp" in h2 and "9.1%" in h2, h2[:400]
     assert SRG.sec_regime_split(types.SimpleNamespace(regime_split={})) == "" and SRG.sec_analogs(types.SimpleNamespace()) == ""
     print("ok readings + cards")

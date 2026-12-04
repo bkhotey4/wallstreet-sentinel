@@ -198,6 +198,7 @@ def build(eng, quality: Optional[Dict]) -> Dict:
     c = cfg()
     lab = labels(fr.get("FEDFUNDS"), m.series("^GSPC"), fr.get("DGS10"), c)
     out: Dict = {"available": True, "now": current(lab),
+                 "asof": f"{lab.index[-1]:%Y-%m-%d}" if lab is not None and len(lab) else None,
                  "by_horizon": [{"days": w["days"], "drawdown_pct": w["drawdown_pct"], "regimes": w.get("regimes") or []}
                                 for w in (quality or {}).get("walk_forward", []) if w.get("n_test")]}
     lh = getattr(getattr(eng, "long_history", None), "spx", None)
