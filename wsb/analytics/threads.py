@@ -130,6 +130,12 @@ THREADS = [
       "IBIT", "bitcoin miner", "bitcoin miners", "spot bitcoin ETF"],   # not bare "Strategy" / "mining": too many false hits
      [("BTC-USD", "比特幣"), ("MSTR", "Strategy"), ("COIN", "Coinbase")],
      "比特幣是最敏感的風險資產，急跌常先於其他高風險股票；持幣公司（Strategy）與轉型做 AI 資料中心的礦商靠比特幣和可轉債借錢，幣價重挫會牽動它們的融資與 AI 機房擴建。"),
+    # 12-04 (待辦 #310): 12-01/02 康舒、燿華、敬鵬… two days of limit-ups on 「低軌衛星」(Musk companies consolidation talk) with no thread
+    ("spacex_leo", "SpaceX 與低軌衛星",
+     ["低軌衛星", "星鏈", "衛星概念", "馬斯克", "SpaceX", "Starlink", "LEO satellite", "LEO satellites", "low Earth orbit",
+      "satellite broadband", "Kuiper", "AST SpaceMobile", "Musk"],
+     [("TSLA", "特斯拉"), ("2313.TW", "華通"), ("2367.TW", "燿華")],
+     "SpaceX 上市或馬斯克旗下公司整合的消息，會一次帶動台灣低軌衛星 PCB、電源、射頻族群；這類題材常是傳聞先漲，沒有公司訂單公告時要小心回吐。"),
 ]
 ASCII = re.compile(r"^[ -~’]+$")
 

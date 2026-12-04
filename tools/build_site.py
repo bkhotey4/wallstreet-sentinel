@@ -1828,6 +1828,16 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
         await asyncio.wait_for(asyncio.to_thread(TMC.refresh), 90)
     except Exception as e:  # noqa: BLE001
         log.warning("TW market cap failed: %s", e if str(e) else type(e).__name__)
+    try:                                           # 上櫃熱度（12-04，櫃買中心；歷史由電腦端補齊）
+        from wsb.data import tw_bubble_otc as BO
+        await asyncio.wait_for(asyncio.to_thread(BO.refresh), 90)
+    except Exception as e:  # noqa: BLE001
+        log.warning("TPEx heat failed: %s", e if str(e) else type(e).__name__)
+    try:                                           # 散戶開戶人數（12-04，證交所月表）
+        from wsb.data import tw_accounts as TAC
+        await asyncio.wait_for(asyncio.to_thread(TAC.refresh), 60)
+    except Exception as e:  # noqa: BLE001
+        log.warning("TW accounts failed: %s", e if str(e) else type(e).__name__)
     try:                                           # DRAMeXchange 記憶體現貨價（11-26）
         from wsb.data import mem_spot as MSP
         await asyncio.wait_for(MSP.refresh(), 60)

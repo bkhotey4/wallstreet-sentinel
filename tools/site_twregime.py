@@ -158,6 +158,12 @@ def series(tm: Dict, bub: Dict) -> Dict[str, Dict[str, float]]:
     S = {k: _m(cbc.get(k)) for k in ("taiex", "tw10y", "m1b", "m2")}
     S.update({k: _m(ndc.get(k)) for k in ("lead", "exports", "orders_idx")})
     S["us10"] = {str(k)[:7]: float(v) for k, v in (bub.get("us10") or {}).items() if v is not None}
+    acc: Dict[str, List[float]] = {}                 # TWSE daily closes → monthly averages (CBC's taiex is a monthly average too)
+    for k, rows in (bub.get("fm") or {}).items():
+        for r in rows or []:
+            if len(r) >= 3 and isinstance(r[2], (int, float)):
+                acc.setdefault(str(r[0])[:7], []).append(float(r[2]))
+    S["taiex_d"] = {m: sum(v) / len(v) for m, v in acc.items() if v}
     return S
 
 
@@ -181,8 +187,24 @@ def current(S, bub_view: Dict, flows: List[Dict]) -> Dict:
     for x in bub_view.get("inds") or []:
         if x.get("key") == "ext":
             trend_daily = {"ok": x["now"] >= 0, "date": x["date"], "pct": x["now"]}
+    m10 = dict(each["trend"])                                  # 待辦 #218: the backtest's own rule (month average vs 10-month average)
+    tx = {**(S.get("taiex_d") or {}), **(S.get("taiex") or {})}  # CBC where it exists, TWSE daily averages for newer months
+    ym10 = max(tx) if tx else None
+    a10 = _avg(tx, ym10, 10) if ym10 else None
+    m10_txt = ""
+    if a10:
+        m10["ok"], m10["month"] = tx[ym10] >= a10, ym10
+        part = "，本月到目前" if ym10 not in (S.get("taiex") or {}) else ""
+        m10_txt = f'回測用的算法（月平均對 10 個月平均）：{(tx[ym10] / a10 - 1) * 100:+.1f}%（{ym10}{part}）'
     if trend_daily:
-        each["trend"] = {"ok": trend_daily["ok"], "month": trend_daily["date"], "note": f'離 200 日線 {trend_daily["pct"]:+.1f}%（每日資料）'}
+        note = f'離 200 日線 {trend_daily["pct"]:+.1f}%（每日資料）'
+        if m10_txt:
+            note += "；" + m10_txt
+            if m10["ok"] is not None and m10["ok"] != trend_daily["ok"]:
+                note += "。兩條線結論不同：燈號用每日的 200 日線，下面回測分組是用 10 個月線算的，對照時可能差一格"
+        each["trend"] = {"ok": trend_daily["ok"], "month": trend_daily["date"], "note": note, "m10": m10["ok"]}
+    elif m10_txt:
+        each["trend"] = {**m10, "note": m10_txt}
     green = sum(1 for v in each.values() if v["ok"])
     extra = []
     inds = {x["key"]: x for x in bub_view.get("inds") or []}

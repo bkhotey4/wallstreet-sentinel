@@ -68,7 +68,75 @@ def _row(x: Dict) -> str:
             f'<td class="r"><b>{esc(_fmt(x))}</b><div class="small muted">{esc(x["date"])}</div></td>'
             f'<td class="r">{z}</td><td class="r">{pct}<div class="small muted">{esc(x["since"][:7])} 起 {x["n"]} 筆</div></td>'
             f'<td class="r">{x["max"]:,.{x["dg"]}f}<div class="small muted">{esc(x["max_date"])}</div></td>'
-            f'<td><a href="{esc(x["src"])}" target="_blank" rel="noopener">證交所</a></td></tr>')
+            f'<td><a href="{esc(x["src"])}" target="_blank" rel="noopener">{"櫃買中心" if "tpex" in x["src"] else "證交所"}</a></td></tr>')
+
+
+def otc_section(ov: Dict) -> tuple:
+    """(visible line, details) for the TPEx (上櫃) heat set (wsb/data/tw_bubble_otc, 12-04): small caps often overheat first."""
+    inds = (ov or {}).get("inds") or []
+    if not inds:
+        return "", ""
+    sc = [x for x in inds if x["z"] is not None]
+    hot = [x for x in sc if x["z"] >= 1]
+    top = max(sc, key=lambda x: x["z"]) if sc else None
+    pk = ov.get("peak") or {}
+    fall = (f"櫃買指數 {pk['now']:,.2f}，比近 3 年高點（{pk['date'][5:].replace('-', '/')}）{pk['dd']:+.1f}%；" if pk.get("dd") is not None and pk["dd"] <= -5 else "")
+    if not sc:
+        line = f'<p class="small"><b>上櫃（中小型股）</b>：{esc(fall)}歷史還在累積，暫時不亮燈。</p>'
+    else:
+        what = (f"最熱的是{top['name']} {_fmt(top)}（第 {top['pct']} 百分位）" if top and top["z"] >= 1 and top.get("pct") is not None else "目前沒有一項明顯偏熱")
+        dt_hot = any(x["key"] == "otc_dt" for x in hot)
+        if dt_hot and pk.get("dd") is not None and pk["dd"] <= -20:
+            so = (f"指數已經跌了 {abs(pk['dd']):.0f}%，當沖比重卻在自己歷史的高段：還在買賣的多是當天進出的短線錢，"
+                  "不是願意抱著的長期買盤，所以反彈和下跌都容易又急又快。")
+        elif any(x["key"] in ("otc_dt", "otc_mg") for x in hot):
+            so = "中小型股的短線或借錢交易偏熱：這類資金遇到下跌時最先被迫賣出。"
+        else:
+            so = ""
+        line = (f'<p class="small"><b>上櫃（中小型股）</b>：{esc(fall)}{len(sc)} 項裡 {len(hot)} 項偏熱，{esc(what)}。{esc(so)}</p>')
+    head = ('<tr><th>上櫃指標</th><th class="r">現在</th><th class="r">z</th><th class="r">在自己歷史的位置</th>'
+            '<th class="r">期間最高</th><th>來源</th></tr>')
+    det = ('<h4>上櫃（櫃買中心）同一組指標</h4>' + fold_rows([_row(x) for x in inds], 10, head, "項")
+           + '<p class="small muted">櫃買中心每日資料：成交金額與櫃買指數、當日沖銷統計（買進成交金額占市場比重，和證交所同一個定義）、'
+             '上櫃融資金餘額、上櫃普通股本益比中位數。規則和上市相同。</p>')
+    return line, det
+
+
+def _wan(n: float) -> str:
+    return f"{n / 1e4:.1f} 萬"
+
+
+def accounts_section(av: Dict) -> tuple:
+    """(visible line, details) for retail account openings (wsb/data/tw_accounts, TWSE monthly table, 待辦 #209)."""
+    last = (av or {}).get("last")
+    if not last:
+        return "", ""
+    ym = last["ym"]
+    t = f"散戶新開戶：{int(ym[5:])} 月淨增 {_wan(last['new'])}人"
+    so = ""
+    if av.get("pct") is not None:
+        mx = av["max"]
+        t += f"，{av['since']} 以來每月平均 {_wan(av['avg'])}、這個月在第 {av['pct']} 百分位；最高是 {mx['ym']} 的 {_wan(mx['new'])}"
+        if av["pct"] >= 80:
+            so = "新手大量進場代表追價的錢多，回檔時這群人也最容易一起退場。"
+        elif mx["ym"] != ym and last["new"] <= mx["new"] * 0.5:
+            so = f"開戶潮已經退了一大半（只剩高峰的 {last['new'] / mx['new'] * 100:.0f}%）：新進場的散戶資金在放慢，追價的燃料變少。"
+    t += "。"
+    if av.get("y12"):
+        t += f"近 12 個月共 {_wan(av['y12'])}人。"
+    if av.get("young_1y") is not None:
+        t += f"30 歲以下占全部開戶 {last['young_share']:.1f}%（一年前 {av['young_1y']:.1f}%）。"
+    if ym[5:] == "01":
+        t += "1 月每年都有 50 歲以上集中開戶的季節性，和其他月份比要打折看。"
+    line = f'<p class="small"><b>{esc(t.split("：")[0])}</b>：{esc(t.split("：", 1)[1])}{esc(so)}</p>'
+    rows = [f'<tr><td>{esc(x["ym"])}</td><td class="r">{x["new"]:,}</td><td class="r">{x["total"]:,}</td>'
+            f'<td class="r">{x["young_share"]:.1f}%</td></tr>' for x in reversed(av["series"])]
+    from wsb.data.tw_accounts import PAGE
+    det = ('<h4>散戶開戶人數（每月）</h4>'
+           + fold_rows(rows, 12, '<tr><th>月份</th><th class="r">淨新增</th><th class="r">累計開戶人數</th><th class="r">30 歲以下占比</th></tr>', "個月")
+           + f'<p class="small muted">來源：<a href="{PAGE}" target="_blank" rel="noopener">證交所投資人開戶數年齡分布統計表</a>（每月初公布上個月底）。'
+             '淨新增＝本月累計減上月累計，銷戶會抵掉一部分；各年齡層相減不等於新開戶的年齡（人會長大跨到下一層），所以只看占比。</p>')
+    return line, det
 
 
 def _score_rows(score: Dict) -> List[str]:
@@ -212,6 +280,18 @@ def sec_tw_bubble(eng) -> str:
     except Exception:  # noqa: BLE001
         cline, cdet = "", ""
     body += cline
+    try:                                           # 12-04: 上櫃（櫃買）同一組熱度
+        from wsb.data import tw_bubble_otc as BO
+        oline, odet = otc_section(BO.view())
+    except Exception:  # noqa: BLE001
+        oline, odet = "", ""
+    body += oline
+    try:                                           # 12-04: 散戶新開戶（證交所月表，待辦 #209）
+        from wsb.data import tw_accounts as TAC
+        aline, adet = accounts_section(TAC.view())
+    except Exception:  # noqa: BLE001
+        aline, adet = "", ""
+    body += aline
     head = ('<tr><th>指標</th><th class="r">現在</th><th class="r">z（離平均幾個標準差）</th><th class="r">在自己歷史的位置</th>'
             '<th class="r">期間最高</th><th>來源</th></tr>')
     det = fold_rows([_row(x) for x in inds], 10, head, "項")
@@ -227,7 +307,7 @@ def sec_tw_bubble(eng) -> str:
         det += replay_text(B.replay(B.load()))
     except Exception:  # noqa: BLE001
         pass
-    det += cdet
+    det += cdet + odet + adet
     det += hypothesis(v)
     sc = _score_rows(v.get("score") or {})
     if sc:
@@ -238,8 +318,8 @@ def sec_tw_bubble(eng) -> str:
     body += ('<p class="note">燈號規則：和自己過去的平均差幾個標準差（z），z ≥ 2 → 🔴、z ≥ 1 → 🟡，歷史少於 24 筆不亮燈。'
              '指數與成交看近 3 年每日；當沖與融資每週一筆、近 3 年；估值每月一筆、近 5 年。'
              '本益比與淨值比用全體上市普通股的中位數，不受台積電權重影響；融資與成交金額會隨市場長大，要一起看。'
-             '還沒納入：新開戶數（證交所沒有免費的每日資料）。'
-             '資料：臺灣證券交易所（每日成交、當日沖銷、信用交易、本益比殖利率淨值比、外資持股統計）。描述現況，不是預測，也不是投資建議。</p>')
+             '新開戶數是證交所月表（每月初公布上個月），只當背景，不進燈號。'
+             '資料：臺灣證券交易所（每日成交、當日沖銷、信用交易、本益比殖利率淨值比、外資持股統計、投資人開戶數）、證券櫃檯買賣中心（上櫃同一組）。描述現況，不是預測，也不是投資建議。</p>')
     h = card(f"{'🔴' if v.get('red_n') else '🟡' if v.get('hot_n') else '🟢'} 台股泡沫觀察：熱度、槓桿、估值和自己的歷史比",
              "Taiwan bubble watch", body, "wide", sub="當沖比重、融資餘額、成交熱度、離均線距離、本益比與淨值比")
     return h.replace('<section class="card', '<section id="twbubble" class="card', 1)

@@ -65,6 +65,19 @@ def test_backtest_groups_and_card():
     assert R.sec_tw_regime(types.SimpleNamespace(_twregime_view={})) == ""
 
 
+def test_trend_daily_vs_backtest_rule():
+    # 待辦 #218: CBC monthly lags; the backtest rule is re-run on TWSE daily closes (monthly averages) and shown beside the 200-day line
+    S = R.series({"cbc": {}}, {"fm": {"2026-11": [["2026-11-27", 1.0, 100.0], ["2026-11-30", 1.0, 110.0]]}})
+    assert S["taiex_d"] == {"2026-11": 105.0}
+    ms, S = fake()
+    S["taiex_d"] = {R._shift(ms[-1], 1): 1.0}              # a crash in the month CBC has not published yet
+    bub = {"inds": [{"key": "ext", "now": -2.0, "date": "2010-01-05"}]}
+    t = R.current(S, bub, [])["each"]["trend"]
+    assert t["ok"] is False and t["m10"] is False and "本月到目前" in t["note"] and "結論不同" not in t["note"]
+    bub["inds"][0]["now"] = 3.0                              # daily above the 200-day line, monthly rule below → say they differ
+    assert "結論不同" in R.current(S, bub, [])["each"]["trend"]["note"]
+
+
 def test_verdict_both_ways():
     mk = lambda lo, hi: {"groups": [{"stats": {12: {"med": lo}}}, {"stats": {12: {"med": 0}}}, {"stats": {12: {"med": hi}}}]}  # noqa: E731
     assert "不能拿來抓時點" in R.verdict(mk(16.4, 9.8))

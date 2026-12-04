@@ -146,6 +146,18 @@ def write(feed: Path) -> Dict:
         out["tw_mktcap"] = TMC.write_seed(feed / "tw_mktcap_seed.json")
     except Exception as e:  # noqa: BLE001
         out["tw_mktcap"] = {"error": str(e)}
+    try:                                                # 12-04: 上櫃熱度 (TPEx 指數/成交額/當沖/融資/本益比)
+        from wsb.data import tw_bubble_otc as BO
+        BO.refresh()
+        out["tw_otc"] = BO.write_seed(feed / "tw_bubble_otc_seed.json")
+    except Exception as e:  # noqa: BLE001
+        out["tw_otc"] = {"error": str(e)}
+    try:                                                # 12-04: 散戶開戶人數 (TWSE 投資人開戶數年齡分布統計表, monthly)
+        from wsb.data import tw_accounts as TAC
+        TAC.refresh()
+        out["tw_accounts"] = TAC.write_seed(feed / "tw_accounts_seed.json")
+    except Exception as e:  # noqa: BLE001
+        out["tw_accounts"] = {"error": str(e)}
     try:                                                # 12-02: 主計總處預告發布時間表 (stat.gov.tw)
         from wsb.data import tw_relcal as TRC
         TRC.refresh()
