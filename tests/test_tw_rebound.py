@@ -50,6 +50,16 @@ def test_card_text():
     assert R.build(rows[:100], mg) == ""
 
 
+def test_alert_items():
+    rows, mg = _series()
+    assert R.alert_items(rows, mg, recent=1) == []                      # the open bounce began more than 1 day ago
+    items = R.alert_items(rows, mg, recent=10)
+    assert [x["key"].split(":")[1] for x in items] == ["start"] and items[0]["lv"] == "watch" and items[0]["tab"] == "taiwan"
+    cut = rows + [["2019-12-31", 1000.0, 600.0]]                       # next day closes below the start → alert
+    items = R.alert_items(cut, mg, recent=1)
+    assert items and items[0]["lv"] == "alert" and "跌破起點" in items[0]["zh"]
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):

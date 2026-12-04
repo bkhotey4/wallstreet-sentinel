@@ -142,13 +142,41 @@ def build(rows: List[list], mg: Dict[str, float], extra: Optional[List[str]] = N
     return h.replace('<section class="card', '<section id="twrebound" class="card', 1)
 
 
+def load_rows() -> tuple:
+    from wsb.data import tw_bubble as B
+    from wsb.data import tw_mg_daily as M
+    fm = B.load().get("fm") or {}
+    rows = [r for k in sorted(fm) for r in fm[k] if len(r) >= 3 and isinstance(r[2], (int, float))]
+    mg = {k: v[0] for k, v in (M.load().get("days") or {}).items() if v}
+    return rows, mg
+
+
+def alert_items(rows: List[list], mg: Dict[str, float], recent: int = 3) -> List[Dict]:
+    """Bell items: a bounce that just qualified (watch), or one that just fell back below its start (the after-the-fact 誘多)."""
+    if len(rows) < 260:
+        return []
+    evs = events(rows, mg)
+    st = stats(evs)
+    days = [r[0] for r in rows][-recent:]
+    out = []
+    for e in evs[-2:]:
+        base = f"過去 {st['n']} 次反彈有 {st['fail']} 次在 20 天內跌破起點"
+        if e["broke"] and e["broke"] in days:
+            out.append({"key": f"twrebound:broke:{e['d']}", "lv": "alert", "tone": "risk", "tab": "taiwan",
+                        "zh": f"台股反彈失敗：{e['d']} 起的反彈在 {e['broke']} 跌破起點 {e['lo']:,.0f} 點（事後看是誘多）",
+                        "en": f"TAIEX bounce from {e['d']} broke its start ({e['lo']:,.0f})",
+                        "detail": f"{base}；這是第 {st['fail']} 次。看台股頁「反彈體檢」。"})
+        elif e["d"] in days and not e["done"]:
+            out.append({"key": f"twrebound:start:{e['d']}", "lv": "watch", "tone": "watch", "tab": "taiwan",
+                        "zh": f"台股反彈進入觀察期：先跌 {abs(e['dd']):.1f}%、5 天反彈 {e['r5']:+.1f}%，起點 {e['lo']:,.0f} 點",
+                        "en": f"TAIEX bounce +{e['r5']:.1f}% after a {e['dd']:.1f}% fall: 20-day watch",
+                        "detail": f"{base}；跌得深（超過 15%）的反彈失敗 {_rate(st['by']['deep']['yes'])}。看台股頁「反彈體檢」。"})
+    return out
+
+
 def sec_tw_rebound(eng) -> str:
     try:
-        from wsb.data import tw_bubble as B
-        from wsb.data import tw_mg_daily as M
-        fm = B.load().get("fm") or {}
-        rows = [r for k in sorted(fm) for r in fm[k] if len(r) >= 3 and isinstance(r[2], (int, float))]
-        mg = {k: v[0] for k, v in (M.load().get("days") or {}).items() if v}
+        rows, mg = load_rows()
     except Exception:  # noqa: BLE001
         return ""
     extra = []

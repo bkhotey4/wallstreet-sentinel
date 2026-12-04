@@ -380,12 +380,19 @@ def _rates(eng, out: List[Dict], now: datetime) -> None:
                     "detail": f"{lvl}。{sens}利率上升時，還沒賺錢、靠未來成長撐估值的股票通常受壓較大。描述現象，不是買賣建議。"})
 
 
+def _tw_rebound(eng, out: List[Dict], now: datetime) -> None:
+    """台股反彈體檢 (12-04): a TAIEX bounce that just qualified (watch) or just broke its start low (alert) — tools/site_tw_rebound."""
+    from tools import site_tw_rebound as RB
+    out.extend(RB.alert_items(*RB.load_rows()))
+
+
 def build(eng) -> Dict:
     now = datetime.now(timezone.utc)
     out: List[Dict] = []
     for f in (lambda: _danger(eng, out), lambda: _stress(eng, out, now), lambda: _vol(eng, out, now), lambda: _models(eng, out, now), lambda: _bottom(eng, out, now),
               lambda: _stability(eng, out, now), lambda: _rally(eng, out, now), lambda: _momentum(eng, out, now), lambda: _regime(eng, out, now),
-              lambda: _dip(eng, out, now), lambda: _patterns(eng, out, now), lambda: _rates(eng, out, now)):
+              lambda: _dip(eng, out, now), lambda: _patterns(eng, out, now), lambda: _rates(eng, out, now),
+              lambda: _tw_rebound(eng, out, now)):
         try:
             f()
         except Exception:  # noqa: BLE001  (one broken rule must not hide the others)
