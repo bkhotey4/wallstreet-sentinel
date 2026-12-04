@@ -1839,6 +1839,11 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
         await asyncio.wait_for(asyncio.to_thread(TAC.refresh), 60)
     except Exception as e:  # noqa: BLE001
         log.warning("TW accounts failed: %s", e if str(e) else type(e).__name__)
+    try:                                           # 反彈體檢用的三大法人每日買賣超（12-04，只抓每波反彈 5 天＋最近 10 天）
+        from tools import site_tw_rebound as STRB2
+        await asyncio.wait_for(asyncio.to_thread(STRB2.refresh_inst, 12), 60)
+    except Exception as e:  # noqa: BLE001
+        log.warning("TW inst daily failed: %s", e if str(e) else type(e).__name__)
     try:                                           # DRAMeXchange 記憶體現貨價（11-26）
         from wsb.data import mem_spot as MSP
         await asyncio.wait_for(MSP.refresh(), 60)

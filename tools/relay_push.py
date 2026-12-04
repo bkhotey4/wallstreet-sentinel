@@ -158,6 +158,13 @@ def write(feed: Path) -> Dict:
         out["tw_accounts"] = TAC.write_seed(feed / "tw_accounts_seed.json")
     except Exception as e:  # noqa: BLE001
         out["tw_accounts"] = {"error": str(e)}
+    try:                                                # 12-04: 三大法人每日買賣超 for 反彈體檢 (TWSE BFI82U, bounce windows only)
+        from tools import site_tw_rebound as RB
+        from wsb.data import tw_inst_day as TID
+        RB.refresh_inst()
+        out["tw_inst"] = TID.write_seed(feed / "tw_inst_day_seed.json")
+    except Exception as e:  # noqa: BLE001
+        out["tw_inst"] = {"error": str(e)}
     try:                                                # 12-02: 主計總處預告發布時間表 (stat.gov.tw)
         from wsb.data import tw_relcal as TRC
         TRC.refresh()

@@ -16,8 +16,9 @@ RALLY, DD_MIN, HORIZON, MIN_GAP = 0.03, 0.06, 20, 15
 SRC = "https://www.twse.com.tw/zh/trading/historical/fmtqik.html"
 
 
-def events(rows: List[list], mg: Dict[str, float]) -> List[Dict]:
-    """rows = [[date, amount(億), close], …] in date order; mg = {date: margin balance (億)}."""
+def events(rows: List[list], mg: Dict[str, float], inst: Optional[Dict[str, Dict]] = None) -> List[Dict]:
+    """rows = [[date, amount(億), close], …] in date order; mg = {date: margin balance (億)}; inst = {date: {f, t, d}} (億)."""
+    inst = inst or {}
     D, AMT, PX = [r[0] for r in rows], [r[1] for r in rows], [r[2] for r in rows]
     out: List[Dict] = []
     last, last_lo = -99, None
@@ -39,6 +40,8 @@ def events(rows: List[list], mg: Dict[str, float]) -> List[Dict]:
                     "below200": PX[i] < sum(PX[i - 199:i + 1]) / 200,
                     "vol": (sum(AMT[i - 4:i + 1]) / 5) / base if base else None,
                     "mchg": (m1 / m0 - 1) * 100 if m0 and m1 else None,
+                    "days5": D[i - 4:i + 1],
+                    "fx5": sum(inst[k]["f"] for k in D[i - 4:i + 1]) if all(k in inst for k in D[i - 4:i + 1]) else None,
                     "broke": broke, "done": len(fut) == HORIZON or broke is not None, "left": HORIZON - len(fut),
                     "fwd": (fut[-1] / PX[i] - 1) * 100 if len(fut) == HORIZON else None})
     return out
@@ -49,6 +52,7 @@ CHECKS = [   # key, label, test on an event → True / False / None
     ("chase", "反彈 5 天融資增加超過 1%（散戶借錢追）", lambda e: None if e["mchg"] is None else e["mchg"] > 1),
     ("hot", "反彈 5 天成交金額 ≥ 前 20 天的 1.2 倍（量能急放）", lambda e: None if e["vol"] is None else e["vol"] >= 1.2),
     ("below200", "反彈時還在 200 日線下", lambda e: e["below200"]),
+    ("fsell", "反彈 5 天外資合計賣超（常說的「外資賣、散戶買」）", lambda e: None if e.get("fx5") is None else e["fx5"] < 0),
 ]
 
 
@@ -82,17 +86,18 @@ def now_text(evs: List[Dict], st: Dict, last_date: str, last_px: float) -> tuple
         b = st["by"][k]
         mine = b["yes"] if v else b["no"]
         val = {"deep": f"跌 {abs(cur['dd']):.1f}%", "chase": "—" if cur["mchg"] is None else f"融資 {cur['mchg']:+.1f}%",
-               "hot": "—" if cur["vol"] is None else f"{cur['vol']:.2f} 倍", "below200": "是" if cur["below200"] else "否"}[k]
+               "hot": "—" if cur["vol"] is None else f"{cur['vol']:.2f} 倍", "below200": "是" if cur["below200"] else "否",
+               "fsell": "—" if cur.get("fx5") is None else f"外資 {cur['fx5']:+,.0f} 億元"}[k]
         mark = "資料不足" if v is None else ("符合" if v else "不符合")
         items.append(f'<li>【{mark}】{esc(label)}：<b>{esc(val)}</b> <span class="small muted">歷史上{"符合" if v else "不符合"}這條的反彈，'
                      f'失敗 {_rate(mine)}；另一邊 {_rate(b["no"] if v else b["yes"])}</span></li>')
     return lead, f'<ul class="lines">{"".join(items)}</ul>'
 
 
-def build(rows: List[list], mg: Dict[str, float], extra: Optional[List[str]] = None) -> str:
+def build(rows: List[list], mg: Dict[str, float], extra: Optional[List[str]] = None, inst: Optional[Dict[str, Dict]] = None) -> str:
     if len(rows) < 260:
         return ""
-    evs = events(rows, mg)
+    evs = events(rows, mg, inst)
     st = stats(evs)
     if st["n"] < 10:
         return ""
@@ -102,12 +107,23 @@ def build(rows: List[list], mg: Dict[str, float], extra: Optional[List[str]] = N
     body += (f'<p>「誘多」只能事後確認：反彈當下沒有人知道會不會被跌破。這張卡把 {evs[0]["d"][:4]} 年以來每一次「先跌一段、再急彈」列出來，'
              '看哪一種反彈比較常失敗。比率來自幾十次樣本，只是背景，不是訊號。</p>')
     body += checklist
+    cur = evs[-1] if evs and not evs[-1]["done"] else None
+    if cur and inst and all(k in inst for k in cur["days5"]):
+        f, t_, d = (sum(inst[k][x] for k in cur["days5"]) for x in ("f", "t", "d"))
+        who = (f"三大法人合計賣超 {abs(f + t_ + d):,.0f} 億元，指數卻漲了 {cur['r5']:.1f}%：撐起反彈的是三大法人以外的錢（散戶現股、政府基金等，證交所這張表不分開列）。"
+               if f + t_ + d < 0 else f"三大法人合計買超 {f + t_ + d:,.0f} 億元。")
+        body += (f'<p class="small"><b>這波反彈誰在買</b>（{esc(cur["days5"][0])}～{esc(cur["days5"][-1])}）：外資 {f:+,.0f}、投信 {t_:+,.0f}、'
+                 f'自營商 {d:+,.0f} 億元。{esc(who)}</p>')
     deep, chase = st["by"]["deep"], st["by"]["chase"]
     learn = []
     if deep["yes"][1] and deep["no"][1]:
         learn.append(f"跌得深之後的反彈失敗 {_rate(deep['yes'])}，跌得淺的是 {_rate(deep['no'])}")
     if chase["yes"][1] and chase["no"][1]:
         learn.append(f"反彈時融資跟著增加的失敗 {_rate(chase['yes'])}，融資沒增加的是 {_rate(chase['no'])}")
+    fs = st["by"]["fsell"]
+    if fs["yes"][1] >= 5 and fs["no"][1] >= 5:
+        learn.append(f"反彈時外資在賣的失敗 {_rate(fs['yes'])}，外資在買的是 {_rate(fs['no'])}"
+                     + ("——「外資賣、散戶買就是誘多」在這段歷史裡不成立" if fs["yes"][0] / fs["yes"][1] <= fs["no"][0] / fs["no"][1] else ""))
     if learn:
         body += f'<p class="small"><b>歷史上看到的</b>：{esc("；".join(learn))}。</p>'
     fails = [e for e in evs if e["broke"]]
@@ -124,22 +140,36 @@ def build(rows: List[list], mg: Dict[str, float], extra: Optional[List[str]] = N
     for x in extra or []:
         body += x
     head = ('<tr><th>反彈日</th><th class="r">5 天漲幅</th><th class="r">之前跌幅</th><th class="r">融資 5 天</th><th class="r">量能</th>'
-            '<th class="r">200 日線下</th><th>20 天內跌破起點</th><th class="r">之後 20 天</th></tr>')
+            '<th class="r">200 日線下</th><th class="r">外資 5 天</th><th>20 天內跌破起點</th><th class="r">之後 20 天</th></tr>')
     trs = [f'<tr><td>{esc(e["d"])}</td><td class="r">{e["r5"]:+.1f}%</td><td class="r">{e["dd"]:.1f}%</td>'
            f'<td class="r">{"—" if e["mchg"] is None else format(e["mchg"], "+.1f") + "%"}</td>'
            f'<td class="r">{"—" if e["vol"] is None else format(e["vol"], ".2f") + "×"}</td><td class="r">{"是" if e["below200"] else "否"}</td>'
+           f'<td class="r">{"—" if e.get("fx5") is None else format(e["fx5"], "+,.0f") + " 億"}</td>'
            f'<td>{("❌ " + esc(e["broke"])) if e["broke"] else ("觀察中" if not e["done"] else "沒有")}</td>'
            f'<td class="r">{"—" if e["fwd"] is None else format(e["fwd"], "+.1f") + "%"}</td></tr>' for e in reversed(evs)]
     det = ('<h4>每一次反彈</h4>' + fold_rows(trs, 12, head, "次")
            + '<p class="small muted">算法：加權指數先比前 70 天內高點跌超過 6%，再 5 個交易日內漲 3% 以上算一次反彈；同一波只算一次，上一波跌破起點後才算新的一波。'
              '「跌破起點」＝之後 20 個交易日內收盤低於反彈前 5 天的最低收盤。融資 2018 年起才有每日資料，之前顯示「—」。'
-             '這裡只用指數、成交金額和融資；外資每日買賣超沒有放進回測（本站只存月資料）。</p>')
+             '外資＝證交所三大法人買賣金額統計表的「外資及陸資」加「外資自營商」買賣差額，只抓每一波反彈那 5 天。</p>')
     body += f'<details class="sgx"><summary>{T("看每一次反彈與算法", "Details")}</summary>{det}</details>'
-    body += (f'<p class="note">資料到 {esc(last_date)}。來源：<a href="{SRC}" target="_blank" rel="noopener">證交所</a>（每日加權指數、成交金額、融資餘額）。'
+    body += (f'<p class="note">資料到 {esc(last_date)}。來源：<a href="{SRC}" target="_blank" rel="noopener">證交所</a>（每日加權指數、成交金額、融資餘額、三大法人買賣金額）。'
              '過去的統計不代表未來，也不是投資建議。</p>')
     h = card("反彈體檢：這波反彈像不像過去失敗的那種", "Taiwan rebound check", body, "wide",
              sub="「誘多」只能事後確認；這裡量過去每次反彈的失敗率")
     return h.replace('<section class="card', '<section id="twrebound" class="card', 1)
+
+
+def load_inst() -> Dict[str, Dict]:
+    from wsb.data import tw_inst_day as TID
+    return TID.load().get("days") or {}
+
+
+def refresh_inst(max_n: int = 40) -> int:
+    """Fetch BFI82U for every bounce's 5 days plus the latest 10 trading days (build stage + PC relay)."""
+    from wsb.data import tw_inst_day as TID
+    rows, mg = load_rows()
+    want = {k for e in events(rows, mg) for k in e["days5"]} | {r[0] for r in rows[-10:]}
+    return len(TID.refresh(want, max_n=max_n).get("days") or {})
 
 
 def load_rows() -> tuple:
@@ -189,6 +219,10 @@ def sec_tw_rebound(eng) -> str:
     except Exception:  # noqa: BLE001
         pass
     try:
-        return build(rows, mg, extra)
+        inst = load_inst()
+    except Exception:  # noqa: BLE001
+        inst = {}
+    try:
+        return build(rows, mg, extra, inst)
     except Exception:  # noqa: BLE001
         return ""

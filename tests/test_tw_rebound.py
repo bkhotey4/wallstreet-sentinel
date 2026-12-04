@@ -50,6 +50,21 @@ def test_card_text():
     assert R.build(rows[:100], mg) == ""
 
 
+def test_foreign_flows_line():
+    rows, mg = _series()
+    ev = R.events(rows, mg)
+    inst = {k: {"f": -100.0, "t": 10.0, "d": -5.0} for e in ev for k in e["days5"]}
+    ev2 = R.events(rows, mg, inst)
+    assert all(e["fx5"] == -500.0 for e in ev2) and R.stats(ev2)["by"]["fsell"]["yes"][1] == len([e for e in ev2 if e["done"]])
+    real = R.stats
+    try:
+        R.stats = lambda evs: {**real(evs), "n": max(10, real(evs)["n"])}
+        h = R.build(rows, mg, None, inst)
+    finally:
+        R.stats = real
+    assert "這波反彈誰在買" in h and "三大法人以外的錢" in h and "外資 -500 億元" in h
+
+
 def test_alert_items():
     rows, mg = _series()
     assert R.alert_items(rows, mg, recent=1) == []                      # the open bounce began more than 1 day ago
