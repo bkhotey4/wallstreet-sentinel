@@ -1,70 +1,111 @@
 {
- "updated": "2026-12-04T21:15",
- "verdict": "恐慌被誇大",
- "summary": "媒體在講股災與 AI 泡沫，但我只抓到美國官方金融壓力指數（12/01）：整體低於平均、信用與估值分項也偏低；FRED、CFTC 這次連不上，美債與持倉沒能查證。",
+ "updated": "2026-12-05T07:10",
+ "verdict": "部分有根據",
+ "summary": "大家在怕的「利率太高、AI 股承壓」有部分根據：10 年期美債殖利率 5.08% 是近 10 年最高檔，但金融體系壓力仍低於平均，信用市場沒有跟著慌。",
  "narratives": [
   {
-   "claim": "美股重挫、納指一度跌入熊市，恐慌正在擴散",
-   "source": "https://udn.com/news/story/6811/9902566",
+   "claim": "美股崩盤、納指熊市、恐慌指數飆到 35",
+   "source": "https://tech.ifeng.com/c/8yEYxlB0Uto",
    "judgement": "被誇大",
-   "reason": "我自己查到的官方金融壓力指數（OFR）12/01 是 -1.75，0 是歷史平均，所以整體壓力低於平均；波動分項 -0.11，一個月前是 0.23，沒有變高。報導裡的指數跌幅與 VIX 數字我沒能用官方來源確認（CBOE、FRED 連不上），所以只能說金融體系層面看不到擴散。",
+   "reason": "恐慌指數（VIX）近 30 個交易日確實衝到 35.89，但 12/03 已回到 18.46，只比一個月前（16.61）高一點。標普 500 在 12/03 是 7,405.98，比近 30 日高點 7,743.98 低約 4.4%，不是崩盤。官方金融壓力指數 12/02 是 -1.78（0＝歷史平均），低於平均。",
    "data": [
     {
+     "name": "VIX 恐慌指數",
+     "value": "18.46（近 30 日高 35.89；一個月前 16.61；近 10 年約第 59 百分位）",
+     "date": "2026-12-03",
+     "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS"
+    },
+    {
+     "name": "標普 500",
+     "value": "7,405.98（近 30 日高 7,743.98，低約 4.4%；近 10 年約第 95 百分位）",
+     "date": "2026-12-03",
+     "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500"
+    },
+    {
      "name": "OFR 金融壓力指數",
-     "value": "-1.75（21 個交易日前 -1.47；近 10 年約第 59 百分位）",
-     "date": "2026-12-01",
+     "value": "-1.78（21 個交易日前 -1.48；近 10 年約第 58 百分位）",
+     "date": "2026-12-02",
+     "url": "https://www.financialresearch.gov/financial-stress-index/data/fsi.csv"
+    }
+   ]
+  },
+  {
+   "claim": "AI 泡沫即將破裂（CoreWeave 破發行價、Anthropic 上市首日漲幅吐光）",
+   "source": "https://www.ifanr.com/1690789",
+   "judgement": "部分支持",
+   "reason": "標普 500 在過去 10 年的高檔（約第 95 百分位），代表股價確實漲很多。但我查到的官方壓力指數裡，股市估值分項是 -0.40，仍低於平均；波動分項 -0.20，一個月前是 0.24，比較低。個別公司破發行價，我沒有官方資料可查證。",
+   "data": [
+    {
+     "name": "標普 500",
+     "value": "7,405.98（近 10 年約第 95 百分位）",
+     "date": "2026-12-03",
+     "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500"
+    },
+    {
+     "name": "OFR 股市估值分項",
+     "value": "-0.40",
+     "date": "2026-12-02",
      "url": "https://www.financialresearch.gov/financial-stress-index/data/fsi.csv"
     },
     {
      "name": "OFR 波動分項",
-     "value": "-0.11（21 個交易日前 0.23；近 10 年約第 73 百分位）",
-     "date": "2026-12-01",
+     "value": "-0.20（21 個交易日前 0.24）",
+     "date": "2026-12-02",
      "url": "https://www.financialresearch.gov/financial-stress-index/data/fsi.csv"
     }
    ]
   },
   {
-   "claim": "AI 泡沫：估值已到頂、即將破裂",
+   "claim": "美債殖利率突破 5%，會刺破股市泡沫",
    "source": "https://fortune.com/2026/09/13/stock-market-outlook-late-stage-bubble-crash-2027-treasury-yields-5-percent/",
-   "judgement": "被誇大",
-   "reason": "OFR 的股市估值分項 12/01 是 -0.40，近 10 年約第 27 百分位，比平均還低，這一項沒有顯示估值極端。但這只是該指數的一個分項，不能證明個別 AI 股不貴，也看不出獲利能否撐住。",
-   "data": [
-    {
-     "name": "OFR 股市估值分項",
-     "value": "-0.40（21 個交易日前 -0.47）",
-     "date": "2026-12-01",
-     "url": "https://www.financialresearch.gov/financial-stress-index/data/fsi.csv"
-    }
-   ]
-  },
-  {
-   "claim": "美債殖利率飆高、信用市場出問題",
-   "source": "https://news.bgov.com/artificial-intelligence/ai-trade-stumbles-again-as-investors-rediscover-treasury-haven",
    "judgement": "部分支持",
-   "reason": "信用分項 -0.80（近 10 年約第 22 百分位）、避險資產分項 -0.29（約第 24 百分位）都偏低，信用市場沒有出現壓力。但殖利率水位、高收益債利差我這次抓不到（FRED 連線失敗），所以只能說信用面平靜，殖利率本身的說法無法查證。",
+   "reason": "殖利率高是真的：10 年期 5.08%，近 10 年約第 99 百分位，一個月前 4.91%；2 年期 4.86%，一個月漲約 27 個基點（0.27 個百分點）。但「刺破」還沒發生：高收益債利差 3.48%（約第 91 百分位，只有近 3 年資料）有升，Baa 公司債利差 1.52% 在近 10 年第 8 百分位，信用壓力分項 -0.83 仍低。利率高是事實，傳導成金融壓力的證據目前不夠。",
    "data": [
     {
-     "name": "OFR 信用分項",
-     "value": "-0.80（21 個交易日前 -0.83）",
-     "date": "2026-12-01",
-     "url": "https://www.financialresearch.gov/financial-stress-index/data/fsi.csv"
+     "name": "10 年期美債殖利率",
+     "value": "5.08%（一個月前 4.91%；近 10 年約第 99 百分位）",
+     "date": "2026-12-03",
+     "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10"
     },
     {
-     "name": "OFR 避險資產分項",
-     "value": "-0.29（21 個交易日前 -0.29）",
-     "date": "2026-12-01",
+     "name": "2 年期美債殖利率",
+     "value": "4.86%（一個月前 4.59%；近 10 年約第 95 百分位）",
+     "date": "2026-12-03",
+     "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS2"
+    },
+    {
+     "name": "高收益債利差",
+     "value": "3.48%（一個月前 3.32%；近 3 年資料約第 91 百分位）",
+     "date": "2026-12-03",
+     "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2"
+    },
+    {
+     "name": "Baa 公司債利差",
+     "value": "1.52%（近 10 年約第 8 百分位）",
+     "date": "2026-12-03",
+     "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAA10Y"
+    },
+    {
+     "name": "OFR 信用分項",
+     "value": "-0.83",
+     "date": "2026-12-02",
      "url": "https://www.financialresearch.gov/financial-stress-index/data/fsi.csv"
     }
    ]
   }
  ],
  "watch": [
-  "OFR 金融壓力指數由 -1.75 升到 0 以上（高於歷史平均）",
-  "OFR 信用分項由負轉正，或波動分項連續上升超過 1",
-  "下次能抓到時，高收益債利差一個月內明顯擴大、VIX 長時間高於 30"
+  "OFR 金融壓力指數由 -1.78 升到 0 以上（高於歷史平均）→ 判讀才會改成「恐慌有根據」",
+  "高收益債利差由 3.48% 升破 5%，或 Baa 利差升破 2.5% → 信用市場開始真的緊張",
+  "10 年期美債殖利率持續高於 5.15%（近 30 日高點）且 VIX 回到 30 以上 → 利率與恐慌疊加"
  ],
  "limits": "這次抓不到：CFTC 資產管理機構持倉（連線被擋）、日圓匯率、外國央行持有美債、T10Y2Y 原始檔（利差是用 10 年減 2 年自己算）；FRED 部分資料因連線不穩，改用另一種方式讀取。",
  "history": [
+  {
+   "time": "2026-12-05T07:10",
+   "verdict": "部分有根據",
+   "summary": "大家在怕的「利率太高、AI 股承壓」有部分根據：10 年期美債殖利率 5.08% 是近 10 年最高檔，但金融體系壓力仍低於平均，信用市場沒有跟著慌。"
+  },
   {
    "time": "2026-12-04T21:15",
    "verdict": "恐慌被誇大",
