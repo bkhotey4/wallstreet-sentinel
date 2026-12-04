@@ -635,7 +635,8 @@ def sec_tech_season(eng) -> str:
     ai = te.get("ai_season")
     ai_h = (f'<div class="ainote"><b>{T("AI 財報季總結", "AI season summary")}</b><span class="muted small">（{esc(ai.get("engine", ""))}）</span>'
             f'<p>{esc(guard_safe(ai["text"])).replace(chr(10), "<br>")}</p></div>' if ai else "")
-    return card("科技／半導體財報季", "Tech & semis earnings season", chips + tbl + ai_h, "wide")
+    st = (f'<p class="small muted">整理日 {esc(str(te["asof"])[:10])}：每家公司用自己最新一季已公布的財報。</p>' if te.get("asof") else "")
+    return card("科技／半導體財報季", "Tech & semis earnings season", chips + tbl + ai_h + st, "wide")
 
 
 def sec_tech_board(eng) -> str:
@@ -685,7 +686,9 @@ def sec_tech_board(eng) -> str:
              "近 4 季平均 EPS 驚喜 15%；只描述財報數字的相對強弱，不是投資建議。EPS 為 GAAP 稀釋，可能與市場常看的調整後 EPS 不同。",
              "SEC XBRL (Q4 = FY − Q1..Q3; foreign filers via Nasdaq) + Nasdaq EPS consensus. Score = percentile blend; not advice.")
     return card("科技／半導體財報分析（追蹤池）", "Tech & semis earnings (curated)",
-                ctl + f'<div class="scroll"><table class="score teb"><thead>{head}</thead><tbody>{"".join(trs)}</tbody></table></div><p class="note">{note}</p>', "wide")
+                ctl + f'<div class="scroll"><table class="score teb"><thead>{head}</thead><tbody>{"".join(trs)}</tbody></table></div>'
+                + (f'<p class="small muted">整理日 {esc(str(te["asof"])[:10])}：每家公司用自己最新一季已公布的財報。</p>' if te.get("asof") else "")
+                + f'<p class="note">{note}</p>', "wide")
 
 
 def sec_tw_rev(eng) -> str:
