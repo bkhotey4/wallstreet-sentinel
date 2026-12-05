@@ -36,6 +36,62 @@ PAGES_13D = 3
 FEED_NT = ("https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=NT&company=&dateb=&owner=include"
            "&count=100&start=0&output=atom")
 NT_FORMS = ("NT 10-Q", "NT 10-K", "NT 20-F")
+# 12-05 (backlog #317): a 10-Q / 10-K that newly says its disclosure controls "were not effective" is the filing-day form of
+# "the company found a material weakness".  NVIDIA's came as an NT 10-Q first; most companies just write it into Item 4 /
+# Item 9A.  SEC full-text search (EFTS) on the standard conclusion sentence, watched companies only, and only when the
+# same company's filings of the year before did not already say it (a weakness carried quarter after quarter is old news).
+EFTS = "https://efts.sec.gov/LATEST/search-index"
+MW_Q = '"disclosure controls and procedures were not effective"'
+MW_EVERY_S = 6 * 3600
+MW_FORMS = {"10-Q": "季報", "10-K": "年報", "10-Q/A": "季報修正版", "10-K/A": "年報修正版"}
+
+
+def parse_mw(js: Dict) -> List[Dict]:
+    """EFTS hits → {cik, acc, form, date, url} (one row per filing; exhibits of the same filing are dropped)."""
+    out, seen = [], set()
+    for h in ((js or {}).get("hits") or {}).get("hits") or []:
+        src, _id = h.get("_source") or {}, str(h.get("_id") or "")
+        acc, _, fn = _id.partition(":")
+        form = src.get("form") or src.get("root_form") or ""
+        ciks = src.get("ciks") or []
+        if form not in MW_FORMS or not ciks or not acc or not fn or acc in seen:
+            continue
+        seen.add(acc)
+        cik = str(int(ciks[0]))
+        out.append({"cik": cik, "acc": acc, "form": form, "date": src.get("file_date") or "",
+                    "url": f"https://www.sec.gov/Archives/edgar/data/{cik}/{acc.replace('-', '')}/{fn}"})
+    return out
+
+
+def _ymd(ts: float) -> str:
+    return datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%d")
+
+
+async def mw_new(watch: Dict[str, list], now: float, get=None) -> List[Dict]:
+    """Watched companies whose 10-Q/10-K of the last 4 days says controls were not effective, and whose filings of the
+    13 months before did not."""
+    get = get or (lambda params: http.get(EFTS, kind="json", headers=HDR, params=params, timeout=20, retries=0))
+    rows = []
+    for page in range(5):
+        js = await get({"q": MW_Q, "forms": ",".join(MW_FORMS), "dateRange": "custom", "startdt": _ymd(now - 4 * 86400),
+                        "enddt": _ymd(now), "from": page * 100})
+        got = parse_mw(js)
+        rows += got
+        if len(((js or {}).get("hits") or {}).get("hits") or []) < 100:
+            break
+    out = []
+    for r in rows:
+        if r["cik"] not in watch:
+            continue
+        d = datetime.strptime(r["date"], "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp() if r["date"] else now
+        prev = await get({"q": MW_Q, "ciks": f"{int(r['cik']):010d}", "dateRange": "custom",
+                          "startdt": _ymd(d - 400 * 86400), "enddt": _ymd(d - 86400)})
+        if parse_mw(prev):
+            continue                                   # said so before: not new
+        out.append({**r, "ts": int(d)})
+    return out
+
+
 NT_FLAGS = (("material weakness", "重大內控缺失"), ("investigation", "調查中"), ("no longer be relied", "先前結論不可再信賴"),
             ("restate", "可能重編財報"), ("export control", "出口管制"), ("subpoena", "收到傳票"), ("resign", "有人辭職"))
 
@@ -355,6 +411,8 @@ def severity(a: Dict) -> int:
         return int(a.get("sev13") or 2)
     if item in NT_FORMS:                         # late filing: 3; with an admitted weakness / probe / non-reliance: 4
         return 4 if set(a.get("flags") or []) & {"重大內控缺失", "調查中", "先前結論不可再信賴", "可能重編財報"} else 3
+    if item == "MW":
+        return 4
     if item != "5.02":
         return SEV.get(item, 4)
     return (2 if "離職" in t else 0) + (1 if re.search(r"執行長|財務長|董事長", t) else 0)
@@ -382,6 +440,9 @@ def title_of(sym: str, zh: str, k: Dict[str, str], item: str = "5.02") -> str:
         fl = k.get("flags") or []
         said = f"；文件寫到：{'、'.join(fl)}" if fl else ""
         return f"SEC 申報：{zh}（{sym}）來不及在期限內交{what}，申請延期（{item}）{said}"
+    if item == "MW":
+        return (f"SEC 申報：{zh}（{sym}）{MW_FORMS.get(k.get('form', ''), '財報')}寫明「揭露控制與程序沒有效」"
+                "（通常代表找到重大內控缺失；這家公司前一年的財報沒這樣寫）")
     if item == "1.01M":
         who =f"（對象：{k['party']}）" if k.get("party") else ""
         return f"SEC 申報：{zh}（{sym}）簽訂併購協議{who}（8-K 第 1.01 項；交易還要股東與主管機關核准）"
@@ -530,7 +591,19 @@ async def refresh(watch: Dict[str, list], now: float = 0, budget_s: float = 30, 
                                         "v": KIND_V, "t": title_of(hit[0], hit[1], k, r["form"])}
     except Exception as e:  # noqa: BLE001
         log.info("SEC NT feed: %s", e)
-    st = {"last_ts": newest if complete else seen_ts, "last_13d": new13, "alerts": sorted(alerts.values(), key=lambda a: -a["ts"]),
+    mw_ts = int(st.get("mw_ts") or 0)
+    try:                                                 # 季報／年報新寫「控制沒有效」：全文搜尋，6 小時一次
+        if now - mw_ts >= MW_EVERY_S and time.monotonic() - t0 <= budget_s + 10:
+            for r in await mw_new(watch, now):
+                hit = watch[r["cik"]]
+                if r["acc"] not in alerts:
+                    k = {"what": "", "seat": "", "form": r["form"]}
+                    alerts[r["acc"]] = {"acc": r["acc"], "ts": max(r["ts"], int(now) - KEEP_S + 3600), "sym": hit[0], "zh": hit[1],
+                                        "url": r["url"], **k, "item": "MW", "v": KIND_V, "t": title_of(hit[0], hit[1], k, "MW")}
+            mw_ts = int(now)
+    except Exception as e:  # noqa: BLE001
+        log.info("SEC material-weakness search: %s", e)
+    st = {"last_ts": newest if complete else seen_ts, "last_13d": new13, "mw_ts": mw_ts, "alerts": sorted(alerts.values(), key=lambda a: -a["ts"]),
           "earn": sorted(earn.values(), key=lambda e: -e["ts"]), "ts": int(now)}
     tmp = FILE.with_suffix(".tmp")
     tmp.write_text(json.dumps(st, ensure_ascii=False), encoding="utf-8")
