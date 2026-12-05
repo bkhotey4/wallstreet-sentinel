@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="ISO-8859-1" ?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+<title>Latest Filings - Sat, 05 Dec 2026 10:52:38 EST</title>
+<link rel="alternate" href="/cgi-bin/browse-edgar?action=getcurrent"/>
+<link rel="self" href="/cgi-bin/browse-edgar?action=getcurrent"/>
+<id>https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent</id>
+<author><name>Webmaster</name><email>webmaster@sec.gov</email></author>
+<updated>2026-12-05T10:52:38-05:00</updated>
+<entry>
+<title>NT 10-Q - NVIDIA CORP (0001045810) (Filer)</title>
+<link rel="alternate" type="text/html" href="https://www.sec.gov/Archives/edgar/data/1045810/000104581026000095/0001045810-26-000095-index.htm"/>
+<summary type="html">
+ &lt;b&gt;Filed:&lt;/b&gt; 2026-12-04 &lt;b&gt;AccNo:&lt;/b&gt; 0001045810-26-000095 &lt;b&gt;Size:&lt;/b&gt; 44 KB
+</summary>
+<updated>2026-12-04T16:45:13-05:00</updated>
+<category scheme="https://www.sec.gov/" label="form type" term="NT 10-Q"/>
+<id>urn:tag:sec.gov,2008:accession-number=0001045810-26-000095</id>
+</entry><entry>
+<title>NT-NCEN - Alpha Alternative Assets Fund (0001777529) (Filer)</title>
+<link rel="alternate" type="text/html" href="https://www.sec.gov/Archives/edgar/data/1777529/000139834426021194/0001398344-26-021194-index.htm"/>
+<summary type="html">
+ &lt;b&gt;Filed:&lt;/b&gt; 2026-12-03 &lt;b&gt;AccNo:&lt;/b&gt; 0001398344-26-021194 &lt;b&gt;Size:&lt;/b&gt; 37 KB
+</summary>
+<updated>2026-12-03T16:53:18-05:00</updated>
+<category scheme="https://www.sec.gov/" label="form type" term="NT-NCEN"/>
+<id>urn:tag:sec.gov,2008:accession-number=0001398344-26-021194</id>
+</entry><entry>
+<title>NT-NCSR/A - Alpha Alternative Assets Fund (0001777529) (Filer)</title>
+<link rel="alternate" type="text/html" href="https://www.sec.gov/Archives/edgar/data/1777529/000139834426021134/0001398344-26-021134-index.htm"/>
+<summary type="html">
+ &lt;b&gt;Filed:&lt;/b&gt; 2026-12-03 &lt;b&gt;AccNo:&lt;/b&gt; 0001398344-26-021134 &lt;b&gt;Size:&lt;/b&gt; 27 KB
+</summary>
+<updated>2026-12-03T11:24:48-05:00</updated>
+<category scheme="https://www.sec.gov/" label="form type" term="NT-NCSR/A"/>
+<id>urn:tag:sec.gov,2008:accession-number=0001398344-26-021134</id>
+</entry><entry>
+<title>NT 10-Q - ALEXANDER TECH CORP (0001347491) (Filer)</title>
+<link rel="alternate" type="text/html" href="https://www.sec.gov/Archives/edgar/data/1347491/000215954126000035/0002159541-26-000035-index.htm"/>
+<summary type="html">
+ &lt;b&gt;Filed:&lt;/b&gt; 2026-12-03 &lt;b&gt;AccNo:&lt;/b&gt; 0002159541-26-000035 &lt;b&gt;Size:&lt;/b&gt; 23 KB
+</summary>
+<updated>2026-12-03T06:20:22-05:00</updated>
+<category scheme="https://www.sec.gov/" label="form type" term="NT 10-Q"/>
+<id>urn:tag:sec.gov,2008:accession-number=0002159541-26-000035</id>
+</entry></feed>

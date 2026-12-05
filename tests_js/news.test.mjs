@@ -189,3 +189,18 @@ console.log("news tests 2 ok");
   assert.equal(mm.filter((x) => x.o === "mops").length, 4); assert.ok(mm.some((x) => x.lv === 2) && mm.some((x) => x.o === "fed"));
   console.log("news tests mops ok");
 }
+{ // 12-05: SEC late-filing notices (real EDGAR "type=NT" feed with NVIDIA's NT 10-Q of 12-04) — tracked names only, pinned
+  const { readFileSync } = await import("node:fs");
+  const { parseNt, ntFlags, ntTitle, firstDoc } = await import("../functions/api/news.js");
+  const xml = readFileSync(new URL("./nt_sample.xml", import.meta.url), "utf8");
+  const xs = parseNt(xml, { "1045810": ["NVDA", "輝達"] });
+  assert.equal(xs.length, 1);
+  assert.ok(xs[0].alert && xs[0].item === "NT 10-Q" && xs[0].sev === 3 && xs[0].u.startsWith("https://www.sec.gov/") && xs[0].tags.includes("延遲申報"));
+  assert.equal(xs[0].t, "SEC 申報：輝達（NVDA）來不及在期限內交季報，申請延期（NT 10-Q）");
+  assert.equal(parseNt(xml, {}).length, 0);
+  const fl = ntFlags("Part I ... PART III — NARRATIVE: management identified material weaknesses; the prior conclusions should no longer be relied upon.");
+  assert.deepEqual(fl, ["重大內控缺失", "先前結論不可再信賴"]);
+  assert.ok(ntTitle("NVDA", "輝達", "NT 10-K", fl).endsWith("申請延期（NT 10-K）；文件寫到：重大內控缺失、先前結論不可再信賴"));
+  assert.equal(firstDoc('<a href="/ix?doc=/Archives/edgar/data/1045810/000104581026000090/nt10q.htm">'), "/Archives/edgar/data/1045810/000104581026000090/nt10q.htm");
+  console.log("news tests NT ok");
+}

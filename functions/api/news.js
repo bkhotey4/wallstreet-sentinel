@@ -357,6 +357,14 @@ const SEC_13D = "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type
 // One deal files many 425s, so it is listed (not pinned), one line per company per day; the signed agreement itself (8-K 1.01)
 // is pinned by the build (sec_officers 1.01M → sec_alerts.json).
 const SEC_425 = "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=425&company=&dateb=&owner=include&count=100&output=atom";
+// 2026-12-05: late-filing notices (NVIDIA's NT 10-Q of 12-04 16:45 ET — material weaknesses, controls conclusions no longer
+// relied on) only reached the pinned list at the next build; the live list read 8-K / 13D / 425 only.  Same rules as
+// wsb/data/sec_officers.parse_nt / nt_flags / title_of.
+const SEC_NT = "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=NT&company=&dateb=&owner=include&count=100&output=atom";
+const NT_FLAGS = [["material weakness", "重大內控缺失"], ["investigation", "調查中"], ["no longer be relied", "先前結論不可再信賴"],
+  ["restate", "可能重編財報"], ["export control", "出口管制"], ["subpoena", "收到傳票"], ["resign", "有人辭職"]];
+const NT_SERIOUS = new Set(["重大內控缺失", "調查中", "先前結論不可再信賴", "可能重編財報"]);
+const NT_WHAT = { "NT 10-Q": "季報", "NT 10-K": "年報", "NT 20-F": "年報" };
 const SEC_UA = "WallStreet Sentinel research site https://wallstreet-sentinel.pages.dev";
 
 const ITEMS = { "1.03": "破產或接管", "1.05": "重大資安事件", "2.06": "重大資產減損", "3.01": "收到下市或不符上市規定通知",
@@ -445,6 +453,42 @@ export function parse425(xml, watch) {
   return out;
 }
 
+export function ntTitle(sym, zh, form, flags) {
+  const said = flags && flags.length ? "；文件寫到：" + flags.join("、") : "";
+  return `SEC 申報：${zh}（${sym}）來不及在期限內交${NT_WHAT[form]}，申請延期（${form}）${said}`;
+}
+
+export function ntFlags(text) {
+  const low = (text || "").toLowerCase();
+  const i = low.indexOf("part iii");
+  const seg = i >= 0 ? low.slice(i, i + 8000) : low.slice(0, 8000);
+  return NT_FLAGS.filter(([en]) => seg.includes(en)).map(([, zh]) => zh);
+}
+
+// NT 10-Q / NT 10-K / NT 20-F of a tracked company (amendments and fund forms such as NT-NCEN are left out): pinned, severity 3,
+// raised to 4 when the notice itself admits a weakness, a probe, non-reliance or a restatement (read in secItems)
+export function parseNt(xml, watch) {
+  const out = [];
+  for (const e of xml.match(/<entry>[\s\S]*?<\/entry>/g) || []) {
+    const title = unesc((e.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || "");
+    const m = title.match(/^(NT 10-Q|NT 10-K|NT 20-F)(\/A)?\s*-\s*.*?\((\d{10})\)/);
+    const u = ((e.match(/<link[^>]*href="([^"]+)"/) || [])[1] || "").replace(/^http:\/\//, "https://");
+    const d = Date.parse((e.match(/<updated>([^<]+)<\/updated>/) || [])[1] || "");
+    if (!m || m[2] || !d || !/^https:\/\/www\.sec\.gov\//.test(u)) continue;
+    const hit = watch[String(parseInt(m[3], 10))];
+    if (!hit) continue;
+    out.push({ t: ntTitle(hit[0], hit[1], m[1], []), u, s: "SEC 申報", ts: Math.floor(d / 1000), lang: "zh", off: true,
+               tags: ["美股", "延遲申報"], alert: true, sym: hit[0], item: m[1], sev: 3, zh: hit[1] });
+  }
+  return out;
+}
+
+// the notice is the first document listed on its filing index page
+export function firstDoc(html) {
+  const m = (html || "").match(/href="(?:\/ix\?doc=)?(\/Archives\/edgar\/data\/[^"]+?\.htm)"/);
+  return m ? m[1] : "";
+}
+
 // what the filing says (same rules as wsb/data/sec_officers.kind): departure / appointment / pay, and the seat, judged on the
 // sentence that carries the action — the item's standard heading and the new directors' biographies are left out
 export function kind(text) {
@@ -487,7 +531,7 @@ async function secItems(ctx, watch) {
   const t0 = Date.now();
   try {
     const get = (u) => tfetch(u, { headers: { "user-agent": SEC_UA }, cf: { cacheTtl: 60 } }, 7000).then((r) => (r.ok ? r.text() : "")).catch(() => "");
-    const [fx, dx, mx] = await Promise.all([get(SEC_FEED), get(SEC_13D), get(SEC_425)]);
+    const [fx, dx, mx, nx] = await Promise.all([get(SEC_FEED), get(SEC_13D), get(SEC_425), get(SEC_NT)]);
     const items = parseSec(fx, watch);
     for (const x of items.filter((y) => y.item === "5.02").slice(0, 5)) {   // personnel: read the filing itself (rare)
       if (Date.now() - t0 > 5000) break;             // past the budget: keep the generic title
@@ -501,6 +545,22 @@ async function secItems(ctx, watch) {
         x.kind = k.what;
         x.sev = sev502(x.t);
       } catch (e) { /* keep the generic title */ }
+    }
+    for (const x of parseNt(nx, watch).slice(0, 3)) {     // late filing: read the notice's own words (one short page)
+      if (Date.now() - t0 < 6000) {
+        try {
+          const ix = await tfetch(x.u, { headers: { "user-agent": SEC_UA }, cf: { cacheTtl: 86400 } }, 3000);
+          const doc = firstDoc(await ix.text());
+          if (doc) {
+            const r = await tfetch("https://www.sec.gov" + doc, { headers: { "user-agent": SEC_UA }, cf: { cacheTtl: 86400 } }, 3000);
+            const fl = ntFlags(unesc((await r.text()).replace(/<[^>]+>/g, " ")).replace(/\s+/g, " "));
+            x.t = ntTitle(x.sym, x.zh, x.item, fl);
+            if (fl.some((f) => NT_SERIOUS.has(f))) x.sev = 4;
+          }
+        } catch (e) { /* keep the generic title */ }
+      }
+      delete x.zh;
+      items.push(x);
     }
     for (const x of parse13d(dx, watch)) items.push(x);
     for (const x of parse425(mx, watch)) items.push(x);
