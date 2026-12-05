@@ -90,6 +90,15 @@ def pick_exhibit(index: Dict, form: str = "8-K") -> Optional[str]:
     return rest[0]["name"] if rest else None
 
 
+NOT_RELEASE = re.compile(r"independent auditor|auditor[’']s report|report of independent registered|consent of independent", re.I)
+
+
+def looks_like_release(text: str) -> bool:
+    """12-05: CIBC filed its audited statements (exhibit 99.1 = auditor's report) and its results release as separate 6-Ks
+    the same morning; only the newest was read, so the release never reached the routine.  Reject auditor reports."""
+    return len(text) >= 500 and not NOT_RELEASE.search(text[:600])
+
+
 def to_text(page: str, limit: int = MAX_CHARS) -> str:
     s = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", page)
     s = re.sub(r"(?i)<br\s*/?>|</p>|</tr>|</div>", "\n", s)
@@ -122,7 +131,7 @@ async def refresh(force: bool = False, today: Optional[str] = None, extra: Optio
     for c in candidates(days, today, extra=extra)[:PER_RUN]:
         if time.time() - t0 > budget_s:
             break
-        if any(k.startswith(c["sym"] + "|") and v.get("date", "") >= since for k, v in rel.items()):
+        if any(k.startswith(c["sym"] + "|") and v.get("date", "") >= since and looks_like_release(v.get("text") or "") for k, v in rel.items()):
             continue
         cik = (tmap.get(c["sym"]) or tmap.get(c["sym"].replace(".", "-")) or {}).get("cik")
         if not cik:
@@ -132,15 +141,19 @@ async def refresh(force: bool = False, today: Optional[str] = None, extra: Optio
             fl = recent_filings(js, since)
             if not fl:
                 continue
-            f = fl[0]
-            base = f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{f['acc'].replace('-', '')}"
-            idx = await http.get(f"{base}/index.json", headers=SEC_HDR, timeout=30, retries=1)
-            name = pick_exhibit(idx, f["form"])
-            if not name:
-                continue
-            page = await http.get(f"{base}/{name}", kind="text", headers=SEC_HDR, timeout=40, retries=1)
-            text = to_text(page)
-            if len(text) < 500:
+            text = name = f = base = None
+            for f in fl[:4]:                         # a 6-K results morning can hold several filings; take the first real release
+                base = f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{f['acc'].replace('-', '')}"
+                idx = await http.get(f"{base}/index.json", headers=SEC_HDR, timeout=30, retries=1)
+                name = pick_exhibit(idx, f["form"])
+                if not name:
+                    continue
+                t = to_text(await http.get(f"{base}/{name}", kind="text", headers=SEC_HDR, timeout=40, retries=1))
+                if looks_like_release(t):
+                    text = t
+                    break
+                await asyncio.sleep(0.2)
+            if not text:
                 continue
             rel[f"{c['sym']}|{f['date']}"] = {"sym": c["sym"], "name": c["name"], "cal_date": c["date"], "date": f["date"], "form": f["form"],
                                              "url": f"{base}/{name}", "chars": len(text), "text": text, "seen": now}
@@ -162,7 +175,8 @@ async def refresh(force: bool = False, today: Optional[str] = None, extra: Optio
 
 def public(d: Optional[Dict] = None) -> Dict:
     d = load() if d is None else d
-    items = sorted((x for x in (d.get("rel") or {}).values() if x.get("form") != "6-K" or EX99.search(str(x.get("url") or ""))),
+    items = sorted((x for x in (d.get("rel") or {}).values()
+                    if (x.get("form") != "6-K" or EX99.search(str(x.get("url") or ""))) and looks_like_release(x.get("text") or "")),
                    key=lambda x: (x.get("date", ""), x.get("chars", 0)), reverse=True)   # cached 6-K cover pages stay out
     return {"updated": datetime.fromtimestamp(float(d.get("ts") or 0), timezone.utc).strftime("%Y-%m-%d %H:%M UTC") if d.get("ts") else None,
             "note": "公司向美國證交會申報的財報新聞稿原文（8-K 項目 2.02 或 6-K 的附件 99.1），網站只去掉 HTML，前 30,000 字。",

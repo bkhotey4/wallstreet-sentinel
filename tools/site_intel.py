@@ -489,7 +489,7 @@ def sec_exhaust(eng) -> str:
                              f'<th class="r">{T("現價", "Price")}</th><th>{T("哪個警示", "Which")}</th></tr>', "檔"))
     elif not rows:
         body += f'<p class="muted">{T("也沒有只出現 1 個警示的股票：目前追蹤池整體不在過熱狀態。", "No stock has even one flag: the watch pool is not overheated.")}</p>'
-    note = T("同時出現 2 個以上力竭警示的股票。這些是「短線追高風險較高」的描述，不代表會下跌，強勢股可以過熱很久；如果要加碼，可以等回到次級支撐觀察區再看。",
+    note = T("同時出現 2 個以上力竭警示的股票。這些是「短線追高風險較高」的描述，不代表會下跌，強勢股可以過熱很久；股價回到次級支撐觀察區時，這些警示通常會自己消失。",
              "Stocks with two or more exhaustion flags — higher short-term chase risk, not a sell signal.")
     return card("過熱／力竭警示", "Overheating / exhaustion watch", f'<p class="small muted">{note}</p>{body}'
                 f'<details class="sgx"><summary>{T("五種警示的定義", "Definitions")}</summary><ul class="small">{defs}</ul></details>', "wide")

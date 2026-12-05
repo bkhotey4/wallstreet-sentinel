@@ -98,7 +98,23 @@ def test_voice_schedule():
     assert R.runs_missed("deep.json", t(2026, 11, 27, 20, 5), t(2026, 11, 28, 10, 0)) is None
 
 
+def test_caught_up():
+    """12-05: 財報後解讀 had nothing new (every SEC release already read) → 🟢 idle, not 🟡; one unread release keeps 🟡."""
+    import json as _j
+    import tempfile as _t
+    from pathlib import Path as _P
+    from tools import site_routines as R
+    with _t.TemporaryDirectory() as tmp:
+        p = _P(tmp)
+        (p / "earn_after.json").write_text(_j.dumps({"items": [{"sym": "KR", "date": "2026-12-03"}, {"sym": "DG", "date": "2026-12-03"}]}), encoding="utf-8")
+        rel = [{"sym": "KR", "date": "2026-12-03", "cal_date": "2026-12-03"}, {"sym": "DG", "date": "2026-12-04", "cal_date": "2026-12-03"}]
+        assert R.caught_up(p, rel)
+        assert not R.caught_up(p, rel + [{"sym": "CM", "date": "2026-12-03"}])
+        assert not R.caught_up(p, [])                        # empty may be a failed fetch
+
+
 if __name__ == "__main__":
     test_tw_calendar_and_missed_run()
     test_voice_schedule()
+    test_caught_up()
     print("ok test_tw_calendar_and_missed_run")

@@ -17,6 +17,7 @@ RANK = {"na": -1, "ok": 0, "watch": 1, "alert": 2}
 REL_DAYS = 63                 # KRE vs SPY over about 3 months
 BIG_FAIL = 10_000             # 百萬美元：一年內倒閉資產 ≥ 100 億美元 → 黃燈；≥ 500 億 → 紅燈
 HUGE_FAIL = 50_000
+SVB_RUN_YI = 420              # 億美元：2023-03-09 一天被提領約 420 億美元（Fed Barr 報告 2023-04-28，checked 2026-12-05）
 
 
 def _canary(eng) -> Dict[str, Dict]:
@@ -116,7 +117,7 @@ def steps(eng, fv: Dict, bk: Optional[Dict], kr: Optional[Dict]) -> List[Dict]:
                 "now": "；".join(x for x in ((f"全體銀行存款：{_ctxt(dep)}" if dep else ""),
                                             (f"區域銀行 ETF（KRE）3 個月 {kr['kre']:+.1f}%，比標普 {kr['rel']:+.1f} 個百分點"
                                              f"（5 年裡第 {kr['pct']:.0f} 百分位，越低越差；{kr['date']}）" if kr else "")) if x) or "沒有資料",
-                "why": "這是分水嶺。2023 年 3 月矽谷銀行一天被提走 420 億美元，區域銀行股兩週跌三成。存款沒動，前面的條件再差也只是「可能」。"})
+                "why": f"這是分水嶺。2023 年 3 月矽谷銀行一天被提走 {SVB_RUN_YI} 億美元，區域銀行股兩週跌三成。存款沒動，前面的條件再差也只是「可能」。"})
     # 5 銀行缺錢：貼現窗口（向聯準會借急錢）、資金市場利率、逆回購緩衝
     dw, so, rr = c.get("discount_window"), c.get("sofr_iorb"), c.get("rrp_buffer")
     s5 = "alert" if _st(dw) == "alert" else _worst(_st(dw), "watch" if RANK[_st(so)] >= 1 or RANK[_st(rr)] >= 1 else _worst(_st(so), _st(rr)))
@@ -129,7 +130,7 @@ def steps(eng, fv: Dict, bk: Optional[Dict], kr: Optional[Dict]) -> List[Dict]:
     out.append({"k": "fail", "zh": "已經倒的：FDIC 接管名單", "state": fail_state(fv), "asof": lt.get("date"),
                 "now": (f"近 12 個月 {fv['n12']} 家，倒閉時資產合計 {fv['assets12'] / 100:,.1f} 億美元"
                         + (f"；最近一家 {esc(lt['name'])}（{esc(lt['city'])}，{lt['date']}，資產 {lt['assets']:,.0f} 百萬美元）" if lt else "")) if fv else "沒有資料",
-                "why": "小銀行每年都會倒幾家，FDIC 找另一家銀行承接，存款人通常隔天照常領錢。要擔心的是「大」——一年內倒閉資產超過 100 億美元。"})
+                "why": f"小銀行每年都會倒幾家，FDIC 找另一家銀行承接，存款人通常隔天照常領錢。要擔心的是「大」——一年內倒閉資產超過 {BIG_FAIL / 100:,.0f} 億美元。"})
     # 7 擴散：信用市場與私募信貸（銀行借錢給這些基金，壓力會繞回來）
     pt, cb = c.get("pc_tenders"), c.get("ccc_bb")
     alerts = sum(1 for r in (pt, cb) if _st(r) == "alert")

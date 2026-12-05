@@ -45,7 +45,29 @@ EXPECT = (
 )
 LIGHT = {"ok": ("🟢", "準時", "On time"), "late": ("🟡", "晚了", "Late"), "stop": ("🔴", "停了", "Stopped"),
          "never": ("🔴", "從未產出", "Never written"), "wait": ("⚪", "等第一次排程", "Waiting for first run"),
-         "done": ("⚪", "補寫完成", "Backfill done"), "paused": ("⚪", "暫停中", "Paused")}
+         "done": ("⚪", "補寫完成", "Backfill done"), "paused": ("⚪", "暫停中", "Paused"),
+         "idle": ("🟢", "準時（沒有新財報可寫）", "On time (nothing new)")}
+# Post-earnings routine commits only when it writes (12-05: 12-04 had no US reports; the run log said every release in
+# earn_releases.json was already written, yet the light went 🟡 at 25 h).  When every release on file is already in
+# earn_after.json, an old `updated` means "nothing new", not "late".
+CAUGHT_UP = {"earn_after.json"}
+
+
+def caught_up(feed_dir: Path, releases: Optional[List[Dict]] = None) -> bool:
+    """True when every SEC results release the site holds (earn_releases) already has a read in earn_after.json."""
+    if releases is None:
+        try:
+            from wsb.data import earn_releases as ERL
+            releases = ERL.public().get("items") or []
+        except Exception:  # noqa: BLE001
+            return False
+    d = _load(feed_dir / "earn_after.json") or {}
+    have = {(str(x.get("sym")), str(x.get("date"))) for x in d.get("items") or [] if isinstance(x, dict)}
+    if not releases:                                  # nothing on file may be a failed fetch: keep the honest light
+        return False
+    # the routine keys on (sym, date); a read dated the calendar day instead of the filing day still counts
+    return all((str(r.get("sym")), str(r.get("date"))) in have or (str(r.get("sym")), str(r.get("cal_date"))) in have
+               for r in releases)
 # Backfill routines: output file → its backlog.  When every backlog name is already written, skipped or waiting (`later`),
 # an old `updated` means "nothing left to add", not "stopped" (11-26: three red lights were finished/paused backfills; the
 # US run log said 補寫完成, 1,508 of 1,508).  Key is (mk, sym); US rows have no mk.  earn_after.json counts as written too.
@@ -218,6 +240,8 @@ def rows(now: Optional[float] = None, feed_dir: Path = FEED_DIR) -> List[Dict]:
             first = parse_updated(FIRST_RUN[name])
             if first and now < first + GRACE_H * 3600:
                 st = "wait"
+        if st == "late" and name in CAUGHT_UP and caught_up(feed_dir):
+            st = "idle"
         if st != "ok" and name in BACKFILL:
             left = pending(name, feed_dir)
             if left == 0:
@@ -267,7 +291,7 @@ def sec_routine_health(eng=None) -> str:
         lz = f"AI 卡片大致正常，{'、'.join(r['zh'] for r in late)} 比平常晚。"
         le = "AI cards mostly on time; late: " + ", ".join(r["en"] for r in late) + "."
     else:
-        n = len([r for r in rs if r["st"] == "ok"])
+        n = len([r for r in rs if r["st"] in ("ok", "idle")])
         lz, le = f"{n} 張 AI 卡片都照排程更新。", f"All {n} AI cards are on schedule."
     off = [r for r in rs if r["st"] in ("done", "paused")]
     if off:

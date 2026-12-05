@@ -263,6 +263,12 @@ def _trm_date(k: str) -> Optional[str]:
         return None
     if k == "fsi":
         return (v.get("dates") or [None])[-1]
+    if k == "jpy":                                   # 12-05: FRED H.10 lag filled from Yahoo JPY=X
+        try:
+            from wsb.data import transmission as TRM
+            return max(TRM.jpy_series(TRM.load()) or {None: 0})
+        except Exception:  # noqa: BLE001
+            pass
     return max(v) if isinstance(v, dict) else None
 
 

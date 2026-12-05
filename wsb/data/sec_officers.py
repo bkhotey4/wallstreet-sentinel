@@ -31,6 +31,13 @@ KIND_V = 5                      # bump when kind() changes: stored personnel ale
 FEED_13D = ("https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=SCHEDULE+13D&company=&dateb=&owner=include"
             "&count=100&start={start}&output=atom")
 PAGES_13D = 3
+# 12-05: NVIDIA's NT 10-Q (12-04 16:45 ET: material weaknesses, ICFR conclusions no longer relied on, Taiwan shipments
+# re-evaluated) reached neither Discord nor the site — only 8-Ks and 13Ds were read.  A late-filing notice is one page.
+FEED_NT = ("https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=NT&company=&dateb=&owner=include"
+           "&count=100&start=0&output=atom")
+NT_FORMS = ("NT 10-Q", "NT 10-K", "NT 20-F")
+NT_FLAGS = (("material weakness", "重大內控缺失"), ("investigation", "調查中"), ("no longer be relied", "先前結論不可再信賴"),
+            ("restate", "可能重編財報"), ("export control", "出口管制"), ("subpoena", "收到傳票"), ("resign", "有人辭職"))
 
 
 def load() -> Dict:
@@ -88,6 +95,47 @@ def parse_13d(xml: str) -> List[Dict]:
         elif not d["filer"]:
             d["filer"] = m.group(2).strip()
     return [d for d in by.values() if d["cik"] and d.get("url")]
+
+
+def parse_nt(xml: str) -> List[Dict]:
+    """NT 10-Q / NT 10-K / NT 20-F filings: {cik, form, ts, url, acc} (fund forms such as NT-NCEN are left out)."""
+    out = []
+    for e in re.findall(r"<entry>.*?</entry>", xml or "", re.S):
+        title = _text((re.search(r"<title>(.*?)</title>", e, re.S) or [None, ""])[1])
+        m = re.match(r"(NT 10-Q|NT 10-K|NT 20-F)(/A)?\s*-\s*.*?\((\d{10})\)", title)
+        am = re.search(r"accession-number=([\d-]+)", e)
+        um = re.search(r'<link[^>]*href="([^"]+)"', e)
+        tm = re.search(r"<updated>([^<]+)</updated>", e)
+        if not (m and am and um and tm) or m.group(2):
+            continue
+        try:
+            ts = int(datetime.fromisoformat(tm.group(1)).timestamp())
+        except ValueError:
+            continue
+        out.append({"cik": str(int(m.group(3))), "form": m.group(1), "ts": ts, "acc": am.group(1),
+                    "url": um.group(1).replace("http://", "https://")})
+    return out
+
+
+def nt_flags(text: str) -> List[str]:
+    """What the late-filing notice's narrative admits, in plain words."""
+    low = (text or "").lower()
+    i = low.find("part iii")
+    seg = low[i:i + 8000] if i >= 0 else low[:8000]
+    return [zh for en, zh in NT_FLAGS if en in seg]
+
+
+async def read_nt(index_url: str) -> Dict:
+    try:
+        idx = await http.get(index_url, kind="text", headers=HDR, timeout=20, retries=1)
+        m = re.search(r'href="(?:/ix\?doc=)?(/Archives/edgar/data/[^"]+?\.htm)"', idx or "")   # the notice is the first document
+        doc = m.group(1) if m else ""
+        if not doc:
+            return {}
+        return {"flags": nt_flags(_text(await http.get("https://www.sec.gov" + doc, kind="text", headers=HDR, timeout=20, retries=1)))}
+    except Exception as e:  # noqa: BLE001
+        log.info("SEC NT %s: %s", index_url, e)
+        return {}
 
 
 # ---- 2026-11-29 backlog: 13D/A were listed but never read.  Since 2024-12-18 a Schedule 13D is structured XML
@@ -305,6 +353,8 @@ def severity(a: Dict) -> int:
     t, item = a.get("t", ""), a.get("item", "5.02")
     if item == "13D/A" and a.get("moved"):
         return int(a.get("sev13") or 2)
+    if item in NT_FORMS:                         # late filing: 3; with an admitted weakness / probe / non-reliance: 4
+        return 4 if set(a.get("flags") or []) & {"重大內控缺失", "調查中", "先前結論不可再信賴", "可能重編財報"} else 3
     if item != "5.02":
         return SEV.get(item, 4)
     return (2 if "離職" in t else 0) + (1 if re.search(r"執行長|財務長|董事長", t) else 0)
@@ -327,8 +377,13 @@ def title_of(sym: str, zh: str, k: Dict[str, str], item: str = "5.02") -> str:
             was = f"，上次 {fmt_pct(prev)}%" if prev is not None else ""
             return f"SEC 申報：{who} 更新對 {zh}（{sym}）的大股東持股申報（持股 {fmt_pct(pct)}%{was}；Schedule 13D/A）"
         return f"SEC 申報：{who} 更新對 {zh}（{sym}）的大股東持股申報（Schedule 13D/A）"
+    if item in NT_FORMS:
+        what = {"NT 10-Q": "季報", "NT 10-K": "年報", "NT 20-F": "年報"}[item]
+        fl = k.get("flags") or []
+        said = f"；文件寫到：{'、'.join(fl)}" if fl else ""
+        return f"SEC 申報：{zh}（{sym}）來不及在期限內交{what}，申請延期（{item}）{said}"
     if item == "1.01M":
-        who = f"（對象：{k['party']}）" if k.get("party") else ""
+        who =f"（對象：{k['party']}）" if k.get("party") else ""
         return f"SEC 申報：{zh}（{sym}）簽訂併購協議{who}（8-K 第 1.01 項；交易還要股東與主管機關核准）"
     if item != "5.02":
         return f"SEC 申報：{zh}（{sym}）{ITEMS[item]}（8-K 第 {item} 項）"
@@ -465,6 +520,16 @@ async def refresh(watch: Dict[str, list], now: float = 0, budget_s: float = 30, 
                 break
     except Exception as e:  # noqa: BLE001
         log.info("SEC 13D feed: %s", e)
+    try:                                                 # 延遲申報（NT 10-Q / NT 10-K）：量很少，一頁就夠
+        if time.monotonic() - t0 <= budget_s + 10:
+            for r in parse_nt(await http.get(FEED_NT, kind="text", headers=HDR, timeout=10, retries=0)):
+                hit = watch.get(r["cik"])
+                if hit and r["acc"] not in alerts and now - r["ts"] < KEEP_S:
+                    k = {"what": "", "seat": "", **(await read_nt(r["url"]))}
+                    alerts[r["acc"]] = {"acc": r["acc"], "ts": r["ts"], "sym": hit[0], "zh": hit[1], "url": r["url"], **k, "item": r["form"],
+                                        "v": KIND_V, "t": title_of(hit[0], hit[1], k, r["form"])}
+    except Exception as e:  # noqa: BLE001
+        log.info("SEC NT feed: %s", e)
     st = {"last_ts": newest if complete else seen_ts, "last_13d": new13, "alerts": sorted(alerts.values(), key=lambda a: -a["ts"]),
           "earn": sorted(earn.values(), key=lambda e: -e["ts"]), "ts": int(now)}
     tmp = FILE.with_suffix(".tmp")
@@ -475,7 +540,8 @@ async def refresh(watch: Dict[str, list], now: float = 0, budget_s: float = 30, 
 
 def public(st: Dict) -> Dict:
     """sec_alerts.json: the same item shape /api/news uses."""
-    tg = lambda i: "人事" if i == "5.02" else "大股東" if i.startswith("13D") else "併購" if i == "1.01M" else "重大申報"  # noqa: E731
+    tg = lambda i: ("人事" if i == "5.02" else "大股東" if i.startswith("13D") else "併購" if i == "1.01M"  # noqa: E731
+                    else "延遲申報" if i in NT_FORMS else "重大申報")
     return {"ts": st.get("ts", 0), "items": [{"t": a["t"], "u": a["url"], "s": "SEC 申報", "ts": a["ts"], "lang": "zh", "off": True,
                                              "tags": ["美股", tg(a.get("item", "5.02"))], "alert": not listed_only(a),   # a routine update to an old 13D is listed, not pinned
                                              "sym": a["sym"], "kind": a.get("what", ""),

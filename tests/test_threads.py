@@ -87,7 +87,18 @@ def test_china_econ_catches_market_headlines():
     assert "china_econ" in T.match("國務院：發揮中央匯金類平準基金作用")
 
 
+def test_nvda_probe():
+    """12-05: the Huang probe / NT 10-Q story had no thread of its own."""
+    for h in ("Nvidia delays SEC quarterly report as it probes Huang's affairs",
+              "Nvidia Delays Quarterly Report Due to Material Weaknesses in Internal Controls",
+              "輝達財報出事了！10-Q報告無法準時交 並認了財務內控有重大缺失",
+              "Nvidia’s Huang Vague on Megaspeed and Affairs, Transcript Shows"):
+        assert "nvda_probe" in T.match(h), h
+    assert "nvda_probe" not in T.match("Nvidia unveils new Rubin GPU at keynote")
+
+
 if __name__ == "__main__":
+    test_nvda_probe()
     test_china_econ_catches_market_headlines()
     test_match_and_view()
     test_crypto_and_encryption()

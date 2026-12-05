@@ -136,6 +136,13 @@ THREADS = [
       "satellite broadband", "Kuiper", "AST SpaceMobile", "Musk"],
      [("TSLA", "特斯拉"), ("2313.TW", "華通"), ("2367.TW", "燿華")],
      "SpaceX 上市或馬斯克旗下公司整合的消息，會一次帶動台灣低軌衛星 PCB、電源、射頻族群；這類題材常是傳聞先漲，沒有公司訂單公告時要小心回吐。"),
+    # 12-05: 11-08 board probe → congressional hearings → 12-04 NT 10-Q (material weaknesses, Taiwan shipments re-evaluated);
+    # the story ran under 美國政治 only, with no thread of its own.
+    ("nvda_probe", "輝達調查與內控",
+     ["Megaspeed", "Huang probe", "Nvidia probe", "Nvidia investigation", "Nvidia 10-Q", "Nvidia delays", "NT 10-Q",
+      "material weakness", "material weaknesses", "延交季報", "無法準時交", "延後向美證管會", "內控缺失", "內控有重大缺失"],
+     [("NVDA", "輝達"), ("2330.TW", "台積電"), ("2382.TW", "廣達"), ("3231.TW", "緯創"), ("SMCI", "美超微")],
+     "輝達承認內控有重大缺失、正重新檢查在台灣的管制品出貨；如果查出出口管制問題，台灣的伺服器代工與出貨流程會被一起檢視，季報延後期間股價對每則消息都會很敏感。"),
 ]
 ASCII = re.compile(r"^[ -~’]+$")
 

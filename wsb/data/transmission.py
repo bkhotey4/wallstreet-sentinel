@@ -29,6 +29,7 @@ FILE = DATA_DIR / "econ_transmission.json"
 TTL = 12 * 3600
 OFR_URL = "https://www.financialresearch.gov/financial-stress-index/data/fsi.csv"
 CFTC_URL = "https://publicreporting.cftc.gov/resource/gpe5-46if.json"
+YH_JPY = "https://query1.finance.yahoo.com/v8/finance/chart/JPY=X?range=3mo&interval=1d"
 UA = {"User-Agent": "Mozilla/5.0 (WallStreet Sentinel research)"}
 FSI_PARTS = (("Credit", "信用"), ("Equity valuation", "股市估值"), ("Safe assets", "避險資產"), ("Funding", "資金"), ("Volatility", "波動"))
 FSI_BANDS = ((-99, -1, "壓力低"), (-1, 0, "略低於平均"), (0, 2, "略高於平均"), (2, 5, "壓力高"), (5, 99, "壓力很高"))
@@ -101,6 +102,14 @@ async def refresh(force: bool = False) -> Dict:
                 bad.append(f"{k}: {e if str(e) else type(e).__name__}")
         if len(bad) < len(steps):
             d["ts"] = now
+    # 12-05: FRED DEXJPUS (Fed H.10) stopped at 11-23 while the market kept trading; fill only the days after
+    # FRED's last date from Yahoo JPY=X closes, every run (cheap), and mark them so the card can say so.
+    try:
+        from .fsr_watch import parse_chart
+        yh = parse_chart(await http.get(YH_JPY, headers={"User-Agent": "Mozilla/5.0"}, timeout=30, retries=1))
+        d["jpy_fill"] = jpy_fill(d.get("jpy") or {}, yh)
+    except Exception as e:  # noqa: BLE001
+        log.warning("yen fill (Yahoo JPY=X): %s", e)
     _save(d)
     if bad:
         log.warning("transmission data: %s", "; ".join(bad))
@@ -108,6 +117,21 @@ async def refresh(force: bool = False) -> Dict:
     else:
         HEALTH.ok("transmission", len((d.get("fsi") or {}).get("dates") or []), every=TTL)
     return d
+
+
+def jpy_fill(fred: Dict[str, float], yh: Dict[str, float], today: Optional[str] = None) -> Dict[str, float]:
+    """Yahoo closes for weekdays after FRED's last date, excluding today's still-moving bar."""
+    last = max(fred) if fred else ""
+    today = today or time.strftime("%Y-%m-%d", time.gmtime())
+    return {k: v for k, v in sorted(yh.items()) if k > last and k < today and pd.Timestamp(k).weekday() < 5}
+
+
+def jpy_series(d: Dict) -> Dict[str, float]:
+    """FRED DEXJPUS plus the Yahoo fill after FRED's last date."""
+    j = dict(d.get("jpy") or {})
+    last = max(j) if j else ""
+    j.update({k: v for k, v in (d.get("jpy_fill") or {}).items() if k > last})
+    return j
 
 
 async def _get_fsi():
@@ -165,15 +189,17 @@ def custody_view(d: Dict) -> Optional[Dict]:
 
 
 def yen_view(d: Dict, spx: pd.Series) -> Optional[Dict]:
-    j = d.get("jpy") or {}
+    j = jpy_series(d)
     if len(j) < 1000:
         return None
+    fred_last = max(d.get("jpy") or {"": 0})
     s = pd.Series(j)
     s.index = pd.to_datetime(s.index)
     s = s.sort_index()
     ch20 = (s / s.shift(20) - 1) * 100                         # negative = yen stronger
     out = {"date": s.index[-1].strftime("%Y-%m-%d"), "usdjpy": float(s.iloc[-1]), "chg20": float(ch20.iloc[-1]),
-           "pct10y": float((s.tail(2520).iloc[:-1] < s.iloc[-1]).mean() * 100)}
+           "pct10y": float((s.tail(2520).iloc[:-1] < s.iloc[-1]).mean() * 100),
+           "fred_last": fred_last if s.index[-1].strftime("%Y-%m-%d") > fred_last else None}
     if len(spx) > 1000:
         y = (_fwd_low(spx, 21) <= -0.05).astype(float).where(_fwd_low(spx, 21).notna())
         y[spx.index > spx.index[-1] - pd.Timedelta(days=35)] = np.nan

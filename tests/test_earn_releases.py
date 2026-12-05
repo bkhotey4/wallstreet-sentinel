@@ -26,6 +26,11 @@ def test_pieces():
     assert ER.pick_exhibit({"directory": {"item": [{"name": "d264008d6k.htm", "size": "9000"}]}}, "6-K") is None   # cover only
     t = ER.to_text("<html><style>x{}</style><p>Revenue&nbsp;was $57.0 billion</p><p>up 62%</p></html>")
     assert t == "Revenue was $57.0 billion\nup 62%"
+    # 12-05 CIBC: a 6-K whose exhibit 99.1 is the auditor's report is not a results release
+    body = " ".join(["Net income was strong this quarter."] * 30)
+    assert not ER.looks_like_release("EX-99.1 Exhibit 99.1 Independent auditor’s report To the shareholders " + body)
+    assert ER.looks_like_release("CIBC announces fourth quarter and fiscal 2026 results. " + body)
+    assert not ER.looks_like_release("short")
 
 
 def test_guide_map():

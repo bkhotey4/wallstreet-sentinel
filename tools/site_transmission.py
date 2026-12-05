@@ -107,6 +107,8 @@ def sec_tr_yen(eng) -> str:
         return ""
     head = f"{yen_emoji(y)} 日圓套利交易：{y['state']}"
     lines = [f"美元兌日圓 {y['usdjpy']:.1f}（{y['date']}），近 10 年第 {y['pct10y']:.0f} 百分位；20 天變化 {y['chg20']:+.1f}%（負數＝日圓變強）。"]
+    if y.get("fred_last"):
+        lines.append(f"聯準會 H.10 匯率（FRED）只到 {y['fred_last']}，之後的日子用 Yahoo 收盤價補上，兩者每天差幾分錢。")
     if y.get("spec") is not None:
         side = "做多" if y["spec"] > 0 else "放空"
         lines.append(f"CFTC 投機部位（槓桿基金＋資產管理機構）淨{side}日圓 {abs(y['spec']):.1f}%（占未平倉，{y['spec_date']}），歷史第 {y['spec_pct']:.0f} 百分位。")
