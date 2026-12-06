@@ -393,13 +393,21 @@ def _bank_chain(eng, out: List[Dict], now: datetime) -> None:
     out.extend(BC.alert_items(ss, fv))
 
 
+def _stablecoins(eng, out: List[Dict], now: datetime) -> None:
+    """穩定幣 (12-06): USDT off peg ≥1 %, Tether buffer re-marked below zero, or the fastest 1 % of 30-day outflows."""
+    from tools import site_stablecoins as SC
+    v, _r, rm, st = SC._view(eng)
+    out.extend(SC.alert_items(v, st, rm))
+
+
 def build(eng) -> Dict:
     now = datetime.now(timezone.utc)
     out: List[Dict] = []
     for f in (lambda: _danger(eng, out), lambda: _stress(eng, out, now), lambda: _vol(eng, out, now), lambda: _models(eng, out, now), lambda: _bottom(eng, out, now),
               lambda: _stability(eng, out, now), lambda: _rally(eng, out, now), lambda: _momentum(eng, out, now), lambda: _regime(eng, out, now),
               lambda: _dip(eng, out, now), lambda: _patterns(eng, out, now), lambda: _rates(eng, out, now),
-              lambda: _tw_rebound(eng, out, now), lambda: _bank_chain(eng, out, now)):
+              lambda: _tw_rebound(eng, out, now), lambda: _bank_chain(eng, out, now),
+              lambda: _stablecoins(eng, out, now)):
         try:
             f()
         except Exception:  # noqa: BLE001  (one broken rule must not hide the others)

@@ -1,0 +1,19 @@
+{
+ "updated": "2026-12-06 10:40 台北（Claude，讀泰達 BDO 確信報告與 Circle 10-Q 原文）",
+ "tether": {
+  "asof": "2026-09-30", "published": "2026-10-30",
+  "url": "https://assets.ctfassets.net/vyse88cgwfbl/7nQYtcoP9GxIUFSyro2dGK/8d0521470b9e99c8c0831019cabea4ee/ISAE_3000R_-_Opinion_Tether_International_Financial_Figure_30-09-2026.pdf",
+  "src": "BDO 確信報告（ISAE 3000R，只確認 9/30 當天）",
+  "assets": 191.451, "liab": 183.496, "buffer": 7.955,
+  "bills": 122.840, "repo": 16.696, "gold": 19.085, "btc": 8.367, "equities": 4.178, "other": 6.004, "loans": 14.175, "bonds": 0.064,
+  "btc_px": 83621.23, "gold_px": 4157.41,
+  "note": "準備金不是全部放短債：黃金、比特幣、擔保放款、其他投資合計約 519 億美元；會計師特別註明估值是用「正常交易情況」，沒反映極端市況或保管機構卡住的情形。"
+ },
+ "circle": {
+  "asof": "2026-09-30", "filed": "2026-11-04", "cik": 1876042,
+  "url": "https://www.sec.gov/Archives/edgar/data/1876042/000187604226000311/crcl-20260930.htm",
+  "src": "Circle 10-Q",
+  "fund": 62.5, "tsy": 2.1, "avg_circ": 73.3,
+  "note": "USDC 的準備金放在 BlackRock 管理、只給 Circle 用的貨幣市場基金（Circle Reserve Fund，受美國貨幣基金規則 2a-7 管）和直接持有的美國公債。"
+ }
+}
