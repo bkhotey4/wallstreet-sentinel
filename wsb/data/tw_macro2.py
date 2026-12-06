@@ -121,10 +121,45 @@ def parse_stat(page: str, rows: Optional[Dict[str, Dict]] = None, today: Optiona
     return rows
 
 
-def fetch_stat() -> List[Dict]:
+def _newest(rows: Dict[str, Dict]) -> str:
+    return max(rows) if rows else ""
+
+
+def fetch_stat(tries: int = 3, get=None) -> List[Dict]:
+    """12-06: the same stat.gov.tw page sometimes comes back as an old snapshot whose series stop at 2024-08 (seen on
+    t.2, t.3, t.8 in one run while t.5/t.10 were current), so IP / export orders / 外匯存底 / M1B fell back to 2024-08
+    on the site. Each page is fetched up to `tries` times and the copy with the newest month is kept."""
+    from datetime import date as _date, timedelta as _td
+    get = get or _get
+    fresh = (_tpe_today() - _td(days=150)).isoformat()[:7]
     rows: Dict[str, Dict] = {}
     for sid, n in STAT_PAGES:
-        parse_stat(_get(U_STAT.format(sid=sid, n=n)), rows)
+        best: Dict[str, Dict] = {}
+        for _ in range(tries):
+            try:
+                got = parse_stat(get(U_STAT.format(sid=sid, n=n)), {})
+            except Exception as e:  # noqa: BLE001
+                log.info("stat page %s: %s", sid, e)
+                continue
+            if _newest(got) > _newest(best):
+                best = got
+            if _newest(best) >= fresh:
+                break
+        for ym, r in best.items():
+            tgt = rows.setdefault(ym, {"ym": ym})
+            for k, v in r.items():
+                tgt.setdefault(k, v)
+    return [rows[k] for k in sorted(rows)]
+
+
+def merge_rows(base: List[Dict], over: List[Dict]) -> List[Dict]:
+    """Pure: union by month and field; `over` wins where both have a value. (12-06: a whole-series swap let a newer
+    list that only had 外匯存底 for its last month replace one that had every field.)"""
+    rows: Dict[str, Dict] = {}
+    for src in (base or [], over or []):
+        for r in src:
+            if r.get("ym"):
+                rows.setdefault(r["ym"], {"ym": r["ym"]}).update({k: v for k, v in r.items() if v is not None})
     return [rows[k] for k in sorted(rows)]
 
 
@@ -162,10 +197,10 @@ def refresh(force: bool = False) -> Dict:
         try:
             v = fn()
             if v:
-                d[name] = v
+                d[name] = merge_rows(d.get(name), v) if name == "stat" else v
         except Exception as e:  # noqa: BLE001
             log.info("tw macro2 %s unavailable: %s", name, e)
-    if d.get("stat") and set(d["stat"][-1]) >= {"m1b_yoy", "fxres"}:
+    if d.get("stat") and any(set(r) >= {"m1b_yoy", "fxres"} for r in d["stat"][-3:]):   # 外匯存底 comes out a month before M1B
         d["stat_v"] = STAT_V
     d["fetched"] = datetime.now(TPE).strftime("%Y-%m-%d %H:%M")
     try:
@@ -180,7 +215,9 @@ def refresh(force: bool = False) -> Dict:
 def _with_seed(d: Dict) -> Dict:
     """PC relay for a cloud build that cannot reach the government file servers: newer series win."""
     s = _load(SEED)
-    for name in ("pmi", "unemp", "wage", "stat"):
+    if s.get("stat"):
+        d["stat"] = merge_rows(s["stat"], d.get("stat"))     # field by field: neither side's gaps hide the other's months
+    for name in ("pmi", "unemp", "wage"):
         mine, theirs = d.get(name) or [], s.get(name) or []
         # 11-26: a cached 3-page 「stat」 (no M1B / 外匯存底) is as new as the seed's 5-page one, so also take the seed when it has more fields
         if theirs and (not mine or theirs[-1]["ym"] > mine[-1]["ym"]

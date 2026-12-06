@@ -17,6 +17,7 @@ from typing import Dict, List, Optional, Tuple
 
 from ..config import DATA_DIR, SEC_USER_AGENT
 from . import http
+from .econcal import us_today
 
 log = logging.getLogger(__name__)
 FILE = DATA_DIR / "earn_release.json"            # earn_* is kept by the site workflow's cache
@@ -509,9 +510,10 @@ async def refresh(eng, want: List[Tuple[str, str]], budget_s: float = 120) -> in
             break
         k = f"{sym}|{d}"
         c = cache.get(k) or {}
-        if c.get("acc") and (c.get("pv", 1) >= PARSER_V or (date.today() - date.fromisoformat(d)).days > 120):
+        # d is a US report date: age it against the US date, not UTC (Gemini CODE-1, 12-06)
+        age_d = (us_today() - date.fromisoformat(d)).days
+        if c.get("acc") and (c.get("pv", 1) >= PARSER_V or age_d > 120):
             continue
-        age_d = (date.today() - date.fromisoformat(d)).days
         if c.get("missing") and (time.time() - c.get("ts", 0) < (1200 if age_d <= 2 else 7200) or age_d > 5):
             continue
         try:

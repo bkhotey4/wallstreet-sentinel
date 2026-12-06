@@ -62,5 +62,7 @@ async def refresh(force: bool = False, now: float = 0) -> Dict:
     except Exception as e:  # noqa: BLE001
         HEALTH.fail("ust_auctions", str(e) or type(e).__name__, every=TTL)
         log.info("Treasury auctions: %s", e)
-    FILE.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    tmp = FILE.with_suffix(".tmp")               # atomic, like the other data modules (Gemini CODE-3, 12-06)
+    tmp.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(FILE)
     return d

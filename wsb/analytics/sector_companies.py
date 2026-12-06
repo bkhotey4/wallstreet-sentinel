@@ -182,6 +182,16 @@ def company(sym: str, name: str, rec: Dict, med_margin: Optional[float], season:
             "beta_missing": bt is None}
 
 
+def next_revs(snap: Dict, alt, today: Optional[date] = None) -> List:
+    """Pure: the EPS-estimate snapshots for the symbol's NEXT report (earliest US report date after today).
+    canary.record_revisions keeps a report's key 10 days after it is out, so the old ascending pick printed the
+    quarter just reported as 「下次財報」 (Gemini CODE-2, 2026-12-06)."""
+    from ..data.econcal import us_today
+    td = (today or us_today()).isoformat()
+    keys = sorted((k.split("|")[1], k) for k in (snap or {}) if "|" in k and k.split("|")[0] in alt and k.split("|")[1] > td)
+    return snap[keys[0][1]] if keys else []
+
+
 def build(sector_members: List, fcache: Dict, season_rows: List[Dict], snap: Dict, ahead: List[Dict], px: pd.DataFrame,
           spy: pd.Series, dgs10: pd.Series, n: int = 8, credit: Optional[Dict] = None) -> List[Dict]:
     info = _load("sinfo_yf.json")
@@ -200,7 +210,7 @@ def build(sector_members: List, fcache: Dict, season_rows: List[Dict], snap: Dic
         t, name = row[0], (row[2] if len(row) > 2 else row[0])
         y = t.replace(".", "-")
         alt = {t, y, t.replace("-", ".")}
-        revs = next((v for k, v in sorted(snap.items()) if k.split("|")[0] in alt), [])
+        revs = next_revs(snap, alt)
         nx = next((r["date"] for r in ahead if r["sym"] in alt), None)
         s = px[y] if y in px.columns else pd.Series(dtype=float)
         rec = next((fcache[k] for k in alt if k in fcache), {})
