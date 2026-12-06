@@ -449,6 +449,28 @@ def parse_t163(page: str) -> Dict[str, Dict]:
     return out
 
 
+U_T163_CF = "https://mopsov.twse.com.tw/mops/web/ajax_t163sb20"
+CF_FIELDS = {"ocf": "營業活動之淨現金流入（流出）", "icf": "投資活動之淨現金流入（流出）", "fcf_fin": "籌資活動之淨現金流入（流出）",
+             "cash_end": "期末現金及約當現金餘額"}
+
+
+def parse_t163_cf(page: str) -> Dict[str, Dict]:
+    """12-06: MOPS 現金流量表彙總 (ajax_t163sb20) → {code: {ocf, icf, fcf_fin, cash_end}} (cumulative year to date, NT$ thousand).
+    Users asked whether Taiwan suppliers' cash flow turned negative; the income summary alone could not say."""
+    out: Dict[str, Dict] = {}
+    for tb in _TAB.findall(page or ""):
+        head = [re.sub(r"<[^>]+>|\s", "", x) for x in _TH.findall(tb)]
+        idx = {k: head.index(nm) for k, nm in CF_FIELDS.items() if nm in head}
+        if "ocf" not in idx:
+            continue
+        for row in _TR.findall(tb):
+            c = [re.sub(r"<[^>]+>", "", x).strip() for x in _TDC.findall(row)]
+            if len(c) < 3 or not re.fullmatch(r"\d{4}[A-Z]?", c[0]):
+                continue
+            out[c[0]] = {k: (_n(c[i]) if i < len(c) else None) for k, i in idx.items()}
+    return out
+
+
 def fetch_quarter(year_roc: int, season: int) -> Dict[str, Dict]:
     from .mops_rt import mops_session
     sess = mops_session()
@@ -461,6 +483,18 @@ def fetch_quarter(year_roc: int, season: int) -> Dict[str, Dict]:
             got = parse_t163(r.text) if r.ok else {}
             if got:
                 out.update(got)
+                break
+            time.sleep(3.0 * (attempt + 1))
+        time.sleep(1.5)
+        for attempt in range(3):                       # 12-06: cash-flow summary, merged into the same rows
+            r = sess.post(U_T163_CF, data={"encodeURIComponent": 1, "step": 1, "firstin": 1, "off": 1, "TYPEK": typek,
+                                           "year": year_roc, "season": f"{season:02d}"}, headers=UA, timeout=60)
+            r.encoding = "utf-8"
+            cf = parse_t163_cf(r.text) if r.ok else {}
+            if cf:
+                for code, v in cf.items():
+                    if code in out:
+                        out[code].update(v)
                 break
             time.sleep(3.0 * (attempt + 1))
         time.sleep(1.5)
@@ -501,7 +535,7 @@ def write_fin_seed(path=FIN_SEED) -> Dict:
     old = _load(Path(path))
     if old.get("snaps") and sum(len(v) for v in snaps.values()) < 0.7 * sum(len(v) for v in old["snaps"].values()):
         return old                                       # a partial fetch must not replace a good copy
-    out = {"fetched": datetime.now(TPE).strftime("%Y-%m-%d %H:%M"), "source": "公開資訊觀測站綜合損益表彙總表（累計數，千元）", "snaps": snaps}
+    out = {"fetched": datetime.now(TPE).strftime("%Y-%m-%d %H:%M"), "source": "公開資訊觀測站綜合損益表與現金流量表彙總表（累計數，千元）", "snaps": snaps}
     Path(path).write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     return out
 

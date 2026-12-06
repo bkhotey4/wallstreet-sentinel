@@ -64,6 +64,7 @@ from tools import site_bankchain as SBC
 from tools import site_openai_links as SOL
 from tools import site_nvda_links as SNV
 from tools import site_stablecoins as SSB
+from tools import site_tw_cashflow as STCF
 from tools import site_twdesk as STD
 from tools import site_twpaper as STPP
 from tools import site_twpreopen as STPO
@@ -1452,7 +1453,7 @@ def render(eng, ai_text: str = "", ai_engine: str = "") -> str:
             ("tw_ai", "AI 視角看台灣", "AI view of Taiwan", [STW.sec_tw_brief, STF.sec_tw_forecast, STW.sec_tw_note, STW.sec_tw_calendar]),
             ("taiwan", "台股", "Taiwan", [STL.sec_tw_live, STPO.sec_tw_preopen, STRG.sec_tw_regime, STBB.sec_tw_bubble, STRB.sec_tw_rebound, STPP.sec_tw_paper, STL.sec_tw_days, S4.sec_link, SW2.sec_tw_foi, sec_taiwan_trends, sec_taiwan]),
             ("tw_desk", "台股專業判讀", "Taiwan desk", [STD.sec_tw_flowcal, STD.sec_tw_valband, STD.sec_tw_revheat, STD.sec_calib, STCHP.sec_tw_chips, STCHP.sec_tw_squeeze, STNSF.sec_tw_nsf, STMSCI.sec_tw_msci]),   # 11-22: 台股覆蓋清單 is my own checklist (research_feed/tw_coverage.json), not shown to the user
-            ("tw_earn", "台股財報", "Taiwan earnings", [STE2.sec_tw_earn_preview, STE2.sec_tw_earn_verdict, STE2.sec_tw_earn_after, STCHP.sec_tw_quarter, STQA.sec_tw_qall, STCHP.sec_tw_forecast, STE2.sec_tw_corp, STCHP.sec_tw_pledge]),
+            ("tw_earn", "台股財報", "Taiwan earnings", [STE2.sec_tw_earn_preview, STE2.sec_tw_earn_verdict, STE2.sec_tw_earn_after, STCHP.sec_tw_quarter, STQA.sec_tw_qall, STCF.sec_tw_cashflow, STCHP.sec_tw_forecast, STE2.sec_tw_corp, STCHP.sec_tw_pledge]),
             ("tw_bonds", "台灣債市", "Taiwan bonds", [STW.sec_tw_gov]),
             ("tw_credit", "台灣公司債", "Taiwan corporate bonds", [STW.sec_tw_corp]),
             ("tw_econ", "台灣經濟", "Taiwan economy", [STW.sec_tw_econ, STM2.sec_tw_pulse, SKO.sec_korea_exports]),

@@ -983,7 +983,7 @@ CARD.update({                               # cards that had fallen back to thei
 
 # 11-29: the 台股財報 page's cards fell back to 「說明／工具」 (no tab default), and STCHP.sec_tw_forecast (財測達成) shares its
 # name with the 台灣總經展望 card, so it showed that routine's time.  "tab::fname" wins over the plain name.
-CARD.update({"sec_openai_links": ["openailinks"], "sec_nvda_links": ["nvdalinks"], "sec_stablecoins": ["stablecoin", "px"],
+CARD.update({"sec_openai_links": ["openailinks"], "tw_earn::sec_tw_cashflow": ["twfin"], "sec_nvda_links": ["nvdalinks"], "sec_stablecoins": ["stablecoin", "px"],
              "sec_bank_chain": ["funding", "fdic", "fred", "px"]})    # 12-06: new cards had fallen back to their tab's sources
 MAX_AGE_H.update({"openailinks": 24 * 14, "nvdalinks": 24 * 14})
 CARD.update({"tw_earn::sec_tw_earn_preview": ["twirs"], "tw_earn::sec_tw_earn_verdict": ["twirs", "twfin", "fullmkt"],
