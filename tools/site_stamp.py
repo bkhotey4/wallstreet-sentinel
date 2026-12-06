@@ -513,6 +513,39 @@ def _freight():
     return _ts(d.get("ts")), (h[-1][0] if h else None)
 
 
+def _handjson(mod: str):
+    """12-06: hand-read SEC maps (research_feed/*.json) — updated stamp is both the fetch time and the data day."""
+    try:
+        import importlib
+        m = importlib.import_module(f"tools.{mod}")
+        d = (m.SOL.load(m.FILE) if hasattr(m, "SOL") else m.load())
+    except Exception:  # noqa: BLE001
+        return None, None
+    from tools.site_routines import parse_updated
+    u = str(d.get("updated") or "")
+    return parse_updated(u), (u[:10] if len(u) >= 10 else None)
+
+
+def _stablecoin():
+    try:
+        from wsb.data import stablecoins as SC
+        d = SC.load()
+    except Exception:  # noqa: BLE001
+        return None, None
+    h = d.get("hist") or []
+    return _ts(d.get("ts")), (h[-1][0] if h else None)
+
+
+def _fdic():
+    try:
+        from wsb.data import fdic_failures as FF
+        d = FF.load()
+    except Exception:  # noqa: BLE001
+        return None, None
+    t = _ts(d.get("ts"))
+    return t, (datetime.fromtimestamp(t, TPE).date().isoformat() if t else None)
+
+
 def _aiproj():
     try:
         from tools import site_ai_projects as P
@@ -845,6 +878,10 @@ SOURCES: Dict[str, Tuple[str, str, Callable[[object], Src], int]] = {
     "gemini": ("Gemini 排程回答（Google 文件）", "Gemini scheduled answers", lambda e: _gemini(), 3),
     "ldi": ("英國央行與歐洲央行長天期公債", "BoE / ECB long yields", lambda e: _ldi(), 7),
     "aiproj": ("AI 資料中心專案清單（官方公告）", "AI data-center projects", lambda e: _aiproj(), 120),
+    "openailinks": ("OpenAI 依賴地圖（SEC 原文）", "OpenAI dependency map", lambda e: _handjson("site_openai_links"), 120),
+    "nvdalinks": ("輝達依賴地圖（SEC 原文）", "NVIDIA dependency map", lambda e: _handjson("site_nvda_links"), 120),
+    "stablecoin": ("DefiLlama 穩定幣", "DefiLlama stablecoins", lambda e: _stablecoin(), 3),
+    "fdic": ("FDIC 倒閉銀行名單", "FDIC failed banks", lambda e: _fdic(), 3),
     "freight": ("上海航運交易所 SCFI 綜合指數", "Shanghai Shipping Exchange SCFI", lambda e: _freight(), 10),
     "memspot": ("DRAMeXchange 記憶體現貨價", "DRAMeXchange memory spot prices", lambda e: _memspot(), 5),
     "respress": ("TrendForce 新聞稿列表", "TrendForce press releases", lambda e: _respress(), 21),
@@ -946,6 +983,9 @@ CARD.update({                               # cards that had fallen back to thei
 
 # 11-29: the 台股財報 page's cards fell back to 「說明／工具」 (no tab default), and STCHP.sec_tw_forecast (財測達成) shares its
 # name with the 台灣總經展望 card, so it showed that routine's time.  "tab::fname" wins over the plain name.
+CARD.update({"sec_openai_links": ["openailinks"], "sec_nvda_links": ["nvdalinks"], "sec_stablecoins": ["stablecoin", "px"],
+             "sec_bank_chain": ["funding", "fdic", "fred", "px"]})    # 12-06: new cards had fallen back to their tab's sources
+MAX_AGE_H.update({"openailinks": 24 * 14, "nvdalinks": 24 * 14})
 CARD.update({"tw_earn::sec_tw_earn_preview": ["twirs"], "tw_earn::sec_tw_earn_verdict": ["twirs", "twfin", "fullmkt"],
              "tw_earn::sec_tw_earn_after": ["twafter"], "tw_earn::sec_tw_quarter": ["twfin"], "tw_earn::sec_tw_qall": ["twfin"],
              "tw_earn::sec_tw_forecast": ["twfin"], "tw_earn::sec_tw_pledge": ["twchips"]})
