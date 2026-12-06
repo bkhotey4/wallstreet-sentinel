@@ -70,7 +70,7 @@ def events(now: float, names: Dict[str, tuple], sof: Dict, days: Dict, fr: Dict,
     tsyms = topic_syms()
     for x in fr.get("docs") or []:                                        # 聯邦公報正式刊登
         if lo <= (x.get("date") or "") <= hi and x.get("topic") in tsyms and not x.get("routine"):
-            out.append({"kind": "policy", "date": x["date"], "syms": tsyms[x["topic"]], "t": f"聯邦公報：{x.get('title', '')[:90]}",
+            out.append({"kind": "policy", "date": x["date"], "syms": tsyms[x["topic"]], "t": f"{FR_TAG}{x.get('title', '')[:90]}",
                         "url": x.get("url"), "topic": x["topic"]})
     from wsb.data import bis_news as BN
     for x in bis.get("items") or []:                                      # BIS 新聞稿（宣布）
@@ -96,13 +96,24 @@ def events(now: float, names: Dict[str, tuple], sof: Dict, days: Dict, fr: Dict,
     return out
 
 
-def remember(evs: List[Dict], now: float, path: Path, keep_days: int = 30) -> List[Dict]:
+FR_TAG = "聯邦公報："
+
+
+def remember(evs: List[Dict], now: float, path: Path, keep_days: int = 30, fr_live: bool = False) -> List[Dict]:
     """Merge with the event archive: the sources keep only a few days (SEC alerts: 3), the timeline needs PAST days —
-    NVIDIA's 11/12 resignation had already aged out of the SEC alert list by 11/17."""
+    NVIDIA's 11/12 resignation had already aged out of the SEC alert list by 11/17.
+
+    12-06: the Federal Register cache holds 45 days (> PAST), so its events are re-derived every run.  With `fr_live` (the
+    cache loaded), archived Federal Register events the current rules no longer produce are dropped — otherwise a
+    misfiled document (a Syria arms-export determination tagged as chips) kept NVDA/AVGO "linked" for 30 days."""
     try:
         arc = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     except (OSError, ValueError):
         arc = {}
+    if fr_live:
+        fresh = {e.get("url") for e in evs if str(e.get("t", "")).startswith(FR_TAG)}
+        arc = {k: x for k, x in arc.items()
+               if not (x.get("kind") == "policy" and str(x.get("t", "")).startswith(FR_TAG) and x.get("url") not in fresh)}
     for e in evs:
         if e.get("url"):
             # 11-18: one filing = one entry; a re-read (better rules) replaces the old reading instead of sitting beside it
@@ -168,7 +179,9 @@ def build(now: Optional[float] = None) -> Dict:
         days = json.loads((DATA_DIR / "earn_days.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         days = {}
-    evs = remember(events(now, names, SOF.load(), days, FR.load(), BN.load(), I.load()), now, DATA_DIR / "econ_dots_events.json")
+    fr = FR.load()
+    evs = remember(events(now, names, SOF.load(), days, fr, BN.load(), I.load()), now, DATA_DIR / "econ_dots_events.json",
+                   fr_live=bool(fr.get("docs")))
     cl = clusters(evs, {s: v[0] for s, v in names.items()})
     out = {"ts": int(now), "n_events": len(evs), "clusters": cl[:12]}
     (DATA_DIR / "econ_dots.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")

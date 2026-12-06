@@ -100,6 +100,8 @@ def classify(tips: List[Dict], now: float) -> List[Dict]:
 NUM_UNIT = re.compile(r"(?<![{\w.])(\d[\d,]*(?:\.\d+)?)\s*(億美元|兆美元|億元|兆元|萬元|美元|億|兆)(?!\s*(?:兌|換))"
                       r"|(?:約|達|現在|目前|高達|只剩)\s*(\d[\d,]*(?:\.\d+)?)\s*(%|倍)")
 SKIP_LINE = re.compile(r"^\s*#|logging|log\.|assert |def |\bthreshold|\bTTL\b|range\(|sleep\(|timeout|[<>]=?\s*\d")
+# a stablecoin's peg ("守在 1 美元附近", 12-06 site_stablecoins false positive) is the definition, not market data
+PEG = re.compile(r"(?:守在|掛鉤|釘住|盯住|偏離|脫鉤|回到|跌破)\s*1\s*美元|1\s*美元\s*(?:附近|掛鉤|的錨)")
 
 
 def hardcode_candidates(path: Path, changed_lines: List[int]) -> List[Dict]:
@@ -116,7 +118,7 @@ def hardcode_candidates(path: Path, changed_lines: List[int]) -> List[Dict]:
         if SKIP_LINE.search(ln) or not re.search(r"[一-鿿]", ln):
             continue
         for lit in re.findall(r'"([^"\n]*[一-鿿][^"\n]*)"', ln):
-            lit_wo = re.sub(r"\{[^}]*\}", "", lit)                  # f-string placeholders are computed, not typed
+            lit_wo = PEG.sub("", re.sub(r"\{[^}]*\}", "", lit))     # f-string placeholders are computed, not typed
             for m in NUM_UNIT.finditer(lit_wo):
                 out.append({"file": str(path.relative_to(ROOT)).replace("\\", "/"), "line": n, "text": m.group(0), "context": lit_wo[:80]})
     return out

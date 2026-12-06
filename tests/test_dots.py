@@ -44,6 +44,15 @@ def test_archive_keeps_old_events():
         again = D.remember([], NOW, p)                      # the source no longer has it
         assert [e["t"] for e in again] == ["x"]
         assert D.remember([], NOW + 40 * 86400, p) == []   # dropped after 30 days
+    # 12-06: a Federal Register event the current rules no longer produce leaves the archive (cache loaded); SEC stays
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "a.json"
+        fr = {"kind": "policy", "date": "2026-12-02", "syms": ["NVDA"], "t": D.FR_TAG + "Syria", "url": "u1"}
+        sec = {"kind": "sec", "date": "2026-12-04", "syms": ["NVDA"], "t": "NT 10-Q", "url": "u2"}
+        now = NOW + 20 * 86400
+        D.remember([fr, sec], now, p)
+        assert len(D.remember([], now, p)) == 2                      # cache failed to load: keep everything
+        assert [e["t"] for e in D.remember([], now, p, fr_live=True)] == ["NT 10-Q"]
 
 
 def test_card_renders_with_reads():

@@ -90,13 +90,22 @@ def pick_exhibit(index: Dict, form: str = "8-K") -> Optional[str]:
     return rest[0]["name"] if rest else None
 
 
-NOT_RELEASE = re.compile(r"independent auditor|auditor[’']s report|report of independent registered|consent of independent", re.I)
+NOT_RELEASE = re.compile(r"independent auditor|auditor[’']s report|report of independent registered|consent of independent"
+                         r"|earnings coverage", re.I)
+# 12-06: after the auditor-report fix CIBC's slot took the next 6-K, a 1,080-character "Earnings Coverage on Subordinated
+# Indebtedness" exhibit, still not the release (the routine skipped CM twice more and its light stayed 🟡).  A 6-K morning can
+# carry several exhibits 99.1 (audited statements, coverage ratios, the release), so a 6-K must also read like results.
+RESULT_WORDS = re.compile(r"net income|net earnings|earnings per share|diluted|quarter(?:ly)? results|results for the", re.I)
+MIN_6K_CHARS = 3000                                   # coverage/consent exhibits run ~1 page; a results release is longer
 
 
-def looks_like_release(text: str) -> bool:
+def looks_like_release(text: str, form: str = "8-K") -> bool:
     """12-05: CIBC filed its audited statements (exhibit 99.1 = auditor's report) and its results release as separate 6-Ks
-    the same morning; only the newest was read, so the release never reached the routine.  Reject auditor reports."""
-    return len(text) >= 500 and not NOT_RELEASE.search(text[:600])
+    the same morning; only the newest was read, so the release never reached the routine.  Reject auditor reports, and
+    for a 6-K require the length and wording of a results release."""
+    if len(text) < 500 or NOT_RELEASE.search(text[:600]):
+        return False
+    return form != "6-K" or (len(text) >= MIN_6K_CHARS and bool(RESULT_WORDS.search(text[:6000])))
 
 
 def to_text(page: str, limit: int = MAX_CHARS) -> str:
@@ -131,7 +140,8 @@ async def refresh(force: bool = False, today: Optional[str] = None, extra: Optio
     for c in candidates(days, today, extra=extra)[:PER_RUN]:
         if time.time() - t0 > budget_s:
             break
-        if any(k.startswith(c["sym"] + "|") and v.get("date", "") >= since and looks_like_release(v.get("text") or "") for k, v in rel.items()):
+        if any(k.startswith(c["sym"] + "|") and v.get("date", "") >= since and looks_like_release(v.get("text") or "", v.get("form") or "8-K")
+               for k, v in rel.items()):
             continue
         cik = (tmap.get(c["sym"]) or tmap.get(c["sym"].replace(".", "-")) or {}).get("cik")
         if not cik:
@@ -142,14 +152,14 @@ async def refresh(force: bool = False, today: Optional[str] = None, extra: Optio
             if not fl:
                 continue
             text = name = f = base = None
-            for f in fl[:4]:                         # a 6-K results morning can hold several filings; take the first real release
+            for f in fl[:8]:                         # a 6-K results morning can hold several filings; take the first real release
                 base = f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{f['acc'].replace('-', '')}"
                 idx = await http.get(f"{base}/index.json", headers=SEC_HDR, timeout=30, retries=1)
                 name = pick_exhibit(idx, f["form"])
                 if not name:
                     continue
                 t = to_text(await http.get(f"{base}/{name}", kind="text", headers=SEC_HDR, timeout=40, retries=1))
-                if looks_like_release(t):
+                if looks_like_release(t, f["form"]):
                     text = t
                     break
                 await asyncio.sleep(0.2)
@@ -176,7 +186,7 @@ async def refresh(force: bool = False, today: Optional[str] = None, extra: Optio
 def public(d: Optional[Dict] = None) -> Dict:
     d = load() if d is None else d
     items = sorted((x for x in (d.get("rel") or {}).values()
-                    if (x.get("form") != "6-K" or EX99.search(str(x.get("url") or ""))) and looks_like_release(x.get("text") or "")),
+                    if (x.get("form") != "6-K" or EX99.search(str(x.get("url") or ""))) and looks_like_release(x.get("text") or "", x.get("form") or "8-K")),
                    key=lambda x: (x.get("date", ""), x.get("chars", 0)), reverse=True)   # cached 6-K cover pages stay out
     return {"updated": datetime.fromtimestamp(float(d.get("ts") or 0), timezone.utc).strftime("%Y-%m-%d %H:%M UTC") if d.get("ts") else None,
             "note": "公司向美國證交會申報的財報新聞稿原文（8-K 項目 2.02 或 6-K 的附件 99.1），網站只去掉 HTML，前 30,000 字。",

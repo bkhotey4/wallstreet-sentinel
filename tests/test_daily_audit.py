@@ -26,10 +26,11 @@ def test_stale_and_classify():
 
 def test_hardcode_candidates():
     p = pathlib.Path(tempfile.mkdtemp()) / "x.py"
-    p.write_text('a = f"規模約 {x:,.0f} 億美元"\nb = "基差交易約 8,300 億美元"\nc = "每 10 天公布一次"\nd = "目前約 3.2%"\n', encoding="utf-8")
+    p.write_text('a = f"規模約 {x:,.0f} 億美元"\nb = "基差交易約 8,300 億美元"\nc = "每 10 天公布一次"\nd = "目前約 3.2%"\n'
+                 'e = "但泰達幣和 USDC 仍守在 1 美元附近"\nf = "比特幣跌到 1 美元"\n', encoding="utf-8")
     A.ROOT = p.parent
-    got = [h["text"] for h in A.hardcode_candidates(p, [1, 2, 3, 4])]
-    assert got == ["8,300 億美元", "約 3.2%"], got
+    got = [h["text"] for h in A.hardcode_candidates(p, [1, 2, 3, 4, 5, 6])]
+    assert got == ["8,300 億美元", "約 3.2%", "1 美元"], got     # the peg (line 5) is a definition; line 6 is not
 
 
 def test_lagging_rows():

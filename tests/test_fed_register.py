@@ -16,6 +16,12 @@ def main() -> None:
     assert FR.topic("Anti-Communism Week, 2026") is None
     assert FR.topic("Establishment of the Oval Office National Monument") is None
     assert FR.topic("Order Renewing Order Temporarily Denying Export Privileges") is None
+    # 12-06: weapons-export law is not chip export control; "important" is not an import
+    syria = ("Presidential Determination on Eligibility of the Syrian Arab Republic To Receive Defense Articles and Defense "
+             "Services Under the Foreign Assistance Act of 1961 and the Arms Export Control Act")
+    assert FR.topic(syria) is None
+    assert FR.topic("Revisions to Export Control Classification for Advanced Computing Items")["sym"] == "SMH"
+    assert FR.topic("An important notice on pension plans") is None
     raw = {"document_number": "2026-1", "title": "Adjusting Imports of Wind Turbines", "publication_date": "2026-11-10",
            "subtype": "Proclamation", "html_url": "https://www.federalregister.gov/d/2026-1", "agencies": [{"name": "Executive Office of the President"}]}
     k = FR.keep(raw)

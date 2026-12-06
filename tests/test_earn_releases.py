@@ -31,6 +31,13 @@ def test_pieces():
     assert not ER.looks_like_release("EX-99.1 Exhibit 99.1 Independent auditor’s report To the shareholders " + body)
     assert ER.looks_like_release("CIBC announces fourth quarter and fiscal 2026 results. " + body)
     assert not ER.looks_like_release("short")
+    # 12-06 CIBC again: the next 6-K exhibit 99.1 was a one-page earnings-coverage ratio, not the release
+    cov = ("EX-99.1 Exhibit 99.1 CANADIAN IMPERIAL BANK OF COMMERCE Earnings Coverage on Subordinated Indebtedness as at "
+           "October 31, 2026 Interest requirements based on subordinated indebtedness were $337 million " + "x " * 400)
+    assert not ER.looks_like_release(cov, "6-K")
+    assert not ER.looks_like_release("Report of foreign private issuer. " + "board " * 600, "6-K")   # long but no results words
+    assert ER.looks_like_release("CIBC announces fourth quarter and fiscal 2026 results. " + body * 3, "6-K")
+    assert ER.looks_like_release("Revenue was $1.2 billion this quarter. " + "word " * 120)          # 8-K keeps the old bar
 
 
 def test_guide_map():
