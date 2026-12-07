@@ -1,6 +1,18 @@
 {
-  "updated": "2026-11-30",
+  "updated": "2026-12-07",
   "items": [
+    {
+      "title": "Collateral Mobility and the Lender of Last Resort",
+      "authors": "Antonis Kotidis",
+      "source": "Federal Reserve Board, FEDS Working Papers (2026-075)",
+      "published": "2026-11-24",
+      "url": "https://www.federalreserve.gov/econres/feds/collateral-mobility-and-the-lender-of-last-resort.htm",
+      "added": "2026-12-07",
+      "summary": "研究銀行向聯準會貼現窗口借款時，抵押品能多快轉移到位。使用 2023 年 3 月的聯準會貼現窗口機密資料。有過借款經驗的銀行，質押放款抵押品約快 2 天；若放款原本質押在聯邦住宅貸款銀行（FHLB），要轉到聯準會還要多花 3 到 4 天。證券抵押品則看不出經驗的差別。",
+      "implication": "銀行擠兌來得很快，抵押品能不能及時搬到央行，會影響銀行撐不撐得過去。看銀行壓力時，不只要看銀行有多少資產，也要看這些資產能多快變成現金。",
+      "site_relevance": "與本站壓力指數 SSI 的銀行體系成分及「危機預警成績單」有關，可考慮加入貼現窗口與 FHLB 借款使用量的觀察。",
+      "topic": "風險預警"
+    },
     {
       "title": "The Surprising Stability of Hedge Fund Repo Haircuts",
       "authors": "Samuel J. Hempel, R. Jay Kahn, Mia R. Kurta, Ioana Neamtu",
