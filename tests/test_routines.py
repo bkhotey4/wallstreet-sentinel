@@ -111,6 +111,9 @@ def test_caught_up():
         assert R.caught_up(p, rel)
         assert not R.caught_up(p, rel + [{"sym": "CM", "date": "2026-12-03"}])
         assert not R.caught_up(p, [])                        # empty may be a failed fetch
+        # 12-07: the yellow light names the unread release, so nobody has to open the run log
+        assert R.uncovered(p, rel + [{"sym": "CM", "date": "2026-12-03"}]) == ["CM 12-03"]
+        assert R.uncovered(p, []) is None
 
 
 if __name__ == "__main__":

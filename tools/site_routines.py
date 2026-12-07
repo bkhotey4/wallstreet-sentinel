@@ -53,21 +53,29 @@ LIGHT = {"ok": ("🟢", "準時", "On time"), "late": ("🟡", "晚了", "Late")
 CAUGHT_UP = {"earn_after.json"}
 
 
-def caught_up(feed_dir: Path, releases: Optional[List[Dict]] = None) -> bool:
-    """True when every SEC results release the site holds (earn_releases) already has a read in earn_after.json."""
+def uncovered(feed_dir: Path, releases: Optional[List[Dict]] = None) -> Optional[List[str]]:
+    """'SYM MM-DD' for SEC results releases on file (earn_releases) with no read in earn_after.json; None = cannot tell.
+    12-07: CIBC (12-03) never got a read (its 6-K exhibit was fixed only on 12-06), the routine's run log claimed it was
+    covered, and the routine only looks at yesterday/today, so the 🟡 light would have stayed until the next report day."""
     if releases is None:
         try:
             from wsb.data import earn_releases as ERL
             releases = ERL.public().get("items") or []
         except Exception:  # noqa: BLE001
-            return False
+            return None
+    if not releases:                                  # nothing on file may be a failed fetch: keep the honest light
+        return None
     d = _load(feed_dir / "earn_after.json") or {}
     have = {(str(x.get("sym")), str(x.get("date"))) for x in d.get("items") or [] if isinstance(x, dict)}
-    if not releases:                                  # nothing on file may be a failed fetch: keep the honest light
-        return False
     # the routine keys on (sym, date); a read dated the calendar day instead of the filing day still counts
-    return all((str(r.get("sym")), str(r.get("date"))) in have or (str(r.get("sym")), str(r.get("cal_date"))) in have
-               for r in releases)
+    return [f"{r.get('sym')} {str(r.get('date'))[5:]}" for r in releases
+            if (str(r.get("sym")), str(r.get("date"))) not in have and (str(r.get("sym")), str(r.get("cal_date"))) not in have]
+
+
+def caught_up(feed_dir: Path, releases: Optional[List[Dict]] = None) -> bool:
+    """True when every SEC results release the site holds (earn_releases) already has a read in earn_after.json."""
+    gap = uncovered(feed_dir, releases)
+    return gap is not None and not gap
 # Backfill routines: output file → its backlog.  When every backlog name is already written, skipped or waiting (`later`),
 # an old `updated` means "nothing left to add", not "stopped" (11-26: three red lights were finished/paused backfills; the
 # US run log said 補寫完成, 1,508 of 1,508).  Key is (mk, sym); US rows have no mk.  earn_after.json counts as written too.
@@ -240,8 +248,11 @@ def rows(now: Optional[float] = None, feed_dir: Path = FEED_DIR) -> List[Dict]:
             first = parse_updated(FIRST_RUN[name])
             if first and now < first + GRACE_H * 3600:
                 st = "wait"
-        if st == "late" and name in CAUGHT_UP and caught_up(feed_dir):
-            st = "idle"
+        gap = None
+        if st == "late" and name in CAUGHT_UP:
+            gap = uncovered(feed_dir)
+            if gap is not None and not gap:
+                st = "idle"
         if st != "ok" and name in BACKFILL:
             left = pending(name, feed_dir)
             if left == 0:
@@ -250,7 +261,7 @@ def rows(now: Optional[float] = None, feed_dir: Path = FEED_DIR) -> List[Dict]:
                 st = "paused"
         out.append({"file": name, "zh": zh, "en": en, "every": every, "us_days": us_days, "ts": ts, "age": age, "real": real, "missed": miss,
                     "st": st, "first": first, "left": left, "why": PAUSED.get(name) if st == "paused" else None,
-                    "n_missed": None if sched is None else len(sched)})
+                    "n_missed": None if sched is None else len(sched), "gap": gap or None})
     return out
 
 

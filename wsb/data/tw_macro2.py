@@ -152,6 +152,26 @@ def fetch_stat(tries: int = 3, get=None) -> List[Dict]:
     return [rows[k] for k in sorted(rows)]
 
 
+def fetch_wage(tries: int = 3, get=None) -> List[Dict]:
+    """12-07: the wage page is on the same stat.gov.tw server and came back as the same old snapshot (series stopping at
+    2024-07) — the 12-06 retry covered only the STAT_PAGES.  Up to `tries` fetches, the copy with the newest month wins."""
+    from datetime import timedelta as _td
+    get = get or _get
+    fresh = (_tpe_today() - _td(days=150)).isoformat()[:7]
+    best: List[Dict] = []
+    for _ in range(tries):
+        try:
+            got = parse_wage(get(U_WAGE))
+        except Exception as e:  # noqa: BLE001
+            log.info("wage page: %s", e)
+            continue
+        if got and (not best or got[-1]["ym"] > best[-1]["ym"]):
+            best = got
+        if best and best[-1]["ym"] >= fresh:
+            break
+    return best
+
+
 def merge_rows(base: List[Dict], over: List[Dict]) -> List[Dict]:
     """Pure: union by month and field; `over` wins where both have a value. (12-06: a whole-series swap let a newer
     list that only had 外匯存底 for its last month replace one that had every field.)"""
@@ -193,11 +213,14 @@ def refresh(force: bool = False) -> Dict:
         return _with_seed(d)
     d["ts"] = time.time()
     for name, fn in (("pmi", lambda: parse_pmi(_get(U_PMI))), ("unemp", lambda: parse_unemp(_get(U_UNEMP))),
-                     ("wage", lambda: parse_wage(_get(U_WAGE))), ("stat", fetch_stat)):
+                     ("wage", fetch_wage), ("stat", fetch_stat)):
         try:
             v = fn()
             if v:
-                d[name] = merge_rows(d.get(name), v) if name == "stat" else v
+                old = d.get(name) or []
+                if old and v[-1]["ym"] < old[-1]["ym"]:       # 12-07: an old snapshot never takes back newer months
+                    log.info("tw macro2 %s came back older (%s < %s); kept newer months", name, v[-1]["ym"], old[-1]["ym"])
+                d[name] = merge_rows(old, v) if name == "stat" or (old and v[-1]["ym"] < old[-1]["ym"]) else v
         except Exception as e:  # noqa: BLE001
             log.info("tw macro2 %s unavailable: %s", name, e)
     if d.get("stat") and any(set(r) >= {"m1b_yoy", "fxres"} for r in d["stat"][-3:]):   # 外匯存底 comes out a month before M1B

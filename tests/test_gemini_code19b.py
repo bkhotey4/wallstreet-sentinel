@@ -47,7 +47,21 @@ def test_tw_stat_retries_old_snapshot_and_merges():
     assert m == [{"ym": "2026-10", "cpi_yoy": 2.3, "ip": 151.4}, {"ym": "2026-11", "fxres": 589.6}]
 
 
+def test_tw_wage_retries_old_snapshot():
+    """12-07: the wage page (same server) fell back to a 2024-07 snapshot; retry keeps the newest copy."""
+    from wsb.data import tw_macro2 as T
+    now_ym = T._tpe_today().isoformat()[:7]
+    n = {"c": 0}
+
+    def get(url):
+        n["c"] += 1
+        return _page("經常性薪資", ["2024-07"] if n["c"] == 1 else ["2024-07", now_ym])
+    rows = T.fetch_wage(get=get)
+    assert rows[-1]["ym"] == now_ym and n["c"] == 2
+
+
 if __name__ == "__main__":
     test_tw_stat_retries_old_snapshot_and_merges()
+    test_tw_wage_retries_old_snapshot()
     test_next_revs_skips_reported_quarter()
     print("ok test_gemini_code19b")

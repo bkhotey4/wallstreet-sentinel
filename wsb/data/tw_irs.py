@@ -126,12 +126,23 @@ def refresh(force: bool = False) -> Dict:
     return s if str(s.get("fetched") or "") > str(d.get("fetched") or "") else d
 
 
+def comparable(old_rows: List[Dict], new_rows: List[Dict], today: Optional[date] = None) -> int:
+    """Old rows that the new fetch should also hold: dated today or later.  12-07: the shrink guard compared the whole
+    11-30 seed (Nov + Dec, end-November is the busiest call season) with a Dec + Jan fetch, read 303 → 202 as a partial
+    fetch and kept the 11-30 copy for a week.  Past calls drop out of the month window by design."""
+    if not new_rows:
+        return len(old_rows)
+    cut = (today or _tpe_today()).isoformat()
+    return sum(1 for x in old_rows if str(x.get("date") or "") >= cut)
+
+
 def write_seed(path: Path = SEED) -> Dict:
     """PC → cloud relay: the same list, written to the public research_feed (public company announcements)."""
     d = refresh(force=True)
     old = _load(Path(path))
-    if old.get("rows") and len(d.get("rows") or []) < 0.7 * len(old["rows"]):      # a partial fetch must not replace a good copy
-        log.warning("法說會 list shrank %d → %d; seed kept", len(old["rows"]), len(d.get("rows") or []))
+    base = comparable(old.get("rows") or [], d.get("rows") or [])
+    if base and len(d.get("rows") or []) < 0.7 * base:      # a partial fetch must not replace a good copy
+        log.warning("法說會 list shrank %d → %d; seed kept", base, len(d.get("rows") or []))
         return old
     if d.get("rows"):
         out = {"fetched": d.get("fetched"), "source": d.get("source"), "rows": d["rows"]}

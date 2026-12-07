@@ -137,7 +137,7 @@ def sec_tw_cashflow(eng=None) -> str:
             + f'<h4>各產業（{y + 1911} 年前 {n} 季累計，億元；⚡＝電子相關）</h4>'
             + fold_rows(irows, 12, '<tr><th>產業</th><th class="r">家數</th><th class="r">賺錢但現金流出</th>'
                         '<th class="r">營業現金流</th><th class="r">去年同期</th><th class="r">變化</th></tr>', "個產業")
-            + f'<details class="sgx"><summary>{T(f"看全部 {len(big)} 家：累計淨利 10 億元以上、營業現金卻流出的公司", "Details")}</summary>'
+            + f'<details class="sgx"><summary>{T(f"看全部 {len(big)} 家：累計淨利 {BIG_NI / 1e5:g} 億元以上、營業現金卻流出的公司", "Details")}</summary>'
             + fold_rows(crow, 25, head, "家") + '</details>'
             + f'<p class="note">資料：公開資訊觀測站綜合損益表與現金流量表彙總表（全部上市櫃，年初至今累計，千元換算億元；電腦端接力，'
               f'抓取時間 {esc(seed.get("fetched") or "—")}）。不含金融保險業。產業別：證交所、櫃買中心公司基本資料。'

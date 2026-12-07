@@ -43,7 +43,17 @@ def test_view_and_card():
     assert h.count('<div class="rpt">') == 2 and "判斷依據" in h          # same block shape as the US 財報前瞻 (11-29)
 
 
+def test_shrink_guard_month_turn():
+    """12-07: a Dec+Jan fetch is compared only with old rows still ahead, not with November calls already past."""
+    from datetime import date as _d
+    old = [{"date": "2026-11-2%d" % (i % 9)} for i in range(200)] + [{"date": "2026-12-1%d" % (i % 9)} for i in range(100)]
+    new = [{"date": "2026-12-1%d" % (i % 9)} for i in range(95)] + [{"date": "2027-01-1%d" % (i % 9)} for i in range(100)]
+    assert I.comparable(old, new, _d(2026, 12, 7)) == 100            # 195 ≥ 70 → the new list is written
+    assert I.comparable(old, [], _d(2026, 12, 7)) == 300             # an empty fetch still keeps the old copy
+
+
 if __name__ == "__main__":
     test_parse()
     test_view_and_card()
+    test_shrink_guard_month_turn()
     print("ok tw earn")
