@@ -5,7 +5,7 @@ from datetime import date
 from typing import Dict, List, Optional
 
 from tools.site_sections import _bar
-from tools.sitekit import guard_safe, T, card, cls, esc, num
+from tools.sitekit import guard_safe, T, card, cls, esc, num, tpe_today
 
 WD = "一二三四五六日"
 DIR_CLS = {"hot": "dhot", "cool": "dcool", "inline": "dinl"}
@@ -503,7 +503,7 @@ def guide_map(rel: Dict = None, today: str = None) -> Dict[str, str]:
             rel = ER.load()
         except Exception:  # noqa: BLE001
             rel = {}
-    cut = ((date.fromisoformat(today) if today else date.today()) - timedelta(days=120)).isoformat()
+    cut = ((date.fromisoformat(today) if today else tpe_today()) - timedelta(days=120)).isoformat()
     last: Dict[str, Dict] = {}
     for v in (rel or {}).values():
         if isinstance(v, dict) and v.get("sym") and str(v.get("date") or "") >= cut and v.get("guide"):

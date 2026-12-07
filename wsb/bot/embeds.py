@@ -534,3 +534,22 @@ def earnings_preview(engine, rec: dict) -> discord.Embed:
     else:
         e.description = "選擇權隱含波動：資料缺"
     return footer(e, engine)
+
+
+# ---------------------------------------------------------------- IPO radar
+def ipo_radar_card(engine, ev) -> discord.Embed:
+    col = 0xE74C3C if ev.stage == "STAGE_2_PRICED" else (0xF39C12 if ev.stage == "STAGE_1_PRICE_RANGE" else 0x3498DB)
+    e = discord.Embed(title=f"🚀 IPO 雷達：{ev.company_name} ({ev.symbol or 'TBD'})", color=col)
+    e.description = f"**進度狀態**：{ev.stage_label}\n**交易所**：{ev.exchange or '未定'} · **最新申報日**：{ev.filing_date}"
+    if ev.offer_price:
+        e.add_field(name="💰 官方定價", value=f"**${ev.offer_price:.2f}** (預計敲鐘: {ev.estimated_listing_date or '即將開盤'})", inline=True)
+    elif ev.price_lo and ev.price_hi:
+        e.add_field(name="📊 價格區間", value=f"**${ev.price_lo:.2f} ~ ${ev.price_hi:.2f}** (預估定價: {ev.estimated_pricing_date or '約5-7日'})", inline=True)
+    if ev.estimated_raise:
+        e.add_field(name="💵 預估募資", value=f"${ev.estimated_raise / 1e6:,.1f}M (抽水風險: {ev.liquidity_drain_risk})", inline=True)
+    if ev.affected_holdings:
+        acts = "\n".join(f"• **{h}**：{ev.holding_playbooks.get(h, '密切關注')}" for h in ev.affected_holdings)
+        e.add_field(name="🎯 牽動持股與掛單指引", value=acts[:1024], inline=False)
+    if ev.sector_ripple_summary:
+        e.add_field(name="🌊 外溢效應", value=ev.sector_ripple_summary[:1024], inline=False)
+    return footer(e, engine)

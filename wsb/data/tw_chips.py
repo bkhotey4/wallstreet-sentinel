@@ -263,7 +263,34 @@ def _get(url: str, kind: str = "json"):
     if kind == "text":
         r.encoding = "utf-8"
         return r.text
-    return r.json()
+    try:
+        return r.json()
+    except ValueError:
+        rows = _csv_rows(r.content)       # 12-08: TAIFEX OpenInterestOfLargeTradersOptions began answering CSV with Chinese headers
+        if rows is None:
+            raise
+        return rows
+
+
+# TAIFEX open-API CSV headers → the JSON field names the parsers read (same data, same order of columns)
+_CSV_KEYS = {"日期": "Date", "契約": "Contract", "商品名稱(契約名稱)": "ContractName", "買賣權": "CallPut",
+             "到期月份(週別)": "SettlementMonth", "交易人類別": "TypeOfTraders",
+             "前五大交易人買方數量": "Top5Buy", "前五大交易人賣方數量": "Top5Sell",
+             "前十大交易人買方數量": "Top10Buy", "前十大交易人賣方數量": "Top10Sell", "全市場未沖銷部位數": "OIOfMarket"}
+
+
+def _csv_rows(raw: bytes) -> Optional[List[Dict]]:
+    """Parse a CSV answer of an open-data API into dicts keyed like its JSON form; None if it is not a CSV with known headers."""
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return None
+    rd = csv.reader(io.StringIO(text))
+    head = next(rd, None)
+    if not head or not any(h.strip() in _CSV_KEYS for h in head):
+        return None
+    keys = [_CSV_KEYS.get(h.strip(), h.strip()) for h in head]
+    return [dict(zip(keys, (c.strip() for c in row))) for row in rd if row]
 
 
 def _load(f) -> Dict:

@@ -63,6 +63,14 @@ def test_large_opt():
             {"Contract": "CA", "CallPut": "買權", "SettlementMonth": "999912", "TypeOfTraders": "1", "Top10Buy": "1", "Top10Sell": "0"}]
     o = C.parse_large_opt(rows)
     assert o["inst"]["call"]["top10_net"] == -11738 and o["inst"]["put"]["top10_net"] == -1751 and "all" not in o
+    # 12-08: the same API began answering CSV with Chinese headers (BOM first); _csv_rows maps it to the JSON keys
+    csv_raw = ("\ufeff日期,契約,商品名稱(契約名稱),買賣權,到期月份(週別),交易人類別,前五大交易人買方數量,前五大交易人賣方數量,"
+               "前十大交易人買方數量,前十大交易人賣方數量,全市場未沖銷部位數\n"
+               "20261120,TXO,臺指,買權,999912,1,1,1,29116,40854,95013\n"
+               "20261120,TXO,臺指,賣權,999912,1,1,1,7122,8873,28549\n").encode("utf-8")
+    o2 = C.parse_large_opt(C._csv_rows(csv_raw))
+    assert o2["inst"]["call"]["top10_net"] == -11738 and o2["inst"]["put"]["oi"] == 28549 and o2["inst"]["date"] == "20261120"
+    assert C._csv_rows(b"<html>busy</html>") is None
 
 
 def test_margin_ratio_and_daytrade():

@@ -12,3 +12,4 @@ Pillow>=10.0
 openpyxl>=3.1          # fullmarket: HKEX securities list (xlsx)
 holidays>=0.100        # exchange holidays (pre-market countdown)
 xlrd>=2.0              # 台灣: TPEx month-end bond files (.xls)
+truststore>=0.10       # 2026-12-08: verify TLS through the Windows certificate store (new PCs lack most roots)

@@ -161,7 +161,7 @@ ETF_RULES = [
      "src": "https://www.msci.com/index-review"},
     {"code": "00919", "index": "特選臺灣上市上櫃精選高股息（臺灣指數公司）", "months": (5, 12), "rule": "announce",
      "src": "https://www.taiwanindex.com.tw/"},
-    {"code": "00929", "index": "特選臺灣科技優息（臺灣指數公司）", "months": (6, 12),  # 2025-11 規則修訂：6、12 月兩次定審、50 檔（2025-12 首次 16 進 6 出）；12-07 查核 "rule": "announce",
+    {"code": "00929", "index": "特選臺灣科技優息（臺灣指數公司）", "months": (6, 12), "rule": "announce",  # 2025-11 規則修訂：6、12 月兩次定審、50 檔（2025-12 首次 16 進 6 出）；12-07 查核
      "src": "https://www.taiwanindex.com.tw/"},
     {"code": "00940", "index": "臺灣價值高息（臺灣指數公司）", "months": (5, 11), "rule": "announce",
      "src": "https://www.taiwanindex.com.tw/"},

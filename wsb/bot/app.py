@@ -74,7 +74,7 @@ class Alert:
 
 # event sources whose delivery is tracked in /inbox (key prefix → label)
 EVENT_SRC = {"news:": "新聞", "sec:": "SEC 公告", "sec_pf:": "SEC 公告", "halt:": "停牌", "halt_pf:": "停牌", "fed:": "Fed 公告",
-             "mops:": "台股重大訊息", "mops_pf:": "台股重大訊息", "push:auction:": "公債標售", "gap:": "盤前盤後跳空", "gap_pf:": "盤前盤後跳空", "iv_pf:": "持股盤中異常"}
+             "mops:": "台股重大訊息", "mops_pf:": "台股重大訊息", "push:auction:": "公債標售", "gap:": "盤前盤後跳空", "gap_pf:": "盤前盤後跳空", "iv_pf:": "持股盤中異常", "ipo:": "美股IPO速報", "ipo_pf:": "持股IPO外溢警報"}
 
 
 def _cov_note(st) -> str:
@@ -413,6 +413,15 @@ class Sentinel(commands.Bot):
                 log.info("daily db backup → %s", path)
             HEALTH.ok("db_backup", 1, every=86400)
 
+        async def ipo_radar_tick():
+            try:
+                from ..analytics import ipo_radar as IR
+                ipo_alerts = IR.check_new_alerts()
+                if ipo_alerts:
+                    await self._run_alerts(ipo_alerts)
+            except Exception:  # noqa: BLE001
+                log.exception("ipo radar check failed")
+
         try:
             from .. import web as _web
             self._web = await _web.start(eng)
@@ -515,6 +524,7 @@ class Sentinel(commands.Bot):
             ("holdings_iv", R.get("holdings_iv", 300), holdings_iv, 90),
             ("taiwan", SETTINGS.get("taiwan", {}).get("refresh_seconds", 7200), taiwan,
              SETTINGS.get("taiwan", {}).get("refresh_seconds", 7200)),
+            ("ipo_radar", 1800, ipo_radar_tick, 180),
         ]
         # items that arrived while the bot was down / bootstrapping are handled once (freshness-filtered)
         try:
@@ -2596,3 +2606,20 @@ def register_commands(bot: Sentinel) -> None:
         if it.channel and all(getattr(t, "id", None) != it.channel_id for t in targets):
             targets.append(it.channel)
         await bot.send_briefing(targets, "手動測試簡報", "us_pre")
+
+    @tree.command(name="ipo", description="全域美股 IPO 預知預警與外溢效應雷達（雙信號倒數、對標持股與掛單行動）")
+    @app_commands.describe(query="搜尋特定公司或代號，如 ANT、Anthropic、CoreWeave；留空查看全部重大案件")
+    async def ipo_cmd(it: discord.Interaction, query: Optional[str] = None):
+        await it.response.defer(thinking=True, ephemeral=True)
+        from ..analytics import ipo_radar as IR
+        events = IR.scan_all_ipos()
+        if query:
+            q = query.strip().lower()
+            events = [e for e in events if q in e.company_name.lower() or (e.symbol and q in e.symbol.lower()) or (e.cik and q in e.cik)]
+        rep = IR.format_full_radar_report(events[:15])
+        if len(rep) <= 1900:
+            await it.followup.send(rep, ephemeral=True)
+        else:
+            chunks = [rep[i:i + 1900] for i in range(0, len(rep), 1900)]
+            for ch in chunks:
+                await it.followup.send(ch, ephemeral=True)

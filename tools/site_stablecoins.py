@@ -12,7 +12,7 @@ from datetime import date
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from tools.sitekit import T, card, esc
+from tools.sitekit import T, card, esc, tpe_today
 
 FILE = Path(__file__).resolve().parents[1] / "research_feed" / "stablecoin_reserves.json"
 EMO = {"alert": "🔴", "watch": "🟡", "ok": "🟢", "na": "⚪"}
@@ -151,7 +151,7 @@ def sec_stablecoins(eng=None) -> str:
         tb += '</p>'
         lights += tb
     stale = ""
-    if t and (date.today() - date.fromisoformat(t["asof"])).days > STALE_DAYS:
+    if t and (tpe_today() - date.fromisoformat(t["asof"])).days > STALE_DAYS:
         stale = f'<p class="small"><b>⚠️ 泰達的準備金數字是 {esc(t["asof"])} 的，可能已經有新一季報告，待重讀。</b></p>'
     res = ""
     if t and c:

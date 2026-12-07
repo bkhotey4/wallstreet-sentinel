@@ -181,7 +181,9 @@ def test_m1b_release_lag():
 def test_tw_calendar_marked_approx():
     from wsb.analytics import twmacro as TM
     rows = TM.calendar_rows({}, today=date(2026, 11, 4))
-    assert rows and all(r["approx"] and r["when_zh"].startswith("約 ") for r in rows)
+    # 12-02: rows with the agency's own announced date (主計總處預告發布時間表／央行公告) are exact; only usual-timing rows say 約
+    assert rows and all((r["approx"] and r["when_zh"].startswith("約 ") and not r.get("official"))
+                        or (not r["approx"] and r.get("official") and not r["when_zh"].startswith("約 ")) for r in rows)
 
 
 def test_release_dates():

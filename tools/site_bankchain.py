@@ -10,7 +10,7 @@ from typing import Dict, List, Optional
 
 import pandas as pd
 
-from tools.sitekit import T, card, esc, num
+from tools.sitekit import T, card, esc, num, tpe_today
 
 EMO = {"ok": "🟢", "watch": "🟡", "alert": "🔴", "na": "⚪"}
 RANK = {"na": -1, "ok": 0, "watch": 1, "alert": 2}
@@ -167,7 +167,7 @@ def alert_items(ss: List[Dict], fv: Dict, today=None) -> List[Dict]:
                     "zh": "銀行存款明顯流出：連鎖倒閉鏈的分水嶺亮紅燈", "en": "Bank deposits leaving fast (bank-run gate red)",
                     "detail": run.get("now", "") + "。看金融穩定監測頁「銀行連鎖倒閉鏈」。"})
     lt = (fv or {}).get("latest") or {}
-    today = today or date.today()
+    today = today or tpe_today()
     if lt.get("assets", 0) >= 1000 and lt["date"] >= (today - timedelta(days=10)).isoformat():
         out.append({"key": f"bankchain:fail:{lt['date']}:{lt['name']}", "lv": "alert" if lt["assets"] >= BIG_FAIL else "watch",
                     "tone": "risk", "tab": "stability", "zh": f"FDIC 接管 {lt['name']}（資產 {lt['assets'] / 100:,.1f} 億美元，{lt['date']}）",
