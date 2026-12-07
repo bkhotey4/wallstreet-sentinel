@@ -305,7 +305,8 @@ def credit(eng) -> Optional[Dict]:
             if dc is not None and db is not None and pcc is not None else f"CCC 級利差 1 個月{word(dc)}、BB 級{word(db)}"]
     if hy is not None and len(hy.dropna()):
         h, dh = chg(hy)
-        data.append(f"整體高收益債利差 1 個月{word(dh)}")
+        if dh is not None:  # <22 points: the 1-month change is unknown, not 持平 (Gemini CODE 12-07)
+            data.append(f"整體高收益債利差 1 個月{word(dh)}")
     if dc is None or db is None:
         return None
     hidden, score, nxt = [], 35, ["BB 級利差是否跟著擴大", "高收益債 ETF（HYG）是否破底"]

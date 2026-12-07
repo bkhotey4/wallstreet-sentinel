@@ -169,14 +169,41 @@ def auto_events(items: List[Dict], have: List[Dict]) -> List[Dict]:
     return out
 
 
+RECONCILE_DAYS = 14                      # hand-written earnings dates are checked against the calendar this far ahead
+RECONCILE_GAP_H = 12                     # more than this apart = the hand-typed date is wrong, not a time-zone rounding
+
+
+def reconcile(events: List[Dict], items: List[Dict]) -> List[Dict]:
+    """12-07 (Gemini CAL): the hand-written board had Oracle at 台北 12/16 05:00 while the earnings calendar said 美東 12/14
+    盤後 (台北 12/15 05:00).  A hand-typed earnings date never outranks the calendar: when the same ticker's calendar time is
+    more than RECONCILE_GAP_H away, show the calendar time and say the hand-written one was replaced."""
+    cal = {}
+    for x in items or []:
+        if x.get("kind") == "earnings" and x.get("sym") and _when({"when_tpe": x.get("tpe")}):
+            cal.setdefault(str(x["sym"]).upper(), x["tpe"][:16])
+    out = []
+    for ev in events or []:
+        syms = [str(s.get("s") or "").upper() for s in ev.get("symbols") or [] if isinstance(s, dict)]
+        tpe = cal.get(syms[0]) if syms and "財報" in str(ev.get("name") or "") else None
+        w, c = _when(ev), _when({"when_tpe": tpe})
+        if w and c and abs((w - c).total_seconds()) > RECONCILE_GAP_H * 3600:
+            ev = dict(ev, when_tpe=tpe,
+                      one=f'（時間已依本站財報日曆更正為台北 {tpe[5:16].replace("-", "/")}；手寫原為 {ev["when_tpe"][5:16].replace("-", "/")}）'
+                          + str(ev.get("one") or ""))
+        out.append(ev)
+    return out
+
+
 def sec_event_board(eng) -> str:
     d = load()
     try:
         from tools import site_events as SEVT
         items = SEVT.upcoming(eng, days=AUTO_DAYS).get("items") or []
+        far = SEVT.upcoming(eng, days=RECONCILE_DAYS).get("items") or []
     except Exception:  # noqa: BLE001  the hand-written board still renders
-        items = []
-    d["events"] = list(d.get("events") or []) + auto_events(items, d.get("events") or [])
+        items, far = [], []
+    d["events"] = reconcile(list(d.get("events") or []), far)
+    d["events"] = d["events"] + auto_events(items, d["events"])
     return render(d)
 
 

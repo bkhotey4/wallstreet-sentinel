@@ -110,7 +110,7 @@ def _score_table(m: Dict) -> str:
             f'<td class="r opt {cls(chg)}">{num(chg, 1, sign=True)}</td>'
             f'<td class="r {cls((r.get("quote") or {}).get("chg_pct", r.get("r1d")))}">'
             f'{num((r.get("quote") or {}).get("chg_pct", r.get("r1d")), 1, sign=True, pct=True)}'
-            f'<small class="muted"> {esc((r.get("quote") or {}).get("source", ""))} {esc((r.get("quote") or {}).get("asof", r.get("asof", "")))}</small></td>'
+            f'<small class="muted"> {esc((r.get("quote") or {}).get("source") or "")} {esc((r.get("quote") or {}).get("asof") or r.get("asof") or "")}</small></td>'
             f'<td class="r opt {cls(r.get("r1m"))}">{num(r.get("r1m"), 1, sign=True, pct=True)}</td>'
             f'<td class="r {cls(r.get("r6"))}">{num(r.get("r6"), 0, sign=True, pct=True)}</td>'
             f'<td class="r opt">{num(r.get("rsi"), 0)}</td></tr>'
@@ -1354,7 +1354,7 @@ function card(o,lbl){var d=el('div','fmcard'),h=el('div','fmh');if(tag(o))h.appe
  return d;}
 var T0=0;window.FMsearch=function(v,box){if(!box)return;clearTimeout(T0);box.textContent='';if(!v||v.length<1)return;
  T0=setTimeout(function(){box.textContent=en()?'Searching the full market…':'搜尋全市場中…';
-  Promise.all(['us','tw','hk'].map(load)).then(function(ds){box.textContent='';var q=v.toLowerCase(),hits=[];
+  Promise.all(['us','tw','hk','jp'].map(load)).then(function(ds){box.textContent='';var q=v.toLowerCase(),hits=[];
    ds.forEach(function(d,i){if(!d)return;d.items.forEach(function(o){var c=(o.code||'').toLowerCase(),nm=(o.name||'').toLowerCase(),sc=-1;
     if(c===q||(o.sym||'').toLowerCase()===q)sc=3;else if(c.indexOf(q)===0||nm.indexOf(q)===0)sc=2;else if(q.length>=2&&nm.indexOf(q)>=0)sc=1;
     if(sc>=0)hits.push([sc,o,d.label]);});});
