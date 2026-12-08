@@ -120,7 +120,7 @@ jobs:
               newest=$(echo "$runs" | jq -r '.[0].t // empty')
               age=9999
               if [ -n "$newest" ]; then age=$(( ($(date +%s) - $(date -d "$newest" +%s)) / 60 )); fi
-              if [ "$busy" -eq 0 ] && [ "$age" -ge $((gap - 2)) ]; then
+              if [ "$busy" -eq 0 ] && [ "$age" -ge $((gap + 3)) ]; then   # 12-08: +3 (was -2): the bot fires every 20 min; at gap-2 the heartbeat beat it by 2 min, the bot skipped, and the "PC quiet" check raised a false alarm
                 if gh workflow run update.yml -R "$REPO" --ref main -f fast=false; then
                   echo "$(date -u +%H:%M) 觸發建置（上次建置 ${age} 分鐘前）"
                 fi
