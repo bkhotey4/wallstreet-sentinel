@@ -1,5 +1,5 @@
 {
-"fetched": "2026-12-08 13:45",
+"fetched": "2026-12-08 15:52",
 "source": "公開資訊觀測站法人說明會一覽表",
 "rows": [
 {
@@ -108,17 +108,6 @@
 "time": "14:00",
 "place": "台北市中山區建國北路一段96號13樓",
 "summary": "本公司受邀參加台新綜合證券舉辦之法人說明會",
-"kind": "券商論壇",
-"board": "上櫃",
-"slides": true
-},
-{
-"code": "6904",
-"name": "伯鑫",
-"date": "2026-12-01",
-"time": "14:00",
-"place": "台證大樓B1福爾摩沙廳(台北市中山區建國北路一段96號B1)",
-"summary": "本公司受邀參加台新綜合證券舉辦之聯合法人說明會，說明本公司之營運成果及未來展望。",
 "kind": "券商論壇",
 "board": "上櫃",
 "slides": true
@@ -713,17 +702,6 @@
 "time": "14:00",
 "place": "webex線上會議",
 "summary": "受邀參加福邦證券舉辦線上法人說明會，就本公司已公開之財務業務資訊作說明。",
-"kind": "券商論壇",
-"board": "上市",
-"slides": true
-},
-{
-"code": "2534",
-"name": "宏盛",
-"date": "2026-12-03",
-"time": "14:00",
-"place": "線上法說會",
-"summary": "本公司受邀參加群益金鼎證券舉辦之法說會，說明本公司營運現況及展望。",
 "kind": "券商論壇",
 "board": "上市",
 "slides": true
@@ -1367,17 +1345,6 @@
 "slides": false
 },
 {
-"code": "2516",
-"name": "新建",
-"date": "2026-12-07",
-"time": "15:30",
-"place": "臺灣證券交易所1樓資訊展示中心(台北市信義區信義路五段7號1樓)",
-"summary": "公司財務營運概況及未來展望",
-"kind": "自辦法說",
-"board": "上市",
-"slides": true
-},
-{
 "code": "1587",
 "name": "吉茂",
 "date": "2026-12-08",
@@ -1386,7 +1353,7 @@
 "summary": "本公司受邀參加宏遠證券舉辦之線上法人說明會，說明公司營運概況",
 "kind": "券商論壇",
 "board": "上市",
-"slides": false
+"slides": true
 },
 {
 "code": "2022",
@@ -1397,7 +1364,7 @@
 "summary": "公司營運概況說明",
 "kind": "自辦法說",
 "board": "上市",
-"slides": false
+"slides": true
 },
 {
 "code": "2247",
@@ -1419,7 +1386,7 @@
 "summary": "本公司受邀參加由台新證券舉辦之線上法人說明會，就本公司經營實績向投資機構說明。",
 "kind": "券商論壇",
 "board": "上市",
-"slides": false
+"slides": true
 },
 {
 "code": "2467",
@@ -1441,7 +1408,7 @@
 "summary": "本公司受邀參加統一證券舉辦法人說明會，說明本公司產業及營運狀況。",
 "kind": "券商論壇",
 "board": "上市",
-"slides": false
+"slides": true
 },
 {
 "code": "2491",
@@ -1463,7 +1430,7 @@
 "summary": "「統一綜合證券國際法人部」邀請「飛寶企業」擔任「法人說明會主講公司」相關資訊",
 "kind": "券商論壇",
 "board": "上櫃",
-"slides": false
+"slides": true
 },
 {
 "code": "5443",
@@ -1507,7 +1474,7 @@
 "summary": "本公司受邀參加華南永昌證券舉辦之線上法人說明會",
 "kind": "券商論壇",
 "board": "上櫃",
-"slides": false
+"slides": true
 },
 {
 "code": "6160",
@@ -1529,7 +1496,7 @@
 "summary": "本公司受邀參加宏遠證券於115年12月8日所舉辦之法人說明會",
 "kind": "券商論壇",
 "board": "上櫃",
-"slides": false
+"slides": true
 },
 {
 "code": "6732",
@@ -1587,6 +1554,17 @@
 "slides": true
 },
 {
+"code": "2313",
+"name": "華通",
+"date": "2026-12-09",
+"time": "09:00",
+"place": "Four Seasons Hotel Hong Kong",
+"summary": "本公司受邀參加野村證券舉辦之「Nomura Taiwan Corporate Day 2026 in Singapore and Hong Kong」，說明公司營運概況與產業趨勢。",
+"kind": "券商論壇",
+"board": "上市",
+"slides": true
+},
+{
 "code": "2351",
 "name": "順德",
 "date": "2026-12-09",
@@ -1617,6 +1595,17 @@
 "summary": "本公司受邀參加野村證券舉辦之「Nomura Taiwan Corporate Day 2026」",
 "kind": "券商論壇",
 "board": "上櫃",
+"slides": true
+},
+{
+"code": "2408",
+"name": "南亞科",
+"date": "2026-12-09",
+"time": "09:10",
+"place": "台北晶華酒店",
+"summary": "本公司財務業務相關資訊說明",
+"kind": "自辦法說",
+"board": "上市",
 "slides": true
 },
 {
@@ -1651,17 +1640,6 @@
 "kind": "券商論壇",
 "board": "上市",
 "slides": true
-},
-{
-"code": "2536",
-"name": "宏普",
-"date": "2026-12-09",
-"time": "14:00",
-"place": "線上法說會",
-"summary": "本公司受邀參加元大證券舉辦之線上法說會，報告本公司營運狀況。",
-"kind": "券商論壇",
-"board": "上市",
-"slides": false
 },
 {
 "code": "5272",
@@ -1994,6 +1972,17 @@
 "slides": false
 },
 {
+"code": "4528",
+"name": "江興鍛",
+"date": "2026-12-11",
+"time": "14:00",
+"place": "線上法人說明會",
+"summary": "本公司受邀參加康和證券舉辦之上櫃公司法人說明會，會中說明本公司營運概況和成果。",
+"kind": "券商論壇",
+"board": "上櫃",
+"slides": false
+},
+{
 "code": "2465",
 "name": "麗臺",
 "date": "2026-12-11",
@@ -2134,6 +2123,17 @@
 "summary": "說明本公司營運概況",
 "kind": "自辦法說",
 "board": "上櫃",
+"slides": false
+},
+{
+"code": "2250",
+"name": "IKKA-KY",
+"date": "2026-12-17",
+"time": "14:30",
+"place": "線上法說會",
+"summary": "本公司受邀參加凱基證券舉辦之線上法說會， 說明本公司之營運概況、財務及業務相關資訊。",
+"kind": "券商論壇",
+"board": "上市",
 "slides": false
 },
 {
