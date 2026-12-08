@@ -102,7 +102,7 @@ def main():
             print("=" * 60)
 
     # 產生全域戰報
-    report_text = IR.format_full_radar_report(events)
+    report_text = IR.format_full_radar_report(events, live_only=not args.query)
     print("\n" + report_text)
 
     # 儲存報表至指定檔案

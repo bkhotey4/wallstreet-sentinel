@@ -23,7 +23,6 @@ import logging
 import re
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
-from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 from ..config import DATA_DIR
@@ -227,6 +226,19 @@ def _match_sector_and_holdings(text: str) -> Tuple[List[str], List[str], str, Di
     return matched_cats, mine, summary, {h: rule_line(h, rules) for h in mine}
 
 
+def _next_us_session(d: date) -> date:
+    """The first NYSE trading day after `d` (weekends and exchange holidays skipped; 12-08 audit: Thanksgiving / Christmas)."""
+    try:
+        from ..data import exchange_cal as XC
+        hol = XC.us_holidays(d.year, d.year + 1)
+    except Exception:  # noqa: BLE001  (holidays package missing → weekends only)
+        hol = {}
+    n = d + timedelta(days=1)
+    while n.weekday() >= 5 or n.isoformat() in hol:
+        n += timedelta(days=1)
+    return n
+
+
 def _calc_dates(filing_date_str: str, stage: str, is_priced: bool) -> Tuple[Optional[str], Optional[str]]:
     """依歷史實證統計計算預估定價日與敲鐘日"""
     try:
@@ -235,23 +247,30 @@ def _calc_dates(filing_date_str: str, stage: str, is_priced: bool) -> Tuple[Opti
         d = date.today()
 
     if is_priced:
-        # 已定價：次日開盤（敲鐘）
-        list_d = d + timedelta(days=1)
-        if list_d.weekday() == 5:  # 六 -> 一
-            list_d += timedelta(days=2)
-        elif list_d.weekday() == 6:  # 日 -> 一
-            list_d += timedelta(days=1)
-        return str(d), str(list_d)
+        # 已定價：下一個美股交易日開盤（敲鐘）
+        return str(d), str(_next_us_session(d))
 
     if stage == "STAGE_1_PRICE_RANGE":
         # S-1/A 填寫每股價格區間：中位數 9 日曆天（約 5~7 個交易日）後定價
         price_d = d + timedelta(days=9)
-        list_d = price_d + timedelta(days=1)
-        if list_d.weekday() >= 5:
-            list_d += timedelta(days=7 - list_d.weekday())
-        return str(price_d), str(list_d)
+        return str(price_d), str(_next_us_session(price_d))
 
     return None, None
+
+
+# 12-08 audit: the radar kept every IPO it ever saw (Klarna 2025-09, Cerebras 2026-05 …) under 「信號 2：倒數 1 天」 and
+# CoreWeave (listed 2025-03) under 「未定價候選」.  An event is only "live" while its next step can still be ahead.
+LIVE_DAYS = {"STAGE_2_PRICED": 3, "STAGE_1_PRICE_RANGE": 45, "STAGE_0_DISCOVERY": 270}
+
+
+def is_live(e: "IpoImpactEvent", today: Optional[date] = None) -> bool:
+    """Priced: until ~3 days after pricing (listing day passed → it is a listed stock now).  Price range: 45 days (a
+    roadshow that long without pricing has been postponed).  First filing: 9 months (SEC registration goes stale)."""
+    try:
+        d = date.fromisoformat(str(e.filing_date)[:10])
+    except (TypeError, ValueError):
+        return True
+    return ((today or date.today()) - d).days <= LIVE_DAYS.get(e.stage, 270)
 
 
 # ----------------------------------------------------------------------
@@ -279,7 +298,8 @@ def analyze_filer(cik: str, filer: Dict[str, Any], prior_state: Optional[Dict[st
     offer = filer.get("offer")
 
     # 招股摘要節錄文本
-    searchable_text = f"{name} {symbol or ''} {sicd} {cv.get('excerpt', '')}"
+    # 不含股票代號：Ategrity Specialty Insurance 的代號是 ASIC，曾被當成「AI 專用晶片」而牽動 TSM／KLAC／NVDA（12-08 稽核）
+    searchable_text = f"{name} {sicd} {cv.get('excerpt', '')}"
 
     # 判定所處階段
     stage = "STAGE_0_DISCOVERY"
@@ -414,6 +434,11 @@ def check_new_alerts(d: Optional[Dict] = None, force_all: bool = False, save: bo
 
         if not fire:
             continue
+        if not force_all and not is_live(ev):
+            # 過期的階段（例如幾個月前就定價、現在才第一次讀到）只記下來，不再發「倒數 1 天」
+            st[cik_key] = {"stage": ev.stage, "lo": ev.price_lo, "hi": ev.price_hi, "offer": ev.offer_price,
+                           "ts": now_ts, "name": ev.company_name, "symbol": ev.symbol}
+            continue
 
         # 區分私密持股警報 (ipo_pf:) vs 公開新股速報 (ipo:)
         is_pf = bool(ev.affected_holdings)
@@ -484,15 +509,16 @@ def check_new_alerts(d: Optional[Dict] = None, force_all: bool = False, save: bo
 # ----------------------------------------------------------------------
 # 格式化報表產出 (Markdown Report / Notepad Formatter)
 # ----------------------------------------------------------------------
-def format_full_radar_report(events: Optional[List[IpoImpactEvent]] = None) -> str:
-    """生成完整的美股全域 IPO 預知預警與外溢效應戰情報告"""
+def format_full_radar_report(events: Optional[List[IpoImpactEvent]] = None, live_only: bool = True) -> str:
+    """生成完整的美股全域 IPO 預知預警與外溢效應戰情報告（live_only=False：查詢特定公司時連過期的階段也列出）"""
+    live = is_live if live_only else (lambda e: True)  # noqa: E731
     if events is None:
         events = scan_all_ipos()
 
     # 分組
-    signal2_list = [e for e in events if e.stage == "STAGE_2_PRICED"]
-    signal1_list = [e for e in events if e.stage == "STAGE_1_PRICE_RANGE"]
-    key_pipeline = [e for e in events if e.stage == "STAGE_0_DISCOVERY" and e.affected_holdings]
+    signal2_list = [e for e in events if e.stage == "STAGE_2_PRICED" and live(e)]
+    signal1_list = [e for e in events if e.stage == "STAGE_1_PRICE_RANGE" and live(e)]
+    key_pipeline = [e for e in events if e.stage == "STAGE_0_DISCOVERY" and e.affected_holdings and live(e)]
 
     lines = [
         "# 美股 IPO 全域預知預警與持股外溢效應戰情雷達 (Global IPO Ripple Radar)",

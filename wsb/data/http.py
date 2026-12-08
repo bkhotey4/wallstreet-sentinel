@@ -40,6 +40,17 @@ async def close() -> None:
     _session = None
 
 
+def run(coro):
+    """asyncio.run() that closes this loop's shared session before the loop ends (scripts that run one loop per source:
+    tools/relay_push, tools/relay_seeds)."""
+    async def go():
+        try:
+            return await coro
+        finally:
+            await close()
+    return asyncio.run(go())
+
+
 async def get(url: str, *, kind: str = "json", headers: dict | None = None,
               params: dict | None = None, retries: int = 2, timeout: float = 25) -> Any:
     """kind: json | text | bytes"""
@@ -87,8 +98,3 @@ async def post(url: str, *, data: dict | None = None, kind: str = "text", header
     if isinstance(last, asyncio.TimeoutError):
         raise TimeoutError(f"timeout after {timeout}s: {url.split('?')[0]}")
     raise last  # type: ignore[misc]
-
-
-async def close() -> None:
-    if _session and not _session.closed:
-        await _session.close()

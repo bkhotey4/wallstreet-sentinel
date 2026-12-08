@@ -41,6 +41,15 @@ def main() -> None:
     big = T.queue({}, [Alert(f"mops:{c}:1:x", "ℹ️ INFO", f"台股重大訊息：{c} 公司{c}", "x") for c in range(30)], now=1.0)
     fields, note = T.digest_fields(big, lambda k, v: Alert(k, v["s"], v["t"], v["d"], v.get("e")), max_fields=20)
     assert len(fields) == 20 and "10 組" in note
+    # 12-08: an embed over Discord's 6,000-character total is rejected → drop fields from the end until it fits
+    import discord
+    e = discord.Embed(title="t")
+    for i in range(10):
+        e.add_field(name=f"f{i}", value="y" * 1000)
+    assert T.fit_embed(e) == 5 and len(e) <= T.EMBED_MAX
+    small = discord.Embed(title="t")
+    small.add_field(name="a", value="b")
+    assert T.fit_embed(small) == 1
     print("test_tiering ok")
 
 

@@ -46,6 +46,8 @@ def main():
     nc = NA.NewsClassifier.__new__(NA.NewsClassifier)
     nc.tags, nc.ts, nc._client = {}, 0.0, None
     items = [a, b, c]
+    # classify() lists newest first: pin a > b > c so ids 0/1/2 map to a/b/c on every OS (Linux clocks are finer than Windows')
+    a.ts, b.ts, c.ts = now - 3600, now - 3601, now - 3602
     rows = [{"id": 0, "channels": ["commodity_geo", "commodity_geo", "bogus"], "direction": "risk", "severity": 2},
             {"id": 1, "channels": ["vol"], "direction": "panic", "severity": 3},       # unknown direction → dropped
             {"id": 7, "channels": ["rates"], "direction": "risk", "severity": 1},      # id out of range → dropped

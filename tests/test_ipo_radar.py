@@ -139,5 +139,43 @@ class TestIpoRadar(unittest.TestCase):
             self.assertNotIn(w, rep)
 
 
+    def test_ticker_is_not_a_keyword(self):
+        """12-08: Ategrity Specialty Insurance trades as ASIC and was matched to AI chips (TSM/KLAC/NVDA)."""
+        f = {"kind": "ipo", "name": "Ategrity Specialty Insurance Co Holdings", "sicd": "Fire, Marine & Casualty Insurance",
+             "cover": {"symbol": "ASIC"}, "doc": {"form": "S-1"}, "last": "2026-12-01"}
+        ev = IR.analyze_filer("1", f)
+        self.assertEqual(ev.matched_sectors, [])
+        self.assertEqual(ev.affected_holdings, [])
+
+    def test_old_stages_are_not_countdowns(self):
+        """12-08: an IPO priced months ago is a listed stock, not 「信號 2：倒數 1 天」; no alert on first sight either."""
+        from datetime import date, timedelta
+        old = (date.today() - timedelta(days=200)).isoformat()
+        new = date.today().isoformat()
+        filers = {"9": {"kind": "ipo", "name": "Old Priced Co", "priced": old, "offer": 20.0, "cover": {"symbol": "OLD"}, "doc": {}},
+                  "8": {"kind": "ipo", "name": "Fresh Priced Co", "priced": new, "offer": 15.0, "cover": {"symbol": "NEW"}, "doc": {}}}
+        evs = {e.symbol: e for e in IR.scan_all_ipos({"us": {"filers": filers}})}
+        self.assertFalse(IR.is_live(evs["OLD"]))
+        self.assertTrue(IR.is_live(evs["NEW"]))
+        rep = IR.format_full_radar_report(list(evs.values()))
+        self.assertIn("Fresh Priced Co", rep)
+        self.assertNotIn("Old Priced Co", rep)
+        self.assertIn("Old Priced Co", IR.format_full_radar_report(list(evs.values()), live_only=False))
+        sf = IR.STATE_FILE
+        IR.STATE_FILE = Path(tempfile.mkdtemp()) / "st.json"
+        try:
+            keys = [a.key for a in IR.check_new_alerts({"us": {"filers": filers}})]
+            self.assertEqual(len(keys), 1)
+            self.assertIn(":8:", keys[0])
+            self.assertIn("9", json.loads(IR.STATE_FILE.read_text(encoding="utf-8")))   # recorded, so it stays quiet
+        finally:
+            IR.STATE_FILE = sf
+
+    def test_listing_day_skips_holidays(self):
+        from datetime import date
+        self.assertEqual(IR._next_us_session(date(2026, 11, 25)), date(2026, 11, 27))   # Thanksgiving
+        self.assertEqual(IR._next_us_session(date(2026, 12, 24)), date(2026, 12, 28))   # Christmas + weekend
+
+
 if __name__ == "__main__":
     unittest.main()

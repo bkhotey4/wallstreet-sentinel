@@ -39,17 +39,9 @@ SEED = re.compile(r"research_feed/[a-z0-9_]+_seed\.json")
 
 
 def _run(coro):
-    """asyncio.run that closes the shared HTTP session inside the same loop (see wsb/data/http.close)."""
-    import asyncio
-
+    """asyncio.run that closes the shared HTTP session inside the same loop (see wsb/data/http.run)."""
     from wsb.data import http as _H
-
-    async def go():
-        try:
-            return await coro
-        finally:
-            await _H.close()
-    return asyncio.run(go())
+    return _H.run(coro)
 
 
 def _tpe_hour(now: float) -> int:
@@ -128,7 +120,6 @@ def write(feed: Path) -> Dict:
     except Exception as e:  # noqa: BLE001
         out["etf"] = {"error": str(e)}
     try:                                                # 11-26: TrendForce press list (cloud reach unknown)
-        import asyncio
         from wsb.data import research_press as RPR
         _run(RPR.refresh())
         out["respress"] = len((RPR.write_seed(feed / "research_press_seed.json") or {}).get("items") or [])

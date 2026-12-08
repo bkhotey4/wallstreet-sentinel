@@ -121,3 +121,20 @@ def digest_fields(box: Dict, make, max_fields: int = 20) -> Tuple[List, str]:
         note = f"另外還有 {len(rest)} 組（{sum(len(members(a)) for a in rest)} 則）沒列出，下一份摘要會接著列。"
         g = g[:max_fields]
     return g, note
+
+
+EMBED_MAX = 5800          # Discord rejects an embed whose title+description+fields+footer pass 6,000 characters (HTTP 400)
+
+
+def fit_embed(e, limit: int = EMBED_MAX) -> int:
+    """Drop fields from the end until the embed fits Discord's 6,000-character total; → how many fields are left.
+    12-08 audit: 10 merged alerts (≤ 1,024 characters each) or a 20-field digest could pass the limit, every send then
+    failed, nothing was marked and the same oversize embed was retried until it expired.  The dropped ones stay
+    unmarked, so they go out in the next round / the next digest."""
+    try:
+        while len(e) > limit and len(e.fields) > 1:
+            e.remove_field(len(e.fields) - 1)
+        return len(e.fields)
+    except TypeError:                         # an embed stand-in without a length (tests): keep everything
+        return len(getattr(e, "fields", None) or []) or 10**6
+

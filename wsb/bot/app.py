@@ -1524,6 +1524,7 @@ class Sentinel(commands.Bot):
                 e_ = discord.Embed(title="🔒 持倉警報（僅你可見）", color=0xE67E22, timestamp=datetime.now(timezone.utc))
                 for a in priv[:10]:
                     e_.add_field(name=f"{a.severity} {a.title}"[:256], value=a.detail[:1024] or "—", inline=False)
+                priv = priv[:TR.fit_embed(e_)]                  # over 6,000 characters → the rest wait for the next round
                 ok_ = await self._safe_send(dm, embed=e_, **P.night_kw(dm, "🚨" if any(a.severity.startswith("🚨") for a in priv[:10]) else "⚠️"))   # 夜間分級
                 store.event_result([a.key for a in TR.expand(priv) if _event_src(a.key)], ok_, "owner DM failed")
                 if ok_:                                         # not delivered → not marked → retried next round
@@ -1543,6 +1544,7 @@ class Sentinel(commands.Bot):
         if self.engine.stress:
             st = self.engine.stress
             e.set_footer(text=f"SSI {st.score:.1f} {st.label} · /risk 看完整儀表")
+        fire = fire[:TR.fit_embed(e)]                       # over 6,000 characters → the rest stay unmarked for next round
         from . import slides as S
         ssi = self.engine.stress.score if self.engine.stress else None
         rows = [(a.severity, a.title, a.detail) for a in fire]
@@ -1590,6 +1592,12 @@ class Sentinel(commands.Bot):
             e.add_field(name=f"{a.severity} {a.title}"[:256], value=a.detail[:1024] or "—", inline=False)
         if self.engine.stress:
             e.set_footer(text=f"SSI {self.engine.stress.score:.1f} {self.engine.stress.label} · /risk 看完整儀表")
+        kept = TR.fit_embed(e)                              # over 6,000 characters → the rest stay in the box for next time
+        if kept < len(groups):
+            groups = groups[:kept]
+            n = sum(len(TR.members(a)) for a in groups)
+            e.title = f"🟡 整點摘要：{n} 則市場警報（{datetime.fromtimestamp(first, E.TZ):%H:%M} 起）"
+            e.description = ("沒有 🚨 緊急的；🚨 會立即另外送。\n其餘的太長放不下，下一份摘要接著列。")[:4000]
         delivered = False
         for t in await self._targets("alerts", False):
             delivered = bool(await self._safe_send(t, embed=e)) or delivered
@@ -2677,7 +2685,9 @@ def register_commands(bot: Sentinel) -> None:
         if query:
             q = query.strip().lower()
             events = [e for e in events if q in e.company_name.lower() or (e.symbol and q in e.symbol.lower()) or (e.cik and q in e.cik)]
-        rep = IR.format_full_radar_report(events[:15])
+        else:                                    # 12-08: long-listed IPOs no longer fill the 15 slots ahead of live ones
+            events = [e for e in events if IR.is_live(e)]
+        rep = IR.format_full_radar_report(events[:15], live_only=not query)
         if len(rep) <= 1900:
             await it.followup.send(rep, ephemeral=True)
         else:

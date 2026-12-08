@@ -35,7 +35,7 @@ async def _claude(system: str, user: str, max_tokens: int) -> str:
         _anthropic = AsyncAnthropic(api_key=ANTHROPIC_API_KEY)
     msg = await _anthropic.messages.create(
         model=ANTHROPIC_MODEL, max_tokens=max_tokens, system=system,
-        messages=[{"role": "user", "content": user}], temperature=0.3)
+        messages=[{"role": "user", "content": user}])   # anthropic SDK 1.x removed `temperature` (TypeError → Claude never answered)
     txt = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
     if getattr(msg, "stop_reason", "") == "max_tokens":
         txt += "\n\n（輸出達長度上限，內容可能不完整）"

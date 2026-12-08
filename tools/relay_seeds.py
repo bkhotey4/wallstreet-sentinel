@@ -5,7 +5,6 @@ wallstreet-sentinel, each with its own fetch time.  Run daily by the wss-daily-m
 Run: python -m tools.relay_seeds"""
 from __future__ import annotations
 
-import asyncio
 import json
 from pathlib import Path
 
@@ -18,7 +17,8 @@ def main(feed: Path = FEED) -> dict:
     from wsb.data import tw_irs as I
     out = {}
     try:
-        asyncio.run(D.refresh_rev(120))
+        from wsb.data import http as _H
+        _H.run(D.refresh_rev(120))             # 12-08: closes its HTTP session (the last 'Event loop is closed' in relay_push.log)
         s = D.rev_seed(FEED / "tw_rev_seed.json")
         out["rev"] = {"fetched": s.get("fetched"), "months": sorted(s.get("months") or {})[-1:]}
     except Exception as e:  # noqa: BLE001
