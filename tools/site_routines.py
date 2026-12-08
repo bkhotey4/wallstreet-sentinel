@@ -90,7 +90,15 @@ FIRST_RUN = {"tw_note.json": "2026-11-28 12:05"}
 # Fixed daily runs (configuration, from the scheduled task's cron, Taipei): (calendar, weekdays, HH:MM, grace hours).  The
 # gap rule alone tolerates a whole missed day (2 × 24 h); 11-26 the 15:50 Taiwan outlook stopped at a rejected command and
 # the table stayed green.  A run due on a trading day that has not written its file `grace` hours later shows 🟡 晚了.
-SCHED = {"tw_forecast.json": ("tw", (0, 1, 2, 3, 4), "15:50", 2.0)}
+# 12-09: weekly / twice-weekly notes added.  Their flat gap rule stays 🟢 for 2 × 168 h, so the 12-05 Saturday industry note
+# that never ran stayed green and the 12-08 full audit (which reads 🟡/🔴 rows) never saw it.  calendar None = every day.
+SCHED = {"tw_forecast.json": ("tw", (0, 1, 2, 3, 4), "15:50", 2.0),
+         "industry_note.json": (None, (5,), "10:10", 6.0),     # Sat 02:10Z
+         "feed.json": (None, (0,), "09:00", 6.0),              # Mon 01:00Z
+         "forecast.json": (None, (0, 3), "07:00", 6.0)}        # Mon/Thu 23:00Z the evening before
+# Monthly notes (configuration, from the routine's cron, Taipei): file → (day of month, HH:MM, grace hours).
+MONTHLY = {"tw_note.json": (28, "12:05", 24.0)}
+STAMP_SLACK_S = 1800                                  # date-only stamps read as 12:00; a run at 12:05 that day still counts
 GRACE_H = 24
 # Routines with many fixed runs a week (configuration, from each routine's cron, Taipei; Mon = 0).  A flat gap cannot fit
 # them: weekdays run every ~3 h, the weekend has one 30-hour gap (Sat 14:00 → Sun 20:00).  11-29: the flat 12-hour rule
@@ -181,7 +189,24 @@ def missed_run(name: str, ts: Optional[float], now: float) -> Optional[float]:
         run = datetime(day.year, day.month, day.day, hh, mm, tzinfo=TPE).timestamp()
         if run + grace * 3600 > now or day.weekday() not in wds or (cal == "tw" and not _tw_open(day)):
             continue
-        return run if ts < run else None
+        return run if ts + STAMP_SLACK_S < run else None
+    return None
+
+
+def monthly_missed(name: str, ts: Optional[float], now: float) -> Optional[float]:
+    """Pure: the latest monthly run (epoch) past its grace and newer than the file's own time, else None."""
+    sc = MONTHLY.get(name)
+    if not sc or ts is None:
+        return None
+    dom, hm, grace = sc
+    hh, mm = (int(x) for x in hm.split(":"))
+    d = datetime.fromtimestamp(now, TPE)
+    y, m = d.year, d.month
+    for _ in range(2):                                # this month's run, else last month's
+        run = datetime(y, m, dom, hh, mm, tzinfo=TPE).timestamp()
+        if run + grace * 3600 <= now:
+            return run if ts + STAMP_SLACK_S < run else None
+        y, m = (y - 1, 12) if m == 1 else (y, m - 1)
     return None
 
 
@@ -237,7 +262,7 @@ def rows(now: Optional[float] = None, feed_dir: Path = FEED_DIR) -> List[Dict]:
         real = None if ts is None else max(0.0, (now - ts) / 3600)
         age = None if ts is None else (tw_hours(ts, now) if us_days == "tw" else weekday_hours(ts, now) if us_days else real)
         st, first, left = status(age, every), None, None
-        miss = missed_run(name, ts, now)
+        miss = missed_run(name, ts, now) or monthly_missed(name, ts, now)
         sched = runs_missed(name, ts, now)
         if sched is not None:
             st = "ok" if len(sched) <= 1 else "late" if len(sched) <= 3 else "stop"

@@ -116,7 +116,35 @@ def test_caught_up():
         assert R.uncovered(p, []) is None
 
 
+def test_weekly_and_monthly_missed():
+    """12-09: the Sat 10:10 industry note last wrote 11-28 and the 12-05 run never came — the 168 h gap rule kept it 🟢 until
+    12-12, so the 12-08 audit never saw it.  A missed fixed run must turn it 🟡 within hours."""
+    import json as _j
+    import tempfile as _t
+    from pathlib import Path as _P
+    from tools import site_routines as R
+    t = lambda *a: datetime(*a, tzinfo=R.TPE).timestamp()  # noqa: E731
+    ts = R.parse_updated("2026-11-28")                               # date-only stamp → 12:00
+    assert R.missed_run("industry_note.json", ts, t(2026, 12, 9, 7, 0)) == t(2026, 12, 5, 10, 10)
+    assert R.missed_run("industry_note.json", ts, t(2026, 12, 5, 12, 0)) is None          # inside 6 h grace
+    assert R.missed_run("industry_note.json", R.parse_updated("2026-12-05"), t(2026, 12, 9, 7, 0)) is None
+    assert R.missed_run("feed.json", R.parse_updated("2026-12-07"), t(2026, 12, 9, 7, 0)) is None
+    assert R.missed_run("forecast.json", R.parse_updated("2026-12-07 07:05 台北"), t(2026, 12, 9, 7, 0)) is None
+    assert R.missed_run("forecast.json", R.parse_updated("2026-12-07 07:05 台北"), t(2026, 12, 10, 14, 0)) == t(2026, 12, 10, 7, 0)
+    # monthly: the 11-28 note counts for the 11-28 12:05 run (date-only 12:00 within slack); the 12-28 run is checked after 12-29 12:05
+    nov = R.parse_updated("2026-11-28")
+    assert R.monthly_missed("tw_note.json", nov, t(2026, 12, 9, 7, 0)) is None
+    assert R.monthly_missed("tw_note.json", nov, t(2026, 12, 29, 13, 0)) == t(2026, 12, 28, 12, 5)
+    assert R.monthly_missed("tw_note.json", R.parse_updated("2026-10-28"), t(2026, 12, 9, 7, 0)) == t(2026, 11, 28, 12, 5)
+    with _t.TemporaryDirectory() as tmp:
+        p = _P(tmp)
+        (p / "industry_note.json").write_text(_j.dumps({"updated": "2026-11-28", "notes": []}), encoding="utf-8")
+        row = next(r for r in R.rows(t(2026, 12, 9, 7, 0), p) if r["file"] == "industry_note.json")
+        assert row["st"] == "late" and row["missed"] == t(2026, 12, 5, 10, 10)
+
+
 if __name__ == "__main__":
+    test_weekly_and_monthly_missed()
     test_tw_calendar_and_missed_run()
     test_voice_schedule()
     test_caught_up()
