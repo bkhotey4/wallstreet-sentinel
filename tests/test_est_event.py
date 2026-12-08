@@ -398,6 +398,26 @@ def test_card_and_upcoming():
     _clean()
 
 
+def test_estimate_lone_empty_after_good_day():
+    """12-08: once the day's pass is done, a lone symbol Nasdaq has no record for (HEI.A, cached at the 999 filler)
+    must be marked "no coverage" instead of being retried hourly and flagging the whole source degraded."""
+    from wsb.health import HEALTH
+    _clean()
+    assert ER.parse_momentum(_mom()) and ER.parse_momentum({"data": {"changeInConsensus": {
+        "fiscalQtrEndText": "Fiscal Quarter End Oct 2026", "currentData": {"qtrMean": 999}}}}) is None
+    d = {"syms": {"HEI-A": {"fq": "Oct 2026", "eps": 999.0, "ts": time.time() - 9 * 86400, "try": 0, "d": "2026-11-25"}},
+         "hist": {}, "ts": time.time() - 3600}
+    ER._save(d)
+    undo = _patch_http(lambda url, kw: {"data": None})
+    try:
+        HEALTH.sources.pop("est_revisions", None)
+        d = asyncio.run(ER.refresh(["HEI-A"]))
+    finally:
+        undo()
+    assert d["syms"]["HEI-A"].get("none")
+    assert "est_revisions" not in HEALTH.sources or HEALTH.sources["est_revisions"].state != "degraded"
+
+
 if __name__ == "__main__":
     for k, fn in list(globals().items()):
         if k.startswith("test_"):

@@ -40,6 +40,7 @@ EPS_PCT = 0.5                    # a change under 0.5% is rounding, not a revisi
 MIN_BASE = 0.10                  # |EPS| below this makes percentages meaningless: use the sign of the change only
 MOVER_BASE, MOVER_N = 0.25, 3    # the biggest-change list needs a real base and at least 3 analysts
 HORIZONS = (7, 30)
+PLACEHOLDER = 999.0              # Zacks fills a missing consensus with 999
 STALE_DAYS = 3                   # a symbol older than the newest snapshot by more than this leaves the counts
 
 
@@ -63,7 +64,7 @@ def parse_momentum(js: Dict) -> Optional[Dict]:
     ec = data.get("estimatesChanged") or {}
     fq = str(c.get("fiscalQtrEndText") or "").replace("Fiscal Quarter End", "").strip()
     cur = num((c.get("currentData") or {}).get("qtrMean"))
-    if not fq or cur is None:
+    if not fq or cur is None or abs(cur) >= PLACEHOLDER:      # 12-08: HEI.A carried 999.0, Zacks' "no estimate" filler
         return None
     return {"fq": fq, "eps": cur, "wk": num((c.get("weekData") or {}).get("qtrMean")), "mo": num((c.get("monthData") or {}).get("qtrMean")),
             "up": num((ec.get("quarterDataUp") or {}).get("changeValue")), "dn": num((ec.get("quarterDataDown") or {}).get("changeValue"))}
@@ -161,9 +162,11 @@ async def refresh(syms: Iterable[str], budget_s: float = 120, force: bool = Fals
         return force or (now - float(r.get("ts", 0)) >= DAY_S and now - float(r.get("try", 0)) >= wait)
     for a, b in await asyncio.gather(*(one(s) for s in syms if due(s))):
         ok, bad = ok + a, bad + b
-    if ok:                                                    # at least one answered: an empty symbol really has no estimates
-        for s in empty:
-            if not d["syms"][s].get("eps"):
+    t_now = time.time()
+    proven = ok or (t_now - float(d.get("ts", 0)) < FRESH_S)  # the feed answered today: an empty symbol really has no estimates
+    if proven:                                                # (12-08: HEI.A kept being retried hourly, alone, and flagged
+        for s in empty:                                       #  the whole source degraded while 406 of 407 were fresh)
+            if abs(d["syms"][s].get("eps") or PLACEHOLDER) >= PLACEHOLDER:   # never had a real estimate
                 d["syms"][s]["none"] = True
     now = time.time()
     live = [s for s in syms if not (d["syms"].get(s) or {}).get("none")]
@@ -175,7 +178,7 @@ async def refresh(syms: Iterable[str], budget_s: float = 120, force: bool = Fals
         dates = [r["d"] for r in d["syms"].values() if r.get("d")]
         d["asof"] = max(dates) if dates else None
         _save(d)
-    if (bad or empty) and not ok:
+    if (bad or (empty and not proven)) and not ok:
         HEALTH.fail("est_revisions", f"no estimate answered ({bad} failed, {len(empty)} empty)", every=DAY_S)
     elif ok:
         HEALTH.ok("est_revisions", fresh, every=DAY_S)

@@ -588,7 +588,7 @@ news_feeds:
   - {name: Fed,         url: "https://www.federalreserve.gov/feeds/press_all.xml"}
   - {name: ECB,         url: "https://www.ecb.europa.eu/rss/press.html"}
   - {name: BOJ,         url: "https://www.boj.or.jp/en/rss/whatsnew.xml"}
-  - {name: CoinDesk,    url: "https://www.coindesk.com/arc/outboundfeeds/rss/"}
+  - {name: Decrypt,     url: "https://decrypt.co/feed"}   # 12-08 取代 CoinDesk：它的 Vercel 防火牆對本機 IP 一律回 429（X-Vercel-Mitigated: deny），不繞過
   - {name: GNews 風險,  url: "https://news.google.com/rss/search?q=(credit+default+OR+liquidity+crisis+OR+bank+run+OR+margin+call+OR+contagion)+when:1d&hl=en-US&gl=US&ceid=US:en"}
   - {name: GNews 地緣,  url: "https://news.google.com/rss/search?q=(sanctions+OR+missile+OR+invasion+OR+blockade+OR+Taiwan+Strait)+markets+when:1d&hl=en-US&gl=US&ceid=US:en"}
   - {name: GNews 中文,  url: "https://news.google.com/rss/search?q=(美股+OR+央行+OR+違約+OR+崩盤+OR+台股)+when:1d&hl=zh-TW&gl=TW&ceid=TW:zh-Hant"}
