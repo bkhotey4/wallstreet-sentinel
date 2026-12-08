@@ -464,6 +464,11 @@ portfolio:
 # ---------- 警報規則 ----------
 alerts:
   cooldown_minutes: 240
+  tiering:                         # 2026-12-08 使用者選的第 2 項（wsb/bot/tiering.py）：🚨 立即送；⚠️／ℹ️ 進整點摘要；同一輪同一家公司合併
+    enabled: true
+    digest_minutes: 60             # 摘要盒最舊一則等滿幾分鐘就送
+    digest_max_fields: 20
+    immediate_prefixes: ["halt:", "fed:"]   # 時間敏感、不等摘要的類別（停牌、Fed 公告）；持股私訊本來就不分級
   stress_level_cross: true         # 壓力等級往上跨級
   stress_jump_points: 8            # 綜合分數單日跳升 N 點
   sigma_move: 3.0                  # 任一監控標的單日漲跌超過自身 N 倍標準差
@@ -1253,6 +1258,12 @@ tax_rules:                    # 法定門檻（不是寫死的資料：法律改
     exempt_twd: 7500000              # 基本所得額 750 萬元以下免納
     rate: 0.20
     source: "https://www.etax.nat.gov.tw/etwmain/alien-tax-service/individual-income-basic-tax/bovNZmM"
+  us_withhold: 0.30           # 美國對非美國人的股利預扣稅（台美沒有租稅協定）；股利現金流日曆用（2026-12-08，使用者選的第 5 項）
+  nhi_supp:                   # 二代健保補充保費：台股單次股利達門檻就全額扣（2026-12-08 核對）
+    rate: 0.0211
+    single_twd: 20000
+    source: "https://www.nhi.gov.tw/ch/dl-80097-39aa394983124e3880efd20a541d81d7-1.pdf"   # 健保署《投保單位繳納二代健保補充保險費規定》
+    note: "衛福部研議改成利息、股利、租金「全年累計超過 2 萬元」就要繳（最快 2027 年），還沒立法；通過後要改這裡。"
 entry_think:                  # 每日總經「想進場前」六個燈號的門檻（11-28 稽核 P3-17 從程式移過來；自己設計的常用警戒線，不是回測過的模型）
   margin_red: -3.0            # 融資餘額一天減少 3% 以上 → 紅
   margin_yellow: -1.0
@@ -1267,3 +1278,15 @@ entry_think:                  # 每日總經「想進場前」六個燈號的門
   move_jump: 10.0             # MOVE 5 天升幅（%）
   twd_red: 2.0                # 美元兌新台幣 20 天升幅（%），即新台幣貶值
   twd_yellow: 1.0
+
+# ---------- Claude 額度預算＋自動降級（2026-12-08 使用者選的第 1 項；tools/quota_budget.py，雲端「額度管家」排程執行） ----------
+quota:
+  budget_min_week: null        # 每週可用的排程分鐘數；null = 用 11/24 額度用完那週自動推估（之後存在 research_feed/quota_state.json）
+  save_pct: 70                 # 估算 ≥ 預算 70%：暫停「可暫停」層
+  tight_pct: 90                # ≥ 90%，或 24 小時內 ≥ fail_trip 個排程因額度失敗：再暫停「一般」層，到下次每週重置
+  fail_trip: 2
+  reset_weekday: 2             # 每週額度重置：週三（0＝週一）01:00Z（11/25 01:00Z 恢復）
+  reset_hour_utc: 1
+  never_touch: ["WordWar"]     # 其他專案：只算進用量，絕不暫停
+  core: ["額度管家", "美股時段快報", "每日深度研判", "財報前瞻", "早班", "晚班", "加班車", "台灣總經展望"]   # 永遠不暫停
+  pausable: ["補寫", "掃描班", "數據班", "週六班", "產業分析筆記", "覆蓋盤點"]                          # 省電時先停；其他都是「一般」層

@@ -197,12 +197,31 @@ async def main():
 
     # 2) 10 per round (what one message shows); the rest stay unmarked and go out next round, so none is lost
     run_id = int(time.time())                           # unique keys: the sqlite store persists between test runs
-    many = [APP.Alert(f"t{run_id}_{i}", "⚠️ WARNING", f"title {i}", "d\nhttps://example.com/{i}") for i in range(14)]
+    # (🚨: since 2026-12-08 ⚠️／ℹ️ go to the hourly digest instead, checked in 2b)
+    many = [APP.Alert(f"t{run_id}_{i}", "🚨 CRITICAL", f"title {i}", "d\nhttps://example.com/{i}") for i in range(14)]
     await bot._run_alerts(many)
     assert all(not store.alert_allowed(f"t{run_id}_{i}", 3600) for i in range(10))
     assert all(store.alert_allowed(f"t{run_id}_{i}", 3600) for i in range(10, 14))
     await bot._run_alerts(many)
     assert all(not store.alert_allowed(f"t{run_id}_{i}", 3600) for i in range(14))
+    # 2b) tiering (wsb/bot/tiering.py): ⚠️ waits in the digest, goes out as ONE message once the oldest is 60 min old
+    store.kv_set("alert_digest", {})
+    warn = [APP.Alert(f"w{run_id}_{i}", "⚠️ WARNING", "台股重大訊息：3231 緯創", f"公告 {i}\nhttps://example.com/w") for i in range(6)]
+    FakeDest.sent.clear()
+    await bot._run_alerts(warn)
+    box = store.kv_get("alert_digest")
+    ours = {a.key for a in warn}
+    assert ours <= set(box) and all(store.alert_allowed(a.key, 3600) for a in warn), (len(box), FakeDest.sent)
+    emb0 = sum(1 for x in FakeDest.sent if x[2])
+    for v in box.values():
+        v["ts"] -= 3601
+    store.kv_set("alert_digest", box)
+    await bot._run_alerts([])
+    assert sum(1 for x in FakeDest.sent if x[2]) == emb0 + 1 and not store.kv_get("alert_digest"), FakeDest.sent
+    assert all(not store.alert_allowed(a.key, 3600) for a in warn)
+    n2 = len(FakeDest.sent)
+    await bot._run_alerts(warn)                            # delivered → never queued again
+    assert len(FakeDest.sent) == n2 and not store.kv_get("alert_digest")
     # event-keyed alerts (key contains ':') are one-shot: not re-sent after the normal cooldown has passed
     k = f"sigma:TEST{run_id}:2026-10-01:-1"
     assert store.alert_allowed(k, APP.ONE_SHOT_S)

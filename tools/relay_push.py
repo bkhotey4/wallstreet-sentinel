@@ -165,6 +165,14 @@ def write(feed: Path) -> Dict:
         out["tw_inst"] = TID.write_seed(feed / "tw_inst_day_seed.json")
     except Exception as e:  # noqa: BLE001
         out["tw_inst"] = {"error": str(e)}
+    try:                                                # 12-08: 額度管家的估算（tools/quota_budget，本機排程寫）→ 排程健康表
+        q = DATA_DIR / "quota_state.json"
+        if q.exists():
+            d = json.loads(q.read_text(encoding="utf-8"))
+            (feed / "quota_state_seed.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+            out["quota"] = d.get("level")
+    except Exception as e:  # noqa: BLE001
+        out["quota"] = {"error": str(e)}
     try:                                                # 12-02: 主計總處預告發布時間表 (stat.gov.tw)
         from wsb.data import tw_relcal as TRC
         TRC.refresh()

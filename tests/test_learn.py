@@ -22,7 +22,9 @@ def test_card():
                       "sources": [{"name": "Tech Times", "date": "2026-11-02", "url": "https://example.com/a"}, {"name": "bad", "url": "javascript:alert(1)"}]},
                      {"date": "2026-10-01", "topic": "<script>x</script>", "one": "舊的"}],
          "terms": [{"term": "二階導", "en": "Second derivative", "added": "2026-11-04", "site": "已在本站", "plain": "成長在加速還是放慢"},
-                   {"term": "耳語預期", "added": "2026-11-03", "site": "做不到", "plain": "私下期待的數字"}]}
+                   {"term": "耳語預期", "added": "2026-11-03", "site": "做不到", "plain": "私下期待的數字"},
+                   {"term": "首次公開發行", "en": "IPO (Initial Public Offering)", "added": "2026-11-02", "site": "做不到",
+                    "plain": "第一次賣股票", "how": "本站目前沒有追蹤 IPO 日曆"}]}
     f = Path(tempfile.mkdtemp()) / "learn.json"
     f.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
     orig = L.FILE
@@ -33,7 +35,8 @@ def test_card():
         L.FILE = orig
     assert "一句話看懂：Anthropic 可能拿到垃圾債評級" in h                     # newest story leads
     assert "已確認" in h and "只是報導" in h and "Blackstone" in h
-    assert "今天新學的術語：二階導" in h and "耳語預期" in h and "（2 個）" in h
+    assert "今天新學的術語：二階導" in h and "耳語預期" in h and "（3 個）" in h
+    assert "沒有追蹤 IPO" not in h and "IPO 觀察" in h                       # A7: stale 「做不到」 overridden
     assert "<script>x" not in h and "javascript:" not in h and 'href="https://example.com/a"' in h
     for w in BANNED:
         assert w not in h, w

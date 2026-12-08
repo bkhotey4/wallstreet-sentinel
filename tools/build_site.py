@@ -114,6 +114,7 @@ from tools import site_corpfund as SCF
 from tools import site_fedreg as SFR
 from tools import site_after as SAF
 from tools import site_forecast as SFC
+from tools import site_macro_intel as SMI
 from tools import site_transmission as STR
 from tools import site_observer as SOB
 from tools import site_watch2 as SW2
@@ -1414,7 +1415,7 @@ def render(eng, ai_text: str = "", ai_engine: str = "") -> str:
     FCK.prime(eng)
     tz = ZoneInfo(SETTINGS.get("timezone", "Asia/Taipei"))
     now = datetime.now(tz)
-    tabs = [("overview", "總覽", "Overview", [SFC.sec_macro_voice, SEB.sec_event_board, SNL.sec_news_live, SLY.sec_today_slot, SSN.sec_sessions, SFC.sec_forecast, SLN.sec_learn, SDP.sec_deep, SLY.sec_more_slot, SDU.sec_dual, SCG.sec_changes, SEV.sec_event_clock, S2.sec_focus, SA.sec_vix_hot, sec_ssi, sec_radar, sec_odds, SO.sec_outlook_mini, None, S3.sec_econ_mini, S4.sec_fg_mini,
+    tabs = [("overview", "總覽", "Overview", [SFC.sec_macro_voice, SEB.sec_event_board, SNL.sec_news_live, SLY.sec_today_slot, SSN.sec_sessions, SFC.sec_forecast, SMI.sec_forecast_trust, SLN.sec_learn, SDP.sec_deep, SLY.sec_more_slot, SDU.sec_dual, SCG.sec_changes, SEV.sec_event_clock, S2.sec_focus, SA.sec_vix_hot, sec_ssi, sec_radar, sec_odds, SO.sec_outlook_mini, None, S3.sec_econ_mini, S4.sec_fg_mini,
                                                S2.sec_scores_mini, sec_trends]),
             ("premarket", "開盤前 30 秒與即時情勢", "Pre-open & live session", [SSN.sec_sessions, SQ.sec_premarket, SXG.sec_ext_gaps, SID.sec_intraday, SID.sec_why_days]),
             ("outlook", "全方位風險", "Risk outlook", [SMM.sec_macro_map, SO.sec_outlook_hero, SO.sec_outlook_dims, SSL.sec_vulnerability, SSL.sec_mpd, SO.sec_intel, SO.sec_exposure]),
@@ -1424,18 +1425,18 @@ def render(eng, ai_text: str = "", ai_engine: str = "") -> str:
             ("scores", "個股評分", "Stock scores", [S2.sec_scores, lambda e: S2.sec_fullmarket(e, "score")]),
             ("signals", "技術型態觀察", "Pattern watch", [S2.sec_signals, SQ.sec_signal_scorecard, SQ.sec_rule_sim, S4.sec_exhaust, lambda e: S2.sec_fullmarket(e, "signal")]),
             ("intel", "個股情報", "Stock intel", [SQ.sec_rev_exposure, SCF.sec_share_supply, S4.sec_earn_moves, S4.sec_analyst, S4.sec_dividends, S4.sec_filings]),
-            ("econ", "財經日曆", "Econ calendar", [SAF.sec_earn_after, S3.sec_econ_week, SFO.sec_exchange_cal, SEVR.sec_event_react, S3.sec_nowcast, S3.sec_fomc, SA.sec_fomc_drift, S3.sec_econ_list, S3.sec_latest_reports, S3.sec_earn_cal, SIPO.sec_ipo]),
+            ("econ", "財經日曆", "Econ calendar", [SAF.sec_earn_after, S3.sec_econ_week, SFO.sec_exchange_cal, SEVR.sec_event_react, S3.sec_nowcast, SMI.sec_nowcast_plus, SMI.sec_surprise, SMI.sec_highfreq, SMI.sec_predmkt, S3.sec_fomc, SA.sec_fomc_drift, S3.sec_econ_list, S3.sec_latest_reports, S3.sec_earn_cal, SIPO.sec_ipo]),
             ("tech", "美股財報", "US earnings", [SPV.sec_earn_preview, S3.sec_earn_verdict, SER.sec_est_rev, SAF.sec_earn_after_us, SAF.sec_earn_all, S3.sec_tech_season, S3.sec_tech_board, S3.sec_tw_rev, S3.sec_us_tech, S3.sec_us_read]),
             ("growth", "成長估值", "Growth value", [SSC.sec_stock_check, SSC.sec_fund_trend, S3.sec_growth, S4.sec_debate]),
             ("themes", "族群", "Themes", [S2.sec_themes, S4.sec_explainer]),
             ("industry", "產業體檢", "Sector health", [SIN2.sec_industry_note, SRP.sec_research_press, SMS.sec_mem_spot, SFRT.sec_freight, SIN.sec_sector_brief, SIN.sec_sector_table, SCR.sec_credit_health, SIN.sec_transmission, SIN.sec_real_economy, SIN.sec_ai_ledger, SIN.sec_themes_health, SIN.sec_company_health]),
             ("mood", "情緒與警報", "Mood & alarms", [SA.sec_vix_explain, SW2.sec_vix_term, S4.sec_fg, SBT.sec_bottom, SDC.sec_drop_check, SQ.sec_street, S4.sec_em, S4.sec_rules, S4.sec_geo]),
-            ("risk", "風險模型", "Risk model", [S2.sec_canary, S2.sec_distress, sec_shock, sec_playbook_breaks, sec_macro, sec_quality, SRG.sec_regime_split, sec_model_health, STK.sec_track_record, SRT.sec_routine_health]),
+            ("risk", "風險模型", "Risk model", [S2.sec_canary, S2.sec_distress, sec_shock, sec_playbook_breaks, sec_macro, SMI.sec_quad_trans, sec_quality, SRG.sec_regime_split, sec_model_health, STK.sec_track_record, SRT.sec_routine_health]),
             ("flows", "Gamma／暗池", "Gamma & flows", [sec_gamma, sec_darkpool, S2.sec_smart_retail_divergence, sec_positioning]),
             ("forced", "被迫進出的錢", "Forced flows", [SFO.sec_index_events, SFO.sec_mech_funds, SFO.sec_rebalance]),
             ("gurus", "大師持倉", "Gurus & insiders", [S2.sec_gurus, S2.sec_insiders]),
             ("gbonds", "AI 視角看債券", "AI view of bonds", [SBR.sec_bond_read, SBD.sec_gb_brief, SBD.sec_gb_rotation, SEF.sec_etf_flows, SBD.sec_gb_flows]),
-            ("bonds", "美債", "Treasuries", [SR.sec_rates_radar, SR.sec_rate_pressure, SFS.sec_fed_speeches, SFI.sec_fiscal, S2.sec_bonds, SBD.sec_gb_tic]),
+            ("bonds", "美債", "Treasuries", [SR.sec_rates_radar, SR.sec_rate_pressure, SFS.sec_fed_speeches, SMI.sec_fed_text, SFI.sec_fiscal, S2.sec_bonds, SBD.sec_gb_tic]),
             ("jgb", "日債", "Japanese bonds", [SBD.sec_gb_jgb, SBD.sec_gb_mof]),
             ("ebonds", "歐債", "European bonds", [SBD.sec_gb_europe, SEA.sec_europe]),
             ("wbonds", "各國債券", "Bonds by country", [SBD.sec_gb_sovereign]),
@@ -1450,7 +1451,7 @@ def render(eng, ai_text: str = "", ai_engine: str = "") -> str:
             ("crisis", "歷史危機", "Past crises", [SCT.sec_crisis_track, sec_crisis, SRG.sec_analogs]),
             ("valuation", "估值泡沫", "Valuation", [sec_valuation]),
             ("markets", "全球行情", "Markets", [SEA.sec_country, SEA.sec_asia, SCN.sec_china, sec_markets]),
-            ("tw_ai", "AI 視角看台灣", "AI view of Taiwan", [STW.sec_tw_brief, STF.sec_tw_forecast, STW.sec_tw_note, STW.sec_tw_calendar]),
+            ("tw_ai", "AI 視角看台灣", "AI view of Taiwan", [STW.sec_tw_brief, STF.sec_tw_forecast, SMI.sec_tw_exports, STW.sec_tw_note, STW.sec_tw_calendar]),
             ("taiwan", "台股", "Taiwan", [STL.sec_tw_live, STPO.sec_tw_preopen, STRG.sec_tw_regime, STBB.sec_tw_bubble, STRB.sec_tw_rebound, STPP.sec_tw_paper, STL.sec_tw_days, S4.sec_link, SW2.sec_tw_foi, sec_taiwan_trends, sec_taiwan]),
             ("tw_desk", "台股專業判讀", "Taiwan desk", [STD.sec_tw_flowcal, STD.sec_tw_valband, STD.sec_tw_revheat, STD.sec_calib, STCHP.sec_tw_chips, STCHP.sec_tw_squeeze, STNSF.sec_tw_nsf, STMSCI.sec_tw_msci]),   # 11-22: 台股覆蓋清單 is my own checklist (research_feed/tw_coverage.json), not shown to the user
             ("tw_earn", "台股財報", "Taiwan earnings", [STE2.sec_tw_earn_preview, STE2.sec_tw_earn_verdict, STE2.sec_tw_earn_after, STCHP.sec_tw_quarter, STQA.sec_tw_qall, STCF.sec_tw_cashflow, STCHP.sec_tw_forecast, STE2.sec_tw_corp, STCHP.sec_tw_pledge]),
@@ -1724,6 +1725,7 @@ def ipo_fin_public(view) -> dict:
 async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[Path] = None, fullmarket: bool = False) -> Path:
     from wsb.engine import Engine
     t_start = time.time()
+    SMI.LAST.clear()                         # per-build results of the macro-intel cards (the bot builds in one process)
     eng = engine or Engine()
     if engine is None:
         eng.site_mode = True          # headless build: engine skips work build() does itself (earnings, duplicate lab runs)
@@ -1954,6 +1956,11 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
         await asyncio.wait_for(TRM.refresh(), 120)
     except Exception as e:  # noqa: BLE001
         log.warning("transmission data failed: %s", e if str(e) else type(e).__name__)
+    try:                                           # 總經情蒐補強：WEI、TSA、預測市場、褐皮書、ALFRED 首次公布值（1～24 小時）
+        from wsb.data import macro_intel as MID
+        await asyncio.wait_for(MID.refresh(), 180)
+    except Exception as e:  # noqa: BLE001
+        log.warning("macro intel data failed: %s", e if str(e) else type(e).__name__)
     try:                                           # 公布前估算：GDP／PCE／非農（FRED，12 小時一次）
         from wsb.data import nowcast as NCD
         d = await asyncio.wait_for(NCD.refresh(), 150)
@@ -2166,6 +2173,7 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
             (out / "macro_dash.json").write_text(json.dumps(SMD.public(eng), ensure_ascii=False), encoding="utf-8")
         except Exception:  # noqa: BLE001
             log.exception("macro_dash.json failed")
+        SMI.write_json(out, eng)                   # 一個月預判的成績與偏差（routine 下判斷前先讀），2026-12-08
         try:                                       # 總經全貌（九個面向、階段、矛盾）給口播與預判引用，2026-11-28
             from tools import site_macro_map as SMMJ
             if not SMMJ.LAST:                      # 11-28: this step runs before the pages are rendered

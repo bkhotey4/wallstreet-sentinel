@@ -335,4 +335,31 @@ def sec_routine_health(eng=None) -> str:
             f'<th class="r">{T("最後更新（台北）", "Last update (Taipei)")}</th><th class="r">{T("距今", "Age")}</th>'
             f'<th class="r">{T("平常間隔", "Usual gap")}</th></tr></thead><tbody>{"".join(trs)}</tbody></table></div>'
             f'<p class="note">{note}</p>')
+    body += quota_block(_load(FEED_DIR / "quota_state_seed.json"))
     return card("排程健康表：AI 卡片有沒有照時間更新", "Routine health: are the AI cards on schedule", body, "wide")
+
+
+QLIGHT = {"normal": ("🟢", "正常"), "save": ("🟡", "省電：已暫停可暫停的排程"), "tight": ("🔴", "緊急：只留核心排程"), "unknown": ("⚪", "還沒有預算")}
+
+
+def quota_block(q: Optional[Dict]) -> str:
+    """額度預算（tools/quota_budget.py，本機「額度管家」排程寫，電腦端接力帶到 research_feed/quota_state_seed.json；2026-12-08 使用者選的第 1 項）。"""
+    if not q or not q.get("rows"):
+        return ""
+    ic, zh = QLIGHT.get(q.get("level"), QLIGHT["unknown"])
+    pct = q.get("pct")
+    lead = (f"{ic} Claude 額度（估算）：排程一週約用 {q.get('est_min_week', 0):,.0f} 分鐘，"
+            + (f"是每週預算的 {pct:.0f}%（預算 {q['budget_min_week']:,.0f} 分鐘，{q.get('budget_src', '')}）。" if pct is not None else "還沒有預算可以比。")
+            + f"狀態：{zh}。")
+    if q.get("tight_until"):
+        lead += f"最近 24 小時有 {q.get('quota_fails_24h', 0)} 個排程因額度失敗，緊急模式到 {q['tight_until'][:16].replace('T', ' ')} UTC（每週重置）。"
+    paused = [r for r in q["rows"] if r.get("paused_by_quota") or r["id"] in (q.get("paused") or [])]
+    if paused:
+        lead += "因額度暫停中：" + "、".join(r["name"] for r in paused[:8]) + "。"
+    top = [r for r in q["rows"] if r.get("want")][:6]
+    trs = "".join(f'<tr><td>{esc(r["name"][:40])}</td><td class="r">{r["fires_week"]:g}</td><td class="r">{r["run_min"]:g}</td>'
+                  f'<td class="r">{r["week_min"]:,.0f}</td><td>{esc({"core": "核心", "pausable": "可暫停", "normal": "一般", "other": "其他專案"}.get(r["tier"], ""))}</td></tr>'
+                  for r in top)
+    return (f'<p class="rimp"><b>{esc(lead)}</b></p><div class="scroll"><table class="mini"><thead><tr><th>最花額度的排程</th>'
+            f'<th class="r">一週幾次</th><th class="r">每次分鐘</th><th class="r">一週分鐘</th><th>層級</th></tr></thead><tbody>{trs}</tbody></table></div>'
+            f'<p class="note">{esc(q.get("note", ""))} 更新 {esc(q.get("updated", ""))}。</p>')

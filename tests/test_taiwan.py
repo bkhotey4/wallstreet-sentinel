@@ -54,14 +54,20 @@ async def fake_get(url, **kw):
     raise RuntimeError(url)
 
 
+async def fake_post(url, **kw):
+    raise RuntimeError("offline test: " + url)
+
+
 async def fake_sleep(_):
     return None
 
 
 def main():
     TW.http.get = fake_get
+    TW.http.post = fake_post            # the TAIFEX download fallback must not reach the real site on weekdays
     TW.asyncio.sleep = fake_sleep
     TW.date = type("D", (), {"today": staticmethod(lambda: date(2026, 9, 30)), "fromisoformat": staticmethod(date.fromisoformat)})
+    TW._tpe_today = lambda: date(2026, 9, 30)   # the module reads Taipei's date through exchange_cal, not date.today()
     tw = TW.TaiwanData()
     asyncio.run(tw.refresh())
     assert len(tw.flows) == 5 and abs(tw.flows[0]["foreign"] - 296.36) < 0.1, tw.flows[0]

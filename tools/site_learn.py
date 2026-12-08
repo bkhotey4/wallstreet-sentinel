@@ -19,6 +19,9 @@ from tools import feedcheck as FC
 FILE = Path(__file__).resolve().parents[1] / "research_feed" / "learn.json"   # public repo only
 SITE = {"已在本站": "up", "可以做": "", "做不到": "muted"}
 STATUS = {"已確認": "up", "據報": "muted"}
+# Site features the routine has wrongly called missing (11-20 A7: the IPO term said 「本站目前沒有追蹤 IPO 日曆」).
+# A term whose name matches a key is shown as 已在本站 with this sentence, whatever the AI wrote.
+ON_SITE = {"IPO": "財經日曆頁有「IPO 觀察」卡：誰要上市、走到哪一步、預計何時掛牌、招股書重點（美股／台股）。"}
 WORLD_SHOWN = 6                 # kept for callers; the card now lists every item (11-17)
 
 
@@ -74,7 +77,16 @@ def _world(it: Dict) -> str:
             f'<p class="small">{_e(it.get("what"))}</p>{body}</details>')
 
 
+def _fix(t: Dict) -> Dict:
+    name = f'{t.get("term") or ""} {t.get("en") or ""}'
+    for k, how in ON_SITE.items():
+        if k in name and t.get("site") != "已在本站":
+            return {**t, "site": "已在本站", "how": how}
+    return t
+
+
 def _term(t: Dict) -> str:
+    t = _fix(t)
     st = str(t.get("site") or "")
     tag = f'<span class="pill {SITE.get(st, "")}">{_e(st)}</span>' if st else ""
     return (f'<li><b>{_e(t.get("term"))}</b>' + (f'（{_e(t["en"])}）' if t.get("en") else "") + f' {tag}：{_e(t.get("plain"))}'

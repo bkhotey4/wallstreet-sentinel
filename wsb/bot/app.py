@@ -31,6 +31,7 @@ from ..engine import Engine
 from .. import earnings as ER
 from .. import morning as MO
 from .. import weekly as WK
+from . import tiering as TR
 from .. import store
 from ..site_trigger import TRIGGER as SITE
 from ..analytics import hedge as HG
@@ -1499,6 +1500,16 @@ class Sentinel(commands.Bot):
             if _event_src(a.key) and not store.alert_sent(a.key):     # can show what a mute or failure let expire
                 store.event_seen(a.key, _event_src(a.key), a.title, a.event_ts)
         fire = [a for a in alerts if store.alert_allowed(a.key, ONE_SHOT_S if ":" in a.key else cooldown)]
+        # 2026-12-08 分級（使用者選的第 2 項，wsb/bot/tiering.py）：公開頻道的 ⚠️／ℹ️ 進整點摘要、🚨 立即送；同一輪同一家公司合併成一則
+        TC = A.get("tiering") or {}
+        if TC.get("enabled", True):
+            pub = [a for a in fire if not store.is_private_alert(a.key)]
+            now_, later = TR.split(pub, TC)
+            if later:
+                store.kv_set("alert_digest", TR.queue(store.kv_get("alert_digest") or {}, later))
+            later_k = {a.key for a in later}
+            fire = TR.group([a for a in fire if a.key not in later_k])
+        await self._flush_digest()
         limit = min(limit or 10, 10)                          # one embed shows 10 fields: what isn't shown isn't marked
         if len(fire) > limit:                                 # the rest stay unmarked → they go out on the next rounds
             log.info("alert cap %d: %d queued for next round", limit, len(fire) - limit)
@@ -1514,9 +1525,9 @@ class Sentinel(commands.Bot):
                 for a in priv[:10]:
                     e_.add_field(name=f"{a.severity} {a.title}"[:256], value=a.detail[:1024] or "—", inline=False)
                 ok_ = await self._safe_send(dm, embed=e_, **P.night_kw(dm, "🚨" if any(a.severity.startswith("🚨") for a in priv[:10]) else "⚠️"))   # 夜間分級
-                store.event_result([a.key for a in priv if _event_src(a.key)], ok_, "owner DM failed")
+                store.event_result([a.key for a in TR.expand(priv) if _event_src(a.key)], ok_, "owner DM failed")
                 if ok_:                                         # not delivered → not marked → retried next round
-                    for a in priv:
+                    for a in TR.expand(priv):
                         store.alert_mark(a.key, a.severity, a.title, kind=_alert_kind(a.key),
                                          spx=(self.engine.market.q("^GSPC") or {}).get("price"),
                                          ssi=self.engine.stress.score if self.engine.stress else None)
@@ -1541,11 +1552,11 @@ class Sentinel(commands.Bot):
         for t in targets:
             delivered = bool(await P.deliver(t, slides=lambda: S.deck_alert("緊急風險警報" if crit else "市場警報", rows, ssi),
                                              embeds=lambda: e, content=link_txt if P.style() == "slides" else None)) or delivered
-        store.event_result([a.key for a in fire if _event_src(a.key)], delivered, "no reachable target")
+        store.event_result([a.key for a in TR.expand(fire) if _event_src(a.key)], delivered, "no reachable target")
         if not delivered:                                   # nothing went out → keys stay unmarked and fire again next round
             log.warning("alerts not delivered (no reachable target); will retry: %s", ", ".join(a.key for a in fire)[:300])
             return
-        for a in fire:
+        for a in TR.expand(fire):                           # a merged alert marks every original key
             store.alert_mark(a.key, a.severity, a.title, kind=_alert_kind(a.key),
                              spx=spx["price"] if spx else None,
                              ssi=self.engine.stress.score if self.engine.stress else None)
@@ -1555,6 +1566,44 @@ class Sentinel(commands.Bot):
         market_crit = [a for a in fire if a.severity.startswith("🚨") and not a.key.startswith("news:")]
         if market_crit and targets and not llm.AI_OFF:
             self.spawn(self._alert_ai(fire, targets), "alert_ai")          # never block the quotes loop
+
+    async def _flush_digest(self) -> None:
+        """整點摘要：最舊一則等滿 tiering.digest_minutes 就把摘要盒合成一則送出；送達才標記（tiering.py）。"""
+        TC = A.get("tiering") or {}
+        box = store.kv_get("alert_digest") or {}
+        if not box:
+            return
+        box, expired = TR.prune(box, store.alert_sent)
+        for k in expired:
+            log.warning("digest alert %s not delivered within 24 h — dropped", k)
+        if not TR.due(box, minutes=float(TC.get("digest_minutes", 60))):
+            store.kv_set("alert_digest", box)
+            return
+        groups, note = TR.digest_fields(box, lambda k, v: Alert(k, v["s"], v["t"], v["d"], v.get("e")),
+                                        int(TC.get("digest_max_fields", 20)))
+        n = sum(len(TR.members(a)) for a in groups)
+        first = min(float(box[m.key]["ts"]) for a in groups for m in TR.members(a))
+        e = discord.Embed(title=f"🟡 整點摘要：{n} 則市場警報（{datetime.fromtimestamp(first, E.TZ):%H:%M} 起）",
+                          description=("沒有 🚨 緊急的；🚨 會立即另外送。" + (f"\n{note}" if note else ""))[:4000],
+                          color=0xF1C40F, timestamp=datetime.now(timezone.utc))
+        for a in groups:
+            e.add_field(name=f"{a.severity} {a.title}"[:256], value=a.detail[:1024] or "—", inline=False)
+        if self.engine.stress:
+            e.set_footer(text=f"SSI {self.engine.stress.score:.1f} {self.engine.stress.label} · /risk 看完整儀表")
+        delivered = False
+        for t in await self._targets("alerts", False):
+            delivered = bool(await self._safe_send(t, embed=e)) or delivered
+        shown = TR.expand(groups)
+        store.event_result([a.key for a in shown if _event_src(a.key)], delivered, "digest: no reachable target")
+        if delivered:
+            spx = self.engine.market.q("^GSPC")
+            for a in shown:
+                store.alert_mark(a.key, a.severity, a.title, kind=_alert_kind(a.key), spx=spx["price"] if spx else None,
+                                 ssi=self.engine.stress.score if self.engine.stress else None)
+                box.pop(a.key, None)
+        else:
+            log.warning("alert digest not delivered (no reachable target); will retry")
+        store.kv_set("alert_digest", box)
 
     async def _alert_ai(self, fire: List[Alert], targets) -> None:
         pack = context.build(self.engine, "full", private=self._all_dm(targets))

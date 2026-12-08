@@ -306,6 +306,12 @@ def sec_forecast(eng) -> str:
     calls = _rows(d.get("calls"), "name", "call")
     if not calls:
         return ""
+    try:                         # 12-08: past-due level calls (資產某天收在某範圍) are scored from the site's own quotes
+        from wsb.analytics import forecast_score as FS
+        if getattr(eng, "market", None) is not None:
+            calls = FS.auto_score(calls, eng.market, eng.fred, tpe_today())
+    except Exception:  # noqa: BLE001
+        log.exception("forecast auto score failed")
     # 2026-11-16 (same root cause as the earnings preview): "live" = not scored AND not yet due.  A past-due call waiting for
     # its result must not keep sitting in the live table and push the newer calls down.
     from datetime import date
