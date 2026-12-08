@@ -381,7 +381,7 @@ def scan_all_ipos(d: Optional[Dict] = None) -> List[IpoImpactEvent]:
 # ----------------------------------------------------------------------
 # 警報產出與狀態維護 (Alert Dispatcher & Deduplication)
 # ----------------------------------------------------------------------
-def check_new_alerts(d: Optional[Dict] = None, force_all: bool = False) -> List[Any]:
+def check_new_alerts(d: Optional[Dict] = None, force_all: bool = False, save: bool = True) -> List[Any]:
     """比對前次狀態，只針對新進入 Signal 1、Signal 2 或新發現重大關聯 IPO 產生警報"""
     from ..bot.app import Alert  # lazy import to avoid circular dependency
 
@@ -476,7 +476,8 @@ def check_new_alerts(d: Optional[Dict] = None, force_all: bool = False) -> List[
             "symbol": ev.symbol
         }
 
-    _save_state(st)
+    if save:                     # 12-08: the CLI simulation (--sim-anthropic-*) must not write fake stages into the real state
+        _save_state(st)
     return alerts
 
 

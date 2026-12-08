@@ -1582,6 +1582,13 @@ class Sentinel(commands.Bot):
         target = now.replace(hour=hh, minute=mm, second=0, microsecond=0)
         return 0 <= (now - target).total_seconds() < window_min * 60 and not store.kv_get(key) and key not in self._sending
 
+    @staticmethod
+    async def _delivered(coro) -> None:
+        """12-08: a briefing whose every send failed (DM closed, channel gone) used to be marked done for the day.
+        Now it raises, so _run_job keeps the key open and retries inside the window."""
+        if await coro is False:
+            raise RuntimeError("briefing reached no destination")
+
     async def _run_job(self, key: str, coro) -> None:
         """Mark a scheduled job as done only after it succeeded.  A failure (including 'AI unavailable') is retried every
         JOB_RETRY_S inside the window; the JOB_MAX_TRIES-th try delivers whatever it has so the day is never empty."""
@@ -1627,7 +1634,7 @@ class Sentinel(commands.Bot):
             if self._due(now, hhmm, b.get("weekdays"), key):
                 targets = await self._targets("briefings")
                 if targets:
-                    self.spawn(self._run_job(key, self.send_briefing(targets, b["title"], b["kind"])), key)
+                    self.spawn(self._run_job(key, self._delivered(self.send_briefing(targets, b["title"], b["kind"]))), key)
 
         ew = SETTINGS.get("street", {}).get("weekly_board", {})
         key = f"earnboard:{now:%Y%m%d}"
@@ -1719,9 +1726,12 @@ class Sentinel(commands.Bot):
         facts, txt, name = await MO.morning_call(eng, title, session, private=self._all_dm(targets))
         self._ai_gate(name)
         theme = MO.first_section(txt)
+        sent = False
         for t in targets:
-            await P.deliver(t, slides=lambda: _S().deck_morning(eng, facts, theme, title, session),
-                            embeds=lambda: E.dashboard(eng), text=txt, title=f"{title}｜交易台觀點", engine_name=name)
+            sent = bool(await P.deliver(t, slides=lambda: _S().deck_morning(eng, facts, theme, title, session),
+                                        embeds=lambda: E.dashboard(eng), text=txt, title=f"{title}｜交易台觀點",
+                                        engine_name=name)) or sent
+        return sent
 
     async def send_earnings_board(self, targets, private: bool = True) -> None:
         eng = self.engine
@@ -1739,31 +1749,33 @@ class Sentinel(commands.Bot):
         txt, name = await llm.complete(prompts.SYSTEM, pack + "\n\n" + prompts.TAIWAN.format(
             title=title, extra="\n".join(eng.taiwan.summary_lines())), 2500)
         self._ai_gate(name)
+        sent = False
         for t in targets:
-            await P.deliver(t, slides=lambda: _S().deck_taiwan(eng, title), text=txt,
-                            title=f"{title}｜AI 台股觀點", engine_name=name)
+            sent = bool(await P.deliver(t, slides=lambda: _S().deck_taiwan(eng, title), text=txt,
+                                        title=f"{title}｜AI 台股觀點", engine_name=name)) or sent
+        return sent
 
     async def send_briefing(self, targets, title: str, kind: str) -> None:
         if not isinstance(targets, (list, tuple)):
             targets = [targets]
         if kind == "taiwan":
-            await self.send_taiwan(targets, title)
-            return
+            return await self.send_taiwan(targets, title)
         if kind in ("morning_call", "morning_recap"):
             session = "美股開盤前" if kind == "morning_call" else "美股收盤後・亞洲開盤前"
-            await self.send_morning(targets, title, session)
-            return
+            return await self.send_morning(targets, title, session)
         focus = {"us_close": "us", "us_pre": "us", "asia_open": "asia", "europe": "europe",
                  "weekend": "full"}.get(kind, "full")
         pack = context.build(self.engine, focus, private=self._all_dm(targets))
         txt, eng_name = await llm.complete(prompts.SYSTEM, pack + "\n\n" + prompts.FULL_BRIEF.format(title=title), 6000)
         self._ai_gate(eng_name)
         from . import slides as S
+        sent = False
         for t in targets:
-            await P.deliver(t, content=f"## 📡 {title}",
-                            slides=lambda: S.deck_risk(self.engine, ("overview", "markets")),
-                            embeds=lambda: [E.risk(self.engine), E.dashboard(self.engine)],
-                            text=txt, title=f"{title}｜首席策略師研判", engine_name=eng_name)
+            sent = bool(await P.deliver(t, content=f"## 📡 {title}",
+                                        slides=lambda: S.deck_risk(self.engine, ("overview", "markets")),
+                                        embeds=lambda: [E.risk(self.engine), E.dashboard(self.engine)],
+                                        text=txt, title=f"{title}｜首席策略師研判", engine_name=eng_name)) or sent
+        return sent
 
 
 def _S():

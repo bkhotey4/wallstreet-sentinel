@@ -231,6 +231,12 @@ async def main():
     assert not store.kv_get("k_fail")
     await bot._run_job("k_ok", ok())
     assert store.kv_get("k_ok") and not bot._due(now, "07:30", [2], "k_ok")
+    async def nowhere():
+        return False                                               # a briefing whose every send failed
+    await bot._run_job("k_nowhere", bot._delivered(nowhere()))
+    assert not store.kv_get("k_nowhere"), "an undelivered briefing must stay open for a retry"
+    await bot._run_job("k_none", bot._delivered(ok()))             # None (old-style sender) still counts as done
+    assert store.kv_get("k_none")
 
     # 5) permissions: non-owner blocked from private commands, allowed for public ones
     store.kv_set("owner_id", "111")

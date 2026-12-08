@@ -91,7 +91,8 @@ def main():
     # 檢查並產出警報
     if args.alerts or args.sim_anthropic_1 or args.sim_anthropic_2:
         print("🔔 正在檢查雙信號狀態機 (Signal 1 / Signal 2)...")
-        alerts = IR.check_new_alerts(raw_data, force_all=(args.sim_anthropic_1 or args.sim_anthropic_2))
+        sim = args.sim_anthropic_1 or args.sim_anthropic_2
+        alerts = IR.check_new_alerts(raw_data, force_all=sim, save=not sim)
         print(f"⚡ 共產生 {len(alerts)} 則即時預知警報：\n")
         for a in alerts[:5]:
             print(f"[{a.severity}] {a.title}")
