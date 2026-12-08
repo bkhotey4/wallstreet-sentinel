@@ -31,6 +31,15 @@ async def session() -> aiohttp.ClientSession:
     return _session
 
 
+async def close() -> None:
+    """Close this loop's session before the loop ends.  12-08: relay_push runs asyncio.run() once per source; sessions left
+    open were collected after their loop closed and filled relay_push.log with 'Event loop is closed' tracebacks."""
+    global _session
+    if _session is not None and not _session.closed:
+        await _session.close()
+    _session = None
+
+
 async def get(url: str, *, kind: str = "json", headers: dict | None = None,
               params: dict | None = None, retries: int = 2, timeout: float = 25) -> Any:
     """kind: json | text | bytes"""

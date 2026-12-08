@@ -263,7 +263,9 @@ class TaiwanData:
 
     # ------------------------------------------------------------ refresh
     async def refresh(self) -> None:
-        every, got = 1800, False
+        # 12-08: health must expect the loop's real interval (bot/app.py runs this every taiwan.refresh_seconds = 7200);
+        # a fixed 1800 made twse / twse_margin / taifex read "stale" 90 min after every good refresh.
+        every, got = max(1800, int(CFG.get("refresh_seconds", 1800))), False
         try:
             flows, d = [], _tpe_today()
             tries = 0

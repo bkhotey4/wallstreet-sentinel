@@ -38,6 +38,20 @@ RUNNING_MAX = 30 * 60                   # a run older than this is treated as de
 SEED = re.compile(r"research_feed/[a-z0-9_]+_seed\.json")
 
 
+def _run(coro):
+    """asyncio.run that closes the shared HTTP session inside the same loop (see wsb/data/http.close)."""
+    import asyncio
+
+    from wsb.data import http as _H
+
+    async def go():
+        try:
+            return await coro
+        finally:
+            await _H.close()
+    return asyncio.run(go())
+
+
 def _tpe_hour(now: float) -> int:
     return datetime.fromtimestamp(now, timezone(timedelta(hours=8))).hour
 
@@ -116,21 +130,21 @@ def write(feed: Path) -> Dict:
     try:                                                # 11-26: TrendForce press list (cloud reach unknown)
         import asyncio
         from wsb.data import research_press as RPR
-        asyncio.run(RPR.refresh())
+        _run(RPR.refresh())
         out["respress"] = len((RPR.write_seed(feed / "research_press_seed.json") or {}).get("items") or [])
         from wsb.data import mem_spot as MSP
-        asyncio.run(MSP.refresh())
+        _run(MSP.refresh())
         out["memspot"] = len((MSP.write_seed(feed / "mem_spot_seed.json") or {}).get("snap") or {})
         if MSP.load().get("last_err") and float(MSP.load().get("ts") or 0) < float(MSP.load().get("ts_try") or 0):
             out["memspot_err"] = MSP.load()["last_err"]      # stale since a failed try: say why in relay_push.log
         from wsb.data import freight as FRT
-        asyncio.run(FRT.refresh())
+        _run(FRT.refresh())
         out["freight"] = len((FRT.write_seed(feed / "freight_seed.json") or {}).get("scfi") or [])
         from wsb.data import port_la as PLA                # 11-30: cloud reach unknown
-        asyncio.run(PLA.refresh())
+        _run(PLA.refresh())
         out["port_la"] = len((PLA.write_seed(feed / "port_la_seed.json") or {}).get("m") or {})
         from wsb.data import tw_holders as TWH
-        asyncio.run(TWH.refresh())
+        _run(TWH.refresh())
         out["holders"] = len((TWH.write_seed(feed / "tw_holders_seed.json") or {}).get("weeks") or {})
     except Exception as e:  # noqa: BLE001
         out["respress"] = {"error": str(e)}
