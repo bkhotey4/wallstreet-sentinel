@@ -246,14 +246,30 @@ def _earn_tile(r: dict) -> str:
             + f'<div class="small muted">{("市值約 " + cap_txt(r["mcap"]) + "，") if r.get("mcap") else ""}{_why(r)}</div></div>')
 
 
+def _deadline_tile(r: dict) -> str:
+    et = datetime.fromisoformat(r["et"])
+    return (f'<div class="ect"><div class="ecn">{T(r["zh"], r["sym"] + " extended " + r["form"][3:] + " deadline (approx.)")}</div>'
+            f'<div class="ecc" data-ts="{r["ts"]}">{r["days"]} {T("天", "d")}</div>'
+            f'<div class="small muted">{T("美東", "ET")} {et:%m-%d}・{T("台北", "Taipei")} {et.replace(tzinfo=ET).astimezone(TPE):%m-%d %H:%M}</div>'
+            f'<div class="small">{T(r["filed"] + " 申請延期（" + r["form"] + "）；SEC 規則：延期後 " + str(NT_GRACE_DAYS[r["form"]]) + " 個日曆天內交出算準時。可能提早交；逾期沒交通常代表問題比延期時說的大。", "")}</div>'
+            f'<div class="small"><a href="{r["src"]}" target="_blank" rel="noopener">{T("SEC 規則 12b-25 原文", "Rule 12b-25")}</a></div></div>')
+
+
 def sec_event_clock(eng) -> str:
     ev = _ev(eng)
     earn = earn_events(eng, datetime.now(TPE))
     idx = index_events(datetime.now(TPE))
-    if not ev.get("available") and not earn and not idx:
+    now = datetime.now(TPE)
+    dl = [{**d, "key": "sec_deadline", "ts": int(datetime.fromisoformat(d["et"]).replace(tzinfo=ET).timestamp()),
+           "days": (datetime.fromisoformat(d["et"]).replace(tzinfo=ET).astimezone(TPE).date() - now.date()).days}
+          for d in deadline_items(now, EARN_DAYS)]
+    if not ev.get("available") and not earn and not idx and not dl:
         return ""
     tiles = ""
-    for r in sorted([x for x in ev.get("events") or [] if x.get("ts")] + earn + idx, key=lambda x: x["ts"]):
+    for r in sorted([x for x in ev.get("events") or [] if x.get("ts")] + earn + idx + dl, key=lambda x: x["ts"]):
+        if r.get("key") == "sec_deadline":
+            tiles += _deadline_tile(r)
+            continue
         if r.get("key") == "earn":
             tiles += _earn_tile(r)
             continue
@@ -392,6 +408,48 @@ def tw_items(now: datetime, days: int, irs: dict = None, cbc: dict = None, tw50:
     return out
 
 
+# 12-08: NVIDIA's NT 10-Q (12-04) promised the 10-Q "within the extension period", and the 72-hour list never showed when
+# that runs out.  SEC Rule 12b-25(b) (17 CFR 240.12b-25, checked 2026-12-08): the late report counts as on time if filed
+# within 5 calendar days (10-Q) / 15 calendar days (10-K) after its due date; the notice itself is due one business day after.
+# The original due date is not in the notice, so the deadline is counted from the notice's filing date and labelled 約.
+NT_GRACE_DAYS = {"NT 10-Q": 5, "NT 10-K": 15}
+NT_RULE_URL = "https://www.law.cornell.edu/cfr/text/17/240.12b-25"
+
+
+def deadline_items(now: datetime, days: int, scan: dict = None, tracked: set = None) -> list:
+    """Extended-deadline dates of tracked companies' late-filing notices (SEC full-text scan, distress radar cache)."""
+    from datetime import date as _date
+    try:
+        if scan is None:
+            from wsb.data import distress_data as DD
+            scan = DD._jload(DD.F_SCAN, {})
+        if tracked is None:
+            from wsb.data.stocks import universe
+            tracked = set(((universe().get("us") or {}).get("symbols") or {}).keys())
+    except Exception:  # noqa: BLE001
+        return []
+    out, seen = [], set()
+    today, end = now.astimezone(ET).date(), (now + timedelta(days=days)).astimezone(ET).date()
+    for h in (scan or {}).get("hits") or []:
+        form, sym = h.get("form"), h.get("ticker")
+        if form not in NT_GRACE_DAYS or sym not in tracked or (sym, form) in seen:
+            continue
+        try:
+            due = _date.fromisoformat(str(h.get("date"))[:10]) + timedelta(days=NT_GRACE_DAYS[form])
+        except ValueError:
+            continue
+        if not (today <= due <= end):
+            continue
+        seen.add((sym, form))
+        et = datetime(due.year, due.month, due.day, 17, 30, tzinfo=ET)        # EDGAR's filing day ends 17:30 ET
+        what = "季報（10-Q）" if form == "NT 10-Q" else "年報（10-K）"
+        out.append({"kind": "sec_deadline", "sym": sym, "zh": f"{sym} 延期{what}最晚約這天要交",
+                    "et": et.strftime("%Y-%m-%dT%H:%M"), "tpe": et.astimezone(TPE).strftime("%Y-%m-%d %H:%M"),
+                    "filed": str(h.get("date"))[:10], "form": form, "approx": True,
+                    "src": NT_RULE_URL})
+    return out
+
+
 def upcoming(eng, now=None, days: int = 7) -> dict:
     """upcoming.json (2026-11-16): one shared list of what is coming in the next `days` days — every report of a company worth
     ≥ $100B (with the 財報前瞻 call when there is one) and the macro events of the countdown card — with New York and Taipei
@@ -426,8 +484,10 @@ def upcoming(eng, now=None, days: int = 7) -> dict:
         out.append({"kind": "index", "key": r["kind"], "zh": r["zh"], "et": r["next"][:16], "tpe": tp.strftime("%Y-%m-%d %H:%M"),
                     "volume_x": r.get("med")})
     out += tw_items(now, days)
+    out += deadline_items(now, days)
     out.sort(key=lambda x: x["tpe"])
     return {"asof": now.strftime("%Y-%m-%d %H:%M"), "days": days, "items": out, "released": released_list(eng, now),
             "note": "財報時間：盤後以美東 16:05、盤前以 08:00 估，實際以公司公告為準。unconfirmed＝日曆沒有時段也沒有分析師預估，日子可能是推估的，不要寫成確定日期。"
                     "released＝今天（紐約日期）已經公布的財報與總經數據：寫「已公布」，不要寫「今晚幾點公布」。"
-                    "tw_macro＝台灣央行理監事會（央行公告的日期；date_only＝公告沒寫決議時間，不要寫幾點）；tw_conf＝台灣 50 成分股自辦法說會（公開資訊觀測站）。"}
+                    "tw_macro＝台灣央行理監事會（央行公告的日期；date_only＝公告沒寫決議時間，不要寫幾點）；tw_conf＝台灣 50 成分股自辦法說會（公開資訊觀測站）。"
+                    "sec_deadline＝追蹤公司申請延期（NT 10-Q／NT 10-K）後，依 SEC 規則 12b-25 最晚要交財報的日子（從延期申請日起算，approx＝約，可能提早交；寫「最晚約」，不要寫成確定公布日）。"}
