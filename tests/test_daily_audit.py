@@ -124,7 +124,23 @@ def test_old_reads_and_shared_cause():
     assert "共同原因" not in H.routine_issues([row(i) for i in range(3)])[0]["text"]
 
 
+def test_stale_hand_seeds():
+    import json as _j, time as _t
+    from datetime import datetime, timedelta, timezone
+    now = _t.time()
+    f = lambda d: datetime.fromtimestamp(now - d * 86400, timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M") + " 台北"  # noqa: E731
+    with tempfile.TemporaryDirectory() as td:
+        p = pathlib.Path(td)
+        (p / "old.json").write_text(_j.dumps({"updated": f(18), "items": []}), encoding="utf-8")
+        (p / "new.json").write_text(_j.dumps({"updated": f(2), "items": []}), encoding="utf-8")
+        out = A.stale_hand_seeds(p, now, {"old.json": 10, "new.json": 10, "gone.json": 10})
+        assert len(out) == 2 and any("old.json" in x and "18 天" in x for x in out) and any("gone.json" in x for x in out)
+    assert "old.json" in A.summary({"hand_seeds": ["old.json（x）"]})
+
+
 if __name__ == "__main__":
+    test_stale_hand_seeds()
+    print("ok test_stale_hand_seeds")
     test_old_reads_and_shared_cause()
     print("ok test_old_reads_and_shared_cause")
     test_gemini_unknown_groups()

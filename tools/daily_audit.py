@@ -18,7 +18,7 @@ import sys
 import time
 import urllib.request
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -544,6 +544,10 @@ def main() -> Dict:
         rep["empty_threads"] = empty_threads(tj.get("threads") or [])
     except Exception as e:  # noqa: BLE001
         rep["old_reads"], rep["old_reads_error"] = [], str(e)
+    try:                                                      # 12-09: Gemini-only seeds that nobody refreshed
+        rep["hand_seeds"] = stale_hand_seeds(Path(__file__).resolve().parents[2] / "wallstreet-sentinel" / "research_feed", time.time())
+    except Exception as e:  # noqa: BLE001
+        rep["hand_seeds"], rep["hand_seeds_error"] = [], str(e)
     try:
         gr = Path(__file__).resolve().parents[2] / "wallstreet-sentinel" / "research_feed" / "gemini_reply.md"
         rep["gemini_groups"] = gemini_unknown_groups(gr.read_text(encoding="utf-8")) if gr.exists() else []
@@ -570,6 +574,28 @@ def old_reads(threads: List[Dict], updated: Dict[str, str], now: float) -> List[
         ts = parse_updated(raw)
         if ts is None or now - ts > READ_MAX_H * 3600:
             out.append(f"{name}（{raw or '沒有時間'}；升溫主線 {len(hot)} 條）")
+    return out
+
+
+# Files only Gemini (or a hand) writes — no program refreshes them — with the most days they may go unwritten.
+# 12-09: tw_flow_seed.json (announced index constituent changes) sat empty from 11-21 while Gemini paused;
+# 0050／0056 changes announced 12/4 (effective 12/18) never reached the card, and nothing said so.
+HAND_SEEDS = {"tw_flow_seed.json": 10}
+
+
+def stale_hand_seeds(feed: Path, now: float, table: Optional[Dict[str, int]] = None) -> List[str]:
+    from tools.site_routines import parse_updated
+    out = []
+    for name, days in (table or HAND_SEEDS).items():
+        try:
+            raw = json.loads((feed / name).read_text(encoding="utf-8")).get("updated")
+        except Exception:  # noqa: BLE001
+            out.append(f"{name}（讀不到）")
+            continue
+        ts = parse_updated(raw)
+        if ts is None or now - ts > days * 86400:
+            age = "—" if ts is None else f"{(now - ts) / 86400:.0f}"
+            out.append(f"{name}（上次寫入 {raw or '沒有時間'}，{age} 天；應每 {days} 天內）")
     return out
 
 
@@ -606,6 +632,8 @@ def summary(rep: Dict) -> str:
         lines.append("⚠ " + rep["relay"] + "（tools/relay_push：看 data_cache/relay_push.log）")
     if rep.get("old_reads"):
         lines.append("⚠ 手寫判讀比新聞舊（先讀原文再改寫）：" + "、".join(rep["old_reads"]))
+    if rep.get("hand_seeds"):
+        lines.append("⚠ 只有 Gemini／手寫會更新的資料檔太久沒寫（Gemini 暫停時由 Claude 到官方公告頁補，或改成程式抓）：" + "、".join(rep["hand_seeds"]))
     if rep.get("empty_threads"):
         lines.append("⚠ 主線整段時間 0 則新聞（多半是關鍵字漏了，到 wsb/analytics/threads.py THREADS 對新聞標題補字）：" + "、".join(rep["empty_threads"]))
     rd = rep.get("read") or {}

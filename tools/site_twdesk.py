@@ -127,7 +127,9 @@ def sec_tw_flowcal(eng=None, v: Optional[Dict] = None) -> str:
         body += "<h3>已公告的成分股增刪</h3>" + fold_rows(srows, 8, "<tr><th>生效日</th><th>內容</th><th>股票</th><th>出處</th></tr>", "筆")
     else:
         body += ('<p class="small">已公告的成分股增刪：MSCI 官網有機器人驗證，本站不繞過；改由 Gemini 每週到 MSCI、臺灣指數公司、'
-                 '投信官方公告頁核對後寫進本站（附抓取時間）。目前還沒有寫入的公告。</p>')
+                 '投信官方公告頁核對後寫進本站（附抓取時間）。'
+                 + (f'上次核對是 {esc(seed["updated"])}，之後公告的增刪還沒寫入，不代表沒有異動；請以指數公司與投信公告為準。</p>'
+                    if seed.get("updated") else '目前還沒有寫入的公告，不代表沒有異動。</p>'))
     # B. quarter-end window
     q = v.get("quarter") or {}
     if q:

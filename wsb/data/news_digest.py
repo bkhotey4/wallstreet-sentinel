@@ -23,8 +23,8 @@ from . import http
 log = logging.getLogger(__name__)
 CACHE = DATA_DIR / "econ_news_digest.json"
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
-FEEDS = [("Business Insider", "https://www.businessinsider.com/rss"),
-         ("Business Insider Markets", "https://markets.businessinsider.com/rss/news")]
+# 12-09: markets.businessinsider.com/rss/news returns 404 (feed retired); the main feed redirects to feeds.businessinsider.com.
+FEEDS = [("Business Insider", "https://feeds.businessinsider.com/custom/all")]
 TOPICS = [("ai", "AI 與晶片", "AI & chips", r"\b(ai|a\.i\.|nvidia|chip|chips|semiconductor|gpu|data ?cent(er|re)s?|openai|anthropic|llm|hyperscaler)\b"),
           ("power", "電力與能源", "Power & energy", r"\b(power|electricity|grid|energy|nuclear|utilit(y|ies)|oil|gas|solar|uranium)\b"),
           ("fed", "聯準會與利率", "Fed & rates", r"\b(fed|federal reserve|fomc|rate cut|rate hike|interest rates?|inflation|cpi|pce|treasur(y|ies)|yields?|bond market)\b"),
