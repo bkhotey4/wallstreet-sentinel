@@ -18,6 +18,7 @@ import os
 import re
 import time
 from typing import Dict, List, Optional
+from urllib.parse import parse_qsl, urlsplit
 
 log = logging.getLogger(__name__)
 KEEP_DAYS = 30
@@ -175,15 +176,31 @@ def load_archive() -> List[Dict]:
         return []
 
 
+def _key(u: str) -> str:
+    """One key per document. 公開資訊觀測站 t05st02 links carry `i=` (the filing's position in that day's list) and
+    h{i}1..h{i}4 (company, date, time, subject); the position shifts as new filings arrive, so the same filing came
+    back under 5 links (2408 on 2026-12-09) and inflated the thread to 官方新文件 ×5. Key those on the content fields."""
+    if "t05st02" in u:
+        q = dict(parse_qsl(urlsplit(u).query, keep_blank_values=True))
+        i = q.get("i", "")
+        vals = [q.get(f"h{i}{n}", "") for n in range(1, 5)]
+        if i and any(vals):
+            return "mops:" + "|".join(vals)
+    return u
+
+
 def archive(items: List[Dict], now: Optional[float] = None, old: Optional[List[Dict]] = None, save: bool = True) -> List[Dict]:
-    """Merge /api/news items (t, u, s, o, ts, off, lang) into the 30-day archive, one row per link."""
+    """Merge /api/news items (t, u, s, o, ts, off, lang) into the 30-day archive, one row per document."""
     now = time.time() if now is None else now
-    have = {x["u"]: x for x in (load_archive() if old is None else old) if x.get("u")}
+    have: Dict[str, Dict] = {}
+    for x in (load_archive() if old is None else old):
+        if x.get("u"):
+            have.setdefault(_key(x["u"]), x)
     for x in items or []:
         if not isinstance(x, dict) or not x.get("u") or not x.get("t") or x.get("q"):
             continue
-        if x["u"] not in have:
-            have[x["u"]] = {k: x.get(k) for k in ("t", "u", "s", "o", "ts", "off", "lang")}
+        if _key(x["u"]) not in have:
+            have[_key(x["u"])] = {k: x.get(k) for k in ("t", "u", "s", "o", "ts", "off", "lang")}
     keep = sorted((x for x in have.values() if now - float(x.get("ts") or 0) < KEEP_DAYS * 86400), key=lambda x: -float(x.get("ts") or 0))
     if save:
         try:

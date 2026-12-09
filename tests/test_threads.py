@@ -97,7 +97,23 @@ def test_nvda_probe():
     assert "nvda_probe" not in T.match("Nvidia unveils new Rubin GPU at keynote")
 
 
+def test_mops_same_filing_one_row():
+    """12-09: one 南亞科 filing came back under 5 links (the `i=` list position shifts); keep one row."""
+    def u(i, t="160701", subj="%A4%BD%A7%69"):
+        return (f"https://mopsov.twse.com.tw/mops/web/t05st02?step=1&off=1&firstin=1&TYPEK=sii&i={i}"
+                f"&h{i}0=%AB%6E&h{i}1=2408&h{i}2=20261209&h{i}3={t}&h{i}4={subj}&h{i}5=1&pgname=t05st02")
+    now = 1796819338.0
+    rows = [{"t": "南亞科（2408）：公告本公司廠房興建工程", "u": u(i), "s": "公開資訊觀測站", "ts": now - 60, "off": True}
+            for i in (6, 25, 36, 51, 77)]
+    assert len(T.archive(rows, now=now, old=[], save=False)) == 1
+    # a different filing the same day (another time) stays separate; old archives with duplicates are merged too
+    other = dict(rows[0], u=u(80, t="173000"))
+    assert len(T.archive([other], now=now, old=rows, save=False)) == 2
+    assert T._key("https://example.com/a?i=3") == "https://example.com/a?i=3"
+
+
 if __name__ == "__main__":
+    test_mops_same_filing_one_row()
     test_nvda_probe()
     test_china_econ_catches_market_headlines()
     test_match_and_view()
