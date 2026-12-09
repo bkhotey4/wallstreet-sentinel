@@ -92,11 +92,16 @@ def _band_line(name: str, v: dict) -> str:
 
 
 def _sec_ts(f: dict) -> Optional[float]:
-    """EDGAR acceptance time ("2026-10-27 16:05:12 UTC") → Unix time."""
-    try:
-        return datetime.strptime(f.get("accepted", "")[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc).timestamp()
-    except ValueError:
-        return None
+    """When the filing became public on EDGAR (acceptance time; after-hours filings: the next business day's 06:00 ET)."""
+    from ..data.sec import event_ts
+    return event_ts(f)
+
+
+def _sec_title(f: dict) -> str:
+    """「SEC：APO 提交 8-K（重大事件：公平揭露資訊、其他事件）」— the 8-K items say what happened."""
+    from ..data.sec import items_zh
+    what = items_zh(f.get("items") or "") if f.get("form") in ("8-K", "8-K/A") else ""
+    return f"SEC：{f['ticker']} 提交 {f['form']}（{f['label']}{'：' + what if what else ''}）"
 
 
 def _event_src(key: str) -> Optional[str]:
@@ -314,7 +319,7 @@ class Sentinel(commands.Bot):
             cand.sort(key=lambda f: rank.get(f["form"], 9))            # late-filing warnings and 8-Ks first, newest first
             await self._run_alerts([
                 # a holding's filing names the holding → owner DM only (sec_pf:); one already sent as sec: is not resent
-                Alert(f"{'sec_pf' if f['ticker'] in held else 'sec'}:{f['url']}", "ℹ️ INFO", f"SEC：{f['ticker']} 提交 {f['form']}（{f['label']}）",
+                Alert(f"{'sec_pf' if f['ticker'] in held else 'sec'}:{f['url']}", "ℹ️ INFO", _sec_title(f),
                       f"{(f.get('accepted') or f['date'])} {f.get('desc') or ''}\n{f['url']}", _sec_ts(f))
                 for f in cand if not store.alert_sent(f"sec:{f['url']}")], limit=6)
             pend = store.kv_get("earn_pending", []) or []                 # not sent earlier → retried on later rounds

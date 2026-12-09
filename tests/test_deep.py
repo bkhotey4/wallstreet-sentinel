@@ -51,9 +51,15 @@ def test_ai_off():
         assert asyncio.run(llm.complete("s", "u")) == (llm.OFF_NOTE, "")
         eng.assert_not_called()
     sends = AsyncMock(return_value=True)
-    with patch.object(P, "style", return_value="classic"), patch.object(P, "_send", sends):
+    with patch.object(P, "style", return_value="classic"), patch.object(P, "_send", sends), \
+            patch.object(P, "off_line", return_value="📝 今日重點（網站 AI 判讀）：x"):
         assert asyncio.run(P.deliver("dest", text=llm.OFF_NOTE, title="AI", content="## 標題"))
-    assert sends.await_count == 1 and sends.await_args.args[1] == "## 標題\n" + llm.OFF_NOTE
+    assert sends.await_count == 1 and sends.await_args.args[1] == "## 標題\n📝 今日重點（網站 AI 判讀）：x"
+    from wsb import morning as MO
+    with patch.object(MO, "site_theme", return_value="輝達財報營收翻倍"):
+        assert "輝達財報營收翻倍" in P.off_line() and "⚠️" not in P.off_line()
+    with patch.object(MO, "site_theme", return_value=""):
+        assert "網站" in P.off_line() and "⚠️" not in P.off_line()
     with patch.object(N, "AI_OFF", True), patch.object(N, "GEMINI_API_KEY", "x"):
         assert N.NewsClassifier().enabled is False
 

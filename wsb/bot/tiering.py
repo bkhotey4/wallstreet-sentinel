@@ -3,7 +3,9 @@
 起因：一輪重大訊息可以有同一家公司 6 則（11-12 緯創 ×6、廣達 ×5），一則嵌入最多 10 個欄位，真正緊急的被擠到下一輪。
   1. 同一輪、同一家公司、同一類 → 合併成一則（標「N 則」），所有原始 key 都在送達後才標記。
   2. 🚨 立即送；⚠️／ℹ️ 先放進摘要盒，最舊一則放滿 digest_minutes（預設 60 分）就合成一則「過去一小時」送出。
-     停牌、Fed 公告這類時間敏感的類別（immediate_prefixes）不等摘要。
+     停牌、Fed 公告、SEC 申報這類時間敏感的類別（immediate_prefixes）不等摘要。
+     （12-09：SEC 申報原本也進摘要，發生到通知的中位數從 3～10 分鐘變成 66 分鐘，系統健康亮紅燈；改回立即送。
+      觀察清單一天只有一兩則，同一輪同一家公司照樣合併成一則。）
   3. 持股相關（私訊）不分級，照舊立即私訊。
 摘要盒存在 store 的 kv（alert_digest）：機器人重啟不會丟；送達才標記，送不出去下一輪再試；超過 24 小時還沒送出就丟掉並寫進日誌。
 只負責「怎麼排」，不改任何警報的門檻。"""
@@ -14,7 +16,7 @@ import time
 from dataclasses import replace
 from typing import Dict, List, Optional, Tuple
 
-DEFAULT_IMMEDIATE = ("halt:", "fed:")
+DEFAULT_IMMEDIATE = ("halt:", "fed:", "sec:")
 SEV_RANK = {"🚨": 3, "⚠": 2, "ℹ": 1}
 _SEC_SYM = re.compile(r"^SEC：(\S+)")
 

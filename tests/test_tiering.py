@@ -26,6 +26,9 @@ def main() -> None:
     now_, later = T.split([crit, halt] + mops, {"enabled": True})
     assert now_ == [crit, halt] and later == mops
     assert T.split(mops, {"enabled": False}) == (mops, [])
+    # 12-09: SEC filings go now by default (in the digest the median delay was 66 minutes)
+    assert T.split(sec, {"enabled": True}) == (sec, [])
+    assert T.split(sec, {"enabled": True, "immediate_prefixes": ["halt:"]}) == ([], sec)
 
     box = T.queue({}, later, now=100.0)
     box = T.queue(box, later[:2], now=500.0)                    # already waiting: keeps its first time

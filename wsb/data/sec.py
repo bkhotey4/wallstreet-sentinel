@@ -6,7 +6,9 @@ import asyncio
 import logging
 import re
 import time
-from typing import Dict, List
+from datetime import datetime, timedelta, timezone
+from typing import Dict, List, Optional
+from zoneinfo import ZoneInfo
 
 from ..config import SEC_USER_AGENT, SETTINGS
 from ..health import HEALTH
@@ -17,6 +19,46 @@ log = logging.getLogger(__name__)
 WATCH_FORMS = {"8-K": "重大事件", "4": "內部人交易", "SC 13D": "主動投資人持股", "SC 13G": "大股東持股", "SCHEDULE 13D": "主動投資人持股", "SCHEDULE 13G": "大股東持股",
                "S-1": "增資/上市", "S-3": "儲架增資", "424B5": "增資發行", "10-Q": "季報", "10-K": "年報",
                "6-K": "外國發行人公告", "NT 10-Q": "延遲申報(警訊)", "NT 10-K": "延遲申報(警訊)"}
+
+# 8-K 項目編號 → 白話（只給標題用；「重大事件」本身什麼都沒說）
+ITEM_ZH = {"1.01": "簽訂重大合約", "1.02": "終止重大合約", "1.03": "破產或接管", "1.05": "重大資安事件",
+           "2.01": "完成收購或出售資產", "2.02": "財報", "2.03": "新增重大債務", "2.04": "債務被要求提前清償",
+           "2.05": "裁員或重整", "2.06": "資產減損", "3.01": "下市或不符上市規定通知", "3.02": "未登記發行股票",
+           "3.03": "股東權利變更", "4.01": "更換會計師", "4.02": "過去財報不可再信賴", "5.01": "控制權變動",
+           "5.02": "董事或高層異動", "5.03": "修改公司章程", "5.07": "股東會投票結果", "7.01": "公平揭露資訊",
+           "8.01": "其他事件"}
+ET = ZoneInfo("America/New_York")
+SEC16 = {"3", "4", "5", "3/A", "4/A", "5/A"}
+
+
+def items_zh(items: str) -> str:
+    """"7.01,9.01" → "公平揭露資訊、其他事件"… (9.01 exhibits and unknown items are left out)."""
+    out = [ITEM_ZH[i.strip()] for i in (items or "").split(",") if i.strip() in ITEM_ZH]
+    return "、".join(dict.fromkeys(out))
+
+
+def public_ts(accepted: float, form: str = "") -> float:
+    """When EDGAR let the public see a filing.  12-09: a NU 6-K accepted 20:15 ET first showed up at 06:05 ET the next morning
+    (EDGAR holds filings accepted after 17:30 ET — Section 16 forms 3/4/5 excepted — and on weekends until the next business
+    day's 06:00 ET), and the health check counted those 10 hours as our delay.  Holidays are not modelled."""
+    et = datetime.fromtimestamp(accepted, ET)
+    if form not in SEC16 and et.weekday() < 5 and (et.hour, et.minute) < (17, 30) and et.hour >= 6:
+        return accepted
+    if form in SEC16 and et.weekday() < 5 and 6 <= et.hour < 22:
+        return accepted
+    d = et.date() if et.hour < 6 else et.date() + timedelta(days=1)
+    while d.weekday() >= 5:
+        d += timedelta(days=1)
+    return max(accepted, datetime(d.year, d.month, d.day, 6, 0, tzinfo=ET).timestamp())
+
+
+def event_ts(f: dict) -> Optional[float]:
+    """EDGAR acceptance time ("2026-10-27 16:05:12 UTC") → when it became public (Unix time)."""
+    try:
+        acc = datetime.strptime((f.get("accepted") or "")[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc).timestamp()
+    except ValueError:
+        return None
+    return public_ts(acc, f.get("form", ""))
 
 
 class SecWatcher:

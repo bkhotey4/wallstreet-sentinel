@@ -19,6 +19,7 @@ import pandas as pd
 from ..config import DATA_DIR, SETTINGS, history_start
 from ..health import HEALTH
 from . import rolls as ROLL
+from . import twd_official as TWD
 
 YIELDS = ("^TNX", "^FVX", "^TYX", "^IRX")   # Yahoo's Treasury yield indices: still print a number on bond holidays
 
@@ -402,6 +403,11 @@ class MarketData:
             log.exception("quote refresh failed")
             HEALTH.fail("yahoo_quotes", e, every=every)
         finally:
+            try:                                            # official USD/TWD close (hourly; failure keeps Yahoo's quote)
+                if "TWD=X" in tracked:
+                    self.__dict__["_twd_cache"] = (time.time(), await TWD.refresh())
+            except Exception as e:  # noqa: BLE001
+                log.warning("USD/TWD official close failed: %s", e)
             # Yahoo outages must never prevent official Taiwan prices from being applied.
             try:
                 official = await official_task
@@ -482,8 +488,29 @@ class MarketData:
                 return hit[1]
             if ticker in YIELDS:                           # Treasury yields: no bar on a bond-market holiday (SIFMA)
                 return _drop_bond_holidays(s)
+            if ticker == "TWD=X":                          # 12-01: official Taipei closes, not Yahoo's offshore bars
+                return TWD.overlay(s, self._twd_rows(), closed=self._tw_closed())
             return s
         return pd.Series(dtype=float)
+
+    def _twd_rows(self) -> list:
+        """Official USD/TWD closes (wsb.data.twd_official), re-read from disk at most every 10 minutes."""
+        c = self.__dict__.get("_twd_cache")
+        if not c or time.time() - c[0] > 600:
+            c = (time.time(), TWD.load())
+            self.__dict__["_twd_cache"] = c
+        return c[1]
+
+    def _tw_closed(self) -> dict:
+        c = self.__dict__.get("_twc_cache")
+        if not c or time.time() - c[0] > 3600:
+            try:
+                from . import exchange_cal as XC
+                c = (time.time(), XC.tw_closed())
+            except Exception:  # noqa: BLE001
+                c = (time.time(), {})
+            self.__dict__["_twc_cache"] = c
+        return c[1]
 
     def q(self, ticker: str) -> Optional[dict]:
         """The live quote — unless the history already has a newer bar (e.g. Yahoo throttled this round and the
@@ -521,6 +548,8 @@ class MarketData:
                     qt = {**qt, "chg_pct": np.nan, "roll": True}
         if ticker in YIELDS and qt.get("asof"):
             qt = _bond_quote(qt, self.series(ticker))
+        if ticker == "TWD=X":
+            qt = TWD.apply(qt, self._twd_rows(), closed=self._tw_closed())
         # stale = the bar is older than the market's last session: shown, but never a "new move" alert
         return {**qt, "stale": F.stale(ticker, qt.get("asof", "")), "session": F.session(ticker)}
 

@@ -83,6 +83,23 @@ def headline(embeds) -> Optional[str]:
         return None
 
 
+SITE_URL = "https://wallstreet-sentinel.pages.dev"
+
+
+def off_line() -> str:
+    """What a briefing says in place of the AI read when this PC's bot runs with WSB_AI_OFF=1 (by design: the site's cloud
+    build does the AI work).  12-08: the bare 「⚠️ AI 研判已停用」 read like an error; now it carries the site's own
+    one-line read of the day when there is a fresh one."""
+    try:
+        from ..morning import site_theme
+        one = site_theme()
+    except Exception:  # noqa: BLE001
+        one = ""
+    if one:
+        return f"📝 今日重點（網站 AI 判讀）：{one}\n深度解讀：{SITE_URL}"
+    return f"ℹ️ 本機機器人不另做 AI 解讀（AI 由網站負責），深度解讀請看 {SITE_URL}"
+
+
 async def deliver(dest, *, slides: Optional[Callable[[], List[bytes]]] = None,
                   embeds: Optional[Callable[[], Union[discord.Embed, List[discord.Embed]]]] = None,
                   text: Optional[str] = None, title: str = "AI 研判", engine_name: str = "",
@@ -99,7 +116,8 @@ async def deliver(dest, *, slides: Optional[Callable[[], List[bytes]]] = None,
             def embeds(_e=_e):
                 raise _e
     if text == llm.OFF_NOTE:                                 # one line of text, not a slide of its own
-        content, text = "\n".join(x for x in (content, text) if x), None
+        line = await asyncio.to_thread(off_line)
+        content, text = "\n".join(x for x in (content, line) if x), None
     qk = night_kw(dest, (headline(embeds) if embeds else None) or content or (text and title) or "")
     if style() == "slides" and (slides or text):
         try:

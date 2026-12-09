@@ -289,9 +289,14 @@ def sec_strip(eng) -> str:
         asof = q.get("asof") if q else s.dropna().index[-1].strftime("%Y-%m-%d")
         bc = q.get("bond_closed") if q else None            # SIFMA holiday: the last real close, change "—"
         tip = f"{asof}（{bc}債市休市，沿用前一天收盤）" if bc else asof
+        sl = q.get("src_label") if q else None              # USD/TWD: 台北外匯收盤, or live against it (wsb.data.twd_official)
+        if sl:
+            tip = f"{asof}（{sl}）"
         tiles.append(f'<div class="tile" data-lq="{esc(t)}" data-dg="{dg}" title="{esc(tip)}"><div class="tl">{T(zh, ASSET_EN.get(t, t))}<span class="asof">{esc(asof[5:])}</span></div>'
                      f'<div class="tv">{num(price, dg)}</div><div class="tc {cls(chg)}">{num(chg, 2, sign=True, pct=True)}</div>'
-                     + (f'<div class="small muted">{T("債市休市", "Bond mkt closed")}</div>' if bc else "") + f'{spark(s)}</div>')
+                     + (f'<div class="small muted">{T("債市休市", "Bond mkt closed")}</div>' if bc else "")
+                     + (f'<div class="small muted">{T("台北收盤" if q.get("src") == "official" else "對台北收盤", "Taipei close" if q.get("src") == "official" else "vs Taipei close")}</div>' if sl else "")
+                     + f'{spark(s)}</div>')
     return f'<div class="strip" aria-label="market strip">{"".join(tiles)}</div>' + SDU.foi_badge(eng) + SLV.bar_html(eng)
 
 

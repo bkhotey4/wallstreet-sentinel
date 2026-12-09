@@ -572,6 +572,13 @@ var SECS = [
 // ---------------------------------------------------------------- Google Drive sync
 var G={cid:PUB.gcid||'',tok:null,exp:0,fid:null,busy:false,on:false,email:''};
 var GKEY='wss_portfolio_gsync';
+// The Google token lives ~1 hour. It is kept in this browser (scope: only this site's hidden Drive app folder), so
+// reopening the page or the installed app within the hour needs no sign-in. The account e-mail is kept as a login
+// hint, so a renewal skips Google's account chooser. The page never opens a Google window by itself (only on a click):
+// an installed app used to show the chooser on every launch (2026-12-09).
+var TKEY='wss_portfolio_gtok',HKEY='wss_portfolio_ghint';
+function gsave(){try{if(G.tok)localStorage.setItem(TKEY,JSON.stringify({t:G.tok,x:G.exp}));else localStorage.removeItem(TKEY);}catch(e){}}
+try{var _gt=JSON.parse(localStorage.getItem(TKEY)||'null');if(_gt&&_gt.t&&_gt.x>Date.now()+60000){G.tok=_gt.t;G.exp=_gt.x;}G.email=localStorage.getItem(HKEY)||'';}catch(e){}
 function gmsg(zh,e,cls){var s=document.getElementById('pfsync');if(!s)return;var st=s.querySelector('.st');if(!st){st=el('span','st');s.appendChild(st);}st.className='st '+(cls||'');st.textContent='';st.appendChild(L(zh,e));}
 var HIST = PUB.hist || { dates: [], closes: {} };
 window._navMode = window._navMode || 'auto';
@@ -641,7 +648,8 @@ function gbar(){
   return;
  }
  var b=el('button','btn g');b.type='button';b.appendChild(L(G.on?'立即同步':'用 Google 同步','Sync now'));b.addEventListener('click',function(){gauth(true).then(function(ok){if(ok)gsync();});});s.appendChild(b);
- if(G.on){var o=el('button','btn');o.type='button';o.appendChild(L('停用同步','Stop syncing'));o.addEventListener('click',function(){G.on=false;G.tok=null;try{localStorage.removeItem(GKEY);}catch(e){}gbar();});s.appendChild(o);}
+ if(G.on){var o=el('button','btn');o.type='button';o.appendChild(L('停用同步','Stop syncing'));o.addEventListener('click',function(){var t=G.tok;G.on=false;G.tok=null;G.email='';try{localStorage.removeItem(GKEY);localStorage.removeItem(TKEY);localStorage.removeItem(HKEY);}catch(e){}
+  try{if(t&&window.google&&google.accounts&&google.accounts.oauth2&&google.accounts.oauth2.revoke)google.accounts.oauth2.revoke(t,function(){});}catch(e){}gbar();});s.appendChild(o);}
  var st=el('span','st');s.appendChild(st);if(G.on)gmsg('已啟用 Google 同步','Google sync on','ok');
  grestoreBar(s);
 }
@@ -676,11 +684,17 @@ function grestore(){gmsg('搜尋雲端歷史版本…','Searching Drive history�
  .catch(function(e){gmsg('還原失敗：'+e.message,'Restore failed: '+e.message,'err');});}
 function gload(){return new Promise(function(res,rej){if(window.google&&google.accounts&&google.accounts.oauth2)return res();var sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=res;sc.onerror=function(){rej(new Error('gsi'));};document.head.appendChild(sc);});}
 function gauth(interactive){if(!G.cid)return Promise.resolve(false);if(G.tok&&Date.now()<G.exp-60000)return Promise.resolve(true);
- return gload().then(function(){return new Promise(function(res){var tc=google.accounts.oauth2.initTokenClient({client_id:G.cid,scope:'https://www.googleapis.com/auth/drive.appdata',
-  callback:function(r){if(r&&r.access_token){G.tok=r.access_token;G.exp=Date.now()+(r.expires_in||3600)*1000;G.on=true;try{localStorage.setItem(GKEY,'1');}catch(e){}gbar();res(true);}else{gmsg('Google 登入未完成','Google sign-in not completed','err');res(false);}},
-  error_callback:function(e){gmsg('Google 登入失敗：'+(e&&e.type||''),'Google sign-in failed: '+(e&&e.type||''),'err');res(false);}});
-  tc.requestAccessToken({prompt:interactive?'':''});});}).catch(function(){gmsg('無法載入 Google 登入元件（可能被封鎖）','Cannot load Google sign-in','err');return false;});}
-function gfetch(url,opt){opt=opt||{};opt.headers=Object.assign({},opt.headers||{},{Authorization:'Bearer '+G.tok});return fetch(url,opt).then(function(r){if(r.status===401){G.tok=null;throw new Error('401');}if(!r.ok)throw new Error('HTTP '+r.status);return r;});}
+ if(!interactive){G.tok=null;gsave();gmsg('Google 連線已過期，按「立即同步」接續（不用重選帳號）','Google session expired: press Sync now to continue','');return Promise.resolve(false);}
+ return gload().then(function(){return new Promise(function(res){var cfg={client_id:G.cid,scope:'https://www.googleapis.com/auth/drive.appdata',
+  callback:function(r){if(r&&r.access_token){G.tok=r.access_token;G.exp=Date.now()+(r.expires_in||3600)*1000;G.on=true;gsave();try{localStorage.setItem(GKEY,'1');}catch(e){}gbar();ghint();res(true);}else{gmsg('Google 登入未完成','Google sign-in not completed','err');res(false);}},
+  error_callback:function(e){gmsg('Google 登入失敗：'+(e&&e.type||''),'Google sign-in failed: '+(e&&e.type||''),'err');res(false);}};
+  if(G.email)cfg.login_hint=G.email;                         // known account → Google skips the chooser and closes its window by itself
+  var tc=google.accounts.oauth2.initTokenClient(cfg);
+  tc.requestAccessToken({prompt:''});});}).catch(function(){gmsg('無法載入 Google 登入元件（可能被封鎖）','Cannot load Google sign-in','err');return false;});}
+function ghint(){if(G.email)return;                          // remember which account signed in (Drive about.get works with drive.appdata)
+ gfetch('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)').then(function(r){return r.json();})
+  .then(function(j){var m=j&&j.user&&j.user.emailAddress;if(m){G.email=m;try{localStorage.setItem(HKEY,m);}catch(e){}}}).catch(function(){});}
+function gfetch(url,opt){opt=opt||{};opt.headers=Object.assign({},opt.headers||{},{Authorization:'Bearer '+G.tok});return fetch(url,opt).then(function(r){if(r.status===401){G.tok=null;gsave();throw new Error('401');}if(!r.ok)throw new Error('HTTP '+r.status);return r;});}
 function gfind(){return gfetch('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id,name,modifiedTime)&q='+encodeURIComponent("name='wss_holdings.json'")).then(function(r){return r.json();}).then(function(j){var f=(j.files||[])[0];G.fid=f?f.id:null;return f||null;});}
 function gread(){return gfetch('https://www.googleapis.com/drive/v3/files/'+G.fid+'?alt=media').then(function(r){return r.json();});}
 function gwrite(d){var body=JSON.stringify(d);if(G.fid)return gfetch('https://www.googleapis.com/upload/drive/v3/files/'+G.fid+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body:body});
@@ -705,7 +719,7 @@ function gsync(){if(G.busy||!G.on)return;G.busy=true;gmsg('同步中…','Syncin
    else if(lw){var up=_strip(local);if(rN)up.prev=_strip(remote);       // the version being replaced stays one step back
     return gwrite(up).then(function(){gmsg('已上傳到 Google 雲端硬碟 '+new Date().toLocaleTimeString(),'Uploaded '+new Date().toLocaleTimeString(),'ok');});}
    else gmsg(lN?'已同步（無變更）':'已同步：雲端和這台裝置都沒有持股（可用下方「從雲端歷史版本還原」找回）',lN?'In sync':'In sync, but empty — try restoring from Drive history','ok');});})
- .catch(function(e){gmsg('同步失敗：'+e.message,'Sync failed: '+e.message,'err');if(e.message==='401')G.tok=null;})
+ .catch(function(e){if(e.message==='401'){G.tok=null;gsave();gmsg('Google 連線已過期，按「立即同步」接續（不用重選帳號）','Google session expired: press Sync now to continue','');}else gmsg('同步失敗：'+e.message,'Sync failed: '+e.message,'err');})
  .then(function(){G.busy=false;});}
 var BKEY='wss_portfolio_backup_v1';
 var _put=put;put=function(d){var old=get();if(_n(old)&&JSON.stringify(_strip(old).h)!==JSON.stringify((d||{}).h)){try{localStorage.setItem(BKEY,JSON.stringify(_strip(old)));}catch(e){}}
