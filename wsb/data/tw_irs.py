@@ -122,7 +122,8 @@ def refresh(force: bool = False) -> Dict:
     """Cached list, refreshed every 12 h; on failure the newer of the cache and the PC seed is used."""
     d = _load(FILE)
     if not force and d.get("rows") and time.time() - float(d.get("ts") or 0) < TTL:
-        return d
+        s = _load(SEED)                                    # 12-10: the cloud kept its own short copy for 12 h although a newer seed was there
+        return s if s.get("rows") and str(s.get("fetched") or "") > str(d.get("fetched") or "") else d
     try:
         rows = fetch()
         d = {"ts": time.time(), "fetched": _tpe_now(), "source": "公開資訊觀測站法人說明會一覽表", "rows": rows}

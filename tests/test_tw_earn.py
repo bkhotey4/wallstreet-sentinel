@@ -34,6 +34,25 @@ def test_rows_after_the_100th():
     assert I.dropped(ROW + late, 4) == 0 and I.dropped(ROW + late, 2) == 2
 
 
+def test_newer_seed_beats_fresh_cache():
+    """12-10: a corrected PC seed must reach the site at once, not after the cloud copy's 12 hours."""
+    import json
+    import tempfile
+    import time
+    from pathlib import Path
+    f0, s0 = I.FILE, I.SEED
+    with tempfile.TemporaryDirectory() as t:
+        I.FILE, I.SEED = Path(t) / "c.json", Path(t) / "s.json"
+        try:
+            I.FILE.write_text(json.dumps({"ts": time.time(), "fetched": "2026-12-10 13:35", "rows": [1]}), encoding="utf-8")
+            I.SEED.write_text(json.dumps({"fetched": "2026-12-10 20:33", "rows": [1, 2]}), encoding="utf-8")
+            assert len(I.refresh()["rows"]) == 2
+            I.SEED.write_text(json.dumps({"fetched": "2026-12-10 09:00", "rows": [1, 2]}), encoding="utf-8")
+            assert len(I.refresh()["rows"]) == 1
+        finally:
+            I.FILE, I.SEED = f0, s0
+
+
 def test_view_and_card():
     ms = {"2025-10": {"2382": [100.0, None, None, "廣達"]}, "2026-07": {"2382": [150.0, None, 40.0, "廣達"]},
           "2026-08": {"2382": [150.0, None, 40.0, "廣達"]}, "2026-09": {"2382": [150.0, None, 40.0, "廣達"]},
@@ -63,6 +82,7 @@ def test_shrink_guard_month_turn():
 if __name__ == "__main__":
     test_parse()
     test_rows_after_the_100th()
+    test_newer_seed_beats_fresh_cache()
     test_view_and_card()
     test_shrink_guard_month_turn()
     print("ok tw earn")
