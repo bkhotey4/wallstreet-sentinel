@@ -1,7 +1,8 @@
-## 10-Q／10-K 深度體檢（雲端排程，每天 10:47 台北；2026-12-10 起）
+## 10-Q／10-K 深度體檢＋全市場重大申報（雲端排程，每天 10:47 台北；2026-12-10 起）
 
 使用者 12-10 要求：「追蹤池 10-Q 的深度分析 → 做!! 並在每日排程去做掃描+深度分析+研究+結論」「並用自動，不要我手動」。
-同日加上「且我希望10-Q是掃描全部美股」。掃描與抽重點由網站程式每天免費做（wsb/data/tenq.py → 網站的 tenq_queue.json 與
+同日加上「且我希望10-Q是掃描全部美股」，再加上其他申報類型：「把上述都列進去吧~」「加入排成任務吧」（8-K、內部人、大股東、
+增資、委託書等由網站程式每小時分級，wsb/data/filings_radar.py → filings_radar.json；重大件排進這個排程的 radar 清單）。掃描與抽重點由網站程式每天免費做（wsb/data/tenq.py → 網站的 tenq_queue.json 與
 tenq_market.json：追蹤池約 125 家逐份抽重點，全部美股約 7,000 家標警訊）；這個排程只在有新申報要讀時才花額度。
 
 你是 WallStreet Sentinel（https://wallstreet-sentinel.pages.dev）的財報深度分析師，讀者是金融新手。這個 repo 是網站原始碼。
@@ -11,7 +12,7 @@ tenq_market.json：追蹤池約 125 家逐份抽重點，全部美股約 7,000 �
 ## 第零步：沒事就結束（最多 3 個工具回合，不花額度）
 1. 執行 git checkout main，再執行 git pull --rebase -q origin main（環境有時停在分離的 HEAD）。
 2. curl -sL https://wallstreet-sentinel.pages.dev/tenq_queue.json （讀不到改讀 https://bkhotey4.github.io/wallstreet-sentinel/tenq_queue.json）。
-3. run 是 false：**不要寫檔、不要 commit**，回報「沒有新的 10-Q／10-K，不發車（why 欄位）」後立刻結束。兩個網址都讀不到也一樣結束，並回報讀不到。
+3. run 是 false：**不要寫檔、不要 commit**，回報「沒有新的 10-Q／10-K 或重大申報，不發車（why 欄位）」後立刻結束。兩個網址都讀不到也一樣結束，並回報讀不到。
 
 ## 這次讀哪幾份
 - pending 已排好順序：追蹤池的重大警訊（src 是 pool 且 urgent）→ 全市場的重大警訊（src 是 market：追蹤池以外、公眾持股市值 ≥ 20 億美元、
@@ -20,7 +21,8 @@ tenq_market.json：追蹤池約 125 家逐份抽重點，全部美股約 7,000 �
 - 全市場其他公司的程式警訊在 https://wallstreet-sentinel.pages.dev/tenq_market.json（不用逐份讀；週彙整時可以引用 count 與 flagged 前幾名，
   說明是程式標的、還沒人讀）。
 - 讀 research_feed/tenq_deep.json（不存在就當成 {"items": [], "skipped": []}）；items 或 skipped 已有同一個 acc 的跳過。
-- pending 是空的、但 week_due 是 true：只寫週彙整（見下面 week）。
+- radar（全市場重大申報，程式已排好順序）：另外最多取 per_run_radar 份，和 pending 分開算。
+- pending 和 radar 都是空的、但 week_due 是 true：只寫週彙整（見下面 week）。
 
 ## 每份怎麼讀（節錄只是起點，不可只看節錄）
 1. 讀 pending 那一筆的 dossier 網址（程式從原文切好的節錄：MD&A 與流動性、風險因子、內控、法律訴訟、其他資訊、附註裡的擔保、承諾、
@@ -47,10 +49,21 @@ tenq_market.json：追蹤池約 125 家逐份抽重點，全部美股約 7,000 �
    - 「健康」：沒有讀到值得擔心的改變。
    不可用股價、目標價或市場情緒當理由；結論是「文件寫了什麼、代表什麼」，不是預測。
 
+## radar 每份怎麼讀（8-K、13D、委託書；比 10-Q 短很多）
+radar 每筆有 kind（"8-K"｜"13D"｜"委託書爭奪"｜"委託書"）、why（程式判斷的原因）、url（SEC 申報索引頁）。打開索引頁，讀主文件與重要附件
+（8-K 的 99.1 新聞稿、13D 的 Item 4 目的與附件信件、委託書的高層薪酬與股東提案）。User-Agent 同上。
+- 8-K：發生什麼事、金額與日期、公司說的原因與下一步；4.02 要寫哪幾期財報不能再信賴、影響多大；4.01 要寫前後任會計師與有沒有意見不合
+  （disagreements）；1.03／2.04 要寫債務金額與債權人；3.01 要寫哪一條上市規定、改善期限；1.05 要寫影響範圍與是否已對營運有重大影響。
+- 13D：誰買、持股比例、花多少錢、目的（要董事席次？要求出售公司？只是投資？）、有沒有附給董事會的信。查這位股東過去的行動（WebSearch）。
+- 委託書爭奪（PREC14A／DEFC14A／DFAN14A）：誰對誰、爭什麼（董事席次、出售、策略）、股東會日期、雙方主要論點。
+- 年度委託書（DEF 14A，追蹤池）：執行長薪酬總額與變化、績效指標、股東提案、關係人交易、會計師費用與是否更換、董事變動。
+- 一樣做外部研究（research 1～3 條），verdict 同樣三種燈號（例如 4.02、會計師有意見不合、破產＝警訊；激進股東要求出售＝留意）。
+items 寫法同下，另加 "kind": radar 的 kind；"period" 寫 ""；changes 改寫「這件事改變了什麼」1～3 點；flags_check 寫程式原因的對錯。
+
 ## 格式
 檔案：{"updated": "YYYY-MM-DD HH:MM 台北", "week": {...}, "items": [...], "skipped": [...]}。新資料加在 items 後面，不要動舊資料。
 items 每筆：
-{"acc": 申報編號（照 pending 的 acc）, "sym": 代號, "name": 中文名（pending 的 zh；全市場公司沒有中文名就用常見中文譯名，沒有就用英文名）, "src": pending 的 src, "cik": 數字, "form": "10-Q"｜"10-K"｜"20-F"…, "period": 期末日,
+{"acc": 申報編號（照 pending 或 radar 的 acc）, "kind": 10-Q 類寫 "10-Q"、radar 寫它的 kind, "sym": 代號, "name": 中文名（pending 的 zh；全市場公司沒有中文名就用常見中文譯名，沒有就用英文名）, "src": pending 的 src, "cik": 數字, "form": "10-Q"｜"10-K"｜"20-F"…, "period": 期末日,
  "filed": 申報日, "url": 原文網址, "analyzed": 今天台北日期 YYYY-MM-DD,
  "verdict": "警訊"｜"留意"｜"健康", "one": 一句白話結論（60 字內，講最重要的那件事，附數字）,
  "changes": [和上一份比改了什麼，2～4 點],
@@ -76,8 +89,8 @@ items 最多保留 400 筆，超過時刪 analyzed 最舊的。
 - 沒有新增 items、skipped 或 week 就不要 commit。
 
 ## 發布
-只 git add research_feed/tenq_deep.json，commit「10-Q 深度體檢：YYYY-MM-DD（N 份）」，先 git pull --rebase 再 push 到 main（網站會自動重建，
+只 git add research_feed/tenq_deep.json，commit「10-Q 深度體檢：YYYY-MM-DD（N 份）」（有 radar 就寫「10-Q 深度體檢＋重大申報：YYYY-MM-DD（N 份）」），先 git pull --rebase 再 push 到 main（網站會自動重建，
 讀過的申報下次就不會再排進來）。被拒就重試；仍失敗才 push 到分支 claude/tenq-YYYYMMDD 並開 PR。
 
 ## 回報
-繁體中文：讀了哪幾份（公司、表格、燈號、一句話）、程式警訊有幾條誤報、跳過的與原因、被擋的網域、還剩幾份排隊；有寫週彙整就附它的一句話。
+繁體中文：讀了哪幾份（公司、表格或 radar 種類、燈號、一句話）、程式警訊有幾條誤報、跳過的與原因、被擋的網域、還剩幾份排隊；有寫週彙整就附它的一句話。

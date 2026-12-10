@@ -48,6 +48,7 @@ LOOKBACK_DAYS = 400           # a foreign filer's 20-F comes once a year (TSMC: 
 SCAN_TTL = 12 * 3600          # each company's filing list is checked twice a day
 PER_BUILD = 5                 # new documents downloaded per build (a 10-Q is 1-6 MB of inline XBRL)
 PER_RUN = 6                   # filings the routine reads per run (urgent ones first)
+PER_RUN_RADAR = 4             # plus this many radar filings (serious 8-K, new 13D, proxy) — shorter documents
 URGENT = 6                    # score at which a filing is read even when the run is full
 # 全市場（12-10 使用者：「且我希望10-Q是掃描全部美股」）：EDGAR 每日索引列出當天所有 10-Q／10-K，有股票代號的公司都掃（含 OTC）
 MKT_BACK_DAYS = 75            # first fill: the Q3 season (10-Qs filed mid-Oct to mid-Nov)
@@ -449,6 +450,75 @@ def index_day_url(day: date) -> str:
     return f"https://www.sec.gov/Archives/edgar/daily-index/{day.year}/QTR{(day.month - 1) // 3 + 1}/form.{day:%Y%m%d}.idx"
 
 
+def qtr_dir(day: date) -> str:
+    return f"https://www.sec.gov/Archives/edgar/daily-index/{day.year}/QTR{(day.month - 1) // 3 + 1}/"
+
+
+def listed_days(html: str) -> List[str]:
+    """Dates whose form index is out, from a QTR directory page.  12-10: SEC had published none since 12-04 (four business
+    days late), and a missing day answers 403 just like a holiday — so a day is only taken from the listing, never guessed."""
+    return sorted({f"{m[:4]}-{m[4:6]}-{m[6:]}" for m in re.findall(r"form\.(\d{8})\.idx", html or "")})
+
+
+# ---- SEC 'latest filings' feed (browse-edgar?action=getcurrent): every form, minutes after filing, a few business days deep.
+#      The type is a PREFIX ("4" also returns 424B2 and 40-F), so callers check the form in each row.
+CURRENT = ("https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type={t}&company=&dateb=&owner=include"
+           "&count=100&start={s}&output=atom")
+_ENT = re.compile(r"<entry>.*?</entry>", re.S)
+_TITLE = re.compile(r"<title>\s*(.+?)\s+-\s+(.*)\((\d{10})\)\s*\(([^)]+)\)\s*</title>", re.S)
+
+
+def current_url(t: str, start: int = 0) -> str:
+    return CURRENT.format(t=t.replace(" ", "+"), s=start)
+
+
+def parse_current(xml: str) -> List[Dict]:
+    """[{form, name, cik, role (Filer / Issuer / Reporting / Subject / Filed by), ts, date, acc, url, items}] — a filing with
+    several parties (Form 4, Schedule 13D/G) has one row per party."""
+    from html import unescape
+    out = []
+    for e in _ENT.findall(xml or ""):
+        m = _TITLE.search(e)
+        am = re.search(r"accession-number=([\d-]+)", e)
+        um = re.search(r'<link[^>]*href="([^"]+)"', e)
+        tm = re.search(r"<updated>([^<]+)</updated>", e)
+        if not (m and am and um and tm):
+            continue
+        try:
+            ts = datetime.fromisoformat(tm.group(1).strip())
+        except ValueError:
+            continue
+        summ = unescape((re.search(r"<summary[^>]*>(.*?)</summary>", e, re.S) or [None, ""])[1])
+        fd = re.search(r"Filed:\s*</b>\s*(\d{4}-\d\d-\d\d)", summ)
+        out.append({"form": unescape(m.group(1)).strip(), "name": unescape(m.group(2)).strip(), "cik": int(m.group(3)), "role": m.group(4).strip(),
+                    "ts": int(ts.timestamp()), "date": fd.group(1) if fd else ts.date().isoformat(), "acc": am.group(1),
+                    "url": um.group(1).replace("http://", "https://"), "items": re.findall(r"Item (\d\.\d\d)", summ)})
+    return out
+
+
+async def page_current(t: str, last_ts: int, pages: int, deadline: float, forms=None) -> Tuple[List[Dict], int, bool]:
+    """Rows of feed type t newer than last_ts (newest first), paging back at most `pages` pages; (rows, newest ts, complete).
+    Not complete (time or page cap) → the caller keeps its old mark, so the next build pages over the gap again."""
+    rows, newest = [], last_ts
+    for p in range(pages):
+        if time.time() > deadline:
+            return rows, (last_ts or newest), False          # first run: what was read is the starting window
+        try:
+            xml = await http.get(current_url(t, p * 100), kind="text", headers=SEC_HDR, timeout=14 if p == 0 else 10, retries=1 if p == 0 else 0)
+        except Exception as e:  # noqa: BLE001
+            log.info("SEC latest %s page %d: %s", t, p, e if str(e) else type(e).__name__)
+            return rows, (last_ts or newest), False
+        got = parse_current(xml)
+        if not got:
+            return rows, newest, True
+        newest = max(newest, max(r["ts"] for r in got))
+        rows += [r for r in got if r["ts"] > last_ts and (forms is None or r["form"] in forms)]
+        if min(r["ts"] for r in got) <= last_ts:
+            return rows, newest, True
+        await asyncio.sleep(0.12)
+    return rows, (newest if not last_ts else last_ts), not last_ts       # first run: one window is enough
+
+
 def pick_primary(index: Dict) -> Optional[str]:
     """The main document of a filing: the largest .htm that is not an exhibit, an XBRL viewer page or the index."""
     items = (index.get("directory") or {}).get("item") or []
@@ -501,40 +571,68 @@ async def refresh_market(mk: Dict, tmap: Dict[str, Dict], pool_ciks: set, dos: D
                 continue
         mk["float"], mk["float_ts"] = flo, now
     flo = mk.get("float") or {}
-    # 1) daily indexes: newest first; a day is final once it is 2+ days old
+
+    def take(r: Dict) -> None:
+        if r["cik"] not in ck:                              # funds, trusts and other filers without a ticker
+            return
+        if r["form"].startswith("NT "):
+            nt[str(r["cik"])] = sorted(set(nt.get(str(r["cik"])) or []) | {r["date"]})[-3:]
+            return
+        if r["cik"] in pool_ciks:                            # the 追蹤池 path reads these in full
+            return
+        cur = fl.get(str(r["cik"]))
+        if cur and (cur["date"], cur["acc"]) >= (r["date"], r["acc"]):
+            return
+        sym, title = ck[r["cik"]]
+        fl[str(r["cik"])] = {"acc": r["acc"], "sym": sym, "name": title, "form": r["form"], "date": r["date"], "st": "new"}
+
+    # 0) which daily indexes SEC has published (directory pages of this quarter and, early in a quarter, the last one)
+    avail: set = set(mk.get("avail") or [])
+    if now - float(mk.get("avail_ts") or 0) > 3 * 3600 or not avail:
+        got_l = set()
+        for qd in sorted({qtr_dir(today), qtr_dir(today - timedelta(days=MKT_BACK_DAYS))}):
+            try:
+                got_l |= set(listed_days(await http.get(qd, kind="text", headers=SEC_HDR, timeout=30, retries=1)))
+            except Exception as e:  # noqa: BLE001
+                log.info("tenq market listing %s: %s", qd, e if str(e) else type(e).__name__)
+        if got_l:
+            avail, mk["avail_ts"] = got_l, now
+    lo_av = (today - timedelta(days=MKT_BACK_DAYS + 5)).isoformat()
+    mk["avail"] = sorted(k for k in avail if k >= lo_av)
+    if int(mk.get("v") or 1) < 2 and avail:                   # v1 marked a late (403) day as done: forget those marks
+        days = {k: v for k, v in days.items() if k in avail}
+        mk["v"] = 2
+    # 1) daily indexes that are out and not read yet, newest first
     n_idx = 0
-    for back in range(1, MKT_BACK_DAYS + 1):
-        day = today - timedelta(days=back - 1)
-        k = day.isoformat()
-        if day.weekday() >= 5 or (k in days and (back > 3 or now - float(days[k]) < 3 * 3600)):
+    for k in sorted(avail, reverse=True):
+        if k < (today - timedelta(days=MKT_BACK_DAYS)).isoformat():
+            break
+        if k in days:
             continue
         if n_idx >= IDX_PER_BUILD or time.time() - t0 > budget_s * 0.3:
             break
         n_idx += 1
         try:
-            txt = await http.get(index_day_url(day), kind="text", headers=SEC_HDR, timeout=30, retries=1)
+            txt = await http.get(index_day_url(date.fromisoformat(k)), kind="text", headers=SEC_HDR, timeout=30, retries=1)
         except Exception as e:  # noqa: BLE001
-            if "404" in str(e) or "403" in str(e):          # holiday, or today's file not out yet
-                if back > 3:
-                    days[k] = now
-                continue
             log.info("tenq market index %s: %s", k, e if str(e) else type(e).__name__)
             break
         for r in parse_index(txt):
-            if r["cik"] not in ck:                          # funds, trusts and other filers without a ticker
-                continue
-            if r["form"].startswith("NT "):
-                nt[str(r["cik"])] = sorted(set(nt.get(str(r["cik"])) or []) | {r["date"]})[-3:]
-                continue
-            if r["cik"] in pool_ciks:                        # the 追蹤池 path reads these in full
-                continue
-            cur = fl.get(str(r["cik"]))
-            if cur and (cur["date"], cur["acc"]) >= (r["date"], r["acc"]):
-                continue
-            sym, title = ck[r["cik"]]
-            fl[str(r["cik"])] = {"acc": r["acc"], "sym": sym, "name": title, "form": r["form"], "date": r["date"], "st": "new"}
+            take(r)
         days[k] = now
         await asyncio.sleep(0.12)
+    # 1b) the days the index has not caught up with: SEC's latest-filings feed (same rows, minutes after filing)
+    lt = dict(mk.get("lt") or {})
+    for t, forms in (("10-Q", ("10-Q", "10-Q/A")), ("10-K", ("10-K", "10-K/A")), ("20-F", ("20-F", "20-F/A")), ("40-F", ("40-F", "40-F/A")),
+                     ("NT", ("NT 10-Q", "NT 10-K"))):
+        if time.time() - t0 > budget_s * 0.4:
+            break
+        rows, newest, ok = await page_current(t, int(lt.get(t) or 0), 4, t0 + budget_s * 0.4, set(forms))
+        for r in rows:
+            take(r)
+        if ok or not lt.get(t):
+            lt[t] = newest
+    mk["lt"] = lt
     # 2) documents: newest filings first, bigger companies first on the same day
     todo = [(c, r) for c, r in fl.items() if r.get("st") == "new" and r["acc"] not in done]
     todo.sort(key=lambda x: (x[1]["date"], flo.get(x[0], 0)), reverse=True)
@@ -638,9 +736,18 @@ def queue(d: Optional[Dict] = None, fd: Optional[Dict] = None, now: Optional[flo
     scan = d.get("scan") or {}
     waiting = [s for s, v in scan.items() if v.get("latest") and v["latest"]["acc"] not in (d.get("dos") or {}) and v["latest"]["acc"] not in done]
     wk = week_due(fd, now)
-    why = ("有 %d 份還沒讀" % len(pend)) if pend else ("週一彙整" if wk else "沒有新的 10-Q／10-K，也不是彙整日")
+    try:                                                 # 全市場申報雷達的重大件（嚴重 8-K、新 13D、委託書爭奪、追蹤池委託書）
+        from . import filings_radar as FR
+        radar = FR.candidates(d=d, done=done, now=now)
+    except Exception as e:  # noqa: BLE001
+        log.info("tenq queue: radar candidates: %s", e)
+        radar = []
+    why = "；".join(x for x in (("有 %d 份 10-Q／10-K 還沒讀" % len(pend)) if pend else "",
+                                 ("有 %d 份重大申報還沒讀" % len(radar)) if radar else "") if x) or \
+        ("週一彙整" if wk else "沒有新的 10-Q／10-K 或重大申報，也不是彙整日")
     return {"updated": datetime.fromtimestamp(float(d.get("ts") or now), timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-            "run": bool(pend) or wk, "why": why, "week_due": wk, "per_run": PER_RUN, "urgent_at": URGENT,
+            "run": bool(pend) or bool(radar) or wk, "why": why, "week_due": wk, "per_run": PER_RUN, "urgent_at": URGENT,
+            "radar": radar, "n_radar": len(radar), "per_run_radar": PER_RUN_RADAR,
             "pending": pend, "n_pending": len(pend), "n_done": len(done), "pool": len(names),
             "scanned": sum(1 for v in scan.values() if v.get("cik")), "no_filing": sorted(s for s, v in scan.items() if v.get("cik") and not v.get("latest")),
             "downloading": sorted(waiting), "market": {k: v for k, v in market_public(d).items() if k in ("listed", "read", "waiting", "count")},

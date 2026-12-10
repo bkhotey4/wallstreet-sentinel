@@ -64,6 +64,7 @@ from tools import site_bankchain as SBC
 from tools import site_openai_links as SOL
 from tools import site_nvda_links as SNV
 from tools import site_tenq as STQ                  # 追蹤池 10-Q／10-K 深度體檢（2026-12-10）
+from tools import site_radar as SRD                  # 全市場申報雷達（2026-12-10）
 from tools import site_twq as STWQ                 # 台股季報深度體檢：全部上市櫃附註掃描＋AI 深讀（2026-12-10）
 from tools import site_tw_filings as STWF          # 台股申報雷達：重大訊息分類、大股東、董監、私募、股東會、資金貸與（2026-12-10）
 from tools import site_stablecoins as SSB
@@ -1434,7 +1435,7 @@ def render(eng, ai_text: str = "", ai_engine: str = "") -> str:
             ("signals", "技術型態觀察", "Pattern watch", [S2.sec_signals, SQ.sec_signal_scorecard, SQ.sec_rule_sim, S4.sec_exhaust, lambda e: S2.sec_fullmarket(e, "signal")]),
             ("intel", "個股情報", "Stock intel", [SQ.sec_rev_exposure, SCF.sec_share_supply, S4.sec_earn_moves, S4.sec_analyst, S4.sec_dividends, S4.sec_filings]),
             ("econ", "財經日曆", "Econ calendar", [SAF.sec_earn_after, S3.sec_econ_week, SFO.sec_exchange_cal, SEVR.sec_event_react, S3.sec_nowcast, SMI.sec_nowcast_plus, SMI.sec_surprise, SMI.sec_highfreq, SMI.sec_predmkt, S3.sec_fomc, SA.sec_fomc_drift, S3.sec_econ_list, S3.sec_latest_reports, S3.sec_earn_cal, SIPO.sec_ipo]),
-            ("tech", "美股財報", "US earnings", [SPV.sec_earn_preview, S3.sec_earn_verdict, SER.sec_est_rev, SAF.sec_earn_after_us, STQ.sec_tenq, SAF.sec_earn_all, S3.sec_tech_season, S3.sec_tech_board, S3.sec_tw_rev, S3.sec_us_tech, S3.sec_us_read]),
+            ("tech", "美股財報", "US earnings", [SPV.sec_earn_preview, S3.sec_earn_verdict, SER.sec_est_rev, SAF.sec_earn_after_us, STQ.sec_tenq, SRD.sec_radar, SAF.sec_earn_all, S3.sec_tech_season, S3.sec_tech_board, S3.sec_tw_rev, S3.sec_us_tech, S3.sec_us_read]),
             ("growth", "成長估值", "Growth value", [SSC.sec_stock_check, SSC.sec_fund_trend, S3.sec_growth, S4.sec_debate]),
             ("themes", "族群", "Themes", [S2.sec_themes, S4.sec_explainer]),
             ("industry", "產業體檢", "Sector health", [SIN2.sec_industry_note, SRP.sec_research_press, SMS.sec_mem_spot, SFRT.sec_freight, SIN.sec_sector_brief, SIN.sec_sector_table, SCR.sec_credit_health, SIN.sec_transmission, SIN.sec_real_economy, SIN.sec_ai_ledger, SIN.sec_themes_health, SIN.sec_company_health]),
@@ -2172,6 +2173,16 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
             (out / "earn_releases.json").write_text(json.dumps(ERL.public(), ensure_ascii=False), encoding="utf-8")
         except Exception:  # noqa: BLE001
             log.exception("earn_releases.json failed")
+        try:                                       # 全市場申報雷達：8-K、Form 4、13D/G、增資、6-K、委託書、NT（2026-12-10）
+            from wsb.data import filings_radar as FRD
+            try:
+                await asyncio.wait_for(FRD.refresh(budget_s=60), 80)
+            except Exception as e:  # noqa: BLE001
+                log.warning("filings radar refresh failed: %s", e if str(e) else type(e).__name__)
+            from wsb.data import tenq as _TQ
+            FRD.write_out(out, done=_TQ.done_accs(_TQ.feed()))
+        except Exception:  # noqa: BLE001
+            log.exception("filings_radar.json failed")
         try:                                       # 追蹤池 10-Q／10-K 深度體檢：掃描＋抽重點，雲端排程讀 tenq_queue.json（2026-12-10）
             from wsb.data import tenq as TQ
             try:

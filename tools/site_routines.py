@@ -62,7 +62,8 @@ def tenq_idle() -> Optional[bool]:
         d = TQ.load()
         if not d.get("scan"):                         # no scan on file may be a failed fetch: keep the honest light
             return None
-        return TQ.queue(d)["n_pending"] == 0
+        q = TQ.queue(d)
+        return q["n_pending"] == 0 and not q.get("n_radar")
     except Exception:  # noqa: BLE001
         return None
 

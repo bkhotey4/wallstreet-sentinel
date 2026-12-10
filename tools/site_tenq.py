@@ -24,7 +24,7 @@ def latest_items(fd: Dict) -> List[Dict]:
     """One read per company (the newest filing), worst verdict first, then newest read."""
     best: Dict[str, Dict] = {}
     for x in fd.get("items") or []:
-        if not isinstance(x, dict) or not x.get("sym"):
+        if not isinstance(x, dict) or not x.get("sym") or x.get("kind") not in (None, "", "10-Q"):   # radar reads: site_radar
             continue
         k = str(x["sym"])
         if k not in best or (str(x.get("filed") or ""), str(x.get("analyzed") or "")) > (str(best[k].get("filed") or ""), str(best[k].get("analyzed") or "")):

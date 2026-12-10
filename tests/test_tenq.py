@@ -171,6 +171,10 @@ def test_market():
                 return {"data": [{"cik": 777, "val": 5e9}, {"cik": 888, "val": 1e8}]}
             if "form.20261208.idx" in url:
                 return IDX
+            if "form.20261204.idx" in url:
+                return IDX.split("\n")[0]
+            if url.endswith("/QTR4/"):                                          # 12-10: only days SEC lists are read
+                return '<a href="form.20261204.idx">form.20261204.idx</a><a href="form.20261208.idx">form.20261208.idx</a>'
             if "daily-index" in url:
                 raise RuntimeError("404, message='Not Found'")
             if url.endswith("index.json"):
@@ -186,6 +190,16 @@ def test_market():
         assert set(f) == {"777", "888"}, f.keys()                                   # fund without ticker and the 追蹤池 company left out
         assert f["777"]["st"] == "done" and "nt" in f["777"]["flags"] and "mw" in f["777"]["flags"], f["777"]
         assert "內控" in f["777"]["snip"]
+        assert d["mkt"]["avail"] == ["2026-12-04", "2026-12-08"] and "2026-12-04" in d["mkt"]["days"], (d["mkt"].get("avail"), d["mkt"]["days"])
+        # a v1 cache marked late (403) days as read: those marks are dropped once, listed days kept
+        d2 = json.loads(Q.FILE.read_text(encoding="utf-8"))
+        d2["mkt"].pop("v")
+        d2["mkt"]["days"]["2026-12-09"] = now
+        d2["mkt"]["avail_ts"] = 0
+        Q.FILE.write_text(json.dumps(d2), encoding="utf-8")
+        d3 = asyncio.run(Q.refresh(force=True, now=now + 60))
+        assert "2026-12-09" not in d3["mkt"]["days"] and "2026-12-08" in d3["mkt"]["days"], d3["mkt"]["days"]
+        assert Q.listed_days('x <a href="form.20261209.idx">f</a> company.20261209.idx') == ["2026-12-09"]
         q = Q.queue(d, Q.feed(), now)
         srcs = [(r["sym"], r["src"]) for r in q["pending"]]
         assert srcs[0] == ("AAA", "pool") and ("BIG", "market") in srcs and not any(s == "SML" for s, _ in srcs), srcs
