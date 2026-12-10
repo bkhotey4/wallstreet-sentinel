@@ -41,6 +41,13 @@ def _freeze():
     EC.us_today = lambda: TODAY
     TE.us_today = lambda: TODAY
     ED.us_today = lambda: TODAY
+    ME.datetime = _Clock                  # "already released?" compares with the clock: the 12-09 FOMC must stay in the future
+
+
+class _Clock(datetime):
+    @classmethod
+    def now(cls, tz=None):
+        return datetime(TODAY.year, TODAY.month, TODAY.day, 15, 0, tzinfo=tz)
 
 
 def econ_days():

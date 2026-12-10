@@ -193,7 +193,7 @@ def parse_poly(js) -> List[Dict]:
             if len(outs) != len(px) or not px or m.get("closed"):
                 continue
             yes = dict(zip(outs, px)).get("Yes")
-            if yes is None:
+            if yes is None or yes <= 0.01 or yes >= 0.99:      # 12-10: settled-in-all-but-name markets (0% / 100%) say nothing
                 continue
             out.append({"event": title, "q": m.get("question") or title, "p": round(yes, 3),
                         "end": str(m.get("endDate") or ev.get("endDate") or "")[:10],

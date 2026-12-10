@@ -107,7 +107,8 @@ def test_forecast():
          "sources": [{"name": "Fed", "url": "https://example.com/a"}, {"name": "壞", "url": "javascript:x"}]}
     base = Path(tempfile.mkdtemp())
     dump(base, "forecast.json", d)
-    with patch.object(F, "FILE", base / "forecast.json"):
+    from datetime import date
+    with patch.object(F, "FILE", base / "forecast.json"), patch.object(F, "tpe_today", lambda: date(2026, 11, 7)):   # call due 12-09 = live
         h = F.sec_forecast(None)
     assert "偏鷹但沒壞" in h and "偏鷹 <b>55%</b>" in h and "<td>會升息</td>" in h and "12-09" in h and "看依據" in h and "可能錯在" in h
     assert "舊預判不再列" not in h and "2 題對 1 題（50%），當時平均估 70%" in h and "AI 供應商" in h and "TSM +11%" in h and "收 3.5%" in h

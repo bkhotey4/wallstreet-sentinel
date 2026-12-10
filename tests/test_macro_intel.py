@@ -161,6 +161,7 @@ def test_data_parsers():
                                       {"ticker": "C", "event_ticker": "E"}]}, "聯準會決議")
     assert [x["p"] for x in k] == [0.96, 0.02] and k[0]["close"] == "2026-12-10"
     pm = MID.parse_poly([{"title": "Fed decision in December?", "markets": [{"question": "Fed hikes 25 bps?", "outcomes": '["Yes","No"]', "outcomePrices": '["0.9","0.1"]', "volumeNum": 1e6}]},
+                         {"title": "How many Fed rate cuts in 2026?", "markets": [{"question": "3 cuts?", "outcomes": '["Yes","No"]', "outcomePrices": '["0.0005","0.9995"]'}]},
                          {"title": "Who wins the Super Bowl?", "markets": [{"question": "x", "outcomes": '["Yes","No"]', "outcomePrices": '["0.5","0.5"]'}]}])
     assert len(pm) == 1 and pm[0]["p"] == 0.9
     t = "Activity slowed in most districts. Hiring softened and demand declined; tariffs raised uncertainty. " * 30 + "AI " * 3

@@ -173,7 +173,10 @@ def test_logic_fixes():
            "DFEDTARL": pd.Series([3.75, 3.50], index=pd.to_datetime(["2026-10-28", "2026-10-29"]))}
     fred = types.SimpleNamespace(series=ser, get=lambda sid: ser.get(sid))
     ec = types.SimpleNamespace(fomc=[{"date": "2026-12-09", "sep": True}])
-    v = FW.view(types.SimpleNamespace(fedwatch=fw, fred=fred, econ=ec))
+    from datetime import date
+    from unittest.mock import patch
+    with patch("wsb.data.econcal.us_today", lambda: date(2026, 10, 29)):      # view() drops past meetings: pin the day after the decision
+        v = FW.view(types.SimpleNamespace(fedwatch=fw, fred=fred, econ=ec))
     assert abs(v["r0"] - 3.63) < 1e-9 and v["meetings"][0]["probs"] == {"0": 1.0}, v      # no fake cut at the next meeting
 
 
