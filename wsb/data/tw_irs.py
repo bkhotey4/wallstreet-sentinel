@@ -25,7 +25,9 @@ FILE = DATA_DIR / "econ_tw_irs.json"
 SEED = Path(__file__).resolve().parents[2] / "research_feed" / "tw_irs_seed.json"
 TTL = 12 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (WallStreet Sentinel research site)"}
-_ROW = re.compile(r"<tr class='(?:even|odd)' data-type='body'\s*>(.*?)</tr>", re.S)
+# 12-10: after about the 100th row MOPS adds data-page='none;' to the <tr>; the old pattern stopped there (470 calls read as 202)
+_ROW = re.compile(r"<tr\b[^>]*data-type=['\"]body['\"][^>]*>(.*?)</tr>", re.S)
+_RAW_DATE = re.compile(r"<td[^>]*>\s*\d{2,3}/\d{1,2}/\d{1,2}")      # one date cell per call, whatever the <tr> looks like
 _TD = re.compile(r"<td[^>]*>(.*?)</td>", re.S)
 FORUM = ("受邀", "論壇", "證券舉辦", "證券主辦", "邀請", "研討會", "Conference", "conference", "Forum", "forum", "Corporate Day",
          "Corporate Access", "Tech Trip", "Tech Tour", "Summit", "NDR", "Non-Deal Roadshow")   # broker events named in English
@@ -61,6 +63,11 @@ def parse(page: str, board: str) -> List[Dict]:
     return out
 
 
+def dropped(page: str, parsed: int) -> int:
+    """Calls on the page that parse() did not return (date cells minus parsed rows); 0 when the layout is understood."""
+    return max(0, len(_RAW_DATE.findall(page or "")) - parsed)
+
+
 def months_ahead(today: date, n: int = 2) -> List[tuple]:
     out, y, m = [], today.year, today.month
     for _ in range(n):
@@ -88,6 +95,9 @@ def fetch(today: Optional[date] = None, timeout: float = 20.0) -> List[Dict]:
                 if got or (r.ok and "查無" in r.text):
                     break
                 time.sleep(3.0 * (attempt + 1))
+            miss = dropped(r.text, len(got)) if r.ok else 0
+            if miss > max(5, 0.1 * len(got)):              # the layout changed: say so instead of publishing a short list
+                log.warning("法說會 %s %s/%02d: parsed %d calls, %d more on the page were not read", board, y, m, len(got), miss)
             rows += got
             time.sleep(1.5)
     if not rows:

@@ -26,6 +26,14 @@ def test_parse():
     assert "金融股的月營收" in S._prog_text({"ym": "2026-10", "yoy": -83.0}, "2881") and "金融股" not in S._prog_text({"ym": "2026-10", "yoy": 5.0, "months": 1, "qtd_yoy": 5.0, "q_vs_prev": 1.0}, "2382")
 
 
+def test_rows_after_the_100th():
+    """12-10: later rows carry data-page='none;' on the <tr>; they were skipped, so 470 calls were read as 202."""
+    late = ROW.replace("data-type='body' >", "data-type='body' data-page='none;' >").replace("2303", "2884").replace("2382", "2388")
+    rows = I.parse(ROW + late, "上市")
+    assert [r["code"] for r in rows] == ["2303", "2382", "2884", "2388"]
+    assert I.dropped(ROW + late, 4) == 0 and I.dropped(ROW + late, 2) == 2
+
+
 def test_view_and_card():
     ms = {"2025-10": {"2382": [100.0, None, None, "廣達"]}, "2026-07": {"2382": [150.0, None, 40.0, "廣達"]},
           "2026-08": {"2382": [150.0, None, 40.0, "廣達"]}, "2026-09": {"2382": [150.0, None, 40.0, "廣達"]},
@@ -54,6 +62,7 @@ def test_shrink_guard_month_turn():
 
 if __name__ == "__main__":
     test_parse()
+    test_rows_after_the_100th()
     test_view_and_card()
     test_shrink_guard_month_turn()
     print("ok tw earn")
