@@ -63,6 +63,9 @@ from tools import site_tw_rebound as STRB
 from tools import site_bankchain as SBC
 from tools import site_openai_links as SOL
 from tools import site_nvda_links as SNV
+from tools import site_tenq as STQ                  # 追蹤池 10-Q／10-K 深度體檢（2026-12-10）
+from tools import site_twq as STWQ                 # 台股季報深度體檢：全部上市櫃附註掃描＋AI 深讀（2026-12-10）
+from tools import site_tw_filings as STWF          # 台股申報雷達：重大訊息分類、大股東、董監、私募、股東會、資金貸與（2026-12-10）
 from tools import site_stablecoins as SSB
 from tools import site_tw_cashflow as STCF
 from tools import site_twdesk as STD
@@ -1431,7 +1434,7 @@ def render(eng, ai_text: str = "", ai_engine: str = "") -> str:
             ("signals", "技術型態觀察", "Pattern watch", [S2.sec_signals, SQ.sec_signal_scorecard, SQ.sec_rule_sim, S4.sec_exhaust, lambda e: S2.sec_fullmarket(e, "signal")]),
             ("intel", "個股情報", "Stock intel", [SQ.sec_rev_exposure, SCF.sec_share_supply, S4.sec_earn_moves, S4.sec_analyst, S4.sec_dividends, S4.sec_filings]),
             ("econ", "財經日曆", "Econ calendar", [SAF.sec_earn_after, S3.sec_econ_week, SFO.sec_exchange_cal, SEVR.sec_event_react, S3.sec_nowcast, SMI.sec_nowcast_plus, SMI.sec_surprise, SMI.sec_highfreq, SMI.sec_predmkt, S3.sec_fomc, SA.sec_fomc_drift, S3.sec_econ_list, S3.sec_latest_reports, S3.sec_earn_cal, SIPO.sec_ipo]),
-            ("tech", "美股財報", "US earnings", [SPV.sec_earn_preview, S3.sec_earn_verdict, SER.sec_est_rev, SAF.sec_earn_after_us, SAF.sec_earn_all, S3.sec_tech_season, S3.sec_tech_board, S3.sec_tw_rev, S3.sec_us_tech, S3.sec_us_read]),
+            ("tech", "美股財報", "US earnings", [SPV.sec_earn_preview, S3.sec_earn_verdict, SER.sec_est_rev, SAF.sec_earn_after_us, STQ.sec_tenq, SAF.sec_earn_all, S3.sec_tech_season, S3.sec_tech_board, S3.sec_tw_rev, S3.sec_us_tech, S3.sec_us_read]),
             ("growth", "成長估值", "Growth value", [SSC.sec_stock_check, SSC.sec_fund_trend, S3.sec_growth, S4.sec_debate]),
             ("themes", "族群", "Themes", [S2.sec_themes, S4.sec_explainer]),
             ("industry", "產業體檢", "Sector health", [SIN2.sec_industry_note, SRP.sec_research_press, SMS.sec_mem_spot, SFRT.sec_freight, SIN.sec_sector_brief, SIN.sec_sector_table, SCR.sec_credit_health, SIN.sec_transmission, SIN.sec_real_economy, SIN.sec_ai_ledger, SIN.sec_themes_health, SIN.sec_company_health]),
@@ -1459,7 +1462,7 @@ def render(eng, ai_text: str = "", ai_engine: str = "") -> str:
             ("tw_ai", "AI 視角看台灣", "AI view of Taiwan", [STW.sec_tw_brief, STF.sec_tw_forecast, SMI.sec_tw_exports, STW.sec_tw_note, STW.sec_tw_calendar]),
             ("taiwan", "台股", "Taiwan", [STL.sec_tw_live, STPO.sec_tw_preopen, STRG.sec_tw_regime, STBB.sec_tw_bubble, STRB.sec_tw_rebound, STPP.sec_tw_paper, STL.sec_tw_days, S4.sec_link, SW2.sec_tw_foi, sec_taiwan_trends, sec_taiwan]),
             ("tw_desk", "台股專業判讀", "Taiwan desk", [STD.sec_tw_flowcal, STD.sec_tw_valband, STD.sec_tw_revheat, STD.sec_calib, STCHP.sec_tw_chips, STCHP.sec_tw_squeeze, STNSF.sec_tw_nsf, STMSCI.sec_tw_msci]),   # 11-22: 台股覆蓋清單 is my own checklist (research_feed/tw_coverage.json), not shown to the user
-            ("tw_earn", "台股財報", "Taiwan earnings", [STE2.sec_tw_earn_preview, STE2.sec_tw_earn_verdict, STE2.sec_tw_earn_after, STCHP.sec_tw_quarter, STQA.sec_tw_qall, STCF.sec_tw_cashflow, STCHP.sec_tw_forecast, STE2.sec_tw_corp, STCHP.sec_tw_pledge]),
+            ("tw_earn", "台股財報", "Taiwan earnings", [STE2.sec_tw_earn_preview, STE2.sec_tw_earn_verdict, STE2.sec_tw_earn_after, STCHP.sec_tw_quarter, STQA.sec_tw_qall, STWQ.sec_twq, STWF.sec_tw_filings, STCF.sec_tw_cashflow, STCHP.sec_tw_forecast, STE2.sec_tw_corp, STCHP.sec_tw_pledge]),
             ("tw_bonds", "台灣債市", "Taiwan bonds", [STW.sec_tw_gov]),
             ("tw_credit", "台灣公司債", "Taiwan corporate bonds", [STW.sec_tw_corp]),
             ("tw_econ", "台灣經濟", "Taiwan economy", [STW.sec_tw_econ, STM2.sec_tw_pulse, SKO.sec_korea_exports]),
@@ -2169,6 +2172,20 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
             (out / "earn_releases.json").write_text(json.dumps(ERL.public(), ensure_ascii=False), encoding="utf-8")
         except Exception:  # noqa: BLE001
             log.exception("earn_releases.json failed")
+        try:                                       # 追蹤池 10-Q／10-K 深度體檢：掃描＋抽重點，雲端排程讀 tenq_queue.json（2026-12-10）
+            from wsb.data import tenq as TQ
+            try:
+                await asyncio.wait_for(TQ.refresh(budget_s=100), 130)   # 追蹤池 ~25%、全市場每日索引與本文其餘
+            except Exception as e:  # noqa: BLE001
+                log.warning("tenq refresh failed: %s", e if str(e) else type(e).__name__)
+            TQ.write_out(out)
+        except Exception:  # noqa: BLE001
+            log.exception("tenq_queue.json failed")
+        try:                                       # 台股季報深度體檢：電腦端掃描的 seed → twq_queue.json，雲端排程讀（2026-12-10）
+            from wsb.data import twq as TWQ
+            TWQ.write_out(out)
+        except Exception:  # noqa: BLE001
+            log.exception("twq_queue.json failed")
         try:                                       # 接下來 7 天的大公司財報與總經事件（給口播用，2026-11-16）
             (out / "upcoming.json").write_text(json.dumps(SEVT.upcoming(eng), ensure_ascii=False), encoding="utf-8")
         except Exception:  # noqa: BLE001

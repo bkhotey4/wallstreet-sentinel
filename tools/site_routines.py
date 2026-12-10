@@ -42,6 +42,10 @@ EXPECT = (
     ("tw_forecast.json", "台灣總經展望", "Taiwan macro outlook", 24, "tw"),   # 11-27: Taiwan calendar (US Thanksgiving hid a missed run)  # Mon–Fri 15:40 (added 11-21: the 11-20 run
                                                                                  # stopped at a permission prompt and nothing flagged it)
     ("tw_note.json", "台灣每月分析筆記", "Taiwan monthly note", 31 * 24, False),
+    # 12-10: daily 10:47 Taipei, writes only when tools' tenq_queue.json has filings left to read (or the Monday summary)
+    ("tenq_deep.json", "10-Q／10-K 深度體檢", "10-Q / 10-K deep read", 48, False),
+    # 12-10: daily 11:17 Taipei, writes only when the PC scan (wsb/data/twq.py → tw_qdeep_seed.json) left reports to read
+    ("twq_deep.json", "台股季報深度體檢", "Taiwan quarterly deep read", 48, False),
 )
 LIGHT = {"ok": ("🟢", "準時", "On time"), "late": ("🟡", "晚了", "Late"), "stop": ("🔴", "停了", "Stopped"),
          "never": ("🔴", "從未產出", "Never written"), "wait": ("⚪", "等第一次排程", "Waiting for first run"),
@@ -51,6 +55,30 @@ LIGHT = {"ok": ("🟢", "準時", "On time"), "late": ("🟡", "晚了", "Late")
 # earn_releases.json was already written, yet the light went 🟡 at 25 h).  When every release on file is already in
 # earn_after.json, an old `updated` means "nothing new", not "late".
 CAUGHT_UP = {"earn_after.json"}
+# 12-10: the 10-Q deep read commits only when the scan (wsb/data/tenq.py) left filings to read.  An empty queue = nothing to write.
+def tenq_idle() -> Optional[bool]:
+    try:
+        from wsb.data import tenq as TQ
+        d = TQ.load()
+        if not d.get("scan"):                         # no scan on file may be a failed fetch: keep the honest light
+            return None
+        return TQ.queue(d)["n_pending"] == 0
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def twq_idle() -> Optional[bool]:
+    try:
+        from wsb.data import twq as TW
+        sd = TW.seed()
+        if not sd.get("rows"):                        # no scan relayed yet: keep the honest light
+            return None
+        return TW.queue(sd)["n_pending"] == 0
+    except Exception:  # noqa: BLE001
+        return None
+
+
+IDLE_IF = {"tenq_deep.json": tenq_idle, "twq_deep.json": twq_idle}
 
 
 def uncovered(feed_dir: Path, releases: Optional[List[Dict]] = None) -> Optional[List[str]]:
@@ -86,7 +114,7 @@ BACKFILL = {"earn_after_more.json": "earn_backlog.json", "earn_after_asia.json":
 PAUSED = {"earn_after_rest.json": "2026-11-10 為省用量額度暫停；台股部分 11-27 起改由程式計算（台股財報頁「全部上市櫃財報速讀」），港股小型股仍暫停"}
 # First scheduled run (Taipei) of routines that were (re)set up and have not written their file yet (configuration,
 # from the routine's cron).  Before that run + 1 day of grace a missing file is ⚪ waiting, not 🔴.
-FIRST_RUN = {"tw_note.json": "2026-11-28 12:05"}
+FIRST_RUN = {"tw_note.json": "2026-11-28 12:05", "tenq_deep.json": "2026-12-11 10:47", "twq_deep.json": "2026-12-11 11:17"}
 # Fixed daily runs (configuration, from the scheduled task's cron, Taipei): (calendar, weekdays, HH:MM, grace hours).  The
 # gap rule alone tolerates a whole missed day (2 × 24 h); 11-26 the 15:50 Taiwan outlook stopped at a rejected command and
 # the table stayed green.  A run due on a trading day that has not written its file `grace` hours later shows 🟡 晚了.
@@ -296,6 +324,8 @@ def rows(now: Optional[float] = None, feed_dir: Path = FEED_DIR) -> List[Dict]:
             gap = uncovered(feed_dir)
             if gap is not None and not gap:
                 st = "idle"
+        if st in ("late", "stop") and name in IDLE_IF and IDLE_IF[name]():
+            st = "idle"
         if st != "ok" and name in BACKFILL:
             left = pending(name, feed_dir)
             if left == 0:

@@ -1,5 +1,6 @@
 """PC → cloud relay of public Taiwan data the cloud build often cannot fetch (公開資訊觀測站 blocks datacenter addresses).
-Writes research_feed/tw_rev_seed.json (monthly revenue, 24 months), tw_irs_seed.json (法說會 calendar) and tw_corp_seed.json (庫藏股) in
+Writes research_feed/tw_rev_seed.json (monthly revenue, 24 months), tw_irs_seed.json (法說會 calendar), tw_corp_seed.json (庫藏股) and
+tw_qdeep_seed.json (12-10: 台股季報附註掃描, wsb/data/twq.py) in
 wallstreet-sentinel, each with its own fetch time.  Run daily by the wss-daily-maintain-expand and wss-tw-forecast-daily routines
 (added 2026-11-22: the revenue seed had been written once by hand and would have stayed at October forever).
 Run: python -m tools.relay_seeds"""
@@ -89,6 +90,18 @@ def main(feed: Path = FEED) -> dict:
             out["fin"] = {"kept": have.get("fetched")}
     except Exception as e:  # noqa: BLE001
         out["fin"] = {"error": str(e)}
+    try:                                                   # 12-10: 台股季報深度體檢 — every listed/OTC company's latest report notes,
+        from wsb.data import twq as TQ                     # a 5-minute batch per run (≈ 2 days for the whole market)
+        TQ.refresh()
+        out["twq"] = TQ.write_seed(FEED / "tw_qdeep_seed.json", FEED / "twq_deep.json")
+    except Exception as e:  # noqa: BLE001
+        out["twq"] = {"error": str(e)}
+    try:                                                   # 12-10: 台股申報雷達 — 重大訊息分類存檔、10% 大股東、董監持股、股東會、
+        from wsb.data import tw_filings as TF              # 裁罰、經營權異動、私募、每月資金貸與及背書保證
+        TF.refresh()
+        out["tw_filings"] = TF.write_seed(FEED / "tw_filings_seed.json")
+    except Exception as e:  # noqa: BLE001
+        out["tw_filings"] = {"error": str(e)}
     return out
 
 
