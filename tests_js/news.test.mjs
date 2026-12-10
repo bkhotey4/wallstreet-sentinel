@@ -23,6 +23,17 @@ assert.deepEqual(kind(H + "On November 11, 2026 the Board approved the appointme
 assert.equal(mainDoc('<tr><td>1</td><td>8-K</td><td><a href="/ix?doc=/Archives/edgar/data/1/2/a-8k.htm">a</a></td></tr>'
   + '<tr><td>2</td><td>EX-99.1</td><td><a href="/Archives/edgar/data/1/2/pr.htm">pr</a></td></tr>'), "/Archives/edgar/data/1/2/a-8k.htm");
 assert.deepEqual(kind("Item 5.02 The Board appointed Jane Roe as Chief Financial Officer."), { what: "任命", seat: "財務長" });
+// 2026-12-10: five of ten titles were wrong (shortened primary text; the same cases are in tests/test_sec_officers.py)
+assert.deepEqual(kind(H + "(e) On December 7, 2026, the Compensation Committee approved certain compensation changes. Jen-Hsun Huang, the Company’s President and Chief Executive Officer, resigned on November 11, 2026."),
+  { what: "薪酬安排", seat: "" });
+assert.deepEqual(kind(H + "On December 9, 2026, Constellation announced that Daniel Eggers will be promoted to President and Chief Operating Officer. In connection with this appointment, Joseph Dominguez will resign as Constellation’s President, effective January 1, 2027, and will remain as Chief Executive Officer and Chair of the Board of Directors."),
+  { what: "職務調整", seat: "總裁", keeps: "執行長" });
+assert.deepEqual(kind(H + "On December 6, 2026, Accenture plc terminated John Walsh from his role as Chief Executive Officer—Americas, effective immediately."),
+  { what: "離職", seat: "部門主管" });
+assert.deepEqual(kind(H + "On November 22, 2026, the Board of Directors of NVIDIA Corporation reinstated Jen-Hsun Huang as NVIDIA’s President, Chief Executive Officer and member of the Board of Directors, effective immediately."),
+  { what: "復職", seat: "執行長" });
+assert.deepEqual(kind("x ".repeat(9000) + H + "Pascal Desroches, Senior Executive Vice President and Chief Financial Officer of the Company, announced he was retiring from the Company effective December 31, 2026."),
+  { what: "離職", seat: "財務長" });                               // a long cover page (AT&T)
 // a busy news day never pushes an alert out, and alerts live 72 h
 const now = 1794491561 + 3600;
 const news = Array.from({ length: 80 }, (_, i) => ({ t: "headline " + i, u: "https://x/" + i, s: "CNBC", ts: now - i * 60, tags: [] }));

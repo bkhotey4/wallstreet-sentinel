@@ -218,3 +218,19 @@ def test_untracked_us_skips_tracked_adr():
 if __name__ == "__main__":
     test_untracked_us_skips_tracked_adr()
     print("ok test_untracked_us_skips_tracked_adr")
+
+
+def test_officer_titles():
+    """12-10: the headline is set next to the filing's own words; an unreadable filing says so."""
+    async def read(u):
+        if u == "bad":
+            raise OSError("403")
+        return "cover Item 5.02 (e) On December 7, 2026, the Committee approved certain compensation changes."
+    got = A.officer_titles([{"t": "輝達執行長離職", "u": "x", "item": "5.02"}, {"t": "B", "u": "bad", "item": "5.02"},
+                            {"t": "C", "u": "x", "item": "13D"}], read=read)
+    assert len(got) == 2 and "compensation changes" in got[0] and "讀不到原文" in got[1], got
+
+
+if __name__ == "__main__":
+    test_officer_titles()
+    print("ok test_officer_titles")

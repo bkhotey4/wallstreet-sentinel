@@ -545,6 +545,11 @@ def main() -> Dict:
     except Exception as e:  # noqa: BLE001
         rep["old_reads"], rep["old_reads_error"] = [], str(e)
     try:                                                      # 12-09: Gemini-only seeds that nobody refreshed
+        import requests
+        rep["officers"] = officer_titles(requests.get("https://wallstreet-sentinel.pages.dev/sec_alerts.json", timeout=20).json().get("items") or [])
+    except Exception as e:  # noqa: BLE001
+        rep["officers"], rep["officers_error"] = [], str(e)
+    try:
         rep["hand_seeds"] = stale_hand_seeds(Path(__file__).resolve().parents[2] / "wallstreet-sentinel" / "research_feed", time.time())
     except Exception as e:  # noqa: BLE001
         rep["hand_seeds"], rep["hand_seeds_error"] = [], str(e)
@@ -581,6 +586,28 @@ def old_reads(threads: List[Dict], updated: Dict[str, str], now: float) -> List[
 # 12-09: tw_flow_seed.json (announced index constituent changes) sat empty from 11-21 while Gemini paused;
 # 0050／0056 changes announced 12/4 (effective 12/18) never reached the card, and nothing said so.
 HAND_SEEDS = {"tw_flow_seed.json": 10}
+
+
+def officer_titles(alerts: List[Dict], read=None, limit: int = 12) -> List[str]:
+    """12-10: 「輝達執行長離職」 was a pay filing and 「Constellation 執行長離職」 a title change; nobody compared the headline with the
+    filing.  Each personnel headline of the last 3 days next to the first words of its own Item 5.02, for the daily run to read."""
+    import asyncio
+    from wsb.data import sec_officers as S
+
+    async def fetch(url):
+        doc = S.main_doc(await S.http.get(url, kind="text", headers=S.HDR, timeout=20, retries=1))
+        return S._text(await S.http.get("https://www.sec.gov" + doc, kind="text", headers=S.HDR, timeout=20, retries=1)) if doc else ""
+
+    async def go():
+        out = []
+        for a in [x for x in alerts if x.get("item") == "5.02"][:limit]:
+            try:
+                said = S.item502(await (read or fetch)(a.get("u") or a.get("url")))[:220]
+            except Exception as e:  # noqa: BLE001
+                said = f"讀不到原文（{str(e)[:40]}）"
+            out.append(f"{a['t']} ← 原文：{said}")
+        return out
+    return S.http.run(go())                    # closes its HTTP session
 
 
 def stale_hand_seeds(feed: Path, now: float, table: Optional[Dict[str, int]] = None) -> List[str]:
@@ -632,6 +659,8 @@ def summary(rep: Dict) -> str:
         lines.append("⚠ " + rep["relay"] + "（tools/relay_push：看 data_cache/relay_push.log）")
     if rep.get("old_reads"):
         lines.append("⚠ 手寫判讀比新聞舊（先讀原文再改寫）：" + "、".join(rep["old_reads"]))
+    if rep.get("officers"):
+        lines.append("人事警報標題對原文（逐則看標題有沒有說過頭）：" + "".join("\n  - " + x for x in rep["officers"]))
     if rep.get("hand_seeds"):
         lines.append("⚠ 只有 Gemini／手寫會更新的資料檔太久沒寫（Gemini 暫停時由 Claude 到官方公告頁補，或改成程式抓）：" + "、".join(rep["hand_seeds"]))
     if rep.get("empty_threads"):

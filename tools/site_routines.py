@@ -253,9 +253,23 @@ def pending(name: str, feed_dir: Path = FEED_DIR) -> Optional[int]:
     return sum(1 for x in b.get("items") or [] if isinstance(x, dict) and key(x) not in seen)
 
 
+# 12-10: the quota manager (tools/quota_budget.py) switched 債市判讀 and four voice editions off on 12-09 21:26; the table, the audit
+# and the hourly DM all reported 「停了，要看執行紀錄找原因」.  File → routine name; voice edition (first weekday, HH:MM) → its name.
+QUOTA_OF = {"bonds.json": "債市深度判讀"}
+VOICE_OF = {(0, "14:10"): "（午班）", (5, "14:00"): "（週六班", (6, "20:00"): "（週日班"}
+
+
+def quota_paused(feed_dir: Path = FEED_DIR) -> List[str]:
+    """Names of the cloud routines the quota manager has paused right now."""
+    q = _load(feed_dir / "quota_state_seed.json") or {}
+    ids = set(q.get("paused") or [])
+    return [r["name"] for r in q.get("rows") or [] if r.get("id") in ids or r.get("paused_by_quota")]
+
+
 def rows(now: Optional[float] = None, feed_dir: Path = FEED_DIR) -> List[Dict]:
     now = time.time() if now is None else now
     out = []
+    qp = quota_paused(feed_dir)
     for name, zh, en, every, us_days in EXPECT:
         d = _load(feed_dir / name)
         ts = _stamp(name, d) if isinstance(d, dict) else None
@@ -264,6 +278,10 @@ def rows(now: Optional[float] = None, feed_dir: Path = FEED_DIR) -> List[Dict]:
         st, first, left = status(age, every), None, None
         miss = missed_run(name, ts, now) or monthly_missed(name, ts, now)
         sched = runs_missed(name, ts, now)
+        if sched and qp and name == "macro_voice.json":          # editions the quota manager switched off are not missed
+            off = {k for k, z in VOICE_OF.items() if any(z in n for n in qp)}
+            keep = lambda t: not any(t.strftime("%H:%M") == hm and (t.weekday() == wd or wd == 0) for wd, hm in off)  # noqa: E731
+            sched = [x for x in sched if keep(datetime.fromtimestamp(x, TPE))]
         if sched is not None:
             st = "ok" if len(sched) <= 1 else "late" if len(sched) <= 3 else "stop"
             miss = sched[-1] if len(sched) >= 2 else None
@@ -284,8 +302,11 @@ def rows(now: Optional[float] = None, feed_dir: Path = FEED_DIR) -> List[Dict]:
                 st = "done"
             elif left and name in PAUSED:            # backlog unreadable → keep the red light
                 st = "paused"
+        why = PAUSED.get(name) if st == "paused" else None
+        if st in ("late", "stop") and QUOTA_OF.get(name) in qp:
+            st, why = "paused", "額度管家為了不讓本週用量額度用完而暫停；額度回到安全範圍會自動恢復，在那之前卡片是舊的"
         out.append({"file": name, "zh": zh, "en": en, "every": every, "us_days": us_days, "ts": ts, "age": age, "real": real, "missed": miss,
-                    "st": st, "first": first, "left": left, "why": PAUSED.get(name) if st == "paused" else None,
+                    "st": st, "first": first, "left": left, "why": why,
                     "n_missed": None if sched is None else len(sched), "gap": gap or None})
     return out
 
@@ -332,7 +353,7 @@ def sec_routine_health(eng=None) -> str:
     off = [r for r in rs if r["st"] in ("done", "paused")]
     if off:
         def _off(r: Dict) -> str:
-            return "全部寫完" if r["st"] == "done" else f"暫停，還剩 {r['left'] or 0:,} 家"
+            return "全部寫完" if r["st"] == "done" else "為省額度暫停" if r["left"] is None else f"暫停，還剩 {r['left'] or 0:,} 家"
         lz += "補寫型的" + "、".join(f"{r['zh']}（{_off(r)}）" for r in off) + "沒有新東西要寫，不算停了。"
         le += " Backfills not expected to update: " + ", ".join(r["en"] for r in off) + "."
     wait = [r for r in rs if r["st"] == "wait"]

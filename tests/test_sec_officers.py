@@ -62,6 +62,26 @@ def main() -> None:
     assert S.main_doc(ix) == "/Archives/edgar/data/1/2/a-8k.htm"
     assert S.kind("Item 5.02 The Board appointed Jane Roe as Chief Financial Officer.") == {"what": "任命", "seat": "財務長"}
     assert S.kind("Item 5.02 The Committee approved the annual bonus plan for executive officers.")["what"] == "薪酬安排"
+    # 2026-12-10: five of the ten titles of 12-07 → 12-09 were wrong (primary text, shortened; same cases in tests_js/news.test.mjs)
+    lab = lambda t: (lambda k: (k["what"], k["seat"]))(S.kind(t))  # noqa: E731
+    pay = ("(e) On December 7, 2026, the Compensation Committee approved certain compensation changes. Jen-Hsun Huang, the Company’s "
+           "President and Chief Executive Officer, resigned on November 11, 2026 due to his violations of the Code of Conduct.")
+    assert lab(head + pay) == ("薪酬安排", ""), lab(head + pay)
+    cover = "Washington, DC 20549 FORM 8-K CURRENT REPORT Date of Report (Date of earliest event reported): December 7, 2026 NVIDIA "
+    assert lab(cover + head + pay[4:])[0] == "薪酬安排"          # no item letter: the 11/11 date alone marks it as background
+    ceg = (head + "On December 9, 2026, Constellation announced that Daniel Eggers will be promoted to President and Chief Operating Officer. "
+           "In connection with this appointment, Joseph Dominguez will resign as Constellation’s President, effective January 1, 2027, and "
+           "will remain as Chief Executive Officer and Chair of the Board of Directors.")
+    k = S.kind(ceg); t = S.title_of("CEG", "Constellation 能源", k)
+    assert t == "SEC 申報：Constellation 能源（CEG）總裁職務調整（執行長沒有換人）（8-K 第 5.02 項）" and S.severity({"item": "5.02", "t": t}) < 3, (k, t)
+    assert lab(head + "On December 6, 2026, Accenture plc terminated John Walsh from his role as Chief Executive Officer—Americas, "
+               "effective immediately.") == ("離職", "部門主管")
+    assert lab(head + "On November 22, 2026, the Board of Directors of NVIDIA Corporation reinstated Jen-Hsun Huang as NVIDIA’s President, "
+               "Chief Executive Officer and member of the Board of Directors, effective immediately.") == ("復職", "執行長")
+    assert lab("x " * 9000 + head + "Pascal Desroches, Senior Executive Vice President and Chief Financial Officer of the Company, announced "
+               "he was retiring from the Company effective December 31, 2026.") == ("離職", "財務長")      # AT&T's long cover page
+    assert lab(head + "(d) On October 20, 2026, Daniel Brennan was appointed as a new member of the board of directors. Mr. Brennan served as "
+               "the Chief Financial Officer of X until he retired in 2025.") == ("任命", "董事")
     assert S.title_of("NVDA", "輝達", {"what": "", "seat": ""}) == "SEC 申報：輝達（NVDA）高層人事異動（8-K 第 5.02 項）"
 
     real = S.http.get

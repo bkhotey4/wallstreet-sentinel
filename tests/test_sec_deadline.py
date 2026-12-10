@@ -21,6 +21,10 @@ def main():
     rows = E.deadline_items(now, 10, scan=SCAN, tracked={"NVDA", "XYZ", "OLD"})
     assert [(r["sym"], r["et"][:10]) for r in rows] == [("NVDA", "2026-12-09"), ("XYZ", "2026-12-15")], rows
     assert E.deadline_items(now, 3, scan={}, tracked={"NVDA"}) == []
+    # 12-10: the report is in → no countdown; asked about the report itself (10-Q), from the notice's date on
+    asked = []
+    assert E.deadline_items(now, 3, scan=SCAN, tracked={"NVDA"}, filed=lambda *a: asked.append(a) or True) == []
+    assert asked == [(None, "10-Q", "2026-12-04")], asked
     r = {**rows[0], "key": "sec_deadline", "ts": 1, "days": 1}
     html = E._deadline_tile(r)
     assert "12b-25" in html and "2026-12-04" in html, html

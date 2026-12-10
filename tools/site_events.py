@@ -416,7 +416,23 @@ NT_GRACE_DAYS = {"NT 10-Q": 5, "NT 10-K": 15}
 NT_RULE_URL = "https://www.law.cornell.edu/cfr/text/17/240.12b-25"
 
 
-def deadline_items(now: datetime, days: int, scan: dict = None, tracked: set = None) -> list:
+def _filed_since(cik, form: str, day: str) -> bool:
+    """Has the late report (10-Q / 10-K) reached EDGAR since the notice?  12-10: NVIDIA filed 12-09 16:41 ET and the tile still
+    counted down.  Unreadable = not filed, so the tile stays."""
+    import os
+    if not cik or os.environ.get("WSB_OFFLINE"):
+        return False
+    try:
+        import requests
+        from wsb.data.earnings_data import SEC_HDR
+        r = requests.get(f"https://data.sec.gov/submissions/CIK{int(cik):010d}.json", headers=SEC_HDR, timeout=15)
+        rec = (r.json().get("filings") or {}).get("recent") or {}
+        return any(f == form and d >= day for f, d in zip(rec.get("form") or [], rec.get("filingDate") or []))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def deadline_items(now: datetime, days: int, scan: dict = None, tracked: set = None, filed=_filed_since) -> list:
     """Extended-deadline dates of tracked companies' late-filing notices (SEC full-text scan, distress radar cache)."""
     from datetime import date as _date
     try:
@@ -441,6 +457,8 @@ def deadline_items(now: datetime, days: int, scan: dict = None, tracked: set = N
         if not (today <= due <= end):
             continue
         seen.add((sym, form))
+        if filed(h.get("cik"), form[3:], str(h.get("date"))[:10]):
+            continue
         et = datetime(due.year, due.month, due.day, 17, 30, tzinfo=ET)        # EDGAR's filing day ends 17:30 ET
         what = "季報（10-Q）" if form == "NT 10-Q" else "年報（10-K）"
         out.append({"kind": "sec_deadline", "sym": sym, "zh": f"{sym} 延期{what}最晚約這天要交",

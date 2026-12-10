@@ -371,7 +371,7 @@ const ITEMS = { "1.03": "破產或接管", "1.05": "重大資安事件", "2.06":
   "4.02": "過去財報不可再信賴（須重編）", "2.04": "債務被要求提前清償（觸發違約或加速條款）", "5.01": "公司控制權變動",
   "2.05": "裁員或關廠重整（認列退出成本）", "2.01": "完成重大收購或資產出售", "5.02": "高層人事異動" };
 export const SEV = { "1.03": 4, "1.05": 4, "2.06": 4, "3.01": 4, "4.02": 4, "2.04": 4, "5.01": 4, "2.05": 3, "2.01": 2, "13D": 3, "13D/A": 1 };
-const sev502 = (t) => (/離職/.test(t) ? 2 : 0) + (/執行長|財務長|董事長/.test(t) ? 1 : 0);
+const sev502 = (t) => (/離職|復職/.test(t) ? 2 : 0) + (/執行長|財務長|董事長/.test(t) ? 1 : 0);
 
 export function parseSec(xml, watch) {
   const out = [];
@@ -489,29 +489,64 @@ export function firstDoc(html) {
   return m ? m[1] : "";
 }
 
-// what the filing says (same rules as wsb/data/sec_officers.kind): departure / appointment / pay, and the seat, judged on the
-// sentence that carries the action — the item's standard heading and the new directors' biographies are left out
+// what the filing says (same rules as wsb/data/sec_officers.kind — change both together; tests/test_sec_officers.py runs the
+// same cases through both).  2026-12-10: NVIDIA 「執行長離職」 was a pay filing recounting November's resignation, Constellation's
+// CEO only handed over the President title, Accenture's was the head of the Americas, Lowe's was an option grant.
+const MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December";
+const LEAVE = /\bresign(?:s|ed|ing|ation)?\b|\bstep(?:s|ped|ping)? down\b|\bdepart(?:s|ed|ing|ure)?\b|\bwill not stand\b|not (?:to )?stand for re-?election|\bleav(?:e|es|ing) the company\b|\bcease[sd]? to (?:serve|be)\b/i;
+const LEAVE_SOFT = /\bretir(?:e|es|ed|ing|ement)\b|\bterminat(?:e|es|ed|ing|ion)\b/i;
+const IF_RX = /\bif\b|\bin the event\b|\bwithout cause\b|\bgood reason\b|\bseverance\b|\bdisability\b|\beligib|\bqualifying\b|\bvest/i;
+const JOIN = /\b(?:appoint(?:s|ed|ing|ment|ments)?|named(?! executive)|elect(?:s|ed|ion)?|promot(?:e|es|ed|ion)|succeed(?:s|ed)?)\b/i;
+const BACK = /\breinstat(?:e|es|ed|ing|ement)\b/i;
+const BIO = /\b(?:until|before|prior to|following|after|since)\b[^.;]{0,30}\b(?:his|her|their|he|she)\b[^.;]{0,25}\b(?:retire|resign|depart|step)|\bhas served\b|\bserved as\b|\bformer(?:ly)?\b/i;
+const TOLD = /\b(?:notified|announced|informed|gave notice|decision|intent(?:ion)?)\b/i;
+const PAY = /compensat|bonus|award|salary|incentive|equity grant|option/i;
+const KEEPS = /\b(?:remain|continu\w+)(?:\s+(?:in|to|his|her|their|serve|serving|role|roles|position|service|employment|with|the|company|until))*\s+as\s+[^.;,]*/gi;
+const CEO = /Chief Executive Officer|\bCEO\b/;
+const UNIT = [/(?:Chief Executive Officer|\bCEO\b)\s*[—–-]\s*[A-Z]\w+/,
+  /(?:Chief Executive Officer|\bCEO\b),?\s+(?:of|for)\s+(?:the |its |our )?(?:[A-Z][\w&]*\s+){1,5}(?:[Dd]ivision|[Ss]egment|[Bb]usiness|[Uu]nit|[Rr]egion|[Gg]roup|[Oo]perations)\b/,
+  /\bPresident,\s+(?!Chief|CEO|and\b)[A-Z]\w+/];
+const VP = /(?:(?:Senior|Executive|Corporate|Group)\s+)*Vice[\s-]+(?:President|Chair(?:man|woman|person)?)/gi;
+
+const datesIn = (x) => [...x.matchAll(new RegExp(`\\b(${MONTHS})\\s+(\\d{1,2}),\\s+(20\\d\\d)\\b`, "g"))]
+  .map((m) => Date.UTC(+m[3], MONTHS.split("|").indexOf(m[1]), +m[2]));
+
+function seatOf(sent) {
+  const x = sent.replace(VP, " ");
+  if (/\b(?:resign\w*|retire\w*|step(?:ping)? down|depart\w*)\s+from\s+(?:its|the|our)\s+Board\b/i.test(x)) return "董事";
+  if (/(?:from|on|to|of) (?:its|the|our) Board\b(?! of Directors of (?!the Company))|re-?election|as (?:a |an )?(?:independent )?director\b/i.test(x)
+      && !/\bas\s+(?:the |its |our |interim )?(?:[\w’'&]+\s+){0,4}?(?:President|Chief \w+ Officer|CEO|CFO|COO|Chair)/.test(x)) return "董事";
+  if (UNIT.some((r) => r.test(x))) return "部門主管";
+  return CEO.test(x) ? "執行長" : /Chief Financial Officer|\bCFO\b/.test(x) ? "財務長"
+    : /Chief Operating Officer|\bCOO\b/.test(x) ? "營運長" : /Chair(?:man|woman|person)? of the Board|\bChair\b/.test(x) ? "董事長"
+    : /independent director|to (?:its|the|our) Board|as (?:a )?director/i.test(x) ? "董事"
+    : /\bPresident\b/.test(x) ? "總裁" : /directors?\b|\bBoard\b/i.test(x) ? "董事" : "";
+}
+
 export function kind(text) {
-  const t = text.slice(0, 12000);
-  const i = t.search(/Item\s*5\.02/i);
-  let w = i >= 0 ? t.slice(i, i + 4000) : t;
-  w = w.replace(/Item\s*5\.02[.:]?\s*Departure of Directors[\s\S]*?Compensatory Arrangements of Certain Officers\.?/i, " ").split(/Item\s*9\.01/i)[0];
-  const sents = w.split(/(?<=[.;])\s+/);
-  const rules = [["離職", /resign|step(?:ped|s)? down|retire|depart|terminat|will not stand|leave the company/i],
-    ["任命", /appoint|named|elect|promot/i], ["薪酬安排", /compensat|bonus|award|salary|incentive/i]];
-  let what = "", sent = "";
-  for (const [lab, rx] of rules) {
-    sent = sents.find((x) => rx.test(x)) || "";
-    if (sent) { what = lab; break; }
+  const i = text.search(/Item\s*5\.02/i);
+  const w = (i >= 0 ? text.slice(i, i + 6000) : text.slice(0, 6000))
+    .replace(/Item\s*5\.02[.:]?\s*Departure of Directors[\s\S]*?Compensatory Arrangements? of Certain Officers\.?/i, " ")
+    .split(/Item\s*(?!5\.02)\d\.\d\d|\bSIGNATURES?\b/)[0].trim();
+  const em = text.match(/earliest\s+event\s+reported\)?/i);
+  const ev = em && em.index >= 60 ? datesIn(text.slice(em.index - 60, em.index + em[0].length + 65))[0] : 0;
+  const head = w.match(/^[\s.]*((?:\([a-f]\)[\s,&]*(?:and\s+)?)+)/);
+  const let_ = new Set(head ? [...head[1].matchAll(/\(([a-f])\)/g), ...w.matchAll(/(?<=[.:])\s+\(([a-f])\)\s+(?=[A-Z])/g)].map((m) => m[1]) : []);
+  if (let_.size === 1 && let_.has("e")) return { what: "薪酬安排", seat: "" };
+  const sents = w.split(/(?<!\bMr\.)(?<!\bMs\.)(?<!\bDr\.)(?<!Mrs\.)(?<!Inc\.)(?<!\bJr\.)(?<!\bSr\.)(?<!\bNo\.)(?<!\bSt\.)(?<![\s.][A-Z]\.)(?<=[.;])\s+/);
+  const fresh = sents.filter((x) => { const d = ev ? datesIn(x) : []; return !(d.length && Math.max(...d) < ev - 10 * 864e5); });
+  const back = fresh.find((x) => BACK.test(x)) || "";
+  if (back && seatOf(back)) return { what: "復職", seat: seatOf(back) };
+  const sent = let_.size && !let_.has("a") && !let_.has("b") ? "" : fresh.find((x) => (!BIO.test(x) || TOLD.test(x))
+    && ((LEAVE.test(x) && !/\bif\b/.test(x)) || (LEAVE_SOFT.test(x) && !IF_RX.test(x)))) || "";
+  const joins = fresh.filter((x) => JOIN.test(x));
+  const join = joins.find((x) => x.length > 60) || joins[0] || "";
+  if (!sent || (!seatOf(sent) && ["執行長", "財務長"].includes(seatOf(join)))) {
+    return { what: join ? "任命" : fresh.some((x) => PAY.test(x)) ? "薪酬安排" : "", seat: join ? seatOf(join) : "" };
   }
-  let seat = "";
-  if (what === "離職" || what === "任命") {
-    seat = /Chief Executive Officer|\bCEO\b/.test(sent) ? "執行長" : /Chief Financial Officer|\bCFO\b/.test(sent) ? "財務長"
-      : /Chief Operating Officer|\bCOO\b/.test(sent) ? "營運長" : /Chair(?:man|woman|person)? of the Board|Chair\b/.test(sent) ? "董事長"
-      : /independent director|to (?:its|the|our) Board|as (?:a )?director|board of directors/i.test(sent) ? "董事"
-      : /President/.test(sent) ? "總裁" : /director|Board/i.test(sent) ? "董事" : "";
-  }
-  return { what, seat };
+  const seat = seatOf(sent.replace(KEEPS, " "));
+  if (seat !== "執行長" && CEO.test((sent.match(KEEPS) || []).join(" "))) return { what: "職務調整", seat, keeps: "執行長" };
+  return { what: "離職", seat };
 }
 
 // the 8-K document itself from a filing index page (the row typed 8-K), not an exhibit such as the press release
@@ -540,8 +575,8 @@ async function secItems(ctx, watch) {
         const doc = mainDoc(await ix.text());
         if (!doc) continue;
         const r = await tfetch("https://www.sec.gov" + doc, { headers: { "user-agent": SEC_UA }, cf: { cacheTtl: 86400 } }, 3000);
-        const k = kind(unesc(await r.text()));
-        if (k.what) x.t = x.t.replace("高層人事異動", (k.seat ? k.seat : "高層") + k.what);
+        const k = kind(unesc((await r.text()).replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&mdash;/g, "—").replace(/&ndash;/g, "–").replace(/&rsquo;/g, "’")));
+        if (k.what) x.t = x.t.replace("高層人事異動", (k.seat ? k.seat : "高層") + k.what + (k.keeps ? `（${k.keeps}沒有換人）` : ""));
         x.kind = k.what;
         x.sev = sev502(x.t);
       } catch (e) { /* keep the generic title */ }

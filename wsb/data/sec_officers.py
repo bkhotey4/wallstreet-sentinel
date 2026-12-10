@@ -13,7 +13,7 @@ import json
 import logging
 import re
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from html import unescape
 from typing import Dict, List, Optional
 
@@ -27,7 +27,7 @@ FEED = ("https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=8-K&com
 HDR = {"User-Agent": SEC_USER_AGENT}
 KEEP_S = 3 * 86400
 PAGES = 8
-KIND_V = 5                      # bump when kind() changes: stored personnel alerts are read again once (4/5: 11-18 HD flags, initials)
+KIND_V = 7                      # bump when kind() changes: stored personnel alerts are read again once (4/5: 11-18 HD flags, initials; 6: 12-10 pay-only, dated background, unit heads)
 FEED_13D = ("https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=SCHEDULE+13D&company=&dateb=&owner=include"
             "&count=100&start={start}&output=atom")
 PAGES_13D = 3
@@ -279,39 +279,114 @@ def main_doc(index_html: str) -> str:
     return ""
 
 
-def kind(text: str) -> Dict[str, str]:
-    """離職 / 任命 / 薪酬安排 and the seat, from the start of Item 5.02 in the filing."""
-    t = text[:12000]
-    i = re.search(r"Item\s*5\.02", t, re.I)
-    w = t[i.start(): i.start() + 4000] if i else t
+# 2026-12-10: on the 10 personnel filings of 12-07 → 12-09, five titles were wrong.  NVIDIA 「執行長離職」 was a pay filing that
+# recounts November's resignation (he is back since 11-22); Constellation 「執行長離職」 was its CEO handing over the President title;
+# Accenture's was the head of the Americas; Lowe's 「高層離職」 was an option grant; AMD's 「總裁離職」 was an Executive Vice President.
+# The rules below (same in functions/api/news.js): the item's own letters, dated background, what the person keeps, whose CEO.
+_MONTH = {m: i + 1 for i, m in enumerate("January February March April May June July August September October November December".split())}
+_DATE_RX = re.compile(r"\b(" + "|".join(_MONTH) + r")\s+(\d{1,2}),\s+(20\d\d)\b")
+_LEAVE = re.compile(r"\bresign(?:s|ed|ing|ation)?\b|\bstep(?:s|ped|ping)? down\b|\bdepart(?:s|ed|ing|ure)?\b|\bwill not stand\b|not (?:to )?stand for re-?election"
+                    r"|\bleav(?:e|es|ing) the company\b|\bcease[sd]? to (?:serve|be)\b", re.I)
+_LEAVE_SOFT = re.compile(r"\bretir(?:e|es|ed|ing|ement)\b|\bterminat(?:e|es|ed|ing|ion)\b", re.I)    # also words of pay plans
+_IF = re.compile(r"\bif\b|\bin the event\b|\bwithout cause\b|\bgood reason\b|\bseverance\b|\bdisability\b|\beligib|\bqualifying\b|\bvest", re.I)
+_JOIN = re.compile(r"\b(?:appoint(?:s|ed|ing|ment|ments)?|named(?! executive)|elect(?:s|ed|ion)?|promot(?:e|es|ed|ion)|succeed(?:s|ed)?)\b", re.I)
+_BACK = re.compile(r"\breinstat(?:e|es|ed|ing|ement)\b", re.I)
+# a new director's biography: 「served as Chief Executive Officer until his retirement in 2024」 (HII 10-20, VRTX 10-20)
+_BIO = re.compile(r"\b(?:until|before|prior to|following|after|since)\b[^.;]{0,30}\b(?:his|her|their|he|she)\b[^.;]{0,25}\b(?:retire|resign|depart|step)|\bhas served\b|\bserved as\b|\bformer(?:ly)?\b", re.I)
+_PAY = re.compile(r"compensat|bonus|award|salary|incentive|equity grant|option", re.I)
+_KEEPS = re.compile(r"\b(?:remain|continu\w+)(?:\s+(?:in|to|his|her|their|serve|serving|role|roles|position|service|employment|with|the|company|until))*\s+as\s+[^.;,]*", re.I)
+_CEO = re.compile(r"Chief Executive Officer|\bCEO\b")
+# "Chief Executive Officer—Americas", "CEO of its Asia division": a unit's head, not the company's
+_UNIT = re.compile(r"(?:Chief Executive Officer|\bCEO\b)(?:\s*[—–-]\s*[A-Z]\w+|,?\s+(?:of|for)\s+(?:the |its |our )?(?:[A-Z][\w&]*\s+){1,5}"
+                   r"(?:division|segment|business|unit|region|group|operations)\b)|(?-i:\bPresident,\s+(?!Chief|CEO|and\b)[A-Z]\w+(?:\s+[A-Z&]\w*)*)", re.I)
+_VP = re.compile(r"(?:(?:Senior|Executive|Corporate|Group)\s+)*Vice\s+(?:President|Chair(?:man|woman|person)?)", re.I)
+
+_TOLD = re.compile(r"\b(?:notified|announced|informed|gave notice|decision|intent(?:ion)?)\b", re.I)                # …unless it is the notice itself (DELL 10-21)
+
+
+def item502(text: str) -> str:
+    """The text of Item 5.02 only.  AT&T's cover page alone is longer than the 12,000 characters read before 12-10."""
+    i = re.search(r"Item\s*5\.02", text or "", re.I)
+    w = text[i.start(): i.start() + 6000] if i else (text or "")[:6000]
     # the item's standard heading names every kind ("Departure of Directors…; Appointment…; Compensatory Arrangements…") — drop it
-    w = re.sub(r"Item\s*5\.02[.:]?\s*Departure of Directors.*?Compensatory Arrangements of Certain Officers\.?", " ", w, count=1, flags=re.I | re.S)
-    w = re.split(r"Item\s*9\.01", w, maxsplit=1, flags=re.I)[0]
+    w = re.sub(r"Item\s*5\.02[.:]?\s*Departure of Directors.*?Compensatory Arrangements? of Certain Officers\.?", " ", w, count=1, flags=re.I | re.S)
+    return re.split(r"Item\s*(?!5\.02)\d\.\d\d|\bSIGNATURES?\b", w, maxsplit=1)[0].strip()
+
+
+def letters(w: str) -> set:
+    """The item's own letters when it opens with one: (a)/(b) a departure, (c)/(d) an appointment, (e) pay alone."""
+    head = re.match(r"[\s.]*((?:\(([a-f])\)[\s,&]*(?:and\s+)?)+)", w)
+    if not head:
+        return set()
+    return set(re.findall(r"\(([a-f])\)", head.group(1))) | set(re.findall(r"(?<=[.:])\s+\(([a-f])\)\s+(?=[A-Z])", w))
+
+
+def event_date(text: str) -> Optional[datetime]:
+    m = re.search(r"earliest\s+event\s+reported\)?\W{0,5}", text or "", re.I)
+    d = _DATE_RX.search((text or "")[m.start() - 60: m.end() + 60]) if m and m.start() >= 60 else None
+    return _d(d) if d else None
+
+
+def _d(m) -> Optional[datetime]:
+    try:
+        return datetime(int(m.group(3)), _MONTH[m.group(1)], int(m.group(2)))
+    except ValueError:
+        return None
+
+
+def old_news(sent: str, ev: Optional[datetime]) -> bool:
+    """Every full date in the sentence is more than 10 days before the event reported (the form is due in 4 business days)."""
+    ds = [x for x in (_d(m) for m in _DATE_RX.finditer(sent)) if x]
+    return bool(ev and ds) and max(ds) < ev - timedelta(days=10)
+
+
+def seat_of(sent: str) -> str:
+    x = _VP.sub(" ", sent)
+    if re.search(r"\b(?:resign\w*|retire\w*|step(?:ping)? down|depart\w*)\s+from\s+(?:its|the|our)\s+Board\b", x, re.I):
+        return "董事"                                             # the new job elsewhere may be named in the same sentence (ABBV 11-02)
+    if re.search(r"(?:from|on|to|of) (?:its|the|our) Board\b(?! of Directors of (?!the Company))|re-?election|as (?:a |an )?(?:independent )?director\b", x, re.I) \
+            and not re.search(r"\bas\s+(?:the |its |our |interim )?(?:[\w’'&]+\s+){0,4}?(?:President|Chief \w+ Officer|CEO|CFO|COO|Chair)", x):
+        return "董事"
+    if _UNIT.search(x):
+        return "部門主管"
+    return ("執行長" if _CEO.search(x) else "財務長" if re.search(r"Chief Financial Officer|\bCFO\b", x)
+            else "營運長" if re.search(r"Chief Operating Officer|\bCOO\b", x)
+            else "董事長" if re.search(r"Chair(?:man|woman|person)? of the Board|\bChair\b", x)
+            else "董事" if re.search(r"independent director|to (?:its|the|our) Board|as (?:a )?director", x, re.I)
+            else "總裁" if re.search(r"\bPresident\b", x) else "董事" if re.search(r"directors?\b|\bBoard\b", x, re.I) else "")
+
+
+def kind(text: str) -> Dict[str, str]:
+    """離職 / 復職 / 任命 / 職務調整 / 薪酬安排 and the seat, from Item 5.02 of the filing."""
+    w, ev = item502(text), event_date(text)
+    let = letters(w)
+    if let == {"e"}:                                            # a resignation it mentions is background
+        return {"what": "薪酬安排", "seat": ""}
     # the seat comes from the sentence that carries the action, not from biographies further down
     # ("…appointment of three independent directors…"; a new director's bio may say "former Chief Executive Officer of X")
     # 11-18: never split after an honorific / abbreviation — 「…succession process, … Mr. Decker will step down」 was cut at
     # 「Mr.」 and the reason fell into the previous piece
-    sents = re.split(r"(?<!\bMr\.)(?<!\bMs\.)(?<!\bDr\.)(?<!Mrs\.)(?<!Inc\.)(?<!\bJr\.)(?<!\bSr\.)(?<!\bNo\.)(?<!\bSt\.)(?<=[.;])\s+", w)
-    leave = r"resign|step(?:ped|s)? down|retire|depart|terminat|will not stand|leave the company"
-    join = r"appoint|named|elect|promot"
-    pay = r"compensat|bonus|award|salary|incentive"
-    what, sent = "", ""
-    for lab, rx in (("離職", leave), ("任命", join), ("薪酬安排", pay)):
-        sent = next((x for x in sents if re.search(rx, x, re.I)), "")
-        if sent:
-            what = lab
-            break
-    seat = ""
-    if what in ("離職", "任命"):
-        seat = ("執行長" if re.search(r"Chief Executive Officer|\bCEO\b", sent) else "財務長" if re.search(r"Chief Financial Officer|\bCFO\b", sent)
-                else "營運長" if re.search(r"Chief Operating Officer|\bCOO\b", sent)
-                else "董事長" if re.search(r"Chair(?:man|woman|person)? of the Board|Chair\b", sent)
-                else "董事" if re.search(r"independent director|to (?:its|the|our) Board|as (?:a )?director|board of directors", sent, re.I)
-                else "總裁" if re.search(r"President", sent) else "董事" if re.search(r"director|Board", sent, re.I) else "")
+    sents = re.split(r"(?<!\bMr\.)(?<!\bMs\.)(?<!\bDr\.)(?<!Mrs\.)(?<!Inc\.)(?<!\bJr\.)(?<!\bSr\.)(?<!\bNo\.)(?<!\bSt\.)(?<![\s.][A-Z]\.)(?<=[.;])\s+", w)
+    fresh = [x for x in sents if not old_news(x, ev)]
+    back = next((x for x in fresh if _BACK.search(x)), "")
+    if back and seat_of(back):
+        return {"what": "復職", "seat": seat_of(back)}
+    sent = "" if let and not let & {"a", "b"} else next(
+        (x for x in fresh if (not _BIO.search(x) or _TOLD.search(x)) and (_LEAVE.search(x) and not re.search(r"\bif\b", x)
+                                                    or _LEAVE_SOFT.search(x) and not _IF.search(x))), "")
+    joins = [x for x in fresh if _JOIN.search(x)]
+    join = next((x for x in joins if len(x) > 60), joins[0] if joins else "")      # past a sub-heading such as 「Election of Directors.」
+    if not sent or (not seat_of(sent) and seat_of(join) in ("執行長", "財務長")):     # KO 11-23: a new CFO; the old one retires later
+        what = "任命" if join else "薪酬安排" if any(_PAY.search(x) for x in fresh) else ""
+        return {"what": what, "seat": seat_of(join) if join else ""}
+    what = "離職"
+    gone, kept = _KEEPS.sub(" ", sent), " ".join(_KEEPS.findall(sent))
+    seat = seat_of(gone)
+    if seat != "執行長" and _CEO.search(kept):                 # gives up one title, stays in charge
+        return {"what": "職務調整", "seat": seat, "keeps": "執行長"}
     out = {"what": what, "seat": seat}
-    if what == "離職":
-        k = sents.index(sent) if sent in sents else 0
-        out["flags"] = unsaid(w, " ".join(sents[k:k + 2]))      # the reason is looked for next to the departure, not in bios
+    k = sents.index(sent) if sent in sents else 0
+    out["flags"] = unsaid(w, " ".join(sents[k:k + 2]))          # the reason is looked for next to the departure, not in bios
     return out
 
 
@@ -415,7 +490,7 @@ def severity(a: Dict) -> int:
         return 4
     if item != "5.02":
         return SEV.get(item, 4)
-    return (2 if "離職" in t else 0) + (1 if re.search(r"執行長|財務長|董事長", t) else 0)
+    return (2 if re.search("離職|復職", t) else 0) + (1 if re.search(r"執行長|財務長|董事長", t) else 0)
 
 
 def title_of(sym: str, zh: str, k: Dict[str, str], item: str = "5.02") -> str:
@@ -449,6 +524,8 @@ def title_of(sym: str, zh: str, k: Dict[str, str], item: str = "5.02") -> str:
     if item != "5.02":
         return f"SEC 申報：{zh}（{sym}）{ITEMS[item]}（8-K 第 {item} 項）"
     body = f'{k.get("seat") or "高層"}{k["what"]}' if k.get("what") else "高層人事異動"
+    if k.get("keeps"):
+        body += f"（{k['keeps']}沒有換人）"
     fl = k.get("flags") or []
     odd = f"；文件{'、'.join(fl)}（不像事先規劃的交接）" if len(fl) >= 3 else ""   # 11-17: what the filing does not say
     return f"SEC 申報：{zh}（{sym}）{body}（8-K 第 5.02 項）{odd}"

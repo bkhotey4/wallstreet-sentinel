@@ -16,7 +16,26 @@ def ep(s: str) -> float:
     return datetime.strptime(s, "%Y-%m-%d %H:%M").replace(tzinfo=TPE).timestamp()
 
 
+def quota_pause() -> None:
+    """12-10: 債市判讀 paused by the quota manager is ⚪ 暫停, not a fault; the paused 午班 is not a missed run."""
+    import json
+    import tempfile
+    p = Path(tempfile.mkdtemp())
+    t = lambda x: datetime.strptime(x, "%Y-%m-%d %H:%M").replace(tzinfo=R.TPE).timestamp()  # noqa: E731
+    (p / "bonds.json").write_text(json.dumps({"updated": "2026-12-05 06:45 台北"}), encoding="utf-8")
+    (p / "macro_voice.json").write_text(json.dumps({"updated": "2026-12-09 20:06 台北"}), encoding="utf-8")
+    get = lambda now: {r["file"]: r for r in R.rows(now=t(now), feed_dir=p)}  # noqa: E731
+    a = get("2026-12-10 17:00")
+    assert a["bonds.json"]["st"] in ("late", "stop") and a["macro_voice.json"]["n_missed"] == 2, a["macro_voice.json"]
+    (p / "quota_state_seed.json").write_text(json.dumps({"paused": ["t1", "t2"], "rows": [
+        {"id": "t1", "name": "債市深度判讀"}, {"id": "t2", "name": "每日總經口播稿（午班）"}, {"id": "t3", "name": "每日總經口播稿（早班）"}]}), encoding="utf-8")
+    b = get("2026-12-10 17:00")
+    assert b["bonds.json"]["st"] == "paused" and "額度" in b["bonds.json"]["why"], b["bonds.json"]
+    assert b["macro_voice.json"]["n_missed"] == 1, b["macro_voice.json"]          # the 06:30 edition still counts
+
+
 def main() -> None:
+    quota_pause()
     assert R.parse_updated("2026-11-10 22:34 台北") == ep("2026-11-10 22:34")
     assert R.parse_updated("2026-11-10T21:10") == ep("2026-11-10 21:10")
     assert R.parse_updated("2026-11-10") == ep("2026-11-10 12:00") and R.parse_updated("") is None
