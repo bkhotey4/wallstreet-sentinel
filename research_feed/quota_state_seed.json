@@ -1,59 +1,47 @@
 {
- "updated": "2026-12-11 01:25 UTC",
+ "updated": "2026-12-11 13:25 UTC",
  "level": "tight",
  "budget_min_week": 155.5,
  "budget_src": "上次校準",
- "est_min_week": 227.0,
- "pct": 146.0,
+ "est_min_week": 229.1,
+ "pct": 147.3,
  "quota_fails_24h": 0,
  "tight_until": null,
  "paused": [
-  "trig_013bwUwft8QZnGSekkpV61m1",
   "trig_01AkJL8ZQqEsYkvQqiKiRMj8",
-  "trig_01RBBs1NmmGyPX7YZBZxAgqZ",
   "trig_01StnvroNjcJ2RQN4TfrspgF",
-  "trig_01Sv4QrHFtC2BWMEAE1362LB",
-  "trig_01TX2Hddb58dPXJSznKoofwx",
-  "trig_01U9hq7f1s6XGC6UfHz4ydjE",
-  "trig_01XRC3r4M2FXF4x9AVdCX5HZ",
-  "trig_01YScVW7SDwhKwZaZ42GxNVY"
+  "trig_01Sv4QrHFtC2BWMEAE1362LB"
  ],
  "actions": [
   {
    "id": "trig_01RBBs1NmmGyPX7YZBZxAgqZ",
    "name": "10-Q／10-K 深度體檢＋全市場重大申報（每天，有新件才讀）",
-   "enable": false,
-   "why": "額度緊急：暫停可暫停層"
+   "enable": true,
+   "why": "額度回到安全範圍：恢復之前因額度暫停的排程"
   },
   {
    "id": "trig_01XRC3r4M2FXF4x9AVdCX5HZ",
    "name": "台股季報深度體檢",
-   "enable": false,
-   "why": "額度緊急：暫停可暫停層"
-  },
-  {
-   "id": "trig_01AkJL8ZQqEsYkvQqiKiRMj8",
-   "name": "追蹤 2027 大型廟會日期公告",
-   "enable": false,
-   "why": "額度緊急：暫停一般層"
+   "enable": true,
+   "why": "額度回到安全範圍：恢復之前因額度暫停的排程"
   },
   {
    "id": "trig_01TX2Hddb58dPXJSznKoofwx",
    "name": "每日總經口播稿（週日班）",
-   "enable": false,
-   "why": "額度緊急：暫停一般層"
+   "enable": true,
+   "why": "額度回到安全範圍：恢復之前因額度暫停的排程"
   },
   {
    "id": "trig_013bwUwft8QZnGSekkpV61m1",
    "name": "每日總經口播稿（數據班：美國 8:30 數據後）",
-   "enable": false,
-   "why": "額度緊急：暫停可暫停層"
+   "enable": true,
+   "why": "額度回到安全範圍：恢復之前因額度暫停的排程"
   },
   {
    "id": "trig_01U9hq7f1s6XGC6UfHz4ydjE",
    "name": "每日總經口播稿（週六班）",
-   "enable": false,
-   "why": "額度緊急：暫停可暫停層"
+   "enable": true,
+   "why": "額度回到安全範圍：恢復之前因額度暫停的排程"
   }
  ],
  "rows": [
@@ -75,11 +63,11 @@
    "name": "10-Q／10-K 深度體檢＋全市場重大申報（每天，有新件才讀）",
    "enabled": true,
    "want": true,
-   "tier": "pausable",
+   "tier": "core",
    "fires_week": 7.0,
    "run_min": 3.0,
    "week_min": 21.0,
-   "paused_by_quota": false,
+   "paused_by_quota": true,
    "last_status": "",
    "last_fired": ""
   },
@@ -88,11 +76,11 @@
    "name": "台股季報深度體檢",
    "enabled": true,
    "want": true,
-   "tier": "pausable",
+   "tier": "core",
    "fires_week": 7.0,
    "run_min": 3.0,
    "week_min": 21.0,
-   "paused_by_quota": false,
+   "paused_by_quota": true,
    "last_status": "",
    "last_fired": ""
   },
@@ -103,11 +91,11 @@
    "want": true,
    "tier": "core",
    "fires_week": 5.01,
-   "run_min": 3.0,
-   "week_min": 15.0,
+   "run_min": 3.4,
+   "week_min": 17.1,
    "paused_by_quota": false,
    "last_status": "ROUTINE_RUN_STATUS_SUCCEEDED",
-   "last_fired": "2026-12-10T12:01:05.316825Z"
+   "last_fired": "2026-12-11T12:01:00.119266Z"
   },
   {
    "id": "trig_01UKWaZVpTBebvVYNLPut2Gx",
@@ -151,13 +139,13 @@
   {
    "id": "trig_01AkJL8ZQqEsYkvQqiKiRMj8",
    "name": "追蹤 2027 大型廟會日期公告",
-   "enabled": true,
+   "enabled": false,
    "want": true,
    "tier": "normal",
    "fires_week": 2.44,
    "run_min": 3.0,
    "week_min": 7.3,
-   "paused_by_quota": false,
+   "paused_by_quota": true,
    "last_status": "",
    "last_fired": ""
   },
@@ -166,7 +154,7 @@
    "name": "每日總經口播稿（週日班）",
    "enabled": true,
    "want": true,
-   "tier": "normal",
+   "tier": "core",
    "fires_week": 1.0,
    "run_min": 4.4,
    "week_min": 4.4,
@@ -185,14 +173,14 @@
    "week_min": 2.5,
    "paused_by_quota": false,
    "last_status": "ROUTINE_RUN_STATUS_SUCCEEDED",
-   "last_fired": "2026-12-10T08:25:28.506092Z"
+   "last_fired": "2026-12-11T08:25:38.691663Z"
   },
   {
    "id": "trig_013bwUwft8QZnGSekkpV61m1",
    "name": "每日總經口播稿（數據班：美國 8:30 數據後）",
    "enabled": true,
    "want": true,
-   "tier": "pausable",
+   "tier": "core",
    "fires_week": 5.01,
    "run_min": 0.5,
    "week_min": 2.5,
@@ -205,7 +193,7 @@
    "name": "每日總經口播稿（週六班）",
    "enabled": true,
    "want": true,
-   "tier": "pausable",
+   "tier": "core",
    "fires_week": 1.0,
    "run_min": 0.5,
    "week_min": 0.5,
@@ -220,11 +208,11 @@
    "want": true,
    "tier": "core",
    "fires_week": 0.02,
-   "run_min": 2.1,
+   "run_min": 1.5,
    "week_min": 0.0,
    "paused_by_quota": false,
    "last_status": "ROUTINE_RUN_STATUS_SUCCEEDED",
-   "last_fired": "2026-12-10T21:48:39.618396Z"
+   "last_fired": "2026-12-11T03:56:16.477685Z"
   }
  ],
  "note": "估算：一週跑幾次 × 最近一次執行分鐘數；執行時間只是用量的代理指標，互動對話與本機排程也吃同一份額度。"
