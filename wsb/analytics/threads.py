@@ -67,7 +67,7 @@ THREADS = [
      "中國景氣與政策，牽動香港股市、原物料與台灣的對中出口。"),
     # 11-21 self-review (user: 「我希望你可以自己思考哪裡有漏，你可以直接新增」): four threads a Taiwan / AI-chain reader needs
     ("cross_strait", "兩岸與台海",
-     ["台海", "兩岸", "解放軍", "共軍", "軍演", "海警", "封鎖", "Taiwan Strait", "PLA", "cross-strait", "blockade of Taiwan"],
+     ["台海", "兩岸關係", "兩岸情勢", "兩岸政策", "兩岸交流", "兩岸協商", "兩岸談判", "兩岸緊張", "陸委會", "國台辦", "解放軍", "共軍", "軍演", "海警", "封鎖", "Taiwan Strait", "PLA", "cross-strait", "blockade of Taiwan"],
      [("^TWII", "台股加權"), ("TWD=X", "美元兌新台幣"), ("TSM", "台積電 ADR")],
      "台海緊張會直接打到台股與新台幣，也牽動全球晶片供應的風險溢價。"),
     # 11-28: 九合一選舉當晚網站沒有任何台灣政治的主線（和美國期中選舉同一類缺口）
@@ -82,7 +82,8 @@ THREADS = [
      "中國反制美國時常用的手段；半導體、電動車、國防材料會先受影響，台灣與日本的材料供應鏈首當其衝。"),
     ("ai_power", "AI 電力與核能",
      ["電網", "核能", "核電", "電價", "小型模組化反應爐", "nuclear power", "nuclear energy", "nuclear plant", "nuclear plants", "nuclear reactor",
-      "nuclear reactors", "SMR", "small modular reactor", "power grid", "electricity demand", "power demand", "uranium"],   # not bare "nuclear": Iran
+      "nuclear reactors", "SMR", "small modular reactor", "power grid", "electricity demand", "power demand", "uranium",
+      "ERCOT", "grid operator", "FERC", "interconnection queue", "large load", "large loads"],   # 12-11: ERCOT dropped 18 data-center projects (11.2 GW)   # not bare "nuclear": Iran
      [("^TNX", "美債 10 年殖利率"), ("^SOX", "費城半導體")],
      "AI 資料中心要的電越來越多，電網、核能與電力設備是 AI 的第二條供應鏈；也牽動台灣的電價與產業用電。"),
     ("memory", "記憶體循環",
@@ -119,7 +120,9 @@ THREADS = [
     # 11-28 gap review: Section 232 (national-security tariffs, incl. semiconductors) had zero coverage — closer to Taiwan than 301
     ("s232_chips", "232 條款與半導體關稅",
      ["232條款", "232 條款", "232調查", "Section 232", "232 investigation", "semiconductor tariff", "semiconductor tariffs", "chip tariff",
-      "chip tariffs", "半導體關稅", "晶片關稅", "CHIPS Act", "晶片法案"],
+      "chip tariffs", "半導體關稅", "晶片關稅",
+      # 12-11: bare "CHIPS Act" matched Micron's buyback stories and marked this thread 升溫; only the law itself counts
+      "CHIPS Act 2.0", "CHIPS 2.0", "CHIPS Act tariff", "CHIPS Act tariffs", "CHIPS Act subsidies", "晶片法案"],
      [("TSM", "台積電 ADR"), ("^SOX", "費城半導體"), ("^TWII", "台股加權")],
      "美國以國家安全為由對半導體等產品課關稅（232 條款），稅率與豁免條件直接決定台積電與台灣供應鏈在美國的成本，以及赴美設廠的壓力。"),
     # 12-04 daily audit: IBIT −12% in one day (−34.5% in 20 days), Strategy's preferred −8.7× normal, after the 12/2 US statement
@@ -141,7 +144,10 @@ THREADS = [
     # the story ran under 美國政治 only, with no thread of its own.
     ("nvda_probe", "輝達調查與內控",
      ["Megaspeed", "Huang probe", "Nvidia probe", "Nvidia investigation", "Nvidia 10-Q", "Nvidia delays", "NT 10-Q",
-      "material weakness", "material weaknesses", "延交季報", "無法準時交", "延後向美證管會", "內控缺失", "內控有重大缺失"],
+      "material weakness", "material weaknesses", "延交季報", "無法準時交", "延後向美證管會", "內控缺失", "內控有重大缺失",
+      # 12-11: Huang's third hearing and the retained-ownership sales model ran in ~10 outlets; none of these words was listed
+      "chip smuggling", "smuggling concerns", "Nvidia CEO after", "Huang testimony", "Huang returns to Congress", "Huang’s Return",
+      "retaining ownership", "retain ownership", "黃仁勳赴國會", "黃仁勳再赴國會", "黃仁勳3赴國會", "黃仁勳醜聞", "度赴國會", "晶片走私", "輝達國安"],
      [("NVDA", "輝達"), ("2330.TW", "台積電"), ("2382.TW", "廣達"), ("3231.TW", "緯創"), ("SMCI", "美超微")],
      "輝達承認內控有重大缺失、正重新檢查在台灣的管制品出貨；如果查出出口管制問題，台灣的伺服器代工與出貨流程會被一起檢視，季報延後期間股價對每則消息都會很敏感。"),
 ]

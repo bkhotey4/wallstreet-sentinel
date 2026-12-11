@@ -41,6 +41,28 @@ def test_render():
     assert F.sec_tw_forecast(None) == ""
 
 
+def test_crossed_line_is_said():
+    """12-11: the index fell through the card's own 37,500 line and the card still showed only yesterday's odds."""
+    ps = [{"name": "跌破 37,500", "prob": 27}, {"name": "箱型震盪", "prob": 57}, {"name": "站上 41,000", "prob": 16}]
+    when = "2026-12-10 15:58 台北"
+    h = F.crossed(ps, {"price": 36854.0, "asof": "2026-12-11"}, when)
+    assert "已經發生" in h and "36,854" in h and "低於 37,500" in h and "2026-12-10 15:58" in h
+    assert "高於 41,000" in F.crossed(ps, {"price": 41200.0, "asof": "2026-12-11"}, when)
+    assert F.crossed(ps, {"price": 38800.0, "asof": "2026-12-11"}, when) == ""
+    assert F.crossed(ps, {"price": 36854.0, "asof": "2026-12-09"}, when) == ""      # a quote older than the card says nothing
+    assert F.crossed(ps, {}, when) == "" and F.crossed([{"name": "修正延長"}], {"price": 1.0, "asof": "2026-12-11"}, when) == ""
+
+    class E:
+        class market:
+            @staticmethod
+            def q(s):
+                return {"price": 36854.0, "asof": "2026-12-11"}
+    f = Path(tempfile.mkdtemp()) / "tw_forecast.json"
+    f.write_text(json.dumps({**SAMPLE, "updated": when, "scenarios": ps}, ensure_ascii=False), encoding="utf-8")
+    F.FILE = f
+    assert "已經發生" in F.sec_tw_forecast(E()) and "已經發生" not in F.sec_tw_forecast(None)
+
+
 def test_draft_edition_renders():
     fx = Path(__file__).with_name("fixture_tw_forecast.json")
     if not fx.exists():

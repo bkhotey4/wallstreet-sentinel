@@ -164,7 +164,35 @@ def _reads(x: Dict) -> str:
 HORIZONS = ("未來一週", "一到三個月", "半年到一年")
 
 
-def _paths_line(f: Path, label: str) -> str:
+_LINE = re.compile(r"(跌破|失守|低於|站上|突破|高於)\s*([\d,]{4,})")
+
+
+def crossed(paths, q, updated: str, zh: str = "台股加權") -> str:
+    """A scenario's own line (「跌破 37,500」「站上 41,000」) that the index has already crossed: say so beside the odds.
+    12-11: the index was at 36,800 while the page still read 「跌破 37,500 27%」, written the afternoon before."""
+    px = (q or {}).get("price")
+    if not isinstance(px, (int, float)) or px != px or str(q.get("asof") or "")[:10] < str(updated or "")[:10]:
+        return ""
+    for p in paths or []:
+        m = _LINE.search(str(p.get("name") or ""))
+        if not m:
+            continue
+        lv = float(m.group(2).replace(",", ""))
+        down = m.group(1) in ("跌破", "失守", "低於")
+        if (px < lv) if down else (px > lv):
+            return (f'<p class="small"><span class="pill warn">已經發生</span> {zh}最新 {px:,.0f} 點（{_e(str(q.get("asof"))[5:10])}），'
+                    f'已經{"低" if down else "高"}於 {lv:,.0f}。上面的機率是 {_e(str(updated)[:16])} 寫的，這段行情還沒算進去，等下一次更新。</p>')
+    return ""
+
+
+def tw_now(eng) -> Dict:
+    try:
+        return eng.market.q("^TWII") or {}
+    except Exception:  # noqa: BLE001  (no engine in tests)
+        return {}
+
+
+def _paths_line(f: Path, label: str, q: Dict = None) -> str:
     """The scenario probabilities the forecast cards currently show, so the outlook text can't drift from them."""
     d = _json(f)
     ps = [x for x in d.get("paths") or [] if isinstance(x, dict) and x.get("name")]
@@ -182,10 +210,10 @@ def _paths_line(f: Path, label: str) -> str:
     except ValueError:
         pass
     return (f'<p class="small"><b>{label}</b>：' + "｜".join(f'{_e(x["name"])} <b>{_e(x.get("prob"))}%</b>' for x in ps)
-            + f' <span class="muted small">{_e(when)}</span>{stale}</p>')
+            + f' <span class="muted small">{_e(when)}</span>{stale}</p>' + (crossed(ps, q, when) if q else ""))
 
 
-def _outlook(x: Dict) -> str:
+def _outlook(x: Dict, eng=None) -> str:
     """接下來的總經 (2026-11-21, user: 「在每日總經中，也新增對未來總經的看法吧」): the edition's own view by horizon,
     what would change it, and the scenario probabilities of the two forecast cards beside it."""
     o = x.get("outlook") if isinstance(x.get("outlook"), dict) else {}
@@ -206,7 +234,7 @@ def _outlook(x: Dict) -> str:
     if not body:
         return ""
     src = _src(o.get("src"))
-    paths = _paths_line(FILE, "美國一個月劇本") + _paths_line(FILE.with_name("tw_forecast.json"), "台股劇本")
+    paths = _paths_line(FILE, "美國一個月劇本") + _paths_line(FILE.with_name("tw_forecast.json"), "台股劇本", tw_now(eng))
     return (f'<details class="sgx"><summary>接下來的總經與股市（美國・台灣・香港・日本）：我的看法</summary>{body}'
             + (f'<div class="rpt">{paths}</div>' if paths else "")
             + (f'<p class="small muted">來源：{src}</p>' if src else "")
@@ -254,7 +282,7 @@ def sec_macro_voice(eng) -> str:
                           f'<b>{_e(h.get("one"))}</b></p><details class="sgx"><summary>看文字稿</summary>{mfix(h, _paras(h))}</details></div>' for h in earlier)
                 + '<p class="small muted">語音只有最新一班；前幾班保留文字稿。</p></details>')
     body = (mfix(x, f'<p class="rimp big2">{_ed_pill(str(x.get("edition") or ""))}<b>一句話看懂：{_e(x.get("one"))}</b></p>{player}'
-                    f'<details class="sgx"><summary>看文字稿</summary>{_paras(x)}</details>' + _regions(x) + _outlook(x) + _reads(x))
+                    f'<details class="sgx"><summary>看文字稿</summary>{_paras(x)}</details>' + _regions(x) + _outlook(x, eng) + _reads(x))
             + _entry(eng) + _dash(eng) + prev
             + f'<p class="note">{_e(x.get("updated") or x.get("date"))} 雲端 AI 撰稿。固定班：早班 6:30（週一到週六，講前一晚美國）、平日午班 14:10、晚班 20:00、'
             f'有美國數據的晚上 21:45 數據班、週六 14:00、週日 20:00；另外每 3 小時（台北 1:30 起）掃一次行情與新聞，有變動才寫新一班，沒變動頁面不動。'

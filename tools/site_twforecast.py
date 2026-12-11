@@ -7,7 +7,7 @@ from datetime import date
 from pathlib import Path
 from typing import Dict
 
-from tools.site_forecast import _e, _json, _rows, _score, _src, _table, _why
+from tools.site_forecast import _e, _json, _rows, _score, _src, _table, _why, crossed, tw_now
 from tools.sitekit import card, tpe_today
 
 FILE = Path(__file__).resolve().parents[1] / "research_feed" / "tw_forecast.json"   # public repo only
@@ -83,7 +83,7 @@ def sec_tw_forecast(eng) -> str:
             + _why(live) + (f'<p class="small muted">來源：{_src(d.get("sources"))}</p>' if d.get("sources") else ""))
     one = str(d.get("one") or "").removeprefix("一句話看懂：")
     body = (f'<p class="rimp big2"><b>一句話看懂：{_e(one)}</b></p>'
-            + (f'<p class="small">三種走法：{pline}</p>' if pline else "") + _table(live)
+            + (f'<p class="small">三種走法：{pline}</p>' if pline else "") + crossed(paths, tw_now(eng), str(d.get("updated") or "")) + _table(live)
             + (f'<p class="small muted">另有 {len(overdue)} 題已到期、等對答案：{"、".join(_e(x["name"]) for x in overdue)}。</p>' if overdue else "")
             + _score(calls) + f'<details class="sgx"><summary>看因果鏈、三種走法與依據</summary>{more}</details>'
             + f'<p class="note">AI 依央行、主計總處、國發會、財政部、證交所的公開資料撰寫；因果鏈每一環標明「事實」或「假設」。'

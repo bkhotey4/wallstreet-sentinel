@@ -27,6 +27,7 @@
  13. （2026-11-16）被迫進出的錢（wsb/data/forced_flows.py）：指數調整日（標普 500、羅素、MSCI、台灣 50）前一天台北 18:00 後、
      標普 500 趨勢跟隨分數翻轉、波動控制股票比重一週掉 2 成，各一次；韓國出口快報（每月 1、11、21 日公布後兩天內）；
      法院與監管（最高法院判決、SEC／CFTC 通過的規則、司法部反壟斷，有市場主題的才送）。每則都附相關行情現在的漲跌。
+ 14. （2026-12-11）大盤急跌：台股加權（證交所即時指數）、標普 500 盤中跌到平常一天 2 倍且 ≥ 1.5% 立刻送，3 倍再送一次。
  11. （2026-11-15）雲端備援：同一支程式也在 GitHub Actions 上跑（公開倉庫的 heartbeat.yml，環境變數 WSB_CLOUD=1）。
      兩邊用 Discord 上的訊息本身對帳：每則訊息的標題連結尾端帶一個看不見的編號（#k=…），送之前先讀頻道最近 200 則，
      對方送過的就不再送。雲端看到一件事後先等 10 分鐘（個股與網站警示 15 分鐘、各國雷達 45 分鐘），家裡電腦沒送才補送；
@@ -716,6 +717,90 @@ def yen_embed(a: Dict, lines: List[str]) -> Dict:
                             "・接著會怎樣：借日圓去買其他資產的資金成本變高，可能被迫把手上的股票換回現金來還日圓。\n"
                             + ("\n".join(lines) + "\n" if lines else "") + "這是從匯價推測，不是官方消息。")[:4000],
             "footer": {"text": "WallStreet Sentinel · 日圓急升 · 不構成投資建議"}}
+
+
+# ------------------------------------------------------------------ 大盤急跌（12-11）：機器人的「盤中危險訊號」前兩級要等 60 分鐘摘要才送
+MIS = "https://mis.twse.com.tw/stock/api/getStockInfo.jsp"    # 證交所即時指數；Yahoo 的台股指數慢約 20 分鐘
+INDEX = {"^TWII": {"zh": "台股加權", "side": (("2330.TW", "台積電"), ("^N225", "日經 225"), ("^KS11", "韓國 KOSPI")),
+                   "kw": r"台股|加權指數|權值股|Taiwan stocks|Taiex"},
+         "^GSPC": {"zh": "標普 500", "side": (("^NDX", "那斯達克 100"), ("^SOX", "費城半導體"), ("^VIX", "VIX")),
+                   "kw": r"S&P 500|Wall Street|Dow\b|Nasdaq|stocks (?:fall|sink|slide|tumble|drop)|美股"}}
+INDEX_FRESH = 1800               # 報價超過 30 分鐘沒動＝休市或斷線，不推
+
+
+def mis_index(d: Dict) -> Optional[Dict]:
+    """TWSE real-time index JSON → {chg, price, prev, t}; None when a field is missing (before the first print z is '-')."""
+    try:
+        x = (d.get("msgArray") or [])[0]
+        z, y = float(x["z"]), float(x["y"])
+        return {"chg": (z / y - 1) * 100, "price": z, "prev": y, "t": float(x["tlong"]) / 1000} if z > 0 and y > 0 else None
+    except (IndexError, KeyError, TypeError, ValueError, AttributeError):
+        return None
+
+
+def index_hits(q: Dict[str, Dict], sd: Dict[str, Optional[float]], now: float) -> List[Dict]:
+    """Indexes down ≥ 2× their normal day and ≥ 1.5 % (lv 1) or ≥ 3× (lv 2), on a live quote; same rule as 族群急跌.
+    Replay 2022-12～2026-12 on intraday lows: 台股 70 days in 952, 標普 73 in 994; at most two messages per market a day."""
+    from wsb.analytics import sector_shock as SS
+    out = []
+    for sym, m in INDEX.items():
+        x = q.get(sym) or {}
+        if not isinstance(x.get("chg"), (int, float)) or not x.get("t") or now - float(x["t"]) > INDEX_FRESH:
+            continue
+        lv = SS.level(x["chg"], sd.get(sym))
+        if lv:
+            off = 8 * 3600 if sym == "^TWII" else -5 * 3600            # the session's own date (US: −5 h never crosses midnight in session)
+            out.append({**x, "sym": sym, "zh": m["zh"], "lv": lv, "z": x["chg"] / sd[sym], "sd": sd[sym],
+                        "day": time.strftime("%Y-%m-%d", time.gmtime(float(x["t"]) + off))})
+    return out
+
+
+async def index_alerts(sess: aiohttp.ClientSession, now: float, news: Optional[List[Dict]] = None) -> List[Dict]:
+    from wsb.analytics import sector_shock as SS
+    if now < 1.7e9:                                        # a test clock: never read the live feeds
+        return []
+    syms = list(INDEX) + [s for m in INDEX.values() for s, _ in m["side"]]
+    q: Dict = {}
+    try:
+        async with sess.get(QUOTE, params={"s": ",".join(syms)}, timeout=aiohttp.ClientTimeout(total=15)) as r:
+            q = (await r.json()).get("q") or {}
+    except Exception as e:  # noqa: BLE001
+        log.info("index quotes: %s", e)
+    t = time.gmtime(now + 8 * 3600)
+    if t.tm_wday < 5 and 9 <= t.tm_hour < 14:
+        try:
+            async with sess.get(MIS, params={"ex_ch": "tse_t00.tw", "json": "1", "delay": "0"}, timeout=aiohttp.ClientTimeout(total=8)) as r:
+                x = mis_index(await r.json(content_type=None))
+            if x and x["t"] > float((q.get("^TWII") or {}).get("t") or 0):
+                q["^TWII"] = x
+        except Exception as e:  # noqa: BLE001                  (the delayed quote still works)
+            log.info("twse index: %s", type(e).__name__)
+    try:
+        h = pd.read_pickle(DATA_DIR / "history_close.pkl")
+        sd = {s: SS.robust_sd(h[s]) for s in INDEX if s in h.columns}
+    except Exception:  # noqa: BLE001
+        return []
+    out = index_hits(q, sd, now)
+    for a in out:
+        a["side"] = [f'{zh} {q[s]["chg"]:+.1f}%' for s, zh in INDEX[a["sym"]]["side"]
+                     if isinstance((q.get(s) or {}).get("chg"), (int, float)) and now - float(q[s].get("t") or 0) < 2 * 3600]
+        a["news"] = SS.match_news(news or [], INDEX[a["sym"]]["kw"], now, hours=3)
+    return out
+
+
+def index_embed(a: Dict) -> Dict:
+    hhmm = lambda ts: time.strftime("%H:%M", time.gmtime(float(ts) + 8 * 3600))  # noqa: E731
+    red = a["lv"] >= 2
+    heads = "\n".join(f'　・[{x["t"][:120]}]({x["u"]})（{x.get("s") or ""} {hhmm(x["ts"])}）' for x in a.get("news") or [])
+    return {"title": f'{"🔴" if red else "🟠"} {a["zh"]}盤中急跌：{a["chg"]:+.1f}%（平常一天的 {abs(a["z"]):.1f} 倍）',
+            "color": 0xE5484D if red else 0xD97706,
+            "description": (f'一句話看懂：{a["zh"]}現在 {a["price"]:,.0f} 點，比上一個交易日收盤少 {abs(a["price"] - a["prev"]):,.0f} 點；它平常一天只動約 {a["sd"]:.1f}%。\n'
+                            f'・影響估算：跟著大盤走的部位，每 10 萬元今天約少 {abs(a["chg"]) * 1000:,.0f} 元（個股會不一樣）。\n'
+                            + ("・同一時間：" + "、".join(a["side"]) + "\n" if a.get("side") else "")
+                            + ("・同時段的新聞（不等於就是原因）：\n" + heads + "\n" if heads else "・還沒找到時間對得上的新聞，原因不清楚。\n")
+                            + ("跌幅已經是平常的 3 倍以上，今天不會再為同一個指數發這類通知。" if red else "如果擴大到平常的 3 倍，會再通知一次。")
+                            + f'報價時間 {hhmm(a["t"])}（台北）。這是現況，不是預測。')[:4000],
+            "footer": {"text": "WallStreet Sentinel · 大盤急跌 · 不構成投資建議"}}
 
 
 # ------------------------------------------------------------------ 離線補課：這支程式停了一小時以上，重新開始時補一則
@@ -1563,6 +1648,26 @@ async def run_once(now: Optional[float] = None) -> int:
                         sent += 1
         except Exception as e:  # noqa: BLE001
             log.warning("central bank check failed: %s", e)
+        save()
+        try:                                               # 大盤急跌：不等機器人的 60 分鐘摘要（12-11）
+            for a in await index_alerts(sess, now, nj.get("items") or []) if left("index") else []:
+                key = f'index:{a["sym"]}:{a["day"]}:{a["lv"]}'
+                if key in done or (a["lv"] == 1 and f'index:{a["sym"]}:{a["day"]}:2' in done):
+                    continue
+                w = await want(key, "index")
+                if w != "go":
+                    if w == "known":
+                        done[key] = now
+                    continue
+                if not chan:
+                    dm = dm or await dm_channel(sess)
+                if await post(sess, chan or dm or "", index_embed(a), key):
+                    done[key] = now
+                    sent += 1
+                    note_lag("index", a["t"], time.time())
+                    save()
+        except Exception as e:  # noqa: BLE001
+            log.warning("index check failed: %s", e)
         save()
         try:                                               # 族群急跌（same rules as the site's live bar）
             for a in await sector_alerts(sess, now) if left("sector") else []:

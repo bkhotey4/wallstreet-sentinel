@@ -97,6 +97,22 @@ def test_nvda_probe():
     assert "nvda_probe" not in T.match("Nvidia unveils new Rubin GPU at keynote")
 
 
+def test_false_heat_and_hearing():
+    """12-11: two threads were 升溫 on unrelated headlines, and the hearing / retained-ownership news missed its own thread."""
+    for h in ("Stock Market Today, Dec. 9: Micron Jumps as CHIPS Act Buyback Restriction Expires",
+              "Micron shares jump 10% as CHIPS Act ban on share buybacks expires"):
+        assert "s232_chips" not in T.match(h), h
+    assert "s232_chips" in T.match("美國晶片法案還有續集？國會議員預告CHIPS 2.0")
+    for h in ("王品兩岸店數拚500家！明年加碼三大品類", "王品：明年第二季兩岸破500店"):
+        assert "cross_strait" not in T.match(h), h
+    assert "cross_strait" in T.match("國台辦：兩岸關係面臨嚴峻挑戰") and "cross_strait" in T.match("李逸洋：深化合作維護台海和平")
+    for h in ("Huang says Nvidia will overhaul chip sales model amid smuggling concerns",
+              "US lawmakers blast Nvidia CEO after classified hearing",
+              "Nvidia To Tighten Grip On AI Hardware, Retaining Ownership To Curb China Chip Smuggling",
+              "輝達為應對黃仁勳醜聞 將改變海外供應方式", "黃仁勳再赴國會閉門聽證會 美議員批晶片供應鏈保護漏洞百出"):
+        assert "nvda_probe" in T.match(h), h
+
+
 def test_mops_same_filing_one_row():
     """12-09: one 南亞科 filing came back under 5 links (the `i=` list position shifts); keep one row."""
     def u(i, t="160701", subj="%A4%BD%A7%69"):
@@ -113,6 +129,7 @@ def test_mops_same_filing_one_row():
 
 
 if __name__ == "__main__":
+    test_false_heat_and_hearing()
     test_mops_same_filing_one_row()
     test_nvda_probe()
     test_china_econ_catches_market_headlines()

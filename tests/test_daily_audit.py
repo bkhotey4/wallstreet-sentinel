@@ -234,3 +234,16 @@ def test_officer_titles():
 if __name__ == "__main__":
     test_officer_titles()
     print("ok test_officer_titles")
+
+
+def test_late_index_alerts():
+    """12-11: a crash day must have the direct index alert, not only the bot's digest."""
+    ks = ["danger:tw:2026-12-11:1", "danger:tw:2026-12-11:3", "danger:us:2026-12-10:3", "danger:us:2026-12-14:2"]
+    assert A.late_index_alerts(ks, {"index:^TWII:2026-12-11:2": 1.0}) == []
+    assert A.late_index_alerts(ks, {}) == ["2026-12-11 台股"]                     # 12-10 is before the alert existed; level 2 is not a crash
+    assert "大盤急跌卻沒有立即通知" in A.summary({"late_index": ["2026-12-11 台股"]})
+
+
+if __name__ == "__main__":
+    test_late_index_alerts()
+    print("ok test_late_index_alerts")

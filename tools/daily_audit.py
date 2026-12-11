@@ -549,6 +549,10 @@ def main() -> Dict:
         rep["officers"] = officer_titles(requests.get("https://wallstreet-sentinel.pages.dev/sec_alerts.json", timeout=20).json().get("items") or [])
     except Exception as e:  # noqa: BLE001
         rep["officers"], rep["officers_error"] = [], str(e)
+    try:                                                      # 12-11: an index crash that waited in the hourly digest
+        rep["late_index"] = scan_late_index(time.time())
+    except Exception as e:  # noqa: BLE001
+        rep["late_index"], rep["late_index_error"] = [], str(e)
     try:
         rep["hand_seeds"] = stale_hand_seeds(Path(__file__).resolve().parents[2] / "wallstreet-sentinel" / "research_feed", time.time())
     except Exception as e:  # noqa: BLE001
@@ -586,6 +590,31 @@ def old_reads(threads: List[Dict], updated: Dict[str, str], now: float) -> List[
 # 12-09: tw_flow_seed.json (announced index constituent changes) sat empty from 11-21 while Gemini paused;
 # 0050／0056 changes announced 12/4 (effective 12/18) never reached the card, and nothing said so.
 HAND_SEEDS = {"tw_flow_seed.json": 10}
+
+
+INDEX_SINCE = "2026-12-11"        # the day the direct index alert went live; earlier crash days had none
+DANGER_INDEX = {"tw": "^TWII", "us": "^GSPC"}
+
+
+def late_index_alerts(danger_keys: List[str], push_keys) -> List[str]:
+    """Market-danger days (bot key danger:<mkt>:<day>:<level>) without the direct alert index:<symbol>:<day>:<lv> from
+    tools/sec_push.  12-11: 台股 opened 3 % down and the bot's first two levels sat in the hourly digest until 10:21."""
+    out = []
+    for mkt, day in sorted({tuple(k.split(":")[1:3]) for k in danger_keys if k.startswith("danger:") and k.endswith(":3")}):
+        sym = DANGER_INDEX.get(mkt)
+        if sym and day >= INDEX_SINCE and not any(str(k).startswith(f"index:{sym}:{day}:") for k in push_keys):
+            out.append(f"{day} {'台股' if mkt == 'tw' else '美股'}")
+    return out
+
+
+def scan_late_index(now: float) -> List[str]:
+    import sqlite3
+    c = sqlite3.connect(f"file:{(DATA_DIR / 'sentinel.db').as_posix()}?mode=ro", uri=True, timeout=5)
+    try:
+        keys = [k for (k,) in c.execute("select key from alert_log where ts > ? and key like 'danger:%'", (now - 3 * 86400,))]
+    finally:
+        c.close()
+    return late_index_alerts(keys, json.loads((DATA_DIR / "sec_push.json").read_text(encoding="utf-8")).get("acc") or {})
 
 
 def officer_titles(alerts: List[Dict], read=None, limit: int = 12) -> List[str]:
@@ -661,6 +690,8 @@ def summary(rep: Dict) -> str:
         lines.append("⚠ 手寫判讀比新聞舊（先讀原文再改寫）：" + "、".join(rep["old_reads"]))
     if rep.get("officers"):
         lines.append("人事警報標題對原文（逐則看標題有沒有說過頭）：" + "".join("\n  - " + x for x in rep["officers"]))
+    if rep.get("late_index"):
+        lines.append("⚠ 大盤急跌卻沒有立即通知（查 tools/sec_push.index_alerts 的報價與門檻）：" + "、".join(rep["late_index"]))
     if rep.get("hand_seeds"):
         lines.append("⚠ 只有 Gemini／手寫會更新的資料檔太久沒寫（Gemini 暫停時由 Claude 到官方公告頁補，或改成程式抓）：" + "、".join(rep["hand_seeds"]))
     if rep.get("empty_threads"):
