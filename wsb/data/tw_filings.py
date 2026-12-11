@@ -75,6 +75,30 @@ CAT_ZH.update({"big10_in": ("新進持股逾 10% 大股東", "13D／13G", 1), "b
 DESC_HIT = re.compile(r"更換.{0,6}會計師|重編|公開收購|繼續經營|違約|退票|重整|私募|經營權")
 
 
+FINE_RX = re.compile(r"罰鍰\s*(?:新(?:臺|台)幣)?\s*([\d,.]+)\s*(億|萬)|(?:新(?:臺|台)幣)\s*([\d,.]+)\s*(億|萬)(?:元)?(?:整)?\s*(?:之)?\s*罰鍰")
+SMALL_FINE = 1000          # 萬元: a regulator fine below NT$10 million is routine for a bank or broker → listed, not sent to the AI
+
+
+def fine_wan(text: str) -> Optional[float]:
+    """Largest NT$ fine (萬元) named in the text, None when no amount is given."""
+    best = None
+    for a, u, b, v in FINE_RX.findall(re.sub(r"\s+", "", text or "")):
+        try:
+            x = float((a or b).replace(",", "")) * (10000 if (u or v) == "億" else 1)
+        except ValueError:
+            continue
+        best = x if best is None else max(best, x)
+    return best
+
+
+def demote_small_fine(cat: str, lv: int, text: str) -> int:
+    if cat in ("legal", "fine") and lv >= 2 and not re.search(r"停業|停止|撤銷|解任|搜索|起訴|羈押", text or ""):
+        w = fine_wan(text)
+        if w is not None and w < SMALL_FINE:
+            return 1
+    return lv
+
+
 def classify(subject: str, desc: str = "") -> Tuple[str, int]:
     s = re.sub(r"\s+", "", subject or "")
     for k, _zh, _us, lv, pat in CATS:
@@ -131,6 +155,7 @@ def parse_news(rows, board: str) -> List[Dict]:
         desc = str(r.get("說明") or "").replace("\r", "").strip()
         cat, lv = classify(subj, desc[:400])
         cat = "raise" if cat == "raise_end" else cat
+        lv = demote_small_fine(cat, lv, subj + " " + desc[:400])
         if lv == 0:
             continue
         t = re.sub(r"\D", "", str(r.get("發言時間") or "")).zfill(6)
@@ -390,6 +415,7 @@ def refresh(get_json: Optional[Callable[[str], object]] = None, post: Optional[C
             if f["date"] and f["date"] >= (today - timedelta(days=KEEP_DAYS)).isoformat():
                 e = _ev("fine", f["code"], f["name"], f["date"], f"{f['penalty'] or '裁罰'}：{f['law']}")
                 e["key"], e["desc"] = k, f["why"]
+                e["lv"] = demote_small_fine("fine", e["lv"], f["penalty"])
                 events.setdefault(k, e)
     for _u, rows in grab("ctrl"):
         for c in parse_ctrl(rows):
@@ -446,6 +472,8 @@ def refresh(get_json: Optional[Callable[[str], object]] = None, post: Optional[C
                 lg[c] = {**cur, "tried": want, "ts": now}
             time.sleep(1.2)
         d["lg"] = lg
+    for e in events.values():                              # rules can tighten later: re-check events already on file
+        e["lv"] = demote_small_fine(e["cat"], e.get("lv", 1), (e.get("subject") or "") + " " + (e.get("desc") or "")[:400])
     cut = (today - timedelta(days=KEEP_DAYS)).isoformat()
     d["events"] = sorted((e for e in events.values() if (e.get("date") or "") >= cut), key=lambda e: (e["date"], e.get("time", "")), reverse=True)
     d.update({"names": names, "ts": now, "errs": errs[:8]})
@@ -490,7 +518,12 @@ def ai_queue(sd: Dict, done: set, today: Optional[date] = None, days: int = 10, 
     today = today or datetime.now(TPE).date()
     lo = (today - timedelta(days=days)).isoformat()
     pl = _pool()
-    ev = [e for e in sd.get("events") or [] if e.get("lv", 0) >= 2 and (e.get("date") or "") >= lo and e["key"] not in done]
+    ev, seen = [], set()
+    for e in sd.get("events") or []:
+        sig = (e.get("code"), re.sub(r"\s+", "", e.get("subject") or ""))
+        if e.get("lv", 0) >= 2 and (e.get("date") or "") >= lo and e["key"] not in done and sig not in seen:   # the same notice filed twice
+            seen.add(sig)
+            ev.append(e)
     ev.sort(key=lambda e: (e["code"] in pl, e.get("date") or "", e.get("time") or ""), reverse=True)
     return [{"key": e["key"], "code": e["code"], "name": e.get("name"), "date": e.get("date"), "cat": CAT_ZH.get(e["cat"], (e["cat"],))[0],
              "us": CAT_ZH.get(e["cat"], ("", ""))[1], "subject": e.get("subject"), "desc": e.get("desc"), "pool": e["code"] in pl,

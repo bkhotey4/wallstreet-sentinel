@@ -20,6 +20,19 @@ def test_classify():
     for s, want in cases.items():
         assert F.classify(s) == want, (s, F.classify(s), want)
     assert F.classify("代子公司公告", "說明：子公司董事會決議私募普通股") == ("raise", 1)
+    # 12-11: the 金管會 sweep of 12-10 put ten NT$2–4 million bank fines in the AI queue; small fines are listed, not read
+    assert F.fine_wan("代子公司台北富邦銀行公告受金管會核處罰鍰200萬元整") == 200 and F.fine_wan("核處新臺幣400萬元罰鍰乙案") == 400
+    assert F.fine_wan("罰鍰新臺幣1.5億元") == 15000 and F.fine_wan("公告受金管會裁罰案說明") is None
+    assert F.demote_small_fine("legal", 2, "核處罰鍰200萬元") == 1
+    assert F.demote_small_fine("legal", 2, "處新臺幣300萬元罰鍰並命令解任經理") == 2, "a dismissal order stays important"
+    assert F.demote_small_fine("legal", 2, "核處罰鍰新臺幣1,200萬元") == 2 and F.demote_small_fine("legal", 2, "裁罰案") == 2
+    fines = [{"公司代號": "2881", "公司名稱": "富邦金", "發言日期": "1151210", "發言時間": t, "主旨 ": s, "說明": ""}
+             for t, s in (("170000", "代子公司台北富邦銀行公告受金管會核處罰鍰200萬元整"), ("170500", "本公司代子公司公告受金管會裁罰案說明"),
+                          ("171000", "本公司代子公司公告受金管會裁罰案說明"))]
+    ev = F.parse_news(fines, "上市")
+    assert [e["lv"] for e in ev] == [1, 2, 2], ev
+    q = F.ai_queue({"events": ev}, set(), date(2026, 12, 11))
+    assert len(q) == 1, "the same notice filed twice is read once"
     rows = [{"公司代號": "1234", "公司名稱": "乙公司", "發言日期": "1151212", "發言時間": "173005", "主旨 ": "公告本公司國內第一次轉換公司債到期終止櫃檯買賣", "說明": "x"},
             {"公司代號": "1234", "公司名稱": "乙公司", "發言日期": "1151212", "發言時間": "080000", "主旨 ": "本公司受邀參加法人說明會", "說明": ""}]
     ev = F.parse_news(rows, "上市")
