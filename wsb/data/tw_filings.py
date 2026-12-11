@@ -79,13 +79,18 @@ FINE_RX = re.compile(r"罰鍰\s*(?:新(?:臺|台)幣)?\s*([\d,.]+)\s*(億|萬)|(
 SMALL_FINE = 1000          # 萬元: a regulator fine below NT$10 million is routine for a bank or broker → listed, not sent to the AI
 
 
+FINE_YUAN_RX = re.compile(r"裁罰金額\(元\)[:：](?:新(?:臺|台)幣)?([\d,]+)元?|(?:新(?:臺|台)幣)([\d,]{7,})元(?:整)?(?:之)?罰鍰")   # 重大訊息 template: amounts in 元
+
+
 def fine_wan(text: str) -> Optional[float]:
     """Largest NT$ fine (萬元) named in the text, None when no amount is given."""
     best = None
-    for a, u, b, v in FINE_RX.findall(re.sub(r"\s+", "", text or "")):
+    t = re.sub(r"\s+", "", text or "")
+    hits = [(a or b, u or v) for a, u, b, v in FINE_RX.findall(t)] + [(a or b, "元") for a, b in FINE_YUAN_RX.findall(t)]
+    for n, u in hits:
         try:
-            x = float((a or b).replace(",", "")) * (10000 if (u or v) == "億" else 1)
-        except ValueError:
+            x = float(n.replace(",", "")) * {"億": 10000, "萬": 1, "元": 1e-4}[u]
+        except (ValueError, KeyError):
             continue
         best = x if best is None else max(best, x)
     return best
@@ -155,7 +160,7 @@ def parse_news(rows, board: str) -> List[Dict]:
         desc = str(r.get("說明") or "").replace("\r", "").strip()
         cat, lv = classify(subj, desc[:400])
         cat = "raise" if cat == "raise_end" else cat
-        lv = demote_small_fine(cat, lv, subj + " " + desc[:400])
+        lv = demote_small_fine(cat, lv, subj + " " + desc[:DESC_MAX])
         if lv == 0:
             continue
         t = re.sub(r"\D", "", str(r.get("發言時間") or "")).zfill(6)
@@ -473,7 +478,7 @@ def refresh(get_json: Optional[Callable[[str], object]] = None, post: Optional[C
             time.sleep(1.2)
         d["lg"] = lg
     for e in events.values():                              # rules can tighten later: re-check events already on file
-        e["lv"] = demote_small_fine(e["cat"], e.get("lv", 1), (e.get("subject") or "") + " " + (e.get("desc") or "")[:400])
+        e["lv"] = demote_small_fine(e["cat"], e.get("lv", 1), (e.get("subject") or "") + " " + (e.get("desc") or "")[:DESC_MAX])
     cut = (today - timedelta(days=KEEP_DAYS)).isoformat()
     d["events"] = sorted((e for e in events.values() if (e.get("date") or "") >= cut), key=lambda e: (e["date"], e.get("time", "")), reverse=True)
     d.update({"names": names, "ts": now, "errs": errs[:8]})

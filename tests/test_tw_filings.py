@@ -23,6 +23,9 @@ def test_classify():
     # 12-11: the 金管會 sweep of 12-10 put ten NT$2–4 million bank fines in the AI queue; small fines are listed, not read
     assert F.fine_wan("代子公司台北富邦銀行公告受金管會核處罰鍰200萬元整") == 200 and F.fine_wan("核處新臺幣400萬元罰鍰乙案") == 400
     assert F.fine_wan("罰鍰新臺幣1.5億元") == 15000 and F.fine_wan("公告受金管會裁罰案說明") is None
+    tpl = "5.處分情形：行政罰鍰\n6.是否遭裁處罰鍰：是\n7.裁罰金額(元)：新台幣 2,000,000 元\n8.預計可能損失或影響：無"   # the 重訊 template
+    assert F.fine_wan(tpl) == 200 and F.fine_wan("5.處分情形：核處新臺幣2,000,000元罰鍰") == 200
+    assert F.fine_wan("罰鍰1000萬元並予以4項監理要求\n7.裁罰金額(元)：新台幣 10,000,000 元") == 1000
     assert F.demote_small_fine("legal", 2, "核處罰鍰200萬元") == 1
     assert F.demote_small_fine("legal", 2, "處新臺幣300萬元罰鍰並命令解任經理") == 2, "a dismissal order stays important"
     assert F.demote_small_fine("legal", 2, "核處罰鍰新臺幣1,200萬元") == 2 and F.demote_small_fine("legal", 2, "裁罰案") == 2
