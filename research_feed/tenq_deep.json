@@ -1,0 +1,1203 @@
+{
+ "updated": "2026-12-12 10:54 台北",
+ "week": {},
+ "items": [
+  {
+   "acc": "0001045810-26-000101",
+   "kind": "10-Q",
+   "sym": "NVDA",
+   "name": "輝達",
+   "src": "pool",
+   "cik": 1045810,
+   "form": "10-Q",
+   "period": "2026-10-25",
+   "filed": "2026-12-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
+   "analyzed": "2026-12-12",
+   "verdict": "警訊",
+   "one": "內控無效、多國調查、CEO風波；另有$1,180億擔保與$3,900億採購承諾",
+   "changes": [
+    "內控：本季首度寫明「揭露控制無效」，並承認有重大缺失（material weakness，指財報可能出錯卻無法及時發現的漏洞）。公司說，去年年報的內控結論與會計師 PwC 的內控意見「不應再被信賴」。",
+    "法律：新增 Megaspeed 相關的多起證券集體訴訟與股東代表訴訟，SEC、司法部、商務部與多個州政府正在調查。上一季沒有這些內容。",
+    "擔保：本季新增 SB Energy 最高 $1,050 億信用擔保（為 OpenAI 關係企業的資料中心租約），加上其他擔保，最大曝險合計 $1,180 億。",
+    "債務：6 月發行 $250 億無擔保債券，帳面負債由 $85 億升到 $324 億；供應與產能採購承諾升到 $3,900 億。"
+   ],
+   "findings": [
+    {
+     "area": "內控與會計師",
+     "text": "執行長與財務長認定揭露控制無效。原因是高層沒有依規定申報私人關係、員工檢舉熱線的結果沒有往上報，公司稱沒有造成財報錯誤，但可能在未來造成。",
+     "quote": "disclosure controls and procedures were not effective",
+     "where": "Item 4 控制與程序"
+    },
+    {
+     "area": "法律與調查",
+     "text": "董事會 11 月 8 日展開獨立調查，黃仁勳 11 月 11 日辭職、22 日復職。SEC、司法部、商務部與多州調查 Megaspeed、出口管制、內控與公司揭露。另有一件台灣出貨的出口審查，罰款可能重大但無法估計。",
+     "quote": "fines and penalties ... are reasonably possible and could be material",
+     "where": "Note 10 訴訟與出口管制；Item 2 近期發展"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "最大擔保曝險 $1,180 億（其中 SB Energy $1,050 億，生效須等租約開始，最早 2029 會計年度）。還有 $320 億對新創雲端商的服務承諾、$200 億股權投資承諾、$3,900 億供應承諾。至今沒有付過擔保款。",
+     "quote": "increasing supply commitments to $390 billion",
+     "where": "Note 10 承諾與擔保"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "季營收 $1,158 億，年增 103%，毛利率 74.8%。三個直接客戶各占 14%、11%、11%。資料中心營收 $1,076 億。對中國的 Hopper 營收 $24 億，11 月起不再出貨 H200 到中國。",
+     "quote": "three direct customers represented 14%, 11%, and 11%",
+     "where": "Note 13；Item 2 營收集中"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "應收帳款由 $385 億升到 $810 億，公司說是對投資等級客戶給長期合約的延長付款期。存貨 $397 億（年初 $214 億）。九個月營運現金流 $1,227 億，現金與債券 $535 億，另有股票 $442 億。",
+     "quote": "extended payment terms on large multi-quarter agreements",
+     "where": "Item 2 流動性；資產負債表"
+    },
+    {
+     "area": "風險因子",
+     "text": "新增「發現重大缺失、若無法補救可能影響財報可信度」的風險因子，並改寫訴訟與關鍵人員風險。",
+     "quote": "We have identified material weaknesses in our internal control",
+     "where": "Part II Item 1A"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：Item 4 寫揭露控制無效，列出兩項重大缺失，並說去年年報的內控結論不應再信賴。"
+    },
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "確認：Note 10 寫明 SEC、司法部、商務部與多州在調查；國會也已約談。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：Part II Item 1A 新增內控缺失風險，並改寫訴訟與人才風險。"
+    },
+    {
+     "flag": "先交延遲申報通知（NT）再補交",
+     "read": "確認：Item 4 提到 12 月 4 日已提交 Form 12b-25（延遲申報通知），本份 12 月 9 日補交。"
+    },
+    {
+     "flag": "財務壓力：收款變慢、負債快速擴張",
+     "read": "確認但有緩解：應收帳款天數約 82 天（前期 65 天），負債成長 282%（$85 億到 $324 億），但現金流與現金部位很大，公司稱流動性足夠。"
+    }
+   ],
+   "research": [
+    {
+     "text": "CNBC 報導輝達遲交的 10-Q 稱 SEC、司法部、商務部在調查 Megaspeed 等事項，董事會對黃仁勳的獨立調查仍在進行。",
+     "src": "CNBC",
+     "url": "https://www.cnbc.com/2026/12/09/nvidia-files-delayed-10-q-after-jensen-huang-return.html",
+     "date": "2026-12-09"
+    },
+    {
+     "text": "司法部起訴一名中國籍負責人，指控他協助轉運含輝達晶片的伺服器到中國；報導稱輝達與黃仁勳本人尚未被控罪。",
+     "src": "CNBC",
+     "url": "https://www.cnbc.com/2026/12/08/nvidia-china-chips-ceo-doj.html",
+     "date": "2026-12-08"
+    },
+    {
+     "text": "黃仁勳在閉門聽證中說公司合規團隊沒發現 Megaspeed 轉運晶片的證據，但也說不記得許多關鍵細節。",
+     "src": "CNBC",
+     "url": "https://www.cnbc.com/2026/12/05/nvidia-ceo-huang-said-he-couldnt-recall-key-details-about-megaspeed.html",
+     "date": "2026-12-05"
+    }
+   ],
+   "spill": "輝達的台灣出貨出口審查與 $3,900 億供應承諾直接牽動台積電等台灣供應鏈；對新創雲端商的擔保與承諾，若這些客戶融資失敗，會回頭影響輝達與其供應商的訂單。",
+   "watch": "年報前內控缺失是否補救、獨立調查結論，以及 Megaspeed 相關調查與罰款是否需要估列損失。",
+   "sources": [
+    {
+     "name": "輝達 10-Q（FY2027 Q3）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm"
+    },
+    {
+     "name": "申報索引頁",
+     "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/0001045810-26-000101-index.htm"
+    },
+    {
+     "name": "CNBC 2026-12-09",
+     "url": "https://www.cnbc.com/2026/12/09/nvidia-files-delayed-10-q-after-jensen-huang-return.html"
+    }
+   ]
+  },
+  {
+   "acc": "0001769628-26-000465",
+   "kind": "10-Q",
+   "sym": "CRWV",
+   "name": "CoreWeave",
+   "src": "pool",
+   "cik": 1769628,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm",
+   "analyzed": "2026-12-12",
+   "verdict": "警訊",
+   "one": "內控仍無效；負債$475億、利息$8.5億超過營業利益$2.1億",
+   "changes": [
+    "客戶集中改變：去年同期最大客戶占 67%，本季兩大客戶各占 24% 與 30%，集中度仍高但換了客戶。",
+    "負債從年底約 $213 億升到 $469 億（扣折價後的追索加非追索債），新增 2032、2033 年可轉債與歐元債券，利率多為 9% 至 12%。",
+    "尚未開始的租約升到 $474 億，另有合資案的擔保與蓋廠資金義務。",
+    "高層新增 10b5-1 賣股計畫（預先設定的賣股計畫），執行長預計最多賣約 $5 億；董事會也改了高層控制權變更與離職辦法。"
+   ],
+   "findings": [
+    {
+     "area": "內控與會計師",
+     "text": "揭露控制無效，先前就有的重大缺失仍未補救：資訊系統控制、職務分工、會計人員不足。公司說沒有造成財報錯誤，但這是上市後持續多季的問題。",
+     "quote": "disclosure controls and procedures were not effective",
+     "where": "Item 4"
+    },
+    {
+     "area": "負債與條款",
+     "text": "債務本金 $475 億，2027 年到期 $110 億、2026 剩餘 $24 億。9 個月利息費用淨額 $20 億。公司說遵守所有債務條款。",
+     "quote": "in compliance with all covenants under its loan agreements",
+     "where": "Note 10 債務"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "季營收 $36.6 億，年增 168%，營業利益 $2.07 億，但利息費用 $8.46 億，淨損 $7.09 億。折舊攤銷由 $6.05 億升到約 $17 億。",
+     "quote": "Interest expense, net ... increased by $536 million, or 173%",
+     "where": "Item 2 營運結果"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "9 個月資本支出現金 $236 億，營運現金流只有 $56 億，差額靠借債與發股。現金 $41 億，總流動性 $98 億。公司稱足夠一年內需求。",
+     "quote": "cash paid for property and equipment was $23.6 billion",
+     "where": "Item 2 流動性"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "未履約合約 $1,323 億，98% 營收來自承諾合約。最大客戶占應收帳款 33%。應收帳款 $42.8 億，收款天數約 158 天（前期 141 天）。",
+     "quote": "$132.3 billion of unsatisfied RPO",
+     "where": "Note 2 營收"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "另有尚未開始的租約 $474 億、合資案最多 $9,500 萬擔保與蓋廠資金義務、$2.75 億保證保險（已存 $1.54 億擔保品）。有集體訴訟指控誤導陳述，公司未估列損失。",
+     "quote": "Raymond Masaitis v. CoreWeave, Inc. et al",
+     "where": "Note 8、Note 9"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：Item 4 寫控制無效、重大缺失到 2026-09-30 仍存在，但屬先前已揭露，非新增。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：程式判斷風險因子有改寫；我讀了 Item 1A 摘要，重點為電力、供應商、資本需求與客戶集中，未逐條與上一季全文比對。"
+    },
+    {
+     "flag": "財務壓力：資金缺口、收款變慢、利息壓力",
+     "read": "確認：資本支出約為營運現金流 3.8 倍，收款天數 158 天，利息費用 $8.46 億遠高於營業利益 $2.07 億。"
+    }
+   ],
+   "research": [
+    {
+     "text": "CNBC 報導 CoreWeave 第三季營收 $36.6 億、積壓訂單約 $1,325 億，公司上調全年指引，並說到 2027 年不打算再發母公司層級無擔保債。",
+     "src": "CNBC",
+     "url": "https://www.cnbc.com/2026/11/10/coreweave-crwv-q3-earnings-report-2026.html",
+     "date": "2026-11-10"
+    },
+    {
+     "text": "CNBC 指出 CoreWeave 部分債券殖利率最近超過 16%，債務支撐的 AI 建設受到檢視。",
+     "src": "CNBC",
+     "url": "https://www.cnbc.com/2026/11/10/coreweave-earnings-preview-debt-capex.html",
+     "date": "2026-11-10"
+    }
+   ],
+   "spill": "輝達是 CoreWeave 股東與主要供應商，且 10-Q 說新創雲端商融資延遲；CoreWeave 融資若吃緊，GPU 與伺服器訂單會延後，台灣伺服器代工與零組件廠出貨節奏會受影響。",
+   "watch": "內控缺失是否補救，以及 2027 年到期 $110 億債務的再融資與利率。",
+   "sources": [
+    {
+     "name": "CoreWeave 10-Q（2026 Q3）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/crwv-20260930.htm"
+    },
+    {
+     "name": "申報索引頁",
+     "url": "https://www.sec.gov/Archives/edgar/data/1769628/000176962826000465/0001769628-26-000465-index.htm"
+    },
+    {
+     "name": "CNBC 2026-11-10",
+     "url": "https://www.cnbc.com/2026/11/10/coreweave-crwv-q3-earnings-report-2026.html"
+    }
+   ]
+  },
+  {
+   "acc": "0001375365-26-000027",
+   "kind": "10-Q",
+   "sym": "SMCI",
+   "name": "美超微",
+   "src": "pool",
+   "cik": 1375365,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536526000027/smci-20260930.htm",
+   "analyzed": "2026-12-12",
+   "verdict": "警訊",
+   "one": "營收暴增至199億美元，但內控缺失未修復、現金流為負，且有SEC與紐約檢方調查。",
+   "changes": [
+    "營收從去年同期50.2億美元增至199.5億美元（+297.5%），毛利率由9.3%升到12.7%，主因是產品與客戶組合改變。",
+    "應收帳款從6月底61.3億美元升到96.9億美元，存貨從128.9億升到150.5億美元；本季營運現金流仍是流出4.34億美元。",
+    "客戶集中度上升：兩家客戶占應收帳款49.0%與16.8%（6月底是三家，23.0%、17.1%、12.5%）。",
+    "新增披露：2026年4月又收到SEC傳票；3月紐約南區檢察署起訴三名與公司有關的人，涉嫌違反出口管制，公司也收到大陪審團傳票。風險因子本季沒有新增或改寫。"
+   ],
+   "findings": [
+    {
+     "area": "內控與會計師",
+     "text": "管理層說披露控制「無效」。資訊系統一般控制（ITGC，也就是誰能進入財報系統、改資料）的重大缺失，到9月30日還沒修復。公司說財報仍公允表達，但要等補救措施運作夠久、測試通過才算解除。",
+     "quote": "remains unremediated as of September 30, 2026",
+     "where": "Item 4 Controls and Procedures (b)"
+    },
+    {
+     "area": "法律與調查",
+     "text": "SEC執法部門2024年11月和2026年4月兩度發傳票。紐約南區檢察署在2026年3月公開起訴三人，涉及出口管制陰謀；公司另收到大陪審團傳票，要求提供合規制度與內控資料。公司說目前未被告知是調查對象，也無法估計可能損失。",
+     "quote": "cooperating and continues to produce responsive documents",
+     "where": "Note 15 Commitments and Contingencies"
+    },
+    {
+     "area": "法律與調查",
+     "text": "美國商務部出口執法辦公室（OEE）也常就受限GPU出口向公司要資料，數件仍未結案。另有多件股東集體訴訟與衍生訴訟，指控財報與內控的說法不實，公司說還太早判斷結果。",
+     "quote": "has not been informed that it is the target",
+     "where": "Note 15 Commitments and Contingencies"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "不可取消的採購承諾為333億美元，相當於本季營收的1.7倍。其中對關係人Ablecom為5.1億美元、對Compuware為15.3億美元。若需求轉弱，這些承諾會變成存貨或損失風險。",
+     "quote": "non-cancelable purchase commitments of $33.3 billion",
+     "where": "Item 2 Material Contractual Obligations；Note 11"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "帳上現金68.98億美元（6月底75.2億）。獲利15.9億美元，但營運現金流出4.34億美元，因為應收款增加35.6億、存貨增加24.8億。公司也出售應收帳款換現金，本季轉讓2.76億美元，額度17.9億美元。",
+     "quote": "Net cash used in operating activities",
+     "where": "Item 2 Liquidity；Note 7"
+    },
+    {
+     "area": "負債與條款",
+     "text": "銀行借款流動19.6億加非流動20.1億美元，可轉債47.3億美元，合計約86億美元，與6月底相近。程式說的「負債一年成長3061%」我在本季報看不到對應增加，推測是比較基期造成。",
+     "quote": "convertible debt obligation of $4,725.0 million",
+     "where": "Item 2 Material Contractual Obligations；Note 8-9"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：Item 4 寫披露控制未達合理保證水準的有效性，ITGC重大缺失尚未補救。"
+    },
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "確認：Note 15 寫SEC傳票（2024、2026）、紐約南區檢察署起訴與大陪審團傳票、OEE的出口資料要求。公司不是起訴書中的被告，這點要分清楚。"
+    },
+    {
+     "flag": "財務壓力：資金缺口、收款變慢、負債快速擴張",
+     "read": "部分確認：收款與存貨大增、營運現金為負屬實；但現金仍有69億美元，債務與6月底相近，「負債快速擴張」在本季報看不出來。"
+    }
+   ],
+   "research": [
+    {
+     "text": "公司新聞稿確認第一財季營收199億美元、GAAP毛利率12.7%，並說一家大型資料中心客戶占營收44%。",
+     "src": "Supermicro 新聞稿",
+     "url": "https://www.supermicro.com/en/pressreleases/supermicro-announces-first-quarter-fiscal-year-2027-financial-results",
+     "date": "2026-11-03"
+    },
+    {
+     "text": "公司聲明：三名個人被起訴的出口管制案中，公司不是被告，並配合調查；共同創辦人已辭去董事。",
+     "src": "Supermicro 公司聲明",
+     "url": "https://www.supermicro.com/en/pressreleases/super-micro-computer-issues-statement-action-us-attorneys-office",
+     "date": "2026-03-20"
+    },
+    {
+     "text": "Reuters、Bloomberg等指定來源沒有搜尋到直接對應本季報內控或採購承諾的報導。",
+     "src": "沒有找到相關報導",
+     "url": "",
+     "date": "2026-12-12"
+    }
+   ],
+   "spill": "Supermicro是NVIDIA GPU伺服器的大買家，也在台灣有廠；它的333億美元採購承諾與單一大客戶占44%營收，會影響台灣的伺服器代工、機殼與零組件供應商的訂單能見度。",
+   "watch": "下一季看ITGC重大缺失是否宣告修復，以及營運現金流能否轉正、333億美元採購承諾是否下降。",
+   "sources": [
+    {
+     "name": "SMCI 10-Q（2026-09-30）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536526000027/smci-20260930.htm"
+    },
+    {
+     "name": "申報索引頁",
+     "url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536526000027/0001375365-26-000027-index.htm"
+    },
+    {
+     "name": "本站程式節錄",
+     "url": "https://wallstreet-sentinel.pages.dev/tenq/0001375365-26-000027.json"
+    }
+   ]
+  },
+  {
+   "acc": "0001104659-26-135657",
+   "kind": "10-Q",
+   "sym": "AVAV",
+   "name": "AeroVironment",
+   "src": "pool",
+   "cik": 1368622,
+   "form": "10-Q",
+   "period": "2026-10-31",
+   "filed": "2026-12-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/1368622/000110465926135657/avav-20261031x10q.htm",
+   "analyzed": "2026-12-12",
+   "verdict": "警訊",
+   "one": "本季轉盈（淨利1280萬美元），但BlueHalo資訊系統內控缺失未解，且有集體訴訟。",
+   "changes": [
+    "本季營收5.49億美元（+16%），毛利率由22%升到27%，營業利益從虧3,020萬轉為盈715萬美元。",
+    "商譽（併購溢價）相關的重大缺失，公司說已補救完成；BlueHalo資訊系統一般控制的缺失仍在，補救措施剛開始測試。",
+    "存貨從4月底3.13億美元升到4.67億美元；本季有1,740萬美元存貨提列與取消採購訂單費用（Switchblade產品改款）。",
+    "資金面：循環信用額度從3.5億擴增到4.5億美元，信用狀上限從2,500萬提高到1.5億美元；已動用/保留的信用狀1.13億美元。"
+   ],
+   "findings": [
+    {
+     "area": "內控與會計師",
+     "text": "管理層說披露控制「無效」，原因是BlueHalo的資訊系統一般控制（ITGC，管控誰能進入財報系統）重大缺失。補救措施已設計並實施，才剛開始測試。去年第三季因商譽對帳控制缺失而重編財報，這項缺失本季已宣告補救。",
+     "quote": "have begun testing the operating effectiveness of the remedial controls",
+     "where": "Item 4 Controls and Procedures"
+    },
+    {
+     "area": "法律與調查",
+     "text": "證券集體訴訟（In re AeroVironment Securities Litigation）指控公司對太空軍SCAR計畫與財報事項的說法誤導，涵蓋2025年6月25日到2026年6月22日買入者。公司已申請駁回，聽證排在2027年1月13日；金額未列、也未估損失。",
+     "quote": "hearing on the motion is set for January 13, 2027",
+     "where": "Part II Item 1 Legal Proceedings"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "毛利率升到27%，部分來自產品組合改善與無形資產攤銷減少（1,860萬對2,420萬美元）。但成本裡含1,740萬美元的Switchblade存貨提列與取消費用，同時Switchblade營收因訂單延遲而下降。",
+     "quote": "inventory reserve charges and cancellation fees of firm purchase orders",
+     "where": "Item 2 營運結果；Note 4"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "現金2.2億美元（4月底3.77億），另有短期投資2.79億美元。六個月營運現金流僅+250萬美元（去年同期-1.69億）。存貨增加1.65億美元、未開票應收與保留款升到6.86億美元。",
+     "quote": "increases in inventory due to growing demand",
+     "where": "Item 2 Cash Flows；資產負債表"
+    },
+    {
+     "area": "負債與條款",
+     "text": "負債約7.5億美元，主要是2030年到期的0%可轉債7.475億美元，2031財年才到期；銀行借款只有265萬美元。公司說遵守所有修訂後的契約條件。",
+     "quote": "in compliance with all amended covenants",
+     "where": "Note 9 Debt"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "美國政府占本季營收4.41億美元（約80%）。資金到位的積壓訂單（funded backlog）為19.7億美元，4月底是11.8億；另有未撥款積壓18.2億美元。商譽方面，太空單位去年1月已因停工令認列約2.4億美元減損，公司說未來減損風險仍高。",
+     "quote": "heightened risk for future impairment of goodwill",
+     "where": "Item 2 Backlog；Critical Accounting Estimates"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：Item 4 寫披露控制未達有效，BlueHalo ITGC重大缺失仍在補救中；商譽對帳缺失已補救。"
+    },
+    {
+     "flag": "財務壓力：資金缺口、存貨堆積",
+     "read": "部分確認：存貨半年增加約49%（3.13億到4.67億美元）屬實，且含改款提列；但沒有資金缺口，借款只有265萬美元，額度還擴增、六個月營運現金流小幅為正。"
+    }
+   ],
+   "research": [
+    {
+     "text": "公司公布FY2027第二季：營收5.495億美元（+16%）、資金到位積壓訂單20億美元，並上調全年營收指引至21.75億到22.75億美元。",
+     "src": "AeroVironment 投資人關係（新聞稿）",
+     "url": "https://investor.avinc.com/node/20236",
+     "date": "2026-12-08"
+    },
+    {
+     "text": "Reuters、Bloomberg等指定來源沒有搜尋到針對本季報內控缺失或集體訴訟的獨立報導。",
+     "src": "沒有找到相關報導",
+     "url": "",
+     "date": "2026-12-12"
+    }
+   ],
+   "spill": "AeroVironment的無人機與Switchblade依賴供應商零組件；訂單延遲與取消採購訂單（1,250萬美元取消費用）會讓上游供應商的出貨節奏受影響。",
+   "watch": "下一季看BlueHalo ITGC缺失是否宣告補救，以及2027年1月13日的駁回聽證結果與存貨是否繼續堆高。",
+   "sources": [
+    {
+     "name": "AVAV 10-Q（2026-10-31）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1368622/000110465926135657/avav-20261031x10q.htm"
+    },
+    {
+     "name": "申報索引頁",
+     "url": "https://www.sec.gov/Archives/edgar/data/1368622/000110465926135657/0001104659-26-135657-index.htm"
+    },
+    {
+     "name": "本站程式節錄",
+     "url": "https://wallstreet-sentinel.pages.dev/tenq/0001104659-26-135657.json"
+    }
+   ]
+  },
+  {
+   "kind": "10-Q",
+   "src": "pool",
+   "form": "10-Q",
+   "analyzed": "2026-12-12",
+   "acc": "0001874178-26-000066",
+   "sym": "RIVN",
+   "name": "Rivian",
+   "cik": 1874178,
+   "period": "2026-09-30",
+   "filed": "2026-10-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417826000066/rivn-20260930.htm",
+   "verdict": "留意",
+   "one": "前九個月淨虧 21.6 億美元、營運現金流出 19.5 億，靠增資與大股東資金撐住。",
+   "changes": [
+    "營運現金流出擴大：前九個月營運現金流為負 19.48 億美元，去年同期只有負 0.98 億。公司說原因是遞延收入減少與為 R2 備貨。",
+    "虧損縮小：前九個月淨虧 21.6 億美元，去年同期 28.2 億；毛利由 0.24 億增到 4.74 億，主因交車量增加與監管碳權收入。",
+    "資金來源改變：2026 年收到福斯 10 億、Uber 3 億，並公開增資約 13.2 億美元；10 月福斯再放款 10 億美元，2036 年到期。",
+    "法律準備金下降：訴訟或有損失準備由 3.5 億降到 0.7 億，因 IPO 集體訴訟已和解結案（公司淨付 1.81 億）。"
+   ],
+   "findings": [
+    {
+     "area": "現金流與流動性",
+     "text": "前九個月營運現金流出 19.48 億美元、資本支出 11 億美元。期末現金與短期投資約 55 億，加上循環信貸額度可用 5.93 億，總流動性 60.95 億美元（年初 65.88 億）。",
+     "quote": "Total liquidity $6,095",
+     "where": "Item 2 流動性"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "第三季營收 21.55 億美元（年增 38%），交車 19,248 輛。但汽車部門毛利仍為負 0.80 億美元；毛利改善有一部分來自 IEEPA 關稅退款應收款與碳權收入，這類收入不一定重複出現。",
+     "quote": "an IEEPA tariff refund receivable, partially offset by costs related to the ramp of R2 production",
+     "where": "Item 2 毛利說明"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "關係人 Amazon 第三季貢獻營收 5.96 億美元，約占 28%；Amazon 未收款由 0.11 億升到 1.46 億美元。福斯集團相關的遞延收入餘額為 11.73 億美元（年初 17.94 億）。",
+     "quote": "uncollected amounts ... were $ 11 million and $ 146 million",
+     "where": "Note 12 關係人交易"
+    },
+    {
+     "area": "負債與條款",
+     "text": "2031 年綠色擔保票據與信貸額度都符合條款；ABL 沒有借款，信用狀 2.28 億。能源部貸款最高約 33.6 億加 6.5 億美元，但要先達到正毛利、銷售量等條件才能動用，目前尚未提領。",
+     "quote": "the Sponsor maintaining positive gross margin for certain periods prior to the first advance",
+     "where": "Note 8 債務"
+    },
+    {
+     "area": "法律與調查",
+     "text": "Item 1 列的多是股東衍生訴訟，沒有政府調查或傳票。IPO 集體訴訟以 2.5 億美元和解，公司淨付 1.81 億。其餘估計或有損失約 0.7 億，可能最高 0.8 億。",
+     "quote": "the aggregate net settlement payment made by the Company was $181 million",
+     "where": "Note 13；Item 1"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "執行長與財務長認定揭露控制有效，本季內控沒有重大變動；沒有 10b5-1 計畫異動。",
+     "quote": "disclosure controls and procedures were effective at the reasonable assurance level",
+     "where": "Item 4；Item 5"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "誤報：「司法部」出現在 IEEPA 關稅退款（DOJ 對退款命令提出上訴，Rivian 自己是原告）與資料安全規則的風險說明；Item 1 與 Note 13 沒有針對 Rivian 的政府調查或傳票。位置：Item 2 關稅段、Item 1A。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：本季 Item 1A 為完整重寫的風險因子章節，內含 IEEPA 關稅退款與 DOJ 上訴、福斯合資與 R2 量產等較新的內容。我沒有逐字比對上一季，所以無法逐條列出新增條目。位置：Part II Item 1A。"
+    },
+    {
+     "flag": "財務壓力：資金缺口、收款變慢、利息壓力",
+     "read": "部分確認：應收帳款總額只由 5.55 億增到 5.96 億，但 Amazon 的未收款大增；現金消耗確實加快，並靠增資與福斯融資補血。利息壓力不明顯，福斯貸款首次付息在 2028 年 10 月。位置：資產負債表、Note 12、Item 2 現金流。"
+    }
+   ],
+   "research": [
+    {
+     "text": "公司新聞稿：第三季交車 19,248 輛創新高，營運現金流為負 7.58 億美元，自由現金流負 11.24 億美元；總流動性 60.95 億，加上 10 月福斯貸款後約 70.95 億；全年交車指引 6.7 萬至 7 萬輛。",
+     "src": "Rivian 新聞稿",
+     "url": "https://rivian.com/newsroom/article/rivian-releases-third-quarter-2026-financial-results",
+     "date": "2026-10-29"
+    },
+    {
+     "text": "沒有找到 Reuters、Bloomberg、CNBC 等大型媒體對此份申報的獨立報導；信評機構或監管機關針對本季的動作也沒有找到相關報導。",
+     "src": "WebSearch",
+     "url": "https://rivian.com/newsroom/article/rivian-releases-third-quarter-2026-financial-results",
+     "date": "2026-12-12"
+    }
+   ],
+   "spill": "Rivian 是亞馬遜電動貨車的主要供應商，Amazon 占其單季營收近三成；福斯合資案的付款與里程碑會影響其軟體營收。電池與零組件供應商的訂單量取決於 R2 能否順利放量。",
+   "watch": "R2 放量後汽車部門毛利能否轉正，因為能源部貸款要先達到正毛利條件才能提領。",
+   "sources": [
+    {
+     "name": "Rivian 10-Q（2026 Q3）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1874178/000187417826000066/rivn-20260930.htm"
+    },
+    {
+     "name": "Rivian 第三季財報新聞稿",
+     "url": "https://rivian.com/newsroom/article/rivian-releases-third-quarter-2026-financial-results"
+    },
+    {
+     "name": "dossier",
+     "url": "https://wallstreet-sentinel.pages.dev/tenq/0001874178-26-000066.json"
+    }
+   ]
+  },
+  {
+   "kind": "10-Q",
+   "src": "pool",
+   "form": "10-Q",
+   "analyzed": "2026-12-12",
+   "acc": "0001628280-26-069440",
+   "sym": "MPWR",
+   "name": "芯源系統",
+   "cik": 1280452,
+   "period": "2026-09-30",
+   "filed": "2026-11-03",
+   "url": "https://www.sec.gov/Archives/edgar/data/1280452/000162828026069440/mpwr-20260930.htm",
+   "verdict": "警訊",
+   "one": "營收年增 63% 至 12 億美元，但遞延所得稅的內控重大缺失仍未改善，揭露控制無效。",
+   "changes": [
+    "內控缺失延續：2025 年報揭露的遞延所得稅重大缺失，到 9 月底仍未補救；公司預計 2026 年底前完成，但說不保證。",
+    "營收大幅成長：第三季 12.02 億美元，年增 63.1%；企業資料（AI 與伺服器）占 42.1%，去年同期是 26.0%。",
+    "營運資金變重：應收帳款由 2.56 億增到 4.62 億，存貨由 5.65 億增到 7.65 億美元；現金與短期投資降到 10.9 億（年初 12.6 億）。",
+    "股票回購加快：第三季買回 4.53 億美元，董事會 7 月再加碼 5 億美元額度。"
+   ],
+   "findings": [
+    {
+     "area": "內控與會計師",
+     "text": "三位主管認定揭露控制「無效」，原因是 2025 年底財報流程中發現的遞延所得稅會計重大缺失（涉及某國一次性稅務優惠）。公司說本季財報仍公允表達。",
+     "quote": "disclosure controls and procedures were not effective",
+     "where": "Item 4"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "九成通路銷售：第三季 91% 經經銷商。經銷商 A 占營收 32%（去年 26%），占應收帳款 42%（年初 35%）；經銷商 B 16%、D 11%。客戶集中度升高。",
+     "quote": "Distributor A 32 % 26 %",
+     "where": "Note 3 營收與客戶集中"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "應收帳款天數約 45 天（上一季約 33 天）。前九個月營運現金流 7.68 億美元，但買回股票與增加投資使現金降至 5.6 億，加短期投資共 10.9 億。公司認為未來 12 個月資金足夠。",
+     "quote": "will be sufficient to satisfy our liquidity requirements for the next 12 months",
+     "where": "Item 2 流動性"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "不可取消的採購承諾共 7.67 億美元，其中 7.30 億一年內到期（晶圓、封測、廠房與設備）；另有為長期封裝產能付出的可退還押金。",
+     "quote": "total estimated future unconditional purchase commitments ... were $767.3 million",
+     "where": "Note 7；Item 2 現金需求"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "毛利率 55.4%，與去年 55.1% 相近；營業費用占營收下降。有效稅率升到 26.1%（去年 12.6%）。",
+     "quote": "Gross margin was 55.4% ... compared with 55.1%",
+     "where": "Item 2 毛利"
+    },
+    {
+     "area": "法律與調查",
+     "text": "2025 年 2 月起的證券集體訴訟及股東衍生訴訟仍在進行，公司稱無理由並將抗辯；法律費用本季增加 930 萬美元。",
+     "quote": "we do not believe that a material loss from known matters is probable",
+     "where": "Item 1；Note 7"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：Item 4 寫明揭露控制無效，且重大缺失（遞延所得稅審核控制）在 2026 年 9 月 30 日尚未補救。注意這是延續自 2025 年報的已知問題，範圍限於所得稅會計，不是新發現的缺失。位置：Item 4。"
+    }
+   ],
+   "research": [
+    {
+     "text": "公司第三季新聞稿：營收 12.02 億美元，首次單季突破 10 億；毛利率 55.4%；第四季營收預估 13.15 億至 13.85 億美元，預計 2027 下半年產能達 80 億美元。",
+     "src": "MPWR 8-K 新聞稿（Ex.99.1）",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001280452/000162828026068202/mpwr-20260930xexx991.htm",
+     "date": "2026-10-29"
+    },
+    {
+     "text": "沒有找到 Reuters、Bloomberg、CNBC 等大型媒體針對該內控缺失或此份季報的報導；信評或監管動作也沒有找到相關報導。",
+     "src": "WebSearch",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001280452/000162828026068202/mpwr-20260930xexx991.htm",
+     "date": "2026-12-12"
+    }
+   ],
+   "spill": "MPWR 的電源晶片主要賣給 AI 伺服器與光模組廠，亞洲直接客戶占營收 93%，晶圓與封測委外給台灣廠商，所以伺服器出貨變化會經訂單傳到台灣晶圓代工與封測供應鏈。",
+   "watch": "年底前這項遞延所得稅重大缺失是否宣告補救完成，以及 10-K 的內控結論。",
+   "sources": [
+    {
+     "name": "MPWR 10-Q（2026 Q3）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1280452/000162828026069440/mpwr-20260930.htm"
+    },
+    {
+     "name": "MPWR 第三季新聞稿",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001280452/000162828026068202/mpwr-20260930xexx991.htm"
+    },
+    {
+     "name": "dossier",
+     "url": "https://wallstreet-sentinel.pages.dev/tenq/0001628280-26-069440.json"
+    }
+   ]
+  },
+  {
+   "acc": "0001652044-26-000084",
+   "kind": "10-Q",
+   "sym": "GOOGL",
+   "name": "Alphabet",
+   "src": "pool",
+   "cik": 1652044,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-10-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm",
+   "analyzed": "2026-12-12",
+   "verdict": "警訊",
+   "one": "負債9個月從465億增至1251億，採購承諾9244億、擔保與備援985億，財務槓桿快速墊高",
+   "changes": [
+    "長期負債從去年底465億美元升到1251億美元；今年已發行450億美元與358億美元外幣債券，第三季票面利率約5.55%到5.82%。",
+    "今年6月首度增資：公開發行淨額205億、波克夏私募100億、強制轉換特別股190億，另設最高400億的市價增資計畫（ATM），已用約124億。",
+    "今年前9個月資本支出1320億美元，高於營運現金流1271億美元；去年同期是636億對1123億。",
+    "風險因子新增：為AI算力簽下大量長期供貨、能源與租賃合約，並提供資料中心備援（backstop）與保證，債務與資本市場融資風險也單獨成條。"
+   ],
+   "findings": [
+    {
+     "area": "擔保與承諾",
+     "text": "重大採購承諾共9244億美元，其中一年內到期2134億；另有尚未開始的租約1305億，股權投資待出資219億。",
+     "quote": "$924.4 billion material purchase commitments",
+     "where": "Item 2 重大現金需求"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "或有承諾：資料中心備援義務757億美元（其中480億已與第三方簽、當成信用衍生品，100億對象是關係人Crux AI），財務保證228億，另有TPU回購保證66億。",
+     "quote": "$75.7 billion of financial support in the form of backstop obligations",
+     "where": "Item 2 或有承諾；Note 10"
+    },
+    {
+     "area": "負債與條款",
+     "text": "長期債務帳面1251億美元；循環信貸100億與商業本票額度250億皆未動用。10月子公司Waymo另借50億美元擔保定期貸款，利率SOFR加5.25%，Alphabet不保證。",
+     "quote": "not guaranteed by Alphabet or any of its other subsidiaries",
+     "where": "Item 2 Financing；Note 6"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "營運面強：第三季營收1276億美元，年增約25%；Google Cloud營收增156億、營業利益111億（去年36億）；營運利益406億。但淨利降到265億，因其他損益虧82億，主因持有的SpaceX股票未實現損失。",
+     "quote": "net unrealized losses in our marketable equity securities largely from SpaceX",
+     "where": "Item 2 Other Income (Expense), Net"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "未認列營收的合約積壓（backlog）5677億美元，其中Google Cloud 5608億；只有略多於55%預計在24個月內認列，其餘更久。",
+     "quote": "remaining performance obligations (“revenue backlog”) of $567.7 billion",
+     "where": "Note 2 Revenue Backlog"
+    },
+    {
+     "area": "法律與調查",
+     "text": "歐盟DMA裁罰4.3億與4.6億歐元，第三季認列約10億美元；Android罰款已付52億美元；瑞典PriceRunner案判賠約21億美元已列帳；短期應計法律與監管罰款與和解共138億美元。美國搜尋案已判決並上訴。",
+     "quote": "we recognized a charge totaling $1.0 billion in the third quarter of 2026",
+     "where": "Note 10 Antitrust Matters；Item 2 Accrued Legal"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "確認：Note 10反壟斷段落寫明司法部與多州搜尋案已判決、廣告科技案、歐盟DMA罰款與私人賠償案，都是真實訴訟，不是泛稱。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：Part II Item 1A開頭寫明列出自年報以來的重大變更；新增資本市場融資、長期承諾與備援義務、AI代理資安、ATM與特別股稀釋等條目。"
+    },
+    {
+     "flag": "財務壓力：負債快速擴張",
+     "read": "確認：Note 6長期債務由465億升到1251億（約+169%；程式算的一年成長更高）；但現金與短期有價證券2651億，流動性段落稱未來12個月資金足夠。"
+    }
+   ],
+   "research": [
+    {
+     "text": "CNBC報導Alphabet維持2026年資本支出1950億至2050億美元不變，並預告2027年會顯著增加；與申報中的支出與承諾趨勢一致。",
+     "src": "CNBC",
+     "url": "https://www.cnbc.com/2026/10/28/alphabet-googl-earnings-q3-2026.html",
+     "date": "2026-10-28"
+    },
+    {
+     "text": "沒有找到相關報導（信評機構對本季申報的直接動作）。",
+     "src": "無",
+     "url": "",
+     "date": ""
+    }
+   ],
+   "spill": "AI伺服器、TPU與電力設備的長期供貨合約合計近萬億美元，對台灣的伺服器代工與零組件供應商是訂單支撐；反過來，若Alphabet放緩支出，會經由訂單量傳到這些廠商。備援與保證也讓資料中心開發商的信用部分靠Alphabet撐。",
+   "watch": "下一份財報最該看：資本支出是否如預告「2027年大增」、備援與保證總額（本季757億加228億）是否繼續上升，以及自由現金流能否由負轉正。",
+   "sources": [
+    {
+     "name": "Alphabet 10-Q（2026Q3）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000084/goog-20260930.htm"
+    },
+    {
+     "name": "CNBC 2026-10-28",
+     "url": "https://www.cnbc.com/2026/10/28/alphabet-googl-earnings-q3-2026.html"
+    }
+   ]
+  },
+  {
+   "acc": "0001628280-26-066773",
+   "kind": "10-Q",
+   "sym": "META",
+   "name": "Meta",
+   "src": "pool",
+   "cik": 1326801,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-10-22",
+   "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/meta-20260930.htm",
+   "analyzed": "2026-12-12",
+   "verdict": "警訊",
+   "one": "和州檢察長和解認列98.9億美元，營業利益率降到20%；承諾4545億加未啟租租約3557億",
+   "changes": [
+    "第三季營業利益率20%，去年同期40%；營收年增26%到646億，但費用增68%，含98.9億美元的多州檢察長和解費用。",
+    "長期債務面額由590億增至840億美元（5月發行250億）；現金與有價證券824.5億，與去年底差不多。",
+    "新增：108億美元貨幣市場基金因基礎設施採購託管要求變成受限現金，預計2028到2030年才釋出。",
+    "10月提出修改章程，新增無投票權C類股，並宣布每股A或B類股配發一股C類股，2027年1月19日生效。"
+   ],
+   "findings": [
+    {
+     "area": "法律與調查",
+     "text": "8月與52個州與地區檢察長就青少年心理與社群媒體案達成和解，最高約185.9億美元：約127億分10年付給各州，約53億要等YouTube、TikTok等同業也受相同約束才需支付，目前條件未達成未列帳。",
+     "quote": "The remaining approximately $5.3 billion",
+     "where": "Note 10 Legal and Related Matters"
+    },
+    {
+     "area": "法律與調查",
+     "text": "新墨西哥州未加入和解：陪審團判民事罰款3.75億，法院另判公共妨害、約5.67億美元復原費用與服務限制，Meta已聲請撤銷並獲暫緩執行。另有逾20萬人的仲裁請求、學區案2027年2月開庭。",
+     "quote": "awarding approximately $567 million in abatement costs",
+     "where": "Note 10 社群媒體成癮案"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "不可取消合約承諾4545億美元，2026年餘額與2027年分別約459億與1214億；尚未開始的租約3557億，多為資料中心與能源設施。另有最高147億的雲端算力或有採購。",
+     "quote": "$454.52 billion of non-cancelable contractual commitments",
+     "where": "Note 10 Leases and Contractual Commitments"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "前9個月營運現金流968.7億、資本支出約858.2億（含融資租賃本金）；2026年資本支出預告1350億到1450億。本季資本支出349億。",
+     "quote": "$135 billion to $145 billion in 2026",
+     "where": "Item 2 流動性"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "與Louisiana、Texas兩個資料中心合資體簽租約並提供殘值保證（RVG）；Meta不是主要受益人所以不合併報表，保證付款目前判斷不太可能發生、未列負債。",
+     "quote": "RVG payments are not probable",
+     "where": "Note 5 Data Center Ventures"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "管理層認定揭露控制有效，本季內控無重大變動；沒有董事或高層調整10b5-1交易計畫。5月裁員約8000人，遣散費11.8億美元。",
+     "quote": "disclosure controls and procedures are designed at a reasonable assurance level and are effective",
+     "where": "Item 4；Item 5"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "確認：Note 10列出FTC反壟斷案、歐盟DSA正式調查與初步認定、多州檢察長與新墨西哥州判決，均為實際進行中。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：Part II Item 1A整段重列，並加入訴訟、AI、基礎設施與融資相關描述；摘要新列歐盟AI法與英國DMCC等法規。"
+    },
+    {
+     "flag": "財務壓力：負債快速擴張",
+     "read": "確認：Note 9面額由590億升到840億，利息費用本季8.82億（去年2.05億）；但債券無財務條款限制（no financial covenants）。"
+    }
+   ],
+   "research": [
+    {
+     "text": "CNBC報導S&P Global Ratings把Meta展望下調為負面，理由是資本支出與自由現金流壓力；本季自由現金流為負。",
+     "src": "CNBC",
+     "url": "https://www.cnbc.com/2026/10/30/meta-outlook-to-revised-to-negative-by-sp-after-cash-flow-negative.html",
+     "date": "2026-10-30"
+    },
+    {
+     "text": "CNBC報導和解約170億美元，約127億付各州、53億視同業而定；佛羅里達與新墨西哥州未加入。",
+     "src": "CNBC",
+     "url": "https://www.cnbc.com/2026/08/27/after-meta-landmark-settlement-with-state-ags-legal-headaches-remain.html",
+     "date": "2026-08-27"
+    },
+    {
+     "text": "Meta新聞稿確認2026年資本支出預告縮窄到1350億至1450億美元。",
+     "src": "Meta 投資人關係",
+     "url": "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Third-Quarter-2026-Results/default.aspx",
+     "date": "2026-10-21"
+    }
+   ],
+   "spill": "資本支出與長約主要流向伺服器、網通與電力設備，是台灣AI伺服器與零組件供應鏈的需求來源；信評展望轉負代表舉債成本可能上升，會影響資料中心合資體與出租方的融資條件。",
+   "watch": "下一份財報最該看：新墨西哥州判決上訴結果與其他州案是否追加應計金額，以及自由現金流與債務是否繼續惡化。",
+   "sources": [
+    {
+     "name": "Meta 10-Q（2026Q3）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026066773/meta-20260930.htm"
+    },
+    {
+     "name": "CNBC 2026-10-30",
+     "url": "https://www.cnbc.com/2026/10/30/meta-outlook-to-revised-to-negative-by-sp-after-cash-flow-negative.html"
+    },
+    {
+     "name": "CNBC 2026-08-27",
+     "url": "https://www.cnbc.com/2026/08/27/after-meta-landmark-settlement-with-state-ags-legal-headaches-remain.html"
+    },
+    {
+     "name": "Meta 新聞稿",
+     "url": "https://investor.atmeta.com/investor-news/press-release-details/2026/Meta-Reports-Third-Quarter-2026-Results/default.aspx"
+    }
+   ]
+  },
+  {
+   "acc": "0001193125-26-493929",
+   "kind": "8-K",
+   "sym": "OGN",
+   "name": "歐嘉隆（Organon）",
+   "src": "market",
+   "cik": 1821825,
+   "form": "8-K",
+   "period": "",
+   "filed": "2026-12-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/1821825/000119312526493929/0001193125-26-493929-index.htm",
+   "analyzed": "2026-12-12",
+   "verdict": "健康",
+   "one": "被印度太陽製藥以每股 14 美元現金併購完成，OGN 下市，屬正常交易完成。",
+   "changes": [
+    "Organon 在 12 月 11 日成為太陽製藥（Sun Pharma）的全資子公司，原股東每股拿到 14 美元現金，不再持有股票。",
+    "股票已停止在紐約證交所交易，公司打算提出 Form 15 停止向 SEC 定期申報，之後不會再有 10-Q、10-K。",
+    "原有的信貸協議與五檔票券債券（notes）已全額償還或贖回，抵押與擔保一併解除。"
+   ],
+   "findings": [
+    {
+     "area": "其他",
+     "text": "程式標示的「下市」不是不符規定被迫下市，而是併購完成後自願下市。每股現金對價 14 美元，合併協議簽於 2026 年 4 月 26 日。",
+     "quote": "converted into the right to receive $14.00 per share in cash, without interest",
+     "where": "8-K Introductory Note、Item 3.01"
+    },
+    {
+     "area": "負債與條款",
+     "text": "公司還清 JPMorgan 擔任代理行的信貸協議，並贖回 2028、2031、2034 年到期的五檔債券（利率 2.875% 至 7.875%）。債權人拿回本金與利息，沒有違約。",
+     "quote": "all outstanding obligations for principal, interest and fees ... were paid off in full",
+     "where": "8-K Item 1.02"
+    },
+    {
+     "area": "其他",
+     "text": "買方靠手上現金與其他融資付款，包括最多 120 億美元的有承諾擔保過渡貸款（bridge loan，先借短期錢、日後再換成長期資金）。",
+     "quote": "committed senior secured bridge loan facility in an aggregate principal amount of up to $12 billion",
+     "where": "8-K Item 5.01"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "原董事全部卸任，改由買方指派的 3 人擔任。5 位高階主管（含執行長）同時離職，依控制權變更遣散方案領遣散費，並加速領取股票獎酬。",
+     "quote": "ceased to serve as executive officers of the Company",
+     "where": "8-K Item 5.02、Exhibit 10.1"
+    },
+    {
+     "area": "風險因子",
+     "text": "太陽製藥新聞稿說近期重點是整合與維持營運不中斷。Organon 2025 年營收約 62 億美元、負債 86 億美元，這些會併入新母公司的財務。",
+     "quote": "disciplined integration and maintaining operational excellence, with business continuity",
+     "where": "Exhibit 99.1；2026-04-27 8-K Exhibit 99.1"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "收到下市或不符上市規定通知",
+     "read": "誤報：這是併購完成後公司主動請 NYSE 撤銷上市，不是被通知不符規定。位置：Item 3.01。"
+    },
+    {
+     "flag": "公司控制權變動",
+     "read": "確認：Item 5.01 明寫公司成為母公司的全資子公司。"
+    }
+   ],
+   "research": [
+    {
+     "text": "太陽製藥 2026 年 4 月宣布以每股 14 美元現金收購 Organon，企業價值 117.5 億美元，當時預計 2027 年初完成；這次提前於 12 月 11 日完成。",
+     "src": "Sun Pharma 新聞稿（SEC 8-K Exhibit 99.1，2026-04-27 申報）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1821825/000119312526178718/d38652dex991.htm",
+     "date": "2026-04-26"
+    },
+    {
+     "text": "太陽製藥宣布完成收購，Organon 成為全資子公司，OGN 將從 NYSE 下市。",
+     "src": "Sun Pharma 新聞稿（SEC 8-K Exhibit 99.1）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1821825/000119312526493929/d269449dex991.htm",
+     "date": "2026-12-11"
+    }
+   ],
+   "spill": "持有 OGN 的人已被現金買斷；Organon 的債券持有人已被還款。對台灣供應鏈沒有明顯連帶影響。",
+   "watch": "Organon 將停止向 SEC 申報，之後只能看太陽製藥的財報，留意它如何償還 120 億美元過渡貸款。",
+   "sources": [
+    {
+     "name": "Organon 8-K 索引頁",
+     "url": "https://www.sec.gov/Archives/edgar/data/1821825/000119312526493929/0001193125-26-493929-index.htm"
+    },
+    {
+     "name": "8-K 主文件",
+     "url": "https://www.sec.gov/Archives/edgar/data/1821825/000119312526493929/d269449d8k.htm"
+    },
+    {
+     "name": "Exhibit 99.1 新聞稿",
+     "url": "https://www.sec.gov/Archives/edgar/data/1821825/000119312526493929/d269449dex991.htm"
+    },
+    {
+     "name": "Exhibit 10.1 離職協議範本",
+     "url": "https://www.sec.gov/Archives/edgar/data/1821825/000119312526493929/d269449dex101.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001140361-26-047829",
+   "kind": "委託書爭奪",
+   "sym": "VOYA",
+   "name": "傲亞金融（Voya Financial）",
+   "src": "market",
+   "cik": 1535929,
+   "form": "DFAN14A",
+   "period": "",
+   "filed": "2026-12-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/1535929/000114036126047829/0001140361-26-047829-index.htm",
+   "analyzed": "2026-12-12",
+   "verdict": "留意",
+   "one": "激進股東 TCIM 持約 4.6% 經濟權益，要董事會洽談出售公司，並備戰 2027 年股東會。",
+   "changes": [
+    "Voya 修改公司章程：持股合計至少 20% 的股東可要求召開臨時股東會。",
+    "TCIM 說這只是小步改進，並公開要求董事會與任何有意收購者接觸。",
+    "TCIM 預告會提交初步委託書與董事候選名單，在 2027 年股東會競選董事。"
+   ],
+   "findings": [
+    {
+     "area": "其他",
+     "text": "TOMS Capital Investment Management（TCIM）管理的基金持有約 4.6% 的 Voya 經濟權益（含衍生品）。TCIM 本身可能持有約 413.6 萬股相關權益。",
+     "quote": "approximately 4.6% economic interest in Voya Financial",
+     "where": "DFAN14A 新聞稿首段、Participants 段"
+    },
+    {
+     "area": "其他",
+     "text": "TCIM 的訴求是董事會應歡迎想收購 Voya 的對象。它認為對方不相信 Voya 願意被收購。這是股東的主張，不是事實。",
+     "quote": "engage with any and all counterparties who may be interested in acquiring the Company",
+     "where": "新聞稿聲明段"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "TCIM 批評新規定有三個缺點：每年股東會前約 3 個月不能提出召開請求；股東投票後留下的董事空缺只有董事會能補；20% 門檻是 ISS（提供投票建議的機構）所引 10% 的兩倍。",
+     "quote": "the threshold is double that of the 10% cited in Institutional Shareholder Services",
+     "where": "新聞稿聲明段"
+    },
+    {
+     "area": "風險因子",
+     "text": "文件說 TCIM 預計提交初步委託書和通用委託書卡（universal proxy card，股東可在同張卡上選雙方候選人）。目前只是預告，尚未正式提名。",
+     "quote": "expect to file a preliminary proxy statement and accompanying universal proxy card",
+     "where": "Participants in the Solicitation 段"
+    },
+    {
+     "area": "其他",
+     "text": "TCIM 文中提到先前發起過讓股東表達對董事會信心的公投活動。這次沒有看到公投結果數字，本摘要不推測結果。",
+     "quote": "referendum campaign allowing shareholders to express their views",
+     "where": "新聞稿聲明段"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "非公司方的委託書徵求（常是激進股東）",
+     "read": "確認：申報人是 TCIM 等非公司方，勾選 Soliciting Material Pursuant to §240.14a-12，並預告 2027 年股東會競選。位置：封面與 Participants 段。"
+    }
+   ],
+   "research": [
+    {
+     "text": "沒有找到相關報導（Reuters、Bloomberg、CNBC、WSJ、FT、AP 或公司新聞稿中，沒有查到可確認日期的報導）。本件申報本身即 TCIM 於 2026-12-11 發布的新聞稿。",
+     "src": "SEC DFAN14A（TCIM 新聞稿）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1535929/000114036126047829/ef20087573_dfan14a.htm",
+     "date": "2026-12-11"
+    }
+   ],
+   "spill": "沒有明顯連帶影響。若 Voya 之後被出售或董事會改組，影響會落在退休金與保險業務的客戶與同業，目前尚無跡象。",
+   "watch": "TCIM 是否正式提交董事候選人名單，以及 Voya 董事會對出售公司的回應。",
+   "sources": [
+    {
+     "name": "DFAN14A 索引頁",
+     "url": "https://www.sec.gov/Archives/edgar/data/1535929/000114036126047829/0001140361-26-047829-index.htm"
+    },
+    {
+     "name": "DFAN14A 主文件",
+     "url": "https://www.sec.gov/Archives/edgar/data/1535929/000114036126047829/ef20087573_dfan14a.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001193125-26-491269",
+   "kind": "13D",
+   "sym": "ACHR",
+   "name": "Archer Aviation（阿徹航空）",
+   "src": "market",
+   "cik": 1824502,
+   "form": "13D",
+   "period": "",
+   "filed": "2026-12-08",
+   "url": "https://www.sec.gov/Archives/edgar/data/1824502/000119312526491269/0001193125-26-491269-index.htm",
+   "analyzed": "2026-12-12",
+   "verdict": "留意",
+   "one": "波音以三家子公司換得 Archer 19.8% 股權，並可提名一席董事。",
+   "changes": [
+    "波音成為 Archer 的大股東：持有 155,306,835 股，占 19.8%（以 786,363,721 股計）。",
+    "波音取得一席董事提名權，只要持股不低於收購前股數的 10% 就有效。",
+    "另有兩組認股權證（可買 3,226 萬股×2）與最多 5,500 萬美元的遠期購股安排，未來可能再增加持股。"
+   ],
+   "findings": [
+    {
+     "area": "其他",
+     "text": "這不是波音花錢買股票，而是 Archer 用新發行的股份當一部分價款，買下波音的 Wisk、SkyGrid、Insitu 三家公司。交易 2026 年 12 月 1 日完成。",
+     "quote": "issue the Class A Common Stock ... as partial consideration to acquire all of the equity interests of Wisk Aero LLC",
+     "where": "Item 3／Item 4"
+    },
+    {
+     "area": "其他",
+     "text": "波音說持股目的是「投資」，沒有提出出售公司或改組經營團隊的要求，也沒有附信給董事會。",
+     "quote": "acquired the Consideration Shares as consideration for the Acquisition and for investment purposes",
+     "where": "Item 4"
+    },
+    {
+     "area": "負債與條款",
+     "text": "兩組認股權證（認股權證＝以固定價格買股票的權利）：履約價 13.00 美元與 17.88 美元，每組 32,266,391 股，2027 年 12 月 1 日起可行使。合計持股上限 19.9%，波音可自行放寬。若 12 個月內拿不到股東同意，權證改成以現金結算。",
+     "quote": "will not be entitled to exercise the Warrants to the extent such exercise would cause ... 19.9% or more",
+     "where": "Item 4（Warrants、Governance Side Letter）"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "波音同意 12 個月內不出售這批股票（鎖定期），但可做避險或質押。公司須在 10 天內提交轉售登記，未如期完成要付費用。鎖定期結束後，這批約 1.55 億股可在市場流通。",
+     "quote": "not to directly or indirectly sell or transfer any Consideration Shares for a period of twelve (12) months",
+     "where": "Item 4（Lock-Up、Registration Rights）"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "遠期購股協議：Archer 若在 2027 年 3 月底前（或收購後三個月後，取較晚者）做一次至少 4 億美元的增資，可要求波音一併認購最多 5,500 萬美元，價格等於其他投資人的最低價。需股東同意。",
+     "quote": "aggregate purchase price of up to $55.0 million",
+     "where": "Item 4（Forward Equity Purchase Agreement）"
+    },
+    {
+     "area": "法律與調查",
+     "text": "13D 列出波音 2022 年與美國證管會和解，罰款 2 億美元（涉及證券法第 17(a)(2)、(3) 條），未承認也未否認。這是波音自身的舊事，與 Archer 無直接關係。",
+     "quote": "pay a civil money penalty to the SEC in the amount of $200,000,000",
+     "where": "Item 2"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "新的 13D：BOEING CO 持有 19.8%",
+     "read": "確認：封面頁與 Item 5 都寫 155,306,835 股、19.8%，是因收購而取得，不是在市場上購入。"
+    }
+   ],
+   "research": [
+    {
+     "text": "Archer 新聞稿宣布 2026 年 12 月 2 日完成收購波音的 Wisk、Insitu、SkyGrid，波音取得 19.8% 股權。",
+     "src": "Archer 公司新聞稿",
+     "url": "https://investors.archer.com/news/news-details/2026/Archer-Closes-Acquisition-of-Boeings-Wisk-Insitu-and-SkyGrid-Adding-Significant-Revenue-Generating-Operations-to-Its-Business/default.aspx",
+     "date": "2026-12-02"
+    },
+    {
+     "text": "波音新聞稿說明這筆交易：Archer 買下三家子公司，波音投資 Archer 並合作。",
+     "src": "波音公司新聞稿",
+     "url": "https://investors.boeing.com/investors/news/press-release-details/2026/Archer-to-Shape-Physical-AI-Future-of-Aerospace-and-Defense-with-Acquisition-of-Boeings-Wisk-Aero-Insitu-and-SkyGrid-Subsidiaries-Boeing-to-Invest-in-Archer-and-Collaborate/default.aspx",
+     "date": "2026-08（確切日期未能確認）"
+    }
+   ],
+   "spill": "波音把非核心子公司換成股權，Archer 的股本增加約兩成，現有股東比例被稀釋；Insitu 的軍用無人機訂單會併入 Archer，對台灣航太與電池供應鏈的影響，文件裡沒有提到。",
+   "watch": "Archer 下一份財報看併入三家公司後的營收與現金消耗，以及是否宣布至少 4 億美元的增資。",
+   "sources": [
+    {
+     "name": "SEC 13D 申報索引",
+     "url": "https://www.sec.gov/Archives/edgar/data/1824502/000119312526491269/0001193125-26-491269-index.htm"
+    },
+    {
+     "name": "13D 主文件",
+     "url": "https://www.sec.gov/Archives/edgar/data/12927/000119312526491269/primary_doc.xml"
+    },
+    {
+     "name": "Archer 完成收購新聞稿",
+     "url": "https://investors.archer.com/news/news-details/2026/Archer-Closes-Acquisition-of-Boeings-Wisk-Insitu-and-SkyGrid-Adding-Significant-Revenue-Generating-Operations-to-Its-Business/default.aspx"
+    }
+   ]
+  },
+  {
+   "acc": "0001308179-26-000453",
+   "kind": "委託書",
+   "sym": "V",
+   "name": "威士（Visa）",
+   "src": "pool",
+   "cik": 1403161,
+   "form": "DEF 14A",
+   "period": "",
+   "filed": "2026-12-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/1403161/000130817926000453/0001308179-26-000453-index.htm",
+   "analyzed": "2026-12-12",
+   "verdict": "留意",
+   "one": "執行長薪酬 3,672 萬美元（年增 16%），且 2027 年起由他兼任董事長。",
+   "changes": [
+    "獨立董事長 Lundgren 因年齡上限退休，執行長 McInerney 將在 2027 年 1 月股東會後兼任董事長；另選 Webb 為首席獨立董事。",
+    "董事會人數由 11 人減為 10 人，名單沒有新面孔。",
+    "年度獎金發放 160%，高於目標；三年期績效股依 2023 年授予的獎勵拿到 156.4%。"
+   ],
+   "findings": [
+    {
+     "area": "其他",
+     "text": "執行長 McInerney 2026 財年薪酬總額 36,721,661 美元，前一年 31,560,660 美元，年增約 16%；2024 年 25,999,293 美元。薪酬中 96% 是績效或股票類。",
+     "quote": "96% At-Risk or Performance-Based",
+     "where": "Summary Compensation Table；Proxy Summary"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "績效指標：年度獎金看四類記分卡（財務、業務驅動、基礎、公司目標），含淨營收成長、EPS 成長、支付量成長、跨境量成長；績效股看每年 EPS 目標加上三年相對 S&P 500 的股東報酬排名。2026 年調整後 EPS 13.15 美元，介於目標 12.63 與上限 13.51 之間，達成 159.9%。",
+     "quote": "EPS – PS adjusted of $13.15",
+     "where": "CD&A 績效股"
+    },
+    {
+     "area": "其他",
+     "text": "股東提案共五項（第 4 到 8 項）：永續投資報酬報告、ESG 支出報告、AI 相關網路性剝削報告、保留股東提案權、降低召開特別股東會門檻。董事會全部建議投反對票。",
+     "quote": "The Board recommends a vote AGAINST each of these proposals.",
+     "where": "Proxy Voting Roadmap，Proposals 4-8"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "會計師仍是 KPMG，沒有更換。2026 年總費用 1,481.2 萬美元，2025 年 1,418.3 萬美元（約增 4.4%）；其中審計費 1,177.9 萬，稅務費由 2 萬增至 10 萬，非審計類占比小。",
+     "quote": "Total $ 14,812 $ 14,183",
+     "where": "Audit Matters，Fees 表"
+    },
+    {
+     "area": "其他",
+     "text": "關係人交易（公司與董事、高層或其親屬之間的交易）：這份委託書只寫了審查政策，由審計與風險委員會核准，我讀到的段落沒有列出具體交易。",
+     "quote": "Related Person Transaction Policy",
+     "where": "Certain Relationships and Related Person Transactions"
+    },
+    {
+     "area": "其他",
+     "text": "董事變動：Lundgren 退出；Laguarta 在財年內曾任獨立董事，現已不在名單。Teri List 同時任四家上市公司審計委員會，Ready 任三家上市公司董事會，董事會都豁免了兼任上限。去年薪酬表決約 93% 贊成。",
+     "quote": "waived the limit for service on the Audit and Risk Committee",
+     "where": "Board Structure；Say-on-Pay"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "年度委託書",
+     "read": "確認：這是 DEF 14A 年度委託書（追蹤池例行），本身不是警訊；內容重點是薪酬、董事長合併與五項股東提案。"
+    }
+   ],
+   "research": [
+    {
+     "text": "Visa 的 2027 年委託書本身說明董事會選 McInerney 任董事長，獨立董事選 Webb 為首席獨立董事，2027 年 1 月 26 日股東會生效。",
+     "src": "Visa 委託書（SEC 官方文件）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1403161/000130817926000453/v-20261209.htm",
+     "date": "2026-12-09"
+    },
+    {
+     "text": "背景：2023 年 Bloomberg 報導前任董事長 Al Kelly 卸任，之後由獨立董事 Lundgren 接任；這次合併職務等於回到執行長兼董事長。",
+     "src": "Bloomberg",
+     "url": "https://www.bloomberg.com/news/articles/2023-10-18/visa-chairman-al-kelly-former-ceo-to-step-down-from-board",
+     "date": "2023-10-18"
+    }
+   ],
+   "spill": "沒有明顯連帶影響。",
+   "watch": "2027 年 1 月 26 日股東會：薪酬案（去年約 93% 贊成）與董事長兼執行長案的得票，以及五項股東提案的結果。",
+   "sources": [
+    {
+     "name": "SEC 申報索引",
+     "url": "https://www.sec.gov/Archives/edgar/data/1403161/000130817926000453/0001308179-26-000453-index.htm"
+    },
+    {
+     "name": "Visa DEF 14A 主文件",
+     "url": "https://www.sec.gov/Archives/edgar/data/1403161/000130817926000453/v-20261209.htm"
+    }
+   ]
+  }
+ ],
+ "skipped": []
+}
