@@ -150,6 +150,17 @@ THREADS = [
       "retaining ownership", "retain ownership", "黃仁勳赴國會", "黃仁勳再赴國會", "黃仁勳3赴國會", "黃仁勳醜聞", "度赴國會", "晶片走私", "輝達國安"],
      [("NVDA", "輝達"), ("2330.TW", "台積電"), ("2382.TW", "廣達"), ("3231.TW", "緯創"), ("SMCI", "美超微")],
      "輝達承認內控有重大缺失、正重新檢查在台灣的管制品出貨；如果查出出口管制問題，台灣的伺服器代工與出貨流程會被一起檢視，季報延後期間股價對每則消息都會很敏感。"),
+    # 12-12 daily task: 12-11 台股 −5.31% started from "AI data-center financing stuck" (Nscale, neocloud funding, Musk's
+    # "AI debt crisis is already here"), and US life insurers MET / PRU / BHF fell 7–8% the same week with no headline on the
+    # site. The pieces ran under 台股槓桿, SpaceX and AI 資本支出; no thread followed the money that pays for the buildout.
+    ("ai_credit", "AI 融資與私人信貸",
+     ["私人信貸", "私募信貸", "私募債", "AI 債務", "AI債務", "融資缺口", "資料中心融資", "高收益債", "垃圾債", "壽險股",
+      "private credit", "private lender", "private lenders", "direct lending", "neocloud", "neoclouds", "AI debt",
+      "data center financing", "data center debt", "data-center debt", "funding gap", "Nscale", "Blue Owl", "BDC", "BDCs",
+      "high-yield", "junk bond", "junk bonds", "credit spreads", "life insurer", "life insurers", "MetLife", "Prudential Financial",
+      "Brighthouse"],
+     [("HYG", "高收益債 ETF"), ("MET", "大都會人壽"), ("CRWV", "CoreWeave")],
+     "AI 機房大多靠借來的錢蓋：新雲端業者向私人信貸基金借，基金的錢又有一大塊來自壽險公司。借不到錢，機房就延後，台灣伺服器與零組件訂單跟著往後推；壽險股和高收益債先跌，常是這條線變緊的訊號。"),
 ]
 ASCII = re.compile(r"^[ -~’]+$")
 

@@ -128,7 +128,20 @@ def test_mops_same_filing_one_row():
     assert T._key("https://example.com/a?i=3") == "https://example.com/a?i=3"
 
 
+def test_ai_credit():
+    # 12-12: the headlines of the 12-11 AI-financing selloff, which no thread followed
+    for h in ("Elon Musk Warns AI Debt Crisis Is ‘Already Here’ as Neoclouds Struggle to Fund Data Center Buildout",
+              "不妙？馬斯克示警AI債務危機「已經來了」 這類業者融資幾乎無望",
+              "費半早盤漲逾1％ 分析師：晶片管制與融資缺口夾擊 AI股仍承壓",
+              "MetLife, Prudential Slide as Private Credit Fears Spread to Life Insurers"):
+        assert "ai_credit" in T.match(h), h
+    for h in ("Prudential plc names new CEO", "Bitcoin Below $47,000 as Fed Rate Hike Sends Risk Assets Tumbling",
+              "Nvidia unveils new Rubin GPU at keynote"):
+        assert "ai_credit" not in T.match(h), h
+
+
 if __name__ == "__main__":
+    test_ai_credit()
     test_false_heat_and_hearing()
     test_mops_same_filing_one_row()
     test_nvda_probe()

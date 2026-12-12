@@ -48,7 +48,7 @@ def main() -> None:
         (p / "deep.json").write_text(json.dumps({"updated": "2026-11-01 06:00 台北"}), encoding="utf-8")
         (p / "tw_note.json").write_text(json.dumps({"notes": [{"date": "2026-10-28", "month": "2026-09"}]}), encoding="utf-8")
         rs = {r["file"]: r for r in R.rows(now=ep("2026-11-09 10:00"), feed_dir=p)}
-        assert rs["sessions.json"]["st"] == "ok"           # 11 trading hours, under 2 × 6
+        assert rs["sessions.json"]["st"] == "ok"           # 11 trading hours, under 2 × 8
         assert rs["deep.json"]["st"] == "stop"             # 8 days, over 4 × 24 h
         assert rs["tw_note.json"]["st"] == "ok"
         assert rs["learn.json"]["st"] == "never"
@@ -79,6 +79,19 @@ def main() -> None:
         rs = {r["file"]: r for r in R.rows(now=ep("2026-11-26 10:00"), feed_dir=p)}
         assert rs["earn_after_more.json"]["st"] == "done"
         assert rs["deep.json"]["st"] == "stop"             # a normal routine never turns ⚪
+        # 12-12: a backfill its run log called finished stays ⚪ when the rolling earn_after.json drops old names,
+        # but a new backlog (different size) re-arms the light
+        w("earn_after_more.json", {"updated": "2026-11-01 06:00 台北", "items": [{"sym": "AAA"}], "skipped": []})
+        old = R.DONE
+        try:
+            R.DONE = {"earn_after_more.json": (2, "test")}
+            rs = {r["file"]: r for r in R.rows(now=ep("2026-11-26 10:00"), feed_dir=p)}
+            assert rs["earn_after_more.json"]["st"] == "done"
+            w("earn_backlog.json", {"items": [{"sym": "AAA"}, {"sym": "BBB"}, {"sym": "CCC"}]})
+            rs = {r["file"]: r for r in R.rows(now=ep("2026-11-26 10:00"), feed_dir=p)}
+            assert rs["earn_after_more.json"]["st"] == "stop" and rs["earn_after_more.json"]["left"] == 2
+        finally:
+            R.DONE = old
     html = R.sec_routine_health()
     assert "排程健康表" in html and "<table" in html
     print("test_routines: ok")
@@ -133,6 +146,22 @@ def test_caught_up():
         # 12-07: the yellow light names the unread release, so nobody has to open the run log
         assert R.uncovered(p, rel + [{"sym": "CM", "date": "2026-12-03"}]) == ["CM 12-03"]
         assert R.uncovered(p, []) is None
+
+
+def test_condensed_schedule():
+    """12-11: fewer cloud runs (notes 21:00–03:00 + 06:15, observer and post-earnings once a day): a normal gap stays 🟢,
+    a skipped day does not."""
+    import tempfile as _t
+    with _t.TemporaryDirectory() as tmp:
+        p = Path(tmp)
+        for f, at in (("sessions.json", "06:40"), ("ai_view.json", "07:10"), ("earn_after.json", "07:20"), ("deep.json", "06:40")):
+            (p / f).write_text(json.dumps({"updated": f"2026-12-12 {at} 台北", "items": []}), encoding="utf-8")   # Sat morning
+        st = lambda now: {r["file"]: r["st"] for r in R.rows(now=ep(now), feed_dir=p)}  # noqa: E731
+        a = st("2026-12-14 21:00")                      # Monday, just before the first note
+        assert a["sessions.json"] == a["ai_view.json"] == a["deep.json"] == "ok", a
+        assert st("2026-12-15 07:05")["ai_view.json"] == "ok"
+        b = st("2026-12-16 12:00")                      # Tuesday and Wednesday mornings both missed
+        assert b["sessions.json"] != "ok" and b["ai_view.json"] != "ok", b
 
 
 def test_weekly_and_monthly_missed():

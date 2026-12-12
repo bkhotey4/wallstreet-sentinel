@@ -22,13 +22,13 @@ TPE = ZoneInfo("Asia/Taipei")
 FEED_DIR = Path(__file__).resolve().parents[1] / "research_feed"
 # file, card name (zh, en), usual gap in hours, trading calendar (True / "us" = NYSE days, "tw" = TWSE days, False = every hour)
 EXPECT = (
-    ("sessions.json", "美股今天怎麼了", "US session notes", 6, True),
+    ("sessions.json", "美股今天怎麼了", "US session notes", 8, True),        # 12-11: 21:00/23:00/01:00/03:00 + the 06:15 merged morning run; longest gap 14 h 45 min
     ("macro_voice.json", "每日總經情勢（口播）", "Daily macro voice", 12, False),
-    ("deep.json", "每日深度研判", "Daily deep read", 24, True),        # runs Mon–Fri (US): weekends do not count
+    ("deep.json", "每日深度研判", "Daily deep read", 24, True),        # written by the merged 06:15 morning run on US trading days
     ("learn.json", "每日學習筆記", "Daily learning notes", 24, False),
-    ("ai_view.json", "獨立 AI 觀察員", "AI observer", 12, True),        # trading days 07:00/21:00 (11-22: weekends were flagged late)
+    ("ai_view.json", "獨立 AI 觀察員", "AI observer", 24, True),        # trading days 07:00, once a day since 12-11 (11-22: weekends were flagged late)
     ("earn_preview.json", "財報前瞻", "Earnings previews", 24, False),
-    ("earn_after.json", "財報後解讀", "Post-earnings reads", 12, True),  # no reports on weekends, nothing to write (11-22)
+    ("earn_after.json", "財報後解讀", "Post-earnings reads", 24, True),  # 07:07, once a day since 12-11; no reports on weekends, nothing to write (11-22)
     # 11-25 audit P3-16: these three stopped for 7–15 days with no light (earn_after_rest since 11-10)
     ("earn_after_more.json", "財報後解讀（更多公司）", "Post-earnings reads (more)", 48, True),
     ("earn_after_asia.json", "財報後解讀（亞洲）", "Post-earnings reads (Asia)", 48, True),
@@ -112,6 +112,10 @@ BACKFILL = {"earn_after_more.json": "earn_backlog.json", "earn_after_asia.json":
             "earn_after_rest.json": "earn_backlog_rest.json"}
 # Routines switched off on purpose (configuration, checked with RemoteTrigger get on the date shown).  Shown ⚪ with the
 # names still pending instead of 🔴 every day; remove the line when the routine is switched back on.
+# Backfills the routine's own run log called finished (configuration, checked on the date shown).  12-12: the US list went
+# 🔴 again with 2 of 1,508 "pending" (BAM, UI): they were written by the daily earn_after.json on 11-07, which since 12-11
+# keeps only recent reads, so the check lost them.  Value = (backlog size when finished, note); a new backlog re-arms it.
+DONE = {"earn_after_more.json": (1508, "2026-12-12 核對：雲端紀錄 11-26「補寫完成」1,508／1,508；BAM、UI 由 11-07 每日財報後解讀寫過")}
 PAUSED = {"earn_after_rest.json": "2026-11-10 為省用量額度暫停；台股部分 11-27 起改由程式計算（台股財報頁「全部上市櫃財報速讀」），港股小型股仍暫停"}
 # First scheduled run (Taipei) of routines that were (re)set up and have not written their file yet (configuration,
 # from the routine's cron).  Before that run + 1 day of grace a missing file is ⚪ waiting, not 🔴.
@@ -133,7 +137,7 @@ GRACE_H = 24
 # them: weekdays run every ~3 h, the weekend has one 30-hour gap (Sat 14:00 → Sun 20:00).  11-29: the flat 12-hour rule
 # flagged 🟡 at 25 h on a Sunday morning when no edition was due.  Light = scheduled runs missed since the file's own time:
 # ≤ 1 🟢 (one run can exit with nothing new), 2–3 🟡, ≥ 4 🔴.  Conditional runs are not listed: 數據班 21:45, 加班, and since
-# 11-29 the 3-hour 掃描班 (every day; writes only when tools/voice_scan.py finds a change, user: 「沒有變動，網頁內容不用動」).
+# 11-29 the 掃描班 (since 12-11 weekdays 21:30 and 01:30; writes only when tools/voice_scan.py finds a change, user: 「沒有變動，網頁內容不用動」).
 WD, MON_SAT = (0, 1, 2, 3, 4), (0, 1, 2, 3, 4, 5)
 RUNS = {"macro_voice.json": ((MON_SAT, "06:30"), (WD, "14:10"), (WD, "20:00"), ((5,), "14:00"), ((6,), "20:00"))}
 RUN_GRACE_H = 1.5
@@ -274,6 +278,9 @@ def pending(name: str, feed_dir: Path = FEED_DIR) -> Optional[int]:
     b, o = (_load(feed_dir / bl) if bl else None), _load(feed_dir / name)
     if not isinstance(b, dict):
         return None
+    done = DONE.get(name)
+    if done and len(b.get("items") or []) == done[0]:   # same backlog the run log called finished; a new list re-arms the light
+        return 0
     key = lambda x: (str(x.get("mk") or "us"), str(x.get("sym")))  # noqa: E731
     seen = set()
     for d in (o or {}, _load(feed_dir / "earn_after.json") or {}):
