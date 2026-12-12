@@ -88,6 +88,7 @@ def main() -> None:
 
     async def fake_country(sess):
         return {}
+    P.index_alerts = none                                               # 大盤急跌 reads live quotes (12-11: −5.3% blocked a publish); own test
     from wsb.data import sec_officers as SOF
     real = (SOF.refresh, P.stock_alerts, P.sector_alerts, P.impact, P.post, P.watch_list, P.DISCORD_TOKEN, P.alert_channel,
             P.news_json, P.tx_night, P.yen_jump, P.holdings_run, P.health_check, P.country_json, P.CATCH_GAP)

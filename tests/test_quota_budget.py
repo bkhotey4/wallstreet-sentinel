@@ -24,7 +24,7 @@ def main() -> None:
 
     now = datetime(2026, 12, 8, 3, 0, tzinfo=timezone.utc)
     snap = [T(1, "WallStreet Sentinel 美股時段快報", "0 13,15,17,19,21,22 * * 1-5", 2.0),                    # core 60/wk
-            T(2, "每日總經口播稿（掃描班）", "30 2-23/3 * * *", 1.0),                                          # pausable 56
+            T(2, "每日覆蓋盤點", "30 2-23/3 * * *", 1.0),                                          # pausable 56
             T(3, "每週產業分析筆記", "0 2 * * 6", 1.0),                                                         # pausable 1
             T(4, "WallStreet Sentinel 每日學習筆記", "40 23 * * *", 3.0),                                       # normal 21
             T(5, "WordWar 軍事新聞深度分析", "30 11,23 * * *", 5.0),                                           # other 70
@@ -65,9 +65,17 @@ def main() -> None:
                 datetime(2026, 12, 9, 2, 0, tzinfo=timezone.utc))
     assert p5["level"] == "normal" and all(a["enable"] for a in p5["actions"]) and p5["paused"] == []
 
+    # 12-11: the condensed routines are core — never paused, and one paused earlier is switched back on
+    names = ("總經口播早班＋每日深度研判＋美股時段快報盤後", "每日總經口播稿（午班）", "債市深度判讀", "WallStreet Sentinel 獨立 AI 觀察員（每交易日一次）",
+             "財報後白話解讀（美股／台股／港股）", "每日總經口播稿（掃描班，平日盤前與盤中，沒有變動不寫）")
+    core = [T(20 + i, n, "0 1 * * *", 9.0, enabled=i != 5) for i, n in enumerate(names)]
+    for c in (Q.DEFAULT, Q.load_cfg()):
+        p6 = Q.plan(core, {**c, "budget_min_week": 10}, {"paused": ["trig_25"]}, now)
+        assert p6["level"] == "tight" and [(a["id"], a["enable"]) for a in p6["actions"]] == [("trig_25", True)] and p6["paused"] == [], p6["actions"]
+
     # 網站區塊
     h = SR.quota_block(p)
-    assert "Claude 額度（估算）" in h and "省電" in h and "掃描班" in h and "其他專案" in h
+    assert "Claude 額度（估算）" in h and "省電" in h and "覆蓋盤點" in h and "其他專案" in h
     assert SR.quota_block(None) == "" and SR.quota_block({"rows": []}) == ""
     print("test_quota_budget ok")
 

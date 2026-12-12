@@ -1,4 +1,4 @@
-"""AI 視角看風險頁：獨立 AI 觀察員。雲端排程（每個交易日台北 07:00、21:00）讓另一個 AI 自己去找「人類在怕什麼」，再自己抓官方數據
+"""AI 視角看風險頁：獨立 AI 觀察員。雲端排程（每個交易日台北 07:00）讓另一個 AI 自己去找「人類在怕什麼」，再自己抓官方數據
 逐條判決，寫進 research_feed/ai_view.json（公開網站 repo）。這裡只負責顯示；網站 CI 讀本地檔，本機 bot 從 raw GitHub 讀快取。"""
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ def _txt(s) -> str:
 def sec_ai_observer(eng) -> str:
     v = load()
     if not v.get("verdict"):
-        body = (f'<p>{T("獨立 AI 觀察員還沒有第一份判讀。它會在每個交易日台北 07:00（美股收盤後）和 21:00（美股開盤前）自動執行。", "")}</p>'
+        body = (f'<p>{T("獨立 AI 觀察員還沒有第一份判讀。它會在每個交易日台北 07:00（美股收盤後）自動執行。", "")}</p>'
                 f'<p class="note">{T(NOTE, "")}</p>')
         return card("獨立 AI 觀察員：大家說的大跌是真的嗎？", "Independent AI observer", body, "wide")
     emo = VERDICT_EMO.get(v["verdict"], "⚪")
@@ -63,12 +63,12 @@ def sec_ai_observer(eng) -> str:
 
 NOTE = ("這是另一個獨立運作的 AI：它先搜尋最近 48 小時媒體與自媒體在講的市場恐慌，再自己去官方來源（OFR 金融壓力指數、FRED 信用利差與殖利率、"
         "CFTC 大錢部位等）抓數據逐條查證，不讀本站其他卡片的結論。新聞只用來找出「人類在怕什麼」，判決只看數據。"
-        "每個交易日台北 07:00 與 21:00 更新；判讀改變時 Discord 會通知。它描述風險是真是假，不給任何買賣建議，也不預測哪一天漲跌。")
+        "每個交易日台北 07:00 更新；判讀改變時 Discord 會通知。它描述風險是真是假，不給任何買賣建議，也不預測哪一天漲跌。")
 
 
 def tile() -> tuple:
     v = load()
     if not v.get("verdict"):
-        return ("ai-observer", "⚪ 獨立 AI 觀察員", "待第一次判讀", "每個交易日台北 07:00、21:00", "")
+        return ("ai-observer", "⚪ 獨立 AI 觀察員", "待第一次判讀", "每個交易日台北 07:00", "")
     return ("ai-observer", f"{VERDICT_EMO.get(v['verdict'], '⚪')} 獨立 AI 觀察員", v["verdict"],
             f"{v.get('updated', '')}・{len(v.get('narratives') or [])} 個恐慌敘事逐條查證", "")

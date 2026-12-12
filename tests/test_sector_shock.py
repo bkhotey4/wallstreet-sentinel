@@ -52,6 +52,7 @@ def main() -> None:
     async def no_stocks(sess, now, news=None):                                     # 個股大動 has its own test
         return []
     P.stock_alerts = no_stocks
+    P.index_alerts = no_stocks                                          # 大盤急跌 reads live quotes (12-11: −5.3% blocked a publish); own test
 
     async def no_country(sess):                                         # 各國危機雷達 has its own test; the live file made this one count 2
         return {}

@@ -1303,7 +1303,7 @@ class Sentinel(commands.Bot):
                                  f"目前 {c['tn']:.2f} 兆美元、一年 {c['chg52']:+.1f}%。這是美元信任的慢變數，本身不預測股市。"))
         except Exception:  # noqa: BLE001
             log.exception("transmission alerts failed")
-        try:                                     # 獨立 AI 觀察員的整體判讀改變（雲端排程每個交易日兩次，從公開 repo 讀）
+        try:                                     # 獨立 AI 觀察員的整體判讀改變（雲端排程每個交易日一次，從公開 repo 讀）
             av = stb.load().get("ai_view") or {}
             prev_v = store.kv_get("ai_observer_verdict")
             if av.get("verdict"):
