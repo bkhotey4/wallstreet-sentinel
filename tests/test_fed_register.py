@@ -76,6 +76,58 @@ def test_timeline_future_steps():
     assert t[0]["what"] == "意見徵詢截止" and "hearing" in t[1]["what"] and "pm Eastern" in t[2]["what"]
 
 
+def test_public_inspection():
+    """12-13 (12-12 gap): the real 12/11 filings — BIS chip rule and 232 battery notice kept, DOJ succession order and
+    BIS paperwork dropped, ITA antidumping off-agency; printed ones leave the pending list; the card shows them first."""
+    from wsb.data import fed_register as FR
+    bis = [{"slug": "industry-and-security-bureau", "name": "Industry and Security Bureau"}]
+    rows = [
+        {"document_number": "2026-25447", "type": "Rule", "agencies": bis, "publication_date": "2026-12-15",
+         "filed_at": "2026-12-11T14:00:00.000-05:00", "html_url": "https://www.federalregister.gov/public-inspection/2026-25447/x",
+         "raw_text_url": "https://www.federalregister.gov/public-inspection/raw_text/x.txt",
+         "title": "Implementation of Certain Controls on Critical Quantum and Semiconductor Technologies  "},
+        {"document_number": "2026-25552", "type": "Notice", "agencies": bis, "publication_date": "2026-12-16",
+         "filed_at": "2026-12-11T17:05:00.000-05:00", "html_url": "u2",
+         "title": "Section 232 National Security Investigation of Imports of Batteries and their Derivatives"},
+        {"document_number": "2026-25321", "type": "Notice", "agencies": bis, "publication_date": "2026-12-14",
+         "title": "Agency Information Collection Activities; Proposals, Submissions, and Approvals: Rated Orders"},
+        {"document_number": "2026-25444", "type": "Presidential Document", "publication_date": "2026-12-14",
+         "agencies": [{"slug": "executive-office-of-the-president"}],
+         "title": "Government Agencies and Employees: Department of Justice; Providing an Order of Succession"},
+        {"document_number": "2026-25374", "type": "Notice", "publication_date": "2026-12-14",
+         "agencies": [{"slug": "international-trade-administration"}],
+         "title": "Antidumping or Countervailing Duty Investigations, Orders, or Reviews: Crystalline Silicon"},
+    ]
+    kept = [k for k in (FR.keep_pi(r) for r in rows) if k]
+    assert [k["id"] for k in kept] == ["2026-25447", "2026-25552"], kept
+    assert kept[0]["sym"] == "SMH" and kept[0]["title"].endswith("Technologies") and kept[1]["topic"] == "關稅與貿易"
+    d = {"pi": kept, "docs": [{"id": "2026-25447"}]}
+    assert [x["id"] for x in FR.pending(d, date(2026, 12, 13))] == ["2026-25552"]
+    assert [x["id"] for x in FR.pending({"pi": kept}, date(2026, 12, 16))] == ["2026-25552"]
+
+    import tools.site_fedreg as S
+    S._today = lambda: date(2026, 12, 13)
+    doc = {"id": "2026-1", "title": "Adjusting Imports of Wind Turbines", "date": "2026-12-10", "type": "Proclamation",
+           "url": "u", "agency": "", **FR.topic("Adjusting Imports of Wind Turbines")}
+    FR.load, real = (lambda: {"docs": [doc], "pi": kept}), FR.load
+
+    class E:
+        class market:
+            @staticmethod
+            def series(sym):
+                return pd.Series(dtype=float)
+    try:
+        html = S.sec_fed_register(E())
+    finally:
+        FR.load = real
+    assert html.index("預先公開") < html.index("最近的政策文件"), html[:300]
+    assert "有 2 份文件已送聯邦公報" in html and "2026-12-15 刊登" in html and "美東 2026-12-11 14:00" in html, html[:800]
+    assert "raw_text" in html
+    for w in ("買進", "賣出", "目標價", "低估", "高估"):
+        assert w not in html
+
+
 if __name__ == "__main__":
     test_timeline_future_steps()
-    print("ok timeline")
+    test_public_inspection()
+    print("ok timeline, public inspection")

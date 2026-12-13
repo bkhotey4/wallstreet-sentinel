@@ -8,6 +8,7 @@
 只留和市場有關的（標題或摘要命中 TOPICS 關鍵字），去掉行政雜項（資料蒐集徵詢、個別公司的出口禁令續期、人事）。
 每則標一個主題和「先動的資產」，卡片端算該資產在公報刊登當天漲跌，和平常一天比。
 注意：刊登日常晚於簽署日（新聞通常在簽署當天就出來），所以市場反應可能早就發生；只說「刊登當天」，不說「因為這份文件」。
+（2026-12-13）另抓「預先公開」（public inspection）：同樣機關的文件在刊登前 1～3 個工作天就有官方全文，每小時一次，放在 d["pi"]。
 快取 data_cache/econ_fedreg.json，6 小時一次。"""
 from __future__ import annotations
 
@@ -65,6 +66,13 @@ TOPICS = (
 )
 # 每年例行的延長（國家緊急狀態續期）：內容不變，不算新政策，不列入「大動」
 ROUTINE = re.compile(r"continuation of the national emergency|continuation of the emergency", re.I)
+# 2026-12-13 (12-12 gap: BIS filed the backside-power chip-design rule 2026-25447 for public inspection on 12/11 14:00 ET,
+# printed 12/15; the 232 battery notice 2026-25552 filed 12/11, printed 12/16 — the card only saw them on the print day).
+# Public inspection = the official text, readable 1–3 business days before publication. Same agencies as QUERIES.
+PI_API = "https://www.federalregister.gov/api/v1/public-inspection-documents/current.json"
+PI_TTL = 3600
+PI_AGENCIES = {"industry-and-security-bureau", "trade-representative-office-of-united-states", "foreign-assets-control-office"}
+PI_RULES_ONLY = {"centers-for-medicare-medicaid-services"}   # CMS posts many notices; rules only, as in QUERIES
 SKIP = re.compile(r"information collection|performance review board|temporary denial|denying export privileges|order renewing|"
                   r"sunshine act|meeting|; correction$|national .{0,30} (day|week|month)|week, 20\d\d|day, 20\d\d|monument|anniversary|honoring", re.I)
 
@@ -95,6 +103,45 @@ def keep(r: Dict) -> Optional[Dict]:
             "signed": r.get("signing_date"), "type": r.get("subtype") or r.get("type"), "eo": r.get("executive_order_number"),
             "url": r.get("html_url"), "agency": ags[0] if ags else "", "routine": bool(ROUTINE.search(r.get("title", ""))),
             "close": r.get("comments_close_on"), "effective": r.get("effective_on"), "dates": (r.get("dates") or "")[:600], **t}
+
+
+def keep_pi(r: Dict) -> Optional[Dict]:
+    """Pure: one public-inspection document → a card row, or None when off-agency or off-topic."""
+    slugs = {a.get("slug") for a in r.get("agencies") or []}
+    typ = r.get("type") or ""
+    if not (slugs & PI_AGENCIES or typ == "Presidential Document"
+            or (slugs & PI_RULES_ONLY and typ in ("Rule", "Proposed Rule"))):
+        return None
+    title = " ".join((r.get("title") or "").split())
+    t = topic(title)
+    if not t or not r.get("document_number"):
+        return None
+    names = [a.get("name") or a.get("raw_name") or "" for a in r.get("agencies") or []]
+    return {"id": r["document_number"], "title": title, "date": r.get("publication_date"), "filed": (r.get("filed_at") or "")[:16],
+            "type": typ, "url": r.get("html_url"), "raw": r.get("raw_text_url"), "agency": names[0] if names else "",
+            "routine": bool(ROUTINE.search(title)), "pi": True, **t}
+
+
+def pending(d: Dict, today: date) -> List[Dict]:
+    """Pure: public-inspection rows not yet printed (publication date after today, or today but not yet in docs)."""
+    seen = {x.get("id") for x in d.get("docs") or []}
+    return [x for x in d.get("pi") or [] if (x.get("date") or "") >= today.isoformat() and x.get("id") not in seen]
+
+
+async def _refresh_pi(d: Dict, now: float, force: bool) -> bool:
+    from .freshness import due
+    if not due(d, ["pi"], PI_TTL, now, force, retry=900):
+        return False
+    d["try_each"]["pi"] = now
+    try:
+        js = await http.get(PI_API, timeout=60, retries=1)
+        d["pi"] = [k for k in (keep_pi(r) for r in js.get("results") or []) if k]
+        d["ts_each"]["pi"] = now
+        HEALTH.ok("fed_register_pi", len(d["pi"]), every=PI_TTL)
+    except Exception as e:  # noqa: BLE001
+        log.warning("Federal Register public inspection: %s", e if str(e) else type(e).__name__)
+        HEALTH.fail("fed_register_pi", str(e) or type(e).__name__, every=PI_TTL)
+    return True
 
 
 _MON = "January|February|March|April|May|June|July|August|September|October|November|December"
@@ -130,7 +177,12 @@ async def refresh(force: bool = False) -> Dict:
     now = time.time()
     d["ts_check"] = now
     stale_fields = any("dates" not in x for x in d.get("docs") or [])   # 11-28: cached docs from before the timeline fields
+    pi_done = await _refresh_pi(d, now, force)
     if not due(d, ["docs"], TTL, now, force or stale_fields):
+        if pi_done:
+            tmp = FILE.with_suffix(".tmp")
+            tmp.write_text(json.dumps(d), encoding="utf-8")
+            os.replace(tmp, FILE)
         return d
     d["try_each"]["docs"] = now
     since = (date.today() - timedelta(days=DAYS)).isoformat()

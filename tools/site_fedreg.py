@@ -103,7 +103,8 @@ def sec_fed_register(eng) -> str:
             '貿易代表署（301 關稅）；用關鍵字挑出和市場有關的，主題與「先動的資產」是本站的對照表，不是 AI 判讀。'
             '刊登日通常比總統簽署或宣布晚幾天，新聞往往在簽署當天就出來，所以總統文件會同時列出「簽署當天」和「刊登當天」的漲跌'
             '（簽署日遇週末或假日，看下一個交易日；機關公告多半沒有簽署日）；這只是同一天發生，不說是這份文件造成的。'
-            '「大動」是當天漲跌超過平常一天波動的 2 倍。標題保留英文原文，點進去可看全文。')
+            '「大動」是當天漲跌超過平常一天波動的 2 倍。標題保留英文原文，點進去可看全文。'
+            '「預先公開」是聯邦公報在刊登前 1～3 個工作天放出的官方全文（public inspection），每小時檢查一次；刊登後就移到下面的清單。')
     # 11-17：BIS 先發新聞稿「宣布」，聯邦公報幾天到幾週後才刊登——宣布的當下也要看得到
     bis_html = ""
     try:
@@ -125,7 +126,25 @@ def sec_fed_register(eng) -> str:
             lead += f'另外，商務部工業安全局最近 {RECENT} 天先用新聞稿宣布了 {len(li)} 項（正式刊登常晚幾天到幾週）。'
     except Exception:  # noqa: BLE001
         pass
-    body = (f'<p class="rimp big2"><b>{lead}</b></p>' + bis_html
+    # 12-13: documents already filed for public inspection (official text) but not yet printed — 1 to 3 business days early
+    pi_html = ""
+    try:
+        pend = [_retopic(FR, x) for x in FR.pending(FR.load(), _today())]
+        if pend:
+            li = []
+            for x in sorted(pend, key=lambda x: (x.get("date") or "", x.get("id") or "")):
+                raw = (f'・<a href="{esc(x["raw"])}" target="_blank" rel="noopener">全文</a>' if x.get("raw") else "")
+                li.append(f'<li><span class="small muted">預先公開 美東 {esc((x.get("filed") or "").replace("T", " "))}・'
+                          f'{esc(FR.type_zh(x.get("type")))}・{esc(x.get("agency", ""))}・<b>{esc(x.get("date") or "")} 刊登</b></span><br>'
+                          f'<b>{esc(x["topic"])}</b>：<a href="{esc(x.get("url") or FR.PAGE)}" target="_blank" rel="noopener">{esc(x["title"])}</a>{raw}<br>'
+                          f'<span class="small">要留意的資產：{esc(x["sym_zh"])}</span></li>')
+            pi_html = (f'<h3>{T("已送聯邦公報、還沒刊登的（預先公開，官方全文已可讀）", "On public inspection, not yet published")}</h3>'
+                       f'<ul>{"".join(li)}</ul>')
+            lead = (f'有 {len(pend)} 份文件已送聯邦公報、還沒正式刊登（最早 {esc(min(x.get("date") or "" for x in pend))} 刊登），'
+                    '官方全文現在就能讀，新聞常只報其中一部分。' + lead)
+    except Exception:  # noqa: BLE001
+        pass
+    body = (f'<p class="rimp big2"><b>{lead}</b></p>' + pi_html + bis_html
             + f'<details class="sgx" open><summary>{T(f"最近的政策文件（共 {len(items)} 項）", "Latest documents")}</summary>{fold_items(items, 10, "項", "ul")}</details>'
             f'<p class="note">{note}</p>')
     return card("政府做了什麼：美國正式公布的政策", "What Washington did: official policy actions", body, "wide")
