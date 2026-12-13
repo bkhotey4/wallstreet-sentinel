@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12 10:54 台北",
+ "updated": "2026-12-13 10:52 台北",
  "week": {},
  "items": [
   {
@@ -1195,6 +1195,336 @@
     {
      "name": "Visa DEF 14A 主文件",
      "url": "https://www.sec.gov/Archives/edgar/data/1403161/000130817926000453/v-20261209.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001676238-26-000049",
+   "kind": "10-Q",
+   "sym": "BRZE",
+   "name": "Braze",
+   "src": "market",
+   "cik": 1676238,
+   "form": "10-Q",
+   "period": "2026-10-31",
+   "filed": "2026-12-08",
+   "url": "https://www.sec.gov/Archives/edgar/data/1676238/000167623826000049/brze-20261031.htm",
+   "analyzed": "2026-12-13",
+   "verdict": "警訊",
+   "one": "內控無效（IT 一般控制重大缺失）仍未補完，但公司正被 Salesforce 以每股 47.5 美元現金收購，財報數字未被更正。",
+   "changes": [
+    "新增：2026-10-19 與 Salesforce 簽合併協議，每股 47.50 美元現金；預計 2027 年 2 月起的會計年度內完成，須股東與反壟斷核准。",
+    "終止費：Braze 若接受更高報價等情形要付 1.914 億美元；若因監管未過，Salesforce 要付 3 億美元。",
+    "內控重大缺失（上一份 10-K 就有）預計 2027 年 1 月底前補完，這份仍列為無效。"
+   ],
+   "findings": [
+    {
+     "area": "內控與會計師",
+     "text": "長官認定揭露控制「無效」，原因是 IT 一般控制（使用者權限、程式變更管理）有重大缺失；公司說沒有造成任何已知的財報錯誤。",
+     "quote": "did not result in any identified misstatements",
+     "where": "Item 4 與 Item 1A"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "本季營收 2.367 億美元，年增 24.0%；沒有任何客戶占營收 10% 以上。剩餘履約義務（已簽約未認列營收）11.48 億美元，一年前是 8.91 億。",
+     "quote": "no customer accounted for 10% or more of total revenue",
+     "where": "Note 3"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "毛利率 65.6%，比去年同期 67.2% 低 1.6 個百分點；單季淨損 2,710 萬美元，去年同期損 3,580 萬。",
+     "quote": "gross margin decreased 1.6% to 65.6%",
+     "where": "Item 2 營運結果"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "前九個月營運現金流入 8,870 萬美元（去年 5,210 萬）；現金與有價證券 4.482 億美元；用 5,000 萬美元做加速買回股票。",
+     "quote": "cash, cash equivalents, and marketable securities of $448.2 million",
+     "where": "Item 2 流動性"
+    },
+    {
+     "area": "其他",
+     "text": "合併案要等股東、美國與外國反壟斷機關核准，2027-10-19 前未完成雙方可終止（可自動延 2 次、各 90 天）；11-12 已申報 HSR（美國反壟斷事前通報）。",
+     "quote": "Hart-Scott-Rodino Antitrust Improvements Act",
+     "where": "Item 2 與 Item 1A"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：Item 4 寫明揭露控制無效，重大缺失在 IT 一般控制，無已知財報錯誤。"
+    },
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "誤報：只出現在一般性風險因子，以及合併案可能被 FTC／司法部審查的說明；沒有已發生的調查或傳票。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：新增合併案相關風險（條件、終止費、員工與客戶流失）。"
+    }
+   ],
+   "research": [
+    {
+     "text": "Salesforce 宣布簽訂收購 Braze 的最終協議，每股 47.50 美元現金，交易金額約 56.6 億美元。",
+     "src": "Salesforce 新聞稿",
+     "url": "https://salesforce.com/news/press-releases/2026/10/20/salesforce-signs-definitive-agreement-to-acquire-braze",
+     "date": "2026-10-20"
+    }
+   ],
+   "spill": "若合併完成，Braze 成為 Salesforce 行銷雲的一部分；對台灣供應鏈沒有明顯連帶影響。",
+   "watch": "IT 一般控制重大缺失是否在 2027 年 1 月底前宣告補完，以及合併案的反壟斷審查進度。",
+   "sources": [
+    {
+     "name": "Braze 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/1676238/000167623826000049/brze-20261031.htm"
+    },
+    {
+     "name": "Salesforce 新聞稿",
+     "url": "https://salesforce.com/news/press-releases/2026/10/20/salesforce-signs-definitive-agreement-to-acquire-braze"
+    }
+   ]
+  },
+  {
+   "acc": "0000067215-26-000050",
+   "kind": "10-Q",
+   "sym": "DY",
+   "name": "Dycom 工業",
+   "src": "market",
+   "cik": 67215,
+   "form": "10-Q",
+   "period": "2026-10-31",
+   "filed": "2026-11-24",
+   "url": "https://www.sec.gov/Archives/edgar/data/67215/000006721526000050/dy-20261031.htm",
+   "analyzed": "2026-12-13",
+   "verdict": "留意",
+   "one": "客戶 Brightspeed 自己揭露有繼續經營疑慮，Dycom 對它有 1.943 億美元應收款，目前未提列呆帳準備。",
+   "changes": [
+    "新增客戶信用風險：Brightspeed 本季營收貢獻 1.882 億美元，應收與合約資產 1.943 億美元，未提列專屬準備。",
+    "另有一家小型鄉村客戶聲請破產，本季提列 2,270 萬美元壞帳。",
+    "新增 Building Systems 部門（收購而來），九個月營收 12.3 億美元；整體九個月營收 60.3 億美元，年增 47.4%。"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "Brightspeed 在 2026 第三季有繼續經營重大疑慮的揭露；Dycom 評估後認為應收仍可收回，期後仍照常施工與收款。",
+     "quote": "substantial doubt about its ability to continue as a going concern",
+     "where": "Note 6"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "通訊部門九個月稅前利潤率 6.3%，去年同期 9.6%；原因包含工作組合、擴編費用、固定資產出售利益減少與 2,270 萬美元壞帳。",
+     "quote": "provision for bad debt recorded during the three months",
+     "where": "Item 2 部門結果"
+    },
+    {
+     "area": "負債與條款",
+     "text": "定期貸款 A 15.3 億、B 7.9 億美元，另有 5 億美元 2029 年到期票據；槓桿比率上限 4.5 倍、利息保障下限 2.5 倍，公司說符合；循環額度可用 7.464 億美元。",
+     "quote": "we were in compliance with the financial covenants",
+     "where": "Note 債務"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "前九個月營運現金流 9,315 萬美元，去年同期 2.235 億美元，明顯下降；同期買回股票 1.364 億美元。",
+     "quote": "Net cash provided by operating activities 93,150 223,505",
+     "where": "現金流量表"
+    },
+    {
+     "area": "法律與調查",
+     "text": "本季文件沒有看到針對 Dycom 的政府調查或傳票。",
+     "quote": "查無",
+     "where": "Item 1 法律訴訟"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到對繼續經營的重大疑慮",
+     "read": "確認但對象是客戶：是 Brightspeed 的疑慮，不是 Dycom 自己。"
+    },
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "誤報：未讀到針對公司的調查或傳票。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：新增客戶信用與收購整合相關說明。"
+    }
+   ],
+   "research": [
+    {
+     "text": "Bloomberg 報導 Brightspeed 警告投資人對繼續經營有重大疑慮，債權人團體已開始討論重整其約 100 億美元債務。",
+     "src": "Bloomberg Government",
+     "url": "https://news.bgov.com/bankruptcy-law/apollos-brightspeed-casts-going-concern-doubt-as-revenue-slides",
+     "date": "2026-09-01"
+    },
+    {
+     "text": "另有報導指 Brightspeed 可能在 12 月申請破產；我只在搜尋摘要看到，未能核對原文。",
+     "src": "WSJ（經 Broadband Breakfast 轉述）",
+     "url": "https://broadbandbreakfast.com/brightspeed-nearing-bankruptcy-wsj/",
+     "date": "2026-11-02"
+    }
+   ],
+   "spill": "Brightspeed 若重整，光纖建設承包商的應收款與工程量都會受影響；Dycom 是美國最大的電信工程承包商之一，信用市場會看它的壞帳準備是否夠。",
+   "watch": "下一季 Brightspeed 應收款是否收回，或是否改提專屬呆帳準備。",
+   "sources": [
+    {
+     "name": "Dycom 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/67215/000006721526000050/dy-20261031.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001571996-26-000054",
+   "kind": "10-Q",
+   "sym": "DELL",
+   "name": "戴爾科技",
+   "src": "pool",
+   "cik": 1571996,
+   "form": "10-Q",
+   "period": "2026-10-30",
+   "filed": "2026-12-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1571996/000157199626000054/dell-20261030.htm",
+   "analyzed": "2026-12-13",
+   "verdict": "留意",
+   "one": "AI 伺服器讓單季營收 549 億美元（年增 103%），但存貨 294 億（去年 104 億）、應收 289 億，營運資金大幅膨脹。",
+   "changes": [
+    "存貨從 104 億美元增到 294 億美元，九個月存貨現金流出 193 億美元。",
+    "應收帳款從 176 億增到 289 億；收款天數程式算 59 天，去年同期 41 天。",
+    "總負債本金 380 億美元，較上年度底 318 億增加；購買義務今年度剩餘期間 207 億美元。"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "單季營收 549.4 億美元，去年同期 270.1 億；ISG（伺服器與儲存）營收 419.7 億，去年 141.1 億。剩餘履約義務約 1,740 億美元，83% 預計 12 個月內認列。",
+     "quote": "approximately $174 billion",
+     "where": "Note 剩餘履約義務"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "毛利率 21.0%（去年同期 20.7%）；公司預期 AI 伺服器占比升高會讓毛利率有壓力。",
+     "quote": "margin rate pressure resulting from a continuing shift in mix",
+     "where": "Item 2 展望"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "前九個月營運現金流 107.7 億美元（去年 65.1 億）；現金 135.5 億；同期買回股票 98.0 億、發股利 12.7 億。",
+     "quote": "Change in cash from operating activities 10,765 6,511",
+     "where": "現金流量表"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "為代工廠向供應商買料提供財務擔保，最高 137 億美元，公司稱可全額向代工廠追償；供應商融資計畫的應付帳款 33 億美元（年初 20 億）。",
+     "quote": "maximum potential future payments under the financial guarantees is $13.7 billion",
+     "where": "Note 承諾與或有事項"
+    },
+    {
+     "area": "負債與條款",
+     "text": "總負債本金 380.2 億美元（年初 317.6 億）。",
+     "quote": "Total debt, principal amount 38,022",
+     "where": "Note 債務"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：風險因子有改動，我只核對了擔保與採購義務，未逐段比對風險因子差異。"
+    },
+    {
+     "flag": "財務壓力：存貨堆積、收款變慢",
+     "read": "確認：存貨與應收都成長快於營收；但營收增 103%，且備貨對應 AI 訂單，不等於賣不掉。"
+    }
+   ],
+   "research": [
+    {
+     "text": "沒有找到相關報導（本次未針對 Dell 這一季另做新聞查詢）。",
+     "src": "查無",
+     "url": "https://wallstreet-sentinel.pages.dev/api/news",
+     "date": "2026-12-13"
+    }
+   ],
+   "spill": "Dell 的 AI 伺服器備貨與 137 億美元的代工廠擔保，會連到台灣的伺服器代工與零組件供應商：訂單與存貨水位同步受影響。",
+   "watch": "下一季存貨與應收是否隨營收消化，以及 137 億美元擔保是否繼續增加。",
+   "sources": [
+    {
+     "name": "Dell 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/1571996/000157199626000054/dell-20261030.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001835632-26-000034",
+   "kind": "10-Q",
+   "sym": "MRVL",
+   "name": "邁威爾科技",
+   "src": "pool",
+   "cik": 1835632,
+   "form": "10-Q",
+   "period": "2026-10-31",
+   "filed": "2026-12-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000034/mrvl-20261031.htm",
+   "analyzed": "2026-12-13",
+   "verdict": "健康",
+   "one": "單季營收 31.6 億美元年增 52%，毛利率升 1.2 個百分點；存貨與應收增加但幅度低於營收成長，未見值得擔心的改變。",
+   "changes": [
+    "資料中心營收年增 75%，通訊與其他下降 9%。",
+    "存貨 16.4 億（年初 13.9 億），應收 23.1 億（年初 21.9 億）。",
+    "現金增至 39.2 億美元，較年初多 13 億。"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "單季營收 31.55 億美元（去年 20.75 億）；經銷商占 52%，去年 45%，經銷通路占比升高。",
+     "quote": "Distributors 1,642.0 52%",
+     "where": "Note 營收"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "毛利率因營收增加分攤成本而提升，單季升 1.2 個百分點、九個月升 1.9 個百分點。",
+     "quote": "better cost absorption driven by higher revenues",
+     "where": "Item 2 營運結果"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "前九個月營運現金流 20.2 億美元（去年 13.8 億）；另有 2026 循環信貸額度可用。",
+     "quote": "Net cash provided by operating activities 2,019.8",
+     "where": "現金流量表"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "承諾主要是向晶圓代工、基板與封測夥伴的採購與產能保留款項；訂單多為採購單，客戶可短期取消。",
+     "quote": "Some of our customers have, and others may in the future, cancel or defer purchase orders",
+     "where": "Item 1A 與承諾附註"
+    },
+    {
+     "area": "法律與調查",
+     "text": "法律事項只有一般性說明，未提列損失；沒有讀到特定政府傳票。",
+     "quote": "unable to predict the final outcome of its pending Legal Matters",
+     "where": "Note 法律事項"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "誤報：只是一般性法律事項與風險因子語句，未見具體調查。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：有改動；本次未逐段比對。"
+    }
+   ],
+   "research": [
+    {
+     "text": "沒有找到相關報導（本次未針對 Marvell 這一季另做新聞查詢）。",
+     "src": "查無",
+     "url": "https://wallstreet-sentinel.pages.dev/api/news",
+     "date": "2026-12-13"
+    }
+   ],
+   "spill": "Marvell 向晶圓代工與封測夥伴下單並付產能保留款，台灣代工與封測廠的需求與它的資料中心營收同向。",
+   "watch": "經銷商占比與存貨天數，是否因通路備貨而變高。",
+   "sources": [
+    {
+     "name": "Marvell 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000034/mrvl-20261031.htm"
     }
    ]
   }
