@@ -1,6 +1,42 @@
 {
-  "updated": "2026-12-07",
+  "updated": "2026-12-14",
   "items": [
+    {
+      "title": "Rising financing costs bite into markets",
+      "authors": "BIS（Quarterly Review 總覽；專欄作者：Peter Hördahl, Előd Takáts；Puriya Abbassi, Iñaki Aldasoro, Kumar Rishabh）",
+      "source": "BIS, Quarterly Review (December 2026)",
+      "published": "2026-12-07",
+      "url": "https://www.bis.org/publications/qr-202612/rising-financing-costs-bite-markets",
+      "added": "2026-12-14",
+      "summary": "BIS 回顧 2026 年 9 月 4 日至 11 月 27 日的全球市場。美國長期殖利率升 15 個基點，英國升 5，德國降 7，日本降 28；殖利率上升主要來自實質殖利率。高收益債利差大幅走寬，美國與歐元區高收益債的違約與降評比去年同期增加約 40%。AI 相關企業的 5 年期 CDS 利差在 6 月至 10 月中位數上升約 36 至 64 個基點。",
+      "implication": "利率走高的同時，信用風險也在升高，尤其是評等較低的公司和大量借錢的 AI 企業。看債市時，除了殖利率，也要看利差、違約與降評是否一起惡化。",
+      "site_relevance": "與本站「AI 視角看公司債」、美國公司債頁及「美債」「各國債券」頁有關，可考慮加入高收益債違約與降評增幅，以及 AI 企業 CDS 利差的觀察。",
+      "topic": "公司債"
+    },
+    {
+      "title": "Foreign participation in the renminbi bond market",
+      "authors": "Jimmy Shek, Andrew Wong, Philip Wooldridge, Sonya Zhu",
+      "source": "BIS, Quarterly Review (December 2026)",
+      "published": "2026-12-07",
+      "url": "https://www.bis.org/publications/qr-202612/foreign-participation-renminbi-bond-market",
+      "added": "2026-12-14",
+      "summary": "檢視外國人在人民幣債市的發行與投資。非居民發行的熊貓債與點心債從 2021 年底的 1,490 億美元增至 2026 年 9 月底的 4,430 億美元，但只占人民幣債券約 1%。外國持有人民幣債券約 6,150 億美元，低於 2021 年高點近 8,000 億；外資持有中國公債的比重由 11% 降到 5%。2023 年 6 月至 2026 年 6 月，中國公債與美債殖利率相關性轉為負值。",
+      "implication": "外資在中國債市的角色縮小，持有者以較不看價差的央行和銀行為主。中國公債與美債走勢較不同步，但市場流動性遠低於美債，遇到壓力時不一定容易賣出。",
+      "site_relevance": "與本站「各國債券」及「新興與亞洲公司債頁」有關，可考慮加入中國公債殖利率與外資持有比重。",
+      "topic": "債券"
+    },
+    {
+      "title": "Is the Neutral Rate Recoverable from the Yield Curve?",
+      "authors": "Kasper Jørgensen, Don H. Kim",
+      "source": "Federal Reserve Board, FEDS Working Papers (2026-076)",
+      "published": "2026-12-11",
+      "url": "https://www.federalreserve.gov/econres/feds/is-the-neutral-rate-recoverable-from-the-yield-curve.htm",
+      "added": "2026-12-14",
+      "summary": "研究能否從美債殖利率曲線推算「中性利率」（既不刺激也不壓抑經濟的利率）。使用含單根因子的高斯仿射期限結構模型。結果顯示中性利率的「變化」可以推得相當準確，但「水準」仍高度不確定；估計值與調查型指標大致同向。加入調查預測後，估計精度明顯提高。",
+      "implication": "殖利率曲線帶有中性利率變動的訊息，但絕對水準很難確定。解讀「利率偏高還是偏低」時，應把它當成大致的範圍，而不是精確數字。",
+      "site_relevance": "與本站「美債」及「AI 視角看債券」頁有關，可在說明殖利率走勢時補充中性利率不確定的提醒。",
+      "topic": "債券"
+    },
     {
       "title": "Collateral Mobility and the Lender of Last Resort",
       "authors": "Antonis Kotidis",
