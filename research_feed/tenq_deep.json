@@ -1,6 +1,47 @@
 {
- "updated": "2026-12-13 10:52 台北",
- "week": {},
+ "updated": "2026-12-14 10:54 台北",
+ "week": {
+  "date": "2026-12-14",
+  "one": "本週讀到的申報中，小型公司（VEEE）有繼續經營疑慮，大型公司多靠併購推高負債或稀釋股權。",
+  "themes": [
+   {
+    "name": "併購改寫資產負債表",
+    "read": "CEG 併購 Calpine 後負債升至 190 億、現金降到 6 億；SOUN 併購 LivePerson 發行 4,190 萬股；CRWD 簽約全股票收購 Zscaler。看數字前先看有沒有併購。",
+    "who": [
+     "CEG",
+     "SOUN",
+     "CRWD",
+     "BRK-B"
+    ]
+   },
+   {
+    "name": "內控缺失拖很久",
+    "read": "SOUN、VEEE 皆寫控制無效且仍在補救；先前 MPWR、BRZE、SMCI 也是。內控不影響當季數字，但代表出錯風險較高。",
+    "who": [
+     "SOUN",
+     "VEEE",
+     "MPWR",
+     "SMCI",
+     "BRZE"
+    ]
+   },
+   {
+    "name": "AI 擴張推高承諾與營運資金",
+    "read": "GOOGL、META、DELL 本週前已揭露採購承諾、存貨與應收大幅增加；CEG 與資料中心客戶簽長約。",
+    "who": [
+     "GOOGL",
+     "META",
+     "DELL",
+     "CEG"
+    ]
+   }
+  ],
+  "watch": [
+   "CRWD／Zscaler 併購的反壟斷審查進度。",
+   "VEEE 與 USFM 合併是否完成、現金是否撐得住。",
+   "SOUN 內控缺失何時補完。"
+  ]
+ },
  "items": [
   {
    "acc": "0001045810-26-000101",
@@ -1525,6 +1566,578 @@
     {
      "name": "Marvell 10-Q",
      "url": "https://www.sec.gov/Archives/edgar/data/1835632/000183563226000034/mrvl-20261031.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001731122-26-001404",
+   "kind": "10-Q",
+   "sym": "VEEE",
+   "name": "雙子星遊艇（Twin Vee）",
+   "src": "market",
+   "cik": 1855509,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1855509/000173112226001404/e8039_10q.htm",
+   "analyzed": "2026-12-14",
+   "verdict": "警訊",
+   "one": "繼續經營有重大疑慮、內控無效；九個月淨虧 800 萬美元，現金只剩 183 萬，還要靠與 USFM 合併轉型。",
+   "changes": [
+    "九個月營收 987 萬美元，年減 16%；毛利由 +9.7% 變成 -3.7%（毛損 36 萬）。",
+    "專業費用 164 萬，年增 201%，主因合併案與補救有瑕疵的內華達重新註冊、5/4 的 1 比 37 反向分割。",
+    "新增：2026-10-07 簽訂修訂版合併協議，並設立 Twin Vee Holdco；風險因子新增有瑕疵公司行為（defective corporate acts）的後果。"
+   ],
+   "findings": [
+    {
+     "area": "現金流與流動性",
+     "text": "九個月淨虧 800.5 萬美元，累計虧損 4,200 萬；9/30 現金（含受限）只有 182.9 萬，營運資金 220 萬。",
+     "quote": "substantial doubt about our ability to continue as a going concern",
+     "where": "Item 2 流動性（Going Concern）"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "揭露控制無效，原因是缺乏足夠、懂 GAAP 的人員；仍在補救並測試中。",
+     "quote": "disclosure controls and procedures were not effective",
+     "where": "Item 4"
+    },
+    {
+     "area": "法律與調查",
+     "text": "反向分割與內華達重新註冊因股東票數不足而有瑕疵，靠德拉瓦州第 204 條追認；若追認被挑戰，分割可能無效，並有 USFM 指公司違約的主張。",
+     "quote": "reverse stock split would be invalid",
+     "where": "Item 1A 風險因子"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "毛利轉為毛損，原因是新 Bahama 船系列的人工與銷量下滑讓固定成本攤不開；第二季認列軟體減損 70 萬。",
+     "quote": "gross loss of $363,669",
+     "where": "Item 2 營運結果"
+    },
+    {
+     "area": "其他",
+     "text": "合併後原股東只占 7%（原 10%），船艇事業將分拆給信託，並需要最多 500 萬美元私募。",
+     "quote": "Twin Vee Holdco Inc.",
+     "where": "Note 16 期後事項"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：Item 4 明寫控制無效、重大缺失尚在補救。"
+    },
+    {
+     "flag": "提到對繼續經營的重大疑慮",
+     "read": "確認：流動性與風險因子都寫 substantial doubt。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：新增有瑕疵重新註冊與追認風險。"
+    }
+   ],
+   "research": [
+    {
+     "text": "Twin Vee 7 月宣布與格陵蘭礦產探勘公司 USFM 合併並分拆船艇事業；10 月修訂，持股比改為 93／7。",
+     "src": "Finviz／公司新聞稿",
+     "url": "https://finviz.com/news/400360/usfm-and-twin-vee-amend-merger-agreement-revising-ownership-split-to-93-and-7",
+     "date": "2026-10"
+    },
+    {
+     "text": "沒有找到 Reuters、Bloomberg 對這件合併案的報導。",
+     "src": "—",
+     "url": "",
+     "date": "2026-12-14"
+    }
+   ],
+   "spill": "船艇事業與經銷商：公司若縮減或分拆，經銷商與供應商的應收、保固安排可能受影響；沒有明顯台灣供應鏈連帶。",
+   "watch": "下一份要看合併是否完成、現金還剩多少，以及追認案有沒有被提告。",
+   "sources": [
+    {
+     "name": "SEC 申報原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/1855509/000173112226001404/e8039_10q.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001840856-26-000028",
+   "kind": "10-Q",
+   "sym": "SOUN",
+   "name": "SoundHound AI",
+   "src": "market",
+   "cik": 1840856,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/1840856/000184085626000028/soun-20260930.htm",
+   "analyzed": "2026-12-14",
+   "verdict": "警訊",
+   "one": "內控重大缺失仍未補完；9/4 併購 LivePerson 發行 4,190 萬股，單季營收 6,243 萬美元（年增 48%），九個月淨虧 1.14 億。",
+   "changes": [
+    "完成 LivePerson 併購（2026-09-04），新增股權稀釋、承接可轉債與整合內控的風險因子。",
+    "單季營收年增 48% 至 6,243 萬；毛利率 37%（去年 40%）。",
+    "G&A 單季增 48%，主因併購相關法律與專業費用 710 萬。"
+   ],
+   "findings": [
+    {
+     "area": "內控與會計師",
+     "text": "管理層列出控制環境、複雜交易會計與職務分工的重大缺失，並說過去多期財報有修正；LivePerson 的內控本年度排除評估。",
+     "quote": "did not maintain an effective control environment",
+     "where": "Item 4"
+    },
+    {
+     "area": "法律與調查",
+     "text": "證券集體訴訟部分被駁回、部分續行，8/25 調解未成；另有多件股東衍生訴訟與一件電話錄音隱私訴訟。",
+     "quote": "mediation ... did not result in a resolution",
+     "where": "Note 法律事項"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "未受限現金 2.076 億美元；公司稱可支撐至少 12 個月，並可用最多 2.5 億美元的 ATM 增資計畫補充。",
+     "quote": "fund our operations for at least the next twelve months",
+     "where": "Item 2 流動性"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "無客戶占營收 10% 以上；但 9/30 有一客戶占應收帳款 15%。",
+     "quote": "Customer A accounted for 15 %",
+     "where": "Note 集中度"
+    },
+    {
+     "area": "會計政策",
+     "text": "或有對價（Amelia 盈餘分配）公允價值變動，九個月認列 6,540 萬美元利益，會墊高帳面損益。",
+     "quote": "gain of $65.4 million",
+     "where": "Note 併購"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：Item 4 列出重大缺失，仍在補救。"
+    },
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "誤報：只讀到民事集體訴訟與股東衍生訴訟，沒有政府調查或傳票。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：新增 LivePerson 稀釋、可轉債與內控整合風險。"
+    }
+   ],
+   "research": [
+    {
+     "text": "SoundHound 於 2026-09-04 完成 LivePerson 併購，並任命新財務長。",
+     "src": "公司新聞稿",
+     "url": "https://soundhound.gcs-web.com/news-releases/news-release-details/soundhound-ai-completes-acquisition-liveperson-creating-world",
+     "date": "2026-09"
+    },
+    {
+     "text": "沒有找到 Reuters、Bloomberg 對其內控問題的新報導。",
+     "src": "—",
+     "url": "",
+     "date": "2026-12-14"
+    }
+   ],
+   "spill": "客戶端：餐飲、汽車與客服客戶使用其語音 AI；併購整合若出問題可能影響服務，沒有明顯台灣供應鏈連帶。",
+   "watch": "下一份看重大缺失何時宣布補完，以及 LivePerson 併入後的營收與費用。",
+   "sources": [
+    {
+     "name": "SEC 申報原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/1840856/000184085626000028/soun-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001535527-26-000038",
+   "kind": "10-Q",
+   "sym": "CRWD",
+   "name": "CrowdStrike",
+   "src": "pool",
+   "cik": 1535527,
+   "form": "10-Q",
+   "period": "2026-10-31",
+   "filed": "2026-11-23",
+   "url": "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000038/crwd-20261031.htm",
+   "analyzed": "2026-12-14",
+   "verdict": "留意",
+   "one": "營收 15.8 億美元年增 28%、轉盈；但 7/19 當機事件仍有 DOJ 資訊要求與訴訟，且 11/22 簽約全股票收購 Zscaler。",
+   "changes": [
+    "單季轉為淨利 2,443 萬美元（去年虧 2,677 萬）；ARR 達 62.6 億美元。",
+    "新增：與 Zscaler 簽訂全股票併購協議（1 股換 1.135 股），預計 2028 財年下半年完成。",
+    "過去 SEC／DOJ 對 ARR 認列的調查已結案、未採取行動。"
+   ],
+   "findings": [
+    {
+     "area": "法律與調查",
+     "text": "DOJ 對 7/19 事件提出資訊要求，公司配合；達美航空訴訟在證據開示；損失無法估計。",
+     "quote": "requests for information from the U.S. Department of Justice",
+     "where": "Note 承諾與或有事項"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "前九個月營收 44.4 億（年增 27%），訂閱 42.2 億；ARR 62.6 億，九個月淨新增約 10 億。",
+     "quote": "ARR grew to $6.3 billion",
+     "where": "Item 2 關鍵指標"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "九個月營運現金流 17.9 億，現金與受限現金 55.3 億；有 7.5 億 3% 優先債，符合條款。",
+     "quote": "in compliance with all of its financial covenants",
+     "where": "Note 債務"
+    },
+    {
+     "area": "風險因子",
+     "text": "新增 Zscaler 收購風險：可能延後或失敗，終止時 Zscaler 可能付 14 億美元終止費。",
+     "quote": "termination fee of $1.4 billion",
+     "where": "Note 18 期後事項"
+    },
+    {
+     "area": "其他",
+     "text": "7/19 事件費用九個月 1,487 萬，餘額 933 萬，已大幅縮小。",
+     "quote": "Balance at October 31, 2026 $9,328",
+     "where": "Note 承諾"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "確認但屬舊案：DOJ 要求資訊仍在，ARR 調查已結案。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：新增 Zscaler 收購風險。"
+    },
+    {
+     "flag": "財務壓力：利息壓力",
+     "read": "誤報：優先債僅 7.5 億，營運現金流 17.9 億，利息不構成壓力。"
+    }
+   ],
+   "research": [
+    {
+     "text": "CrowdStrike 宣布以約 439 億美元全股票收購 Zscaler，交換比 1.135，預計 2028 財年下半年完成。",
+     "src": "SEC 8-K／SecurityWeek",
+     "url": "https://securityweek.com/crowdstrike-to-acquire-zscaler-in-43-9-billion-deal",
+     "date": "2026-11-23"
+    }
+   ],
+   "spill": "資安客戶：兩家整合後 ARR 超過 100 億美元；整合期客戶可能重議合約。無明顯台灣供應鏈連帶。",
+   "watch": "下一份看 Zscaler 併購的 S-4 與反壟斷進度，以及 DOJ 要求有沒有升級。",
+   "sources": [
+    {
+     "name": "SEC 申報原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/1535527/000153552726000038/crwd-20261031.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001868275-26-000119",
+   "kind": "10-Q",
+   "sym": "CEG",
+   "name": "星座能源",
+   "src": "pool",
+   "cik": 1868275,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/1868275/000186827526000119/ceg-20260930.htm",
+   "analyzed": "2026-12-14",
+   "verdict": "留意",
+   "one": "併購 Calpine 後長期負債由 72.5 億升至 190.4 億，現金由 36.4 億降到 6 億；單季營收 95.5 億（年增 45%）。",
+   "changes": [
+    "Calpine 於 2026-01 併入，成為獨立部門；承接債務 125.5 億。",
+    "九個月淨利 39.5 億（去年 18.9 億）。",
+    "依 DOJ 條件須出售部分電廠：1 月賣 Gregory 股權 1.36 億，10 月賣 Brazos Valley。"
+   ],
+   "findings": [
+    {
+     "area": "負債與條款",
+     "text": "長期負債 190.4 億（年初 72.5 億）；循環信貸 70 億，若失去投資級評等利差最多加 1%–2%。",
+     "quote": "Long-term debt 19,039",
+     "where": "資產負債表與 Note 13"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "現金 6.03 億（年初 36.41 億）；併購付現 25.4 億，另發債 50 億、還債 54.6 億。",
+     "quote": "Acquisition of Calpine, net of cash (2,537)",
+     "where": "現金流量表"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "Crane（三哩島 1 號機）重啟有 Microsoft 20 年購電合約；3 月向 FERC 申請轉移併網權。",
+     "quote": "20-year PPA with Microsoft",
+     "where": "Note 2"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "DOE 為 Crane 貸款擔保最多 10 億美元；Calpine 應收帳款機制成為未合併 VIE。",
+     "quote": "guarantee for up to $1.0 billion",
+     "where": "Note 13"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "營收增加主要來自 Calpine 納入。",
+     "quote": "Operating revenues 9,550 6,570",
+     "where": "損益表"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "誤報：DOJ 是 Calpine 併購的反壟斷處分，不是調查。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：新增 Calpine 整合與德州風險。"
+    },
+    {
+     "flag": "財務壓力：負債快速擴張",
+     "read": "確認：負債擴張來自併購，現金同時下降。"
+    }
+   ],
+   "research": [
+    {
+     "text": "Constellation 11/9 公布 Q3：營收 95.5 億、調整後每股 5.06 美元，上調全年指引，並簽 Amazon、Google 購電約。",
+     "src": "公司新聞稿",
+     "url": "https://www.constellationenergy.com/news/2026/11/constellation-reports-third-quarter-2026-results.html",
+     "date": "2026-11-09"
+    }
+   ],
+   "spill": "資料中心客戶（Microsoft、Amazon、Google）的電力供應穩定度與電價走向。台灣供應鏈沒有直接連帶。",
+   "watch": "下一份看負債是否下降、出售電廠完成，以及 Crane 重啟時程。",
+   "sources": [
+    {
+     "name": "SEC 申報原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/1868275/000186827526000119/ceg-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001193125-26-452412",
+   "kind": "10-Q",
+   "sym": "BRK-B",
+   "name": "波克夏海瑟威",
+   "src": "pool",
+   "cik": 1067983,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526452412/brka-20260930.htm",
+   "analyzed": "2026-12-14",
+   "verdict": "健康",
+   "one": "單季營收 1,056 億美元（年增 11%）、淨利 221 億；存貨與負債增加主要來自併購 OxyChem 與 Taylor Morrison。",
+   "changes": [
+    "新增兩筆併購：OxyChem（1/2，約 94 億美元現金）與 Taylor Morrison（7/24，約 68 億）。",
+    "單季淨利 221 億（去年 309 億），九個月淨利 581 億（去年 480 億）。",
+    "存貨 351 億（年初 244 億）。"
+   ],
+   "findings": [
+    {
+     "area": "擔保與承諾",
+     "text": "PacifiCorp 野火累計預估損失約 28.5 億，已付約 23 億，未付 5.66 億；仍可能有重大額外損失。",
+     "quote": "reasonably possible PacifiCorp will incur material additional losses",
+     "where": "Note 22"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "Kraft Heinz 帳面價值超過公允價值 14 億（16.2%），去年已減損 50 億。",
+     "quote": "exceeded fair value by $1.4 billion",
+     "where": "Note 5"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "可用信用額度與商業本票約 132 億；另有 205 億已買但未結算的短期國庫券，已於期後付清。",
+     "quote": "unsettled purchases of U.S. Treasury Bills of $20.5 billion",
+     "where": "資產負債表"
+    },
+    {
+     "area": "負債與條款",
+     "text": "票據與借款：保險等 457.7 億；鐵路公用事業與能源 850.2 億，與年初大致持平。",
+     "quote": "Notes payable and other borrowings 85,016",
+     "where": "資產負債表"
+    },
+    {
+     "area": "其他",
+     "text": "股東權益 7,614 億，較年初增 439 億。",
+     "quote": "shareholders’ equity ... was $761.4 billion",
+     "where": "Item 2"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "誤報：只有野火訴訟與一般性監管，沒有新的調查。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：有更新，但無新的重大類別。"
+    },
+    {
+     "flag": "財務壓力：存貨堆積",
+     "read": "誤報：存貨增加來自併購新增的房屋與化學品存貨，不是賣不出去。"
+    }
+   ],
+   "research": [
+    {
+     "text": "波克夏 Q3 營業利益約降 6% 至 127 億，買回庫藏股 96 億，Taylor Morrison 以 68 億現金完成。",
+     "src": "AP 等報導",
+     "url": "https://ny1.com/nyc/all-boroughs/ap-top-news/2026/11/07/berkshire-hathaway-buys-back-96-billion-of-its-own-stock-but-its-profits-declined",
+     "date": "2026-11-07"
+    }
+   ],
+   "spill": "PacifiCorp 野火賠償與保險業承保利潤下滑，是集團最主要壓力點；沒有明顯台灣供應鏈連帶。",
+   "watch": "下一份看野火上訴進度、保險承保利潤和併購後房屋事業存貨。",
+   "sources": [
+    {
+     "name": "SEC 申報原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/1067983/000119312526452412/brka-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001543151-26-000041",
+   "kind": "10-Q",
+   "sym": "UBER",
+   "name": "Uber",
+   "src": "pool",
+   "cik": 1543151,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000041/uber-20260930.htm",
+   "analyzed": "2026-12-14",
+   "verdict": "健康",
+   "one": "單季營收 147.7 億美元（年增 10%）、營業利益 14.5 億（年增 30%）；負債 15.7 億降至 10.5 億，未見值得擔心的改變。",
+   "changes": [
+    "長期負債由 156.6 億降到 105.2 億，歐元債券已全數清償。",
+    "單季淨利 5.1 億，去年同期含 40 億稅務利益，所以年減。",
+    "新增營收呈現方式調整，部分網路成本改列營業費用。"
+   ],
+   "findings": [
+    {
+     "area": "負債與條款",
+     "text": "總債務 106 億（年初 158 億）；2028 可轉債 17.25 億與 2028 可交換債 11.25 億皆未達轉換條件。",
+     "quote": "none of the conditions ... were satisfied",
+     "where": "Note 債務"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "九個月營運現金流 78.5 億（去年 72.2 億）；現金 95.6 億。",
+     "quote": "Net cash provided by operating activities 7,852",
+     "where": "現金流量表"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "Q3 其他損失 6.16 億，主要為股權投資重估。",
+     "quote": "Other income (expense), net (616)",
+     "where": "損益表"
+    },
+    {
+     "area": "會計政策",
+     "text": "去年 Q3 的稅務利益來自估值備抵轉回；今年仍保留加州 R&D 抵減的估值備抵。",
+     "quote": "maintain a valuation allowance against the California R&D credits",
+     "where": "Note 所得稅"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "未見重大缺失；僅有一般性風險因子。",
+     "quote": "",
+     "where": "Item 4"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "誤報：只在反壟斷與併購風險因子中提到 DOJ、FTC。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：有更新，無新重大風險類別。"
+    },
+    {
+     "flag": "財務壓力：負債快速擴張",
+     "read": "誤報：負債是下降的（15.7 億→10.5 億）。"
+    }
+   ],
+   "research": [
+    {
+     "text": "Uber 公布 Q3：總預訂額 598 億（年增 20%），調整後 EBITDA 30 億，自由現金流 25 億；淨利年減因去年稅務利益。",
+     "src": "SEC 8-K 新聞稿",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001543151/000154315126000039/uberq326earningspressrelea.htm",
+     "date": "2026-11-04"
+    }
+   ],
+   "spill": "司機、餐廳與貨運客戶：平台成長仍強；沒有明顯台灣供應鏈連帶。",
+   "watch": "下一份看股權投資重估損益與負債是否維持低位。",
+   "sources": [
+    {
+     "name": "SEC 申報原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/1543151/000154315126000041/uber-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000909832-26-000176",
+   "kind": "委託書",
+   "sym": "COST",
+   "name": "好市多",
+   "src": "pool",
+   "cik": 909832,
+   "form": "DEF 14A",
+   "period": "",
+   "filed": "2026-12-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000176/cost-20261209.htm",
+   "analyzed": "2026-12-14",
+   "verdict": "健康",
+   "one": "年度委託書：2027-01-21 開會；執行長 Vachris 2026 薪酬 1,492 萬美元（年增 7%），無股東提案。",
+   "changes": [
+    "董事 Helena Foulkes 於 11/7 辭任，董事會縮為 9 席。",
+    "審計費 1,296 萬（去年 1,229 萬），會計師仍為 KPMG。",
+    "去年薪酬投票 87.97% 贊成，公司未改制度。"
+   ],
+   "findings": [
+    {
+     "area": "其他",
+     "text": "議案只有選 9 位董事、確認 KPMG 及薪酬諮詢投票，沒有股東提案。",
+     "quote": "Elect the nine directors",
+     "where": "通知書"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "會計師費用總計 1,465 萬美元（去年 1,276 萬），含 ERP 升級相關費用 88 萬。",
+     "quote": "Total $14,647,000",
+     "where": "會計師費用"
+    },
+    {
+     "area": "其他",
+     "text": "執行長薪酬 14,915,361 美元（去年 13,932,597），主要是股票獎勵 1,264 萬。",
+     "quote": "14,915,361",
+     "where": "薪酬表"
+    },
+    {
+     "area": "其他",
+     "text": "關係人交易為高層親屬在公司任職，年薪約 11.9 萬至 27.2 萬美元，已由審計委員會核准。",
+     "quote": "approved by the Audit Committee",
+     "where": "關係人交易"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "年度委託書",
+     "read": "確認：例行年度委託書，無爭奪或異常議案。"
+    }
+   ],
+   "research": [
+    {
+     "text": "沒有找到相關報導。",
+     "src": "—",
+     "url": "",
+     "date": "2026-12-14"
+    }
+   ],
+   "spill": "沒有明顯連帶影響。",
+   "watch": "下次看股東會投票結果與薪酬支持率。",
+   "sources": [
+    {
+     "name": "SEC 申報原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000176/cost-20261209.htm"
     }
    ]
   }
