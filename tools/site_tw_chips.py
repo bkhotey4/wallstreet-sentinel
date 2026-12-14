@@ -118,7 +118,13 @@ def sec_tw_chips(eng=None) -> str:
               + (f'{x["pct"] - q_prev[x["cat"]]:+.2f}' if x["cat"] in q_prev else "—") + "</td></tr>"
               for x in sorted(qfii, key=lambda x: -(x["pct"] or 0))]
     ol2 = opt_line(inst)
+    try:                                                  # 12-14: 各履約價未平倉＋最大痛點（wsb/data/tw_opt_strikes, PC relay seed）
+        from wsb.data import tw_opt_strikes as TOS
+        ol3 = TOS.line(TOS.view(TOS.load()))
+    except Exception:  # noqa: BLE001
+        ol3 = ""
     body = (f'<p class="rimp"><b>一句話看懂：{esc("；".join(lead))}。</b></p>' + (f'<p>{esc(ol2)}</p>' if ol2 else "") +
+            (f'<p>{esc(ol3)}</p>' if ol3 else "") +
             '<p class="small">這些是被迫或大型的部位：外資用期貨避險或放空、大額交易人集中在誰手上、借股票來放空的量、外資在各產業的持股比重。'
             '金管會 11/21 鼓勵出借人召回借券，借券放空餘額如果大減，代表放空的人被迫買回。</p>'
             + (f'<h3>台指期三大法人（口；未平倉淨額、當天淨買賣）</h3><div class="scroll"><table class="mini"><thead><tr><th>法人</th><th class="r">未平倉淨額</th>'

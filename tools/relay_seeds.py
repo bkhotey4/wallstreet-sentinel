@@ -71,6 +71,12 @@ def main(feed: Path = FEED) -> dict:
         out["opt_inst"] = {"days": len(s.get("days") or {}), "last": max(s.get("days") or {"": 0})}
     except Exception as e:  # noqa: BLE001
         out["opt_inst"] = {"error": str(e)}
+    try:                                                   # 12-14: 台指選擇權各履約價未平倉＋最大痛點（期交所 OpenAPI）
+        from wsb.data import tw_opt_strikes as TOS
+        s = TOS.write_seed(FEED / "tw_opt_strikes_seed.json")
+        out["opt_strikes"] = {"day": s.get("day"), "contract": s.get("contract"), "strikes": len(s.get("strikes") or [])}
+    except Exception as e:  # noqa: BLE001
+        out["opt_strikes"] = {"error": str(e)}
     try:
         from wsb.data import tw_msci as MS
         s = MS.write_seed(FEED / "tw_msci_seed.json")
