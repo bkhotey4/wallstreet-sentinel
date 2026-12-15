@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14 10:54 台北",
+ "updated": "2026-12-15 10:52 台北",
  "week": {
   "date": "2026-12-14",
   "one": "本週讀到的申報中，小型公司（VEEE）有繼續經營疑慮，大型公司多靠併購推高負債或稀釋股權。",
@@ -2138,6 +2138,184 @@
     {
      "name": "SEC 申報原文",
      "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000176/cost-20261209.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000051434-26-000154",
+   "kind": "10-Q",
+   "sym": "IP",
+   "name": "國際紙業",
+   "src": "market",
+   "cik": 51434,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/51434/000005143426000154/ip-20260930.htm",
+   "analyzed": "2026-12-15",
+   "verdict": "警訊",
+   "one": "9/24 收到美國司法部大陪審團傳票（瓦楞原紙訂價），內控仍無效，另認列 14 億美元商譽減損。",
+   "changes": [
+    "新增：2026 年 9 月 24 日收到美國司法部（DOJ）傳票，調查瓦楞原紙（做紙箱的紙）的訂價與銷售；同時有民事集體訴訟指控 2020 年 11 月起聯手操縱價格。",
+    "歐洲（PS EMEA）部門商譽減損約 14 億美元（非現金），本季持續經營單位虧損 11 億美元。",
+    "內控重大缺失（舊 DS Smith 的資訊系統一般控制）還在，公司預期要等歐洲業務分拆後才能解除。",
+    "風險因子新增「分拆歐洲包裝業務」整段，說明可能無法如期或根本無法完成。"
+   ],
+   "findings": [
+    {
+     "area": "法律與調查",
+     "text": "2026-09-24 公司收到 DOJ 傳票，涉及伊利諾州北區大陪審團調查瓦楞原紙訂價；公司說全力配合。同期另有民事訴訟求償三倍損害賠償，金額未定，公司稱現在無法估計。",
+     "quote": "received a subpoena from the U.S. Department of Justice in connection with a grand jury investigation",
+     "where": "Note 14 承諾與或有事項"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "長官評估揭露控制與程序「無效」，原因是舊 DS Smith 資訊系統一般控制缺失構成重大缺失；公司認為財報仍公允表達，預計分拆後才解除。",
+     "quote": "disclosure controls and procedures were not effective as of September 30, 2026",
+     "where": "Item 4"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "本季淨銷售 62 億美元（去年同期 62.2 億），前九個月 181.7 億（去年 176.3 億）；持續經營單位虧損 11 億美元，主因 14 億美元商譽減損。",
+     "quote": "non-cash goodwill impairment charge for our PS EMEA business segment",
+     "where": "Item 2 執行摘要"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "前九個月營運現金流 15 億美元（去年 7.93 億），但自由現金流（營運現金流扣資本支出）為負 1.8 億美元。",
+     "quote": "Free cash flow (non-GAAP) of $(180) million",
+     "where": "Item 2 執行摘要"
+    },
+    {
+     "area": "負債與條款",
+     "text": "負債約 97 億美元；債務條款要求淨值至少 90 億美元、負債占資本低於 60%，公司說目前遵守。淨值定義把累計商譽減損加回，所以減損不直接壓低此指標。",
+     "quote": "we were in compliance with our debt covenants",
+     "where": "Note 16 債務"
+    },
+    {
+     "area": "風險因子",
+     "text": "新增「分拆歐洲包裝業務」風險：可能是應稅分拆，結構、時程都未定。",
+     "quote": "may not be completed, on the terms or the timeline announced, if at all",
+     "where": "Part II Item 1A"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：Item 4 寫明揭露控制無效，原因是 DS Smith 資訊系統重大缺失。"
+    },
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "確認：9/24 DOJ 大陪審團傳票，見 Note 14。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：Part II Item 1A 新增分拆風險。"
+    }
+   ],
+   "research": [
+    {
+     "text": "外部報導證實 DOJ 同時向 Smurfit Westrock、PCA 等瓦楞原紙業者發出傳票，DOJ 尚未指控任何公司或員工犯罪；今年瓦楞原紙價格約比去年高 20%。",
+     "src": "Fastmarkets / Packaging Dive 等",
+     "url": "https://www.fastmarkets.com/insights/uss-biggest-boxmakers-subpoenaed-over-containerboard-pricing-allegations-in-illinois-antitrust-lawsuit/",
+     "date": "2026-09"
+    }
+   ],
+   "spill": "同業 Smurfit Westrock、PCA 也被傳票，整個北美瓦楞紙箱業的訂價與客戶（包裝、電商、食品廠）都可能受調查與訴訟影響。",
+   "watch": "DOJ 調查與民事訴訟有沒有新進展、是否估列賠償，以及歐洲分拆的時程與內控缺失是否解除。",
+   "sources": [
+    {
+     "name": "International Paper 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/51434/000005143426000154/ip-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001104659-26-123314",
+   "kind": "10-Q",
+   "sym": "PAYO",
+   "name": "派安盈",
+   "src": "market",
+   "cik": 1845815,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1845815/000110465926123314/payo-20260930x10q.htm",
+   "analyzed": "2026-12-15",
+   "verdict": "留意",
+   "one": "新增匯兌損益（財務收支）的內控重大缺失，更正金額僅 580 萬美元；公司正被 Nuvei 以每股 7.40 美元現金收購。",
+   "changes": [
+    "新增內控重大缺失：6 月季報的財務收支（外匯未實現損失）對帳錯誤，多算損失，已在本季以期外調整更正 580 萬美元；公司評估不重大，未重編舊財報。",
+    "2026 年 6 月 12 日與 Nuvei 簽併購協議，每股 7.40 美元現金；7/28 美國反壟斷等待期提前結束，9/14 股東通過。",
+    "暫停庫藏股；前九個月併購相關費用 1,335 萬美元。",
+    "九個月營收 8.13 億美元（去年 7.78 億），淨利 3,205 萬美元（去年 5,418 萬）。"
+   ],
+   "findings": [
+    {
+     "area": "內控與會計師",
+     "text": "揭露控制無效，原因是財務收支淨額（主要是匯兌）相關控制的運作缺失；公司說沒有造成任何期間財報重大錯誤，補救已開始。",
+     "quote": "not effective due to the material weakness in our internal control over financial reporting",
+     "where": "Item 4"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "本季營收 2.77 億美元（去年 2.71 億），九個月 8.13 億；客戶資金利息收入下降（九個月 1.58 億 vs 1.76 億）。各區域內沒有單一國家占營收超過 10%，地區分散。",
+     "quote": "No single country included in any of these regions generated more than 10% of total revenue",
+     "where": "Note 15 營收"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "九個月營業利益 7,205 萬美元（去年 9,574 萬），研發與管理費用上升；淨利 3,205 萬。",
+     "quote": "Operating income 25,092 36,347 72,046 95,743",
+     "where": "損益表"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "九個月營運現金流 1.80 億美元；現金 3.63 億美元；客戶資金 75 億美元（屬客戶，不是公司的錢）。公司說現金足夠未來十二個月。",
+     "quote": "sufficient to meet our operating working capital",
+     "where": "Item 2 流動性"
+    },
+    {
+     "area": "其他",
+     "text": "併購若因 Nuvei 未完成而破局，Nuvei 要付 1.65 億美元終止費；仍需多項監管與支付牌照變更核准，最晚日期 2027-06-12（可延三個月）。",
+     "quote": "termination fee of $ 165,000 in cash",
+     "where": "Note 1 併購"
+    },
+    {
+     "area": "風險因子",
+     "text": "新增內控重大缺失的風險說明。",
+     "quote": "We have identified a material weakness in our internal control",
+     "where": "Part II Item 1A"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：財務收支淨額控制有重大缺失，但金額小（580 萬美元）、未重編。"
+    },
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "誤報：只是併購需要的政府與監管核准、HSR 反壟斷等待期，沒有調查或傳票。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：新增內控缺失風險。"
+    }
+   ],
+   "research": [
+    {
+     "text": "Nuvei 宣布以 27.5 億美元（每股 7.40 美元現金，較 6/8 收盤溢價約 44%）收購 Payoneer，預計 2027 年中完成，須監管核准。",
+     "src": "BNN Bloomberg／Nuvei 新聞稿",
+     "url": "https://www.bnnbloomberg.ca/business/company-news/2026/06/15/canadas-nuvei-to-buy-payoneer-for-us275-billion-in-cross-border-payments-push/",
+     "date": "2026-06-15"
+    }
+   ],
+   "spill": "沒有明顯連帶影響；主要看併購能否取得中國、印度等支付牌照的核准。",
+   "watch": "內控缺失是否在年報前解除，以及併購的各國監管核准進度。",
+   "sources": [
+    {
+     "name": "Payoneer 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/1845815/000110465926123314/payo-20260930x10q.htm"
     }
    ]
   }
