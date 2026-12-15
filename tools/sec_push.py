@@ -28,6 +28,10 @@
      標普 500 趨勢跟隨分數翻轉、波動控制股票比重一週掉 2 成，各一次；韓國出口快報（每月 1、11、21 日公布後兩天內）；
      法院與監管（最高法院判決、SEC／CFTC 通過的規則、司法部反壟斷，有市場主題的才送）。每則都附相關行情現在的漲跌。
  14. （2026-12-11）大盤急跌：台股加權（證交所即時指數）、標普 500 盤中跌到平常一天 2 倍且 ≥ 1.5% 立刻送，3 倍再送一次。
+ 15. （2026-12-13）國會議員交易申報：每 30 分鐘讀眾議院書記處的 PTR 索引，新申報裡有追蹤名單的股票（或金額 ≥ 25 萬美元）就送一則
+     （wsb/data/congress_ptr.py，規則來自 day-trader-skill 的 trader-pelosi）。PDF 要 pypdf 才讀得出交易，沒裝就不送。
+ 16. （2026-12-13，只在家裡電腦）當沖工具包：私人頁有變動就上傳到登入保護的 /me/trader（wsb/daytrade/cloud.py，要 TRADER_PUSH_KEY），
+     每週六 09:00 後私訊一份績效檢討（wsb/daytrade/review.py）。
  11. （2026-11-15）雲端備援：同一支程式也在 GitHub Actions 上跑（公開倉庫的 heartbeat.yml，環境變數 WSB_CLOUD=1）。
      兩邊用 Discord 上的訊息本身對帳：每則訊息的標題連結尾端帶一個看不見的編號（#k=…），送之前先讀頻道最近 200 則，
      對方送過的就不再送。雲端看到一件事後先等 10 分鐘（個股與網站警示 15 分鐘、各國雷達 45 分鐘），家裡電腦沒送才補送；
@@ -68,7 +72,7 @@ SITE = "https://wallstreet-sentinel.pages.dev/"
 # ------------------------------------------------------------------ 雲端備援（GitHub Actions）與 Discord 對帳
 CLOUD = os.environ.get("WSB_CLOUD") == "1"
 KEY_RE = re.compile(r"[#&]k=([^&#\s]+)$")
-GRACE = {"stock": 900, "site": 900, "cr": 2700}            # 雲端等家裡電腦多久（秒）：電腦多久看一次＋緩衝；其餘 600
+GRACE = {"stock": 900, "site": 900, "cr": 2700, "cg": 2700}            # 雲端等家裡電腦多久（秒）：電腦多久看一次＋緩衝；其餘 600
 GRACE_QUIET = 180                # 電腦看起來關了：只等 3 分鐘
 BOT_QUIET_MIN = 45               # 機器人平常每 20 分鐘觸發一次網站更新；連兩次沒來＝多半關機、睡眠或斷網
 PC_QUIET_MIN = 60                # 超過這麼久沒動靜：雲端私訊說一聲
@@ -745,8 +749,8 @@ def index_hits(q: Dict[str, Dict], sd: Dict[str, Optional[float]], now: float) -
     out = []
     for sym, m in INDEX.items():
         x = q.get(sym) or {}
-        if not isinstance(x.get("chg"), (int, float)) or not x.get("t") or now - float(x["t"]) > INDEX_FRESH:
-            continue
+        if not isinstance(x.get("chg"), (int, float)) or not x.get("t") or not -600 <= now - float(x["t"]) <= INDEX_FRESH:
+            continue                                                    # stale, or "from the future" (a test clock behind the live quote)
         lv = SS.level(x["chg"], sd.get(sym))
         if lv:
             off = 8 * 3600 if sym == "^TWII" else -5 * 3600            # the session's own date (US: −5 h never crosses midnight in session)
@@ -757,8 +761,8 @@ def index_hits(q: Dict[str, Dict], sd: Dict[str, Optional[float]], now: float) -
 
 async def index_alerts(sess: aiohttp.ClientSession, now: float, news: Optional[List[Dict]] = None) -> List[Dict]:
     from wsb.analytics import sector_shock as SS
-    if now < 1.7e9:                                        # a test clock: never read the live feeds
-        return []
+    if test_clock(now):                                    # a test clock: never read the live feeds. 12-13: tests at a 11-13 clock
+        return []                                          # read the live 12-11 −5% quote, "sent" it and logged 17 h of fake delay
     syms = list(INDEX) + [s for m in INDEX.values() for s, _ in m["side"]]
     q: Dict = {}
     try:
@@ -976,7 +980,16 @@ def site_embed(xs: List[Dict], bot_alive: bool) -> Dict:
 LAG = DATA_DIR / "push_lag.json"
 
 
-def note_lag(kind: str, ev_ts: float, now: float) -> None:
+def test_clock(now: float) -> bool:
+    """A run_once(now=…) clock more than 6 hours from the real one is a test: it must not read live feeds or write real logs."""
+    return abs(float(now) - time.time()) > 6 * 3600
+
+
+def note_lag(kind: str, ev_ts: float, now: float, clock: Optional[float] = None) -> None:
+    """clock = the run's own `now`; a test clock never writes into the real delay log (12-13: 8 fake 大盤急跌 rows of ~17 h
+    made 系統健康 report 「通知太慢」)."""
+    if clock is not None and test_clock(clock) and LAG == DATA_DIR / "push_lag.json":
+        return
     try:
         rows = json.loads(LAG.read_text(encoding="utf-8")) if LAG.exists() else []
     except (OSError, ValueError):
@@ -1429,6 +1442,7 @@ def paper_embed(e: Dict) -> Dict:
 # ------------------------------------------------------------------ 各國危機雷達（網站每次建置算好的 country_risk.json；規則在 wsb/data/country_risk.py）
 COUNTRY = "https://wallstreet-sentinel.pages.dev/country_risk.json"
 CR_EVERY = 1800
+CG_EVERY = 1800                  # 國會議員交易申報（眾議院 PTR 索引）多久看一次
 
 
 async def country_json(sess: aiohttp.ClientSession) -> Dict:
@@ -1496,7 +1510,7 @@ async def run_once(now: Optional[float] = None) -> int:
     hsent: Dict[str, float] = dict(health.get("sent") or {})
     site_seen: Dict[str, float] = {k: v for k, v in (mem.get("site") or {}).items() if now - float(v) < 30 * 86400}
     S = {"cr_ts": float(mem.get("cr_ts") or 0), "st_ts": float(mem.get("st_ts") or 0), "site_ts": float(mem.get("site_ts") or 0),
-         "fi_ts": float(mem.get("fi_ts") or 0), "pp_ts": float(mem.get("pp_ts") or 0), "th_ts": float(mem.get("th_ts") or 0), "tb_ts": float(mem.get("tb_ts") or 0), "ta_ts": float(mem.get("ta_ts") or 0), "ff_ts": float(mem.get("ff_ts") or 0), "ko_ts": float(mem.get("ko_ts") or 0), "ru_ts": float(mem.get("ru_ts") or 0), "bi_ts": float(mem.get("bi_ts") or 0), "es_ts": float(mem.get("es_ts") or 0),
+         "fi_ts": float(mem.get("fi_ts") or 0), "pp_ts": float(mem.get("pp_ts") or 0), "th_ts": float(mem.get("th_ts") or 0), "tb_ts": float(mem.get("tb_ts") or 0), "ta_ts": float(mem.get("ta_ts") or 0), "ff_ts": float(mem.get("ff_ts") or 0), "ko_ts": float(mem.get("ko_ts") or 0), "ru_ts": float(mem.get("ru_ts") or 0), "bi_ts": float(mem.get("bi_ts") or 0), "es_ts": float(mem.get("es_ts") or 0), "cg_ts": float(mem.get("cg_ts") or 0),
          "ts": int(now), "skipped": [], "hold": [h for h in mem.get("hold") or [] if now - float(h.get("first") or 0) < 6 * 3600]}
     pend: Dict[str, float] = {k: v for k, v in (mem.get("pend") or {}).items() if now - float(v) < 86400}
     quiet: Dict = dict(mem.get("quiet") or {})
@@ -1510,7 +1524,7 @@ async def run_once(now: Optional[float] = None) -> int:
         health["sent"] = hsent
         tmp = PUSHED.with_suffix(".tmp")
         tmp.write_text(json.dumps({"acc": done, "burst": bsent, "health": health, "site": site_seen, "cr_ts": S["cr_ts"],
-                                   "st_ts": S["st_ts"], "site_ts": S["site_ts"], "fi_ts": S["fi_ts"], "ff_ts": S["ff_ts"], "ko_ts": S["ko_ts"], "ru_ts": S["ru_ts"], "bi_ts": S["bi_ts"], "es_ts": S["es_ts"], "pp_ts": S["pp_ts"], "th_ts": S["th_ts"], "tb_ts": S["tb_ts"], "ta_ts": S["ta_ts"], "ts": S["ts"], "pend": pend, "hold": S["hold"],
+                                   "st_ts": S["st_ts"], "site_ts": S["site_ts"], "fi_ts": S["fi_ts"], "ff_ts": S["ff_ts"], "ko_ts": S["ko_ts"], "ru_ts": S["ru_ts"], "bi_ts": S["bi_ts"], "es_ts": S["es_ts"], "cg_ts": S["cg_ts"], "pp_ts": S["pp_ts"], "th_ts": S["th_ts"], "tb_ts": S["tb_ts"], "ta_ts": S["ta_ts"], "ts": S["ts"], "pend": pend, "hold": S["hold"],
                                    "quiet": quiet}), encoding="utf-8")
         tmp.replace(PUSHED)
 
@@ -1606,7 +1620,7 @@ async def run_once(now: Optional[float] = None) -> int:
                 if await post(sess, chan or dm or "", e, a["acc"]):
                     done[a["acc"]] = now
                     sent += 1
-                    note_lag("sec", a["ts"], time.time())
+                    note_lag("sec", a["ts"], time.time(), now)
                     save()
                     if chan and severity(a) >= 3:          # the worst ones also reach the owner directly
                         dm = dm or await dm_channel(sess)
@@ -1630,7 +1644,7 @@ async def run_once(now: Optional[float] = None) -> int:
                 if await post(sess, chan or dm or "", e, "cb:" + x["u"]):
                     done["cb:" + x["u"]] = now
                     sent += 1
-                    note_lag("cb", x["ts"], time.time())
+                    note_lag("cb", x["ts"], time.time(), now)
                     if chan:
                         dm = dm or await dm_channel(sess)
                         if dm:
@@ -1664,7 +1678,7 @@ async def run_once(now: Optional[float] = None) -> int:
                 if await post(sess, chan or dm or "", index_embed(a), key):
                     done[key] = now
                     sent += 1
-                    note_lag("index", a["t"], time.time())
+                    note_lag("index", a["t"], time.time(), now)
                     save()
         except Exception as e:  # noqa: BLE001
             log.warning("index check failed: %s", e)
@@ -1810,7 +1824,7 @@ async def run_once(now: Optional[float] = None) -> int:
                             mo["sent"][x["key"]] = now
                         MR.save(mo["sent"], now)
                         sent += 1
-                        note_lag("mops", min(x["ts"] for x in g), time.time())
+                        note_lag("mops", min(x["ts"] for x in g), time.time(), now)
                     await asyncio.sleep(1)
         except Exception as e:  # noqa: BLE001
             log.warning("Taiwan material news check failed: %s", str(e) or type(e).__name__)
@@ -1868,6 +1882,42 @@ async def run_once(now: Optional[float] = None) -> int:
                         sent += 1
         except Exception as e:  # noqa: BLE001
             log.warning("country risk check failed: %s", e)
+        save()
+        try:                                               # 國會議員交易申報（眾議院 PTR）：追蹤名單的股票或 ≥ 25 萬美元
+            if now - S["cg_ts"] >= CG_EVERY and now > 1.7e9 and left("congress"):
+                S["cg_ts"] = now
+                from wsb.data import congress_ptr as CG
+                cst = await asyncio.wait_for(CG.refresh(sess, now), 60)
+                cwatch = {v[0]: v[1] for v in watch_list().values()}
+                items = []
+                for v in CG.todo(cst, cwatch, done, date(*time.gmtime(now)[:3])):
+                    w = await want(v["key"], "cg")
+                    if w == "known":
+                        done[v["key"]] = now
+                    elif w == "go":
+                        items.append(v)
+                if items:
+                    if not chan:
+                        dm = dm or await dm_channel(sess)
+                    keys = [v["key"] for v in items]
+                    if await post(sess, chan or dm or "", CG.embed(items, cwatch), keys):
+                        for k in keys:
+                            done[k] = now
+                        sent += 1
+        except Exception as e:  # noqa: BLE001
+            log.warning("congress PTR check failed: %s", e)
+        if not CLOUD:
+            try:                                           # 當沖工具包：私人頁上傳到登入保護的 /me/trader、每週六績效檢討私訊（2026-12-13）
+                from wsb.daytrade import cloud as DTC
+                dt = await asyncio.wait_for(asyncio.to_thread(DTC.tick, now), 40)
+                wk = dt.get("weekly")
+                if wk:
+                    dm = dm or await dm_channel(sess)
+                    if dm:
+                        await post(sess, dm, {"title": wk.split("\n")[0][:256], "description": wk[:4000], "color": 0x6E56CF,
+                                              "footer": {"text": "當沖工具包 · 每週績效檢討（私訊）"}})
+            except Exception as e:  # noqa: BLE001
+                log.warning("daytrade tick failed: %s", e)
         try:                                               # 台股：開盤前紅燈、新一個月營收、明天的自辦法說
             if now - S["ta_ts"] >= TWAL_EVERY and now > 1.7e9 and left("twal"):
                 S["ta_ts"] = now

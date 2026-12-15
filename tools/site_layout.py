@@ -24,7 +24,7 @@ GROUPS: List[Tuple[str, str, str, str, str, List[str]]] = [
     ("credit", "公司債", "Corporate bonds", "借錢給企業的人放不放心", "Corporate credit", ["cbonds", "cb_us", "cb_eu", "cb_em"]),
     ("sector", "產業", "Sectors", "哪些產業順風、哪裡有財務風險", "Which sectors have tailwinds or financial risk",
      ["industry", "rotation", "themes", "tech", "growth"]),
-    ("stock", "個股", "Stocks", "哪些公司值得研究", "Companies worth a closer look", ["entry", "scores", "signals", "intel", "gurus", "portfolio"]),
+    ("stock", "個股", "Stocks", "哪些公司值得研究", "Companies worth a closer look", ["entry", "scores", "signals", "intel", "daytrade", "gurus", "portfolio"]),
     ("tw", "台灣", "Taiwan", "台灣的景氣、利率、資金與台股籌碼", "Taiwan economy, rates, money and stock flows",
      ["tw_ai", "taiwan", "tw_desk", "tw_earn", "tw_bonds", "tw_credit", "tw_econ", "tw_money", "tw_life", "tw_etf"]),
     ("more", "新聞與說明", "News & about", "背景新聞、數據怎麼來", "Background news, how the data is made", ["news", "tools", "inputs", "about"]),

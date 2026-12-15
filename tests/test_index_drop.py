@@ -21,9 +21,33 @@ def test_levels_and_freshness():
     assert P.index_hits({"^TWII": {**tw, "chg": -2.9}}, SD, NOW) == []                          # under 2× a normal day
     assert P.index_hits({"^TWII": {**tw, "t": NOW - 3600}}, SD, NOW) == []                      # closed or stuck
     assert P.index_hits({"^TWII": tw}, {}, NOW) == []                                           # no history: say nothing
+    assert P.index_hits({"^TWII": tw}, SD, NOW - 29 * 86400) == []                              # 12-13: a test clock behind the live quote
     us = {"chg": -1.6, "price": 7142.0, "prev": 7258.07, "t": 1796914800.0}                     # 12-10 10:00 New York
     a = P.index_hits({"^GSPC": us}, SD, 1796914860.0)[0]
     assert a["lv"] == 1 and a["day"] == "2026-12-10"
+
+
+def test_test_clock_keeps_real_logs_clean():
+    """12-13 系統健康「通知太慢：index 中位數 16.9 小時」: tests at an 11-13 clock read the live 12-11 quote, 'sent' it
+    and wrote ~17 h delays into the real push_lag.json. A test clock must neither read live feeds nor write the real log."""
+    import asyncio
+    import json
+    import pathlib
+    import tempfile
+    import time
+    assert P.test_clock(NOW) and not P.test_clock(time.time() - 60)
+    assert asyncio.run(P.index_alerts(None, NOW)) == []                                        # returns before touching the session
+    real = P.LAG
+    try:
+        P.LAG = P.DATA_DIR / "push_lag.json"
+        before = P.LAG.read_bytes() if P.LAG.exists() else None
+        P.note_lag("index", NOW, time.time(), NOW)                                              # test clock + real file: nothing written
+        assert (P.LAG.read_bytes() if P.LAG.exists() else None) == before
+        P.LAG = pathlib.Path(tempfile.mkdtemp()) / "lag.json"
+        P.note_lag("index", NOW, NOW + 60, NOW)                                                 # a test's own file still records
+        assert json.loads(P.LAG.read_text(encoding="utf-8"))[0]["k"] == "index"
+    finally:
+        P.LAG = real
 
 
 def test_embed():
@@ -38,5 +62,6 @@ def test_embed():
 if __name__ == "__main__":
     test_mis()
     test_levels_and_freshness()
+    test_test_clock_keeps_real_logs_clean()
     test_embed()
     print("ok index drop")

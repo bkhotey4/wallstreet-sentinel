@@ -44,6 +44,7 @@ def main() -> None:
 
     import tools.sec_push as P
     P.PUSHED = pathlib.Path(tempfile.mkdtemp()) / "p.json"
+    P.LAG = P.PUSHED.parent / "lag.json"                                # never write test rows into the real delay log
     sent = []
 
     async def no_sec(watch, now=0, **kw):

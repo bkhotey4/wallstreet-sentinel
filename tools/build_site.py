@@ -64,6 +64,7 @@ from tools import site_bankchain as SBC
 from tools import site_openai_links as SOL
 from tools import site_nvda_links as SNV
 from tools import site_tenq as STQ                  # 追蹤池 10-Q／10-K 深度體檢（2026-12-10）
+from tools import site_daytrade as SDTR              # 當沖情報：開盤區間突破、回測、眾議員交易（2026-12-13）
 from tools import site_radar as SRD                  # 全市場申報雷達（2026-12-10）
 from tools import site_twq as STWQ                 # 台股季報深度體檢：全部上市櫃附註掃描＋AI 深讀（2026-12-10）
 from tools import site_tw_filings as STWF          # 台股申報雷達：重大訊息分類、大股東、董監、私募、股東會、資金貸與（2026-12-10）
@@ -1444,6 +1445,7 @@ def render(eng, ai_text: str = "", ai_engine: str = "") -> str:
             ("flows", "Gamma／暗池", "Gamma & flows", [sec_gamma, sec_darkpool, S2.sec_smart_retail_divergence, sec_positioning]),
             ("forced", "被迫進出的錢", "Forced flows", [SFO.sec_index_events, SFO.sec_mech_funds, SFO.sec_rebalance]),
             ("gurus", "大師持倉", "Gurus & insiders", [S2.sec_gurus, S2.sec_insiders]),
+            ("daytrade", "當沖情報", "Day-trade desk", [SDTR.sec_dt_orb, SDTR.sec_dt_backtest, SDTR.sec_dt_congress, SDTR.sec_dt_private]),
             ("gbonds", "AI 視角看債券", "AI view of bonds", [SBR.sec_bond_read, SBD.sec_gb_brief, SBD.sec_gb_rotation, SEF.sec_etf_flows, SBD.sec_gb_flows]),
             ("bonds", "美債", "Treasuries", [SR.sec_rates_radar, SR.sec_rate_pressure, SFS.sec_fed_speeches, SMI.sec_fed_text, SFI.sec_fiscal, S2.sec_bonds, SBD.sec_gb_tic]),
             ("jgb", "日債", "Japanese bonds", [SBD.sec_gb_jgb, SBD.sec_gb_mof]),
@@ -1885,6 +1887,16 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
         await asyncio.wait_for(BNS.refresh(), 60)
     except Exception as e:  # noqa: BLE001
         log.warning("BIS news failed: %s", e if str(e) else type(e).__name__)
+    try:                                           # 當沖情報：眾議員交易申報（網站自己的狀態，讀最近 30 天每一份），2026-12-13
+        from wsb.daytrade import public as DTP
+        await asyncio.wait_for(DTP.congress_refresh(80), 90)
+    except Exception as e:  # noqa: BLE001
+        log.warning("congress trades failed: %s", e if str(e) else type(e).__name__)
+    try:                                           # 當沖情報：四個市場開盤區間突破掃描＋時光機＋歷史回測帳本，2026-12-13
+        from wsb.daytrade import public as DTP
+        await asyncio.wait_for(asyncio.to_thread(DTP.refresh, None, budget_s=150), 200)
+    except Exception as e:  # noqa: BLE001
+        log.warning("daytrade scan failed: %s", e if str(e) else type(e).__name__)
     try:                                           # 聯準會理事演講 RSS＋官方行事曆（6 小時一次）
         from wsb.data import fed_speeches as FSP
         await asyncio.wait_for(FSP.refresh(), 150)
@@ -2236,6 +2248,11 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
         (out / "breaking.json").write_text(json.dumps(BRK.build(eng), ensure_ascii=False), encoding="utf-8")
     except Exception:  # noqa: BLE001
         log.exception("breaking check failed")
+    try:                                           # 當沖情報的公開資料（掃描、時光機機率、回測、眾議員交易），2026-12-13
+        from wsb.daytrade import public as DTP
+        DTP.write_out(out, DTP.load(), SDTR._congress())
+    except Exception:  # noqa: BLE001
+        log.exception("daytrade.json failed")
     try:                                           # 台股規則 v1 紙上交易：每筆紙上成交（給推播程式 tools/sec_push.py）
         from tools import tw_paper as TWP
         (out / "tw_paper.json").write_text(json.dumps(TWP.public(), ensure_ascii=False), encoding="utf-8")

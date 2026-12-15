@@ -145,6 +145,8 @@ LAG_DAYS, LAG_MIN_N, LAG_LIMIT_S = 3, 5, 45 * 60
 LAG_ZH = {"sec": "SEC 重大申報", "cb": "央行公告", "mops": "台股重大訊息", "SEC 公告": "機器人的 SEC 公告", "Fed 公告": "聯準會公告"}
 # 機器人的整批來源已經有更快的即時路徑（tools/sec_push.py）在送，慢是已知的，不重複提醒
 FASTER = {"台股重大訊息": "mops"}
+# 送出前就有新鮮度門檻的通知，記錄上的延遲不可能超過這個秒數；超過的是測試留下的假紀錄（12-13：大盤急跌 8 則「17 小時」），不算
+MAX_LAG = {"index": 2 * 3600}
 
 
 def lag_issues(rows: List[Dict], now: float) -> List[Dict]:
@@ -153,7 +155,8 @@ def lag_issues(rows: List[Dict], now: float) -> List[Dict]:
     by: Dict[str, List[float]] = {}
     for r in rows:
         try:
-            if now - float(r["at"]) <= LAG_DAYS * 86400 and float(r["at"]) >= float(r["ev"]):
+            if (now - float(r["at"]) <= LAG_DAYS * 86400 and float(r["at"]) >= float(r["ev"])
+                    and float(r["at"]) - float(r["ev"]) <= MAX_LAG.get(str(r["k"]), float("inf"))):
                 by.setdefault(str(r["k"]), []).append(float(r["at"]) - float(r["ev"]))
         except (KeyError, TypeError, ValueError):
             continue

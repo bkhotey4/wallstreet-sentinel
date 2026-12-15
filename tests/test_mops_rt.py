@@ -91,6 +91,9 @@ def test_lag_check():
     assert [i["key"] for i in out] == ["lag:台股重大訊息"] and out[0]["urgent"]
     assert "中位數是 12.0 小時" in out[0]["text"] and "6 則" in out[0]["text"] and "不算即時" in out[0]["text"]
     assert SH.lag_issues([{"k": "mops", "ev": now - 4000, "at": now - 100}] * 5, now)[0]["text"].count("65 分鐘") == 1
+    fake = [{"k": "index", "ev": now - 3600 - 61000, "at": now - 3600}] * 8                       # 12-13: test residue, 16.9 h
+    assert SH.lag_issues(fake, now) == []                                                         # impossible past the 30-min freshness gate
+    assert SH.lag_issues([{"k": "index", "ev": now - 3600 - 3000, "at": now - 3600}] * 5, now)[0]["key"] == "lag:index"
 
 
 def test_post_retries_and_text_line():

@@ -40,7 +40,7 @@ US_SECTOR = {"Technology": "科技", "Finance": "金融", "Health Care": "醫療
 
 
 MARKETS = ["us", "tw", "hk", "jp"]
-LIST_V = 2          # bump when a list's rules change (2 = 11-21: 台股 ETF／特別股、日股) so the 7-day cache is refreshed at once
+LIST_V = 3          # bump when a list's rules change (2 = 11-21: 台股 ETF／特別股、日股; 3 = 12-13: 港股每手股數) so the 7-day cache is refreshed at once
 
 
 def cfg() -> Dict:
@@ -136,6 +136,7 @@ async def _hk() -> List[Dict]:
     name_c = next(c for c in en.columns if "Name" in c)
     cat_c = next(c for c in en.columns if c.strip() == "Category")
     sub_c = next((c for c in en.columns if "Sub-Category" in c), None)
+    lot_c = next((c for c in en.columns if "Board Lot" in c), None)       # 12-13: 當沖工具包算張數用
     out = []
     for _, r in en.iterrows():
         if str(r[cat_c]).strip() != "Equity" or (sub_c and "Main Board" not in str(r[sub_c])):
@@ -147,8 +148,13 @@ async def _hk() -> List[Dict]:
         if n > 9999:
             continue
         code = f"{n:04d}"
-        out.append({"sym": code + ".HK", "code": code, "name": zh_names.get(f"{n:05d}") or str(r[name_c]).strip(), "ind": "港股",
-                    "name_en": str(r[name_c]).strip()})
+        row = {"sym": code + ".HK", "code": code, "name": zh_names.get(f"{n:05d}") or str(r[name_c]).strip(), "ind": "港股",
+               "name_en": str(r[name_c]).strip()}
+        try:
+            row["lot"] = int(str(r[lot_c]).replace(",", "").strip()) if lot_c else None
+        except ValueError:
+            pass
+        out.append(row)
     return out
 
 

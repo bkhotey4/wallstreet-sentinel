@@ -52,6 +52,7 @@ def main() -> None:
     # Discord: at most DAY_CAP single messages a day, then one summary; nothing twice
     import tools.sec_push as P
     P.PUSHED = pathlib.Path(tempfile.mkdtemp()) / "p.json"
+    P.LAG = P.PUSHED.parent / "lag.json"                                # never write test rows into the real delay log
     sent = []
     five = [{"sym": f"S{i}", "zh": f"公司{i}", "chg": -5.0 - i, "z": -4.0 - i, "lv": 2 if i else 1, "t": now, "news": [], "day": "2026-11-13"} for i in range(5)]
     five.sort(key=lambda a: a["z"])
