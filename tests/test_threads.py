@@ -140,7 +140,42 @@ def test_ai_credit():
         assert "ai_credit" not in T.match(h), h
 
 
+def test_cross_strait_no_false_blockade():
+    # 12-15: US chip-rule headlines with 「封鎖」 and a Canadian drill marked 兩岸與台海 升溫
+    for h in ("華倫再提AI鐵腕管制！不只禁賣中國晶片 連設備也要封鎖",
+              "圍剿黃仁勳只是第1步？微軟、Anthropic掀AI監管戰 開源模型恐遭「實名封鎖」",
+              "加拿大防長淡化美國限制軍演威脅 強調防務合作如常"):
+        assert "cross_strait" not in T.match(h), h
+    for h in ("解放軍宣布對台軍演 海上封鎖演練", "美專家：人口結構影響中國作戰意願 若發生台海戰爭恐損失重大",
+              "China's PLA launches drills around Taiwan", "共軍聯合利劍演習第二天"):
+        assert "cross_strait" in T.match(h), h
+    # sibling: bare 「融資」 inside 「金融資安」 and AI-company financing marked 台股槓桿
+    for h in ("因應近期金融資安事件，金管會督促業者加速檢視防護並加快應變步調",
+              "不妙？馬斯克示警AI債務危機「已經來了」 這類業者融資幾乎無望"):
+        assert "tw_leverage" not in T.match(h), h
+    for h in ("搶救台股！ 融資擔保維持率 擬降至120%", "融資餘額連三增 散戶槓桿升溫"):
+        assert "tw_leverage" in T.match(h), h
+
+
+# 12-15: short Chinese keywords match inside other words (「融資」 in 「金融資安」, 「封鎖」 in chip-rule stories).
+# Each 1–2 character keyword was checked against the headline archive; a new one must be checked the same way
+# (tools: list archive headlines containing it, confirm the thread fits) before it is added here.
+SHORT_ZH_REVIEWED = {
+    "華為", "中芯", "中共", "美中", "雲端", "輝達", "鮑爾", "日銀", "日圓", "日元", "斷頭", "追繳", "限空", "放空", "融券", "借券",
+    "當沖", "權證", "人行", "降準", "刺激", "陸股", "港股", "恆生", "恒生", "台海", "共軍", "海警", "立委", "罷免", "公投", "稀土",
+    "鎵", "鍺", "銻", "電網", "核能", "核電", "電價", "油價", "原油", "伊朗", "關稅", "經貿", "駭客", "遭駭", "資安", "網攻", "盜轉",
+    "國會", "白宮", "撥款", "幣安", "挖礦", "礦商", "星鏈",
+}
+
+
+def test_short_zh_keywords_reviewed():
+    new = sorted({w for _tid, _zh, ws, _a, _w in T.THREADS for w in ws if not T.ASCII.match(w) and len(w) <= 2} - SHORT_ZH_REVIEWED)
+    assert not new, f"short Chinese keywords not reviewed against the archive: {new}"
+
+
 if __name__ == "__main__":
+    test_short_zh_keywords_reviewed()
+    test_cross_strait_no_false_blockade()
     test_ai_credit()
     test_false_heat_and_hearing()
     test_mops_same_filing_one_row()

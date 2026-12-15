@@ -51,7 +51,9 @@ THREADS = [
      [("JPY=X", "美元兌日圓"), ("^N225", "日經 225")],
      "日本升息與日圓急升，可能讓借日圓投資的錢被迫平倉。"),
     ("tw_leverage", "台股槓桿與被迫賣",
-     ["融資", "斷頭", "追繳", "限空", "放空", "融券", "借券", "平盤以下", "國安基金", "維持率", "當沖", "權證", "margin call", "margin calls",
+     # 12-15: bare 「融資」 also matched 「金融資安」 and AI-company financing (ai_credit); only margin-debt wording counts
+     ["融資餘額", "融資維持率", "融資擔保", "融資增加", "融資減少", "融資大增", "融資大減", "融資水位", "融資使用率", "融資戶",
+      "融資券", "融資斷頭", "融資追繳", "斷頭", "追繳", "限空", "放空", "融券", "借券", "平盤以下", "國安基金", "維持率", "當沖", "權證", "margin call", "margin calls",
       "Taiwan stocks"],   # not English "short selling": US short-interest stories are not 台股槓桿
      [("^TWII", "台股加權"), ("TWD=X", "美元兌新台幣")],
      "借錢買股的人被迫賣，常是台股急跌的放大器。"),
@@ -67,7 +69,11 @@ THREADS = [
      "中國景氣與政策，牽動香港股市、原物料與台灣的對中出口。"),
     # 11-21 self-review (user: 「我希望你可以自己思考哪裡有漏，你可以直接新增」): four threads a Taiwan / AI-chain reader needs
     ("cross_strait", "兩岸與台海",
-     ["台海", "兩岸關係", "兩岸情勢", "兩岸政策", "兩岸交流", "兩岸協商", "兩岸談判", "兩岸緊張", "陸委會", "國台辦", "解放軍", "共軍", "軍演", "海警", "封鎖", "Taiwan Strait", "PLA", "cross-strait", "blockade of Taiwan"],
+     ["台海", "兩岸關係", "兩岸情勢", "兩岸政策", "兩岸交流", "兩岸協商", "兩岸談判", "兩岸緊張", "陸委會", "國台辦", "解放軍", "共軍", "海警",
+      # 12-15: bare 「封鎖」「軍演」 marked this thread 升溫 on US chip-rule stories (「連設備也要封鎖」「開源模型恐遭實名封鎖」)
+      # and a Canadian exercise; only a blockade or drill aimed at Taiwan counts
+      "封鎖台灣", "對台封鎖", "封鎖台海", "海上封鎖", "對台軍演", "圍台軍演", "環台軍演", "中共軍演", "中國軍演", "解放軍演習",
+      "聯合利劍", "海峽雷霆", "Taiwan Strait", "PLA", "cross-strait", "blockade of Taiwan"],
      [("^TWII", "台股加權"), ("TWD=X", "美元兌新台幣"), ("TSM", "台積電 ADR")],
      "台海緊張會直接打到台股與新台幣，也牽動全球晶片供應的風險溢價。"),
     # 11-28: 九合一選舉當晚網站沒有任何台灣政治的主線（和美國期中選舉同一類缺口）
