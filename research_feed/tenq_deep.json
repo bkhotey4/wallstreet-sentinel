@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15 10:52 台北",
+ "updated": "2026-12-16 10:52 台北",
  "week": {
   "date": "2026-12-14",
   "one": "本週讀到的申報中，小型公司（VEEE）有繼續經營疑慮，大型公司多靠併購推高負債或稀釋股權。",
@@ -2316,6 +2316,176 @@
     {
      "name": "Payoneer 10-Q",
      "url": "https://www.sec.gov/Archives/edgar/data/1845815/000110465926123314/payo-20260930x10q.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0002019410-26-000069",
+   "kind": "10-Q",
+   "sym": "CAI",
+   "name": "Caris Life Sciences（癌症分子檢測）",
+   "src": "market",
+   "cik": 2019410,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/2019410/000201941026000069/cai-20260930.htm",
+   "analyzed": "2026-12-16",
+   "verdict": "留意",
+   "one": "營收成長 27% 且轉盈，但內控重大缺失未解除、美國司法部調查仍在進行，存貨（耗材）半年多一倍。",
+   "changes": [
+    "內控：沿用先前的重大缺失（缺乏足夠的合格會計人力），本季仍判定控制無效，補救持續中。",
+    "耗材（supplies）從 2025 年底 6,360 萬美元增到 1.38 億美元；應收帳款 1.12 億增到 1.33 億美元。",
+    "2026 年 4 月把 2023 年借款還清，改借 4 億美元新定期貸款（2031 年到期，利率為 SOFR 加 5%），債權人包括 Blackstone 與 Blue Owl。",
+    "九個月營收 7.55 億美元（去年 5.19 億），由去年虧損 1.5 億轉為淨利 1,410 萬美元。"
+   ],
+   "findings": [
+    {
+     "area": "內控與會計師",
+     "text": "公司說揭露控制「無效」，原因是會計人力不足，處理複雜會計事項的能力不夠；公司仍認為財報表達公允。",
+     "quote": "were not effective at the reasonable assurance level as of September 30, 2026",
+     "where": "Item 4"
+    },
+    {
+     "area": "法律與調查",
+     "text": "2025 年 3 月收到美國司法部依《不實申報法》發出的民事調查要求，查醫療保險（Medicare）「14 天規則」的遵循；公司說仍在很早期、無法評估結果。2022 年曾就同類問題和解，付約 290 萬美元。",
+     "quote": "in too early a stage to assess potential outcomes",
+     "where": "Part II Item 1"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "最大付款方占營收 35.2%（去年同期 37.7%），前三大付款方合計約六成，集中度雖略降但仍高；本季另有 1,720 萬美元營收是修正以前季度服務的調整（去年同期 3,830 萬）。",
+     "quote": "Payer 1 35.2%",
+     "where": "Note 2 客戶集中"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "現金與有價證券合計 7.69 億美元，債務本金 4 億美元；前九個月營運現金流 3,910 萬美元；新貸款要求維持至少 5,000 萬美元合格現金。公司說資金足夠至少 12 個月。",
+     "quote": "sufficient capital and liquidity to fund our operating expenses",
+     "where": "Item 2 流動性"
+    },
+    {
+     "area": "負債與條款",
+     "text": "新貸款以幾乎全部資產作第一順位擔保，並有最低現金條款；2026 年 4 月提前還舊貸款認列債務清償損失，使九個月其他費用增加。",
+     "quote": "first-priority lien on substantially all of the assets",
+     "where": "Note 6"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：Item 4 明寫控制無效與重大缺失，尚未補救完成。"
+    },
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "確認：2025 年 3 月司法部民事調查要求（Part II Item 1），結果未定。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "誤報：本季 Item 1A 只引用年報的風險因子，沒有列出新增或改寫的項目。"
+    }
+   ],
+   "research": [
+    {
+     "text": "公司公布第三季營收 2.754 億美元（年增 27%），淨利 1,525 萬美元，並把 2026 全年營收預期上修到 10.4～10.5 億美元；毛利率 66%（去年 68%），營業費用年增 42%。",
+     "src": "Caris Life Sciences 8-K 新聞稿（SEC）",
+     "url": "https://www.sec.gov/Archives/edgar/data/0002019410/000201941026000067/cai_ex99-1.htm",
+     "date": "2026-11-04"
+    }
+   ],
+   "spill": "沒有明顯連帶影響；若司法部調查導致追討款項，影響的是 Caris 自己的現金，不會直接傳到供應商。",
+   "watch": "內控重大缺失年報前能否宣布補救完成，以及司法部調查有無新進展或和解金額。",
+   "sources": [
+    {
+     "name": "Caris 10-Q（2026 Q3）",
+     "url": "https://www.sec.gov/Archives/edgar/data/2019410/000201941026000069/cai-20260930.htm"
+    },
+    {
+     "name": "Caris 8-K 新聞稿",
+     "url": "https://www.sec.gov/Archives/edgar/data/0002019410/000201941026000067/cai_ex99-1.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001437749-26-037244",
+   "kind": "10-Q",
+   "sym": "RENX",
+   "name": "RenX Enterprises（有機土壤與回收）",
+   "src": "market",
+   "cik": 1959023,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-16",
+   "url": "https://www.sec.gov/Archives/edgar/data/1959023/000143774926037244/renx20260930_10q.htm",
+   "analyzed": "2026-12-16",
+   "verdict": "警訊",
+   "one": "公司寫明「繼續經營有重大疑慮」：現金僅 20 萬美元、營運資金為負 2,474 萬、累積虧損 5,845 萬美元，靠可轉換票據與應收帳款預售續命。",
+   "changes": [
+    "九個月營收 1,270 萬美元（去年 494 萬，主因 2025 年 6 月併入 Resource Group），但淨虧損擴大到 2,604 萬美元（去年 1,225 萬）。",
+    "2026 年 2 月、4 月又發行高級可轉換票據；11 月 2 日把 2 月票據約 102 萬美元換成金額 110% 的新票據，再附 64.5 萬股認股權證。",
+    "2026 年 4 月與 9 月又以折價轉讓未來應收款（例如轉讓 27.8 萬換現金 20 萬），屬成本很高的短期融資。",
+    "公司啟動出售舊不動產（strategic monetization）來籌錢。"
+   ],
+   "findings": [
+    {
+     "area": "現金流與流動性",
+     "text": "財報附註直接寫明繼續經營有重大疑慮：累積虧損 5,845 萬美元、營運資金為負 2,474 萬美元；9 月底現金只有 201,379 美元（2025 年底 54,066 美元）。",
+     "quote": "raises substantial doubt about its ability to continue as a going concern",
+     "where": "Note 1 Going Concern"
+    },
+    {
+     "area": "負債與條款",
+     "text": "2 月票據發生違約事件時利率升到 18%；4 月票據利率 10%、12 個月到期。票據持有人不斷轉換成股票，稀釋既有股東。",
+     "quote": "interest rate ... shall automatically increase to 18% per annum",
+     "where": "Note 票據（Senior Convertible Notes）"
+    },
+    {
+     "area": "負債與條款",
+     "text": "一筆 250 萬美元、利率 14% 的不動產抵押貸款 2025 年 4 月就到期但沒還，貸方目前沒有宣告違約，公司仍付利息。",
+     "quote": "the lender has not declared the note in default",
+     "where": "債務附註（Gail Baird Foundation）"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "九個月銷售額 1,270 萬美元，淨虧損 2,604 萬美元，虧損比營收大一倍；公司說預期虧損會增加。",
+     "quote": "We expect to incur increasing losses in the future",
+     "where": "Item 1A 風險因子"
+    },
+    {
+     "area": "風險因子",
+     "text": "發行票據與認股權證的股數受納斯達克上市規定（發行不得超過未經股東同意的上限）限制，公司須注意上市資格。",
+     "quote": "exceed the aggregate number of shares ... without breaching its obligations under the rules",
+     "where": "Note 16 期後事項"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到對繼續經營的重大疑慮",
+     "read": "確認：Note 1 與風險因子都明寫 substantial doubt。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認（程式比對）：本季票據、轉換與稀釋相關風險有更新；我沒有逐段核對舊版全文。"
+    }
+   ],
+   "research": [
+    {
+     "text": "公司 10/26 股東信自述仍有繼續經營段落、毛債務約 3,000 萬美元，並把 2027 年定為「再融資年」。",
+     "src": "RenX 新聞稿（Accesswire）",
+     "url": "https://www.financialcontent.com/article/accwirecq-2026-10-26-renx-enterprises-issues-letter-to-shareholders",
+     "date": "2026-10-26"
+    }
+   ],
+   "spill": "沒有明顯連帶影響；公司規模小，主要影響是既有股東被轉換票據稀釋，以及債權人能否按時收回款項。",
+   "watch": "2026 年底前能否完成再融資或處分舊不動產，以及到期未還的 250 萬美元抵押貸款有無被宣告違約。",
+   "sources": [
+    {
+     "name": "RenX 10-Q（2026 Q3）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1959023/000143774926037244/renx20260930_10q.htm"
+    },
+    {
+     "name": "RenX 股東信",
+     "url": "https://www.financialcontent.com/article/accwirecq-2026-10-26-renx-enterprises-issues-letter-to-shareholders"
     }
    ]
   }
