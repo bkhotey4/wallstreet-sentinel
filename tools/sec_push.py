@@ -1164,6 +1164,24 @@ def ruling_embed(a: Dict, lines: List[str]) -> Dict:
             "footer": {"text": "最高法院・SEC・CFTC・司法部官方發布 · WallStreet Sentinel · 不構成投資建議"}}
 
 
+HOUSE_EVERY = 3600                # 12-16: 眾議院表決（官方 XML，模組自己 1 小時才真的去抓）
+
+
+def house_embed(a: Dict, lines: List[str]) -> Dict:
+    from wsb.data import house_votes as HV
+    v = a["item"]
+    rule = v.get("kind") == "rule_failed"
+    lead = (HV.line_zh(v) + f"。主題：{v.get('topic')}，最先會動的通常是{v.get('sym_zh', '相關資產')}。")
+    why = ("多數黨自己的議事規則被否決很少見：代表黨內有人倒戈，這個法案（和同一條規則綁著的法案）暫時上不了院會，時程會延後。" if rule else
+           "這是法案本身的表決。眾議院通過後通常還要參議院通過、總統簽署才會成為法律；被否決則要重新協商。")
+    desc = str(v.get("desc") or "")[:600]
+    return {"title": f"🏛️ 眾議院{'議事規則被否決' if rule else '表決'}：{v.get('legis')}（{v.get('topic')}）"[:256], "url": v["url"],
+            "color": 0xDC2626 if rule else 0x2563EB,
+            "description": ("一句話看懂：" + lead + NL + why + (NL + "官方說明（英文原文）：" + desc if desc else "")
+                            + (NL + "**相關行情現在**" + NL + NL.join(lines) if lines else ""))[:4000],
+            "footer": {"text": "眾議院書記官官方表決紀錄 · WallStreet Sentinel · 不構成投資建議"}}
+
+
 EARNSOON_EVERY = 1800             # 大公司財報前一晚提醒（市值 5,000 億美元以上；台北 18:00 後，公布前 24 小時內；2026-11-16）
 PREVIEW_RAW = "https://raw.githubusercontent.com/bkhotey4/wallstreet-sentinel/main/research_feed/earn_preview.json"
 
@@ -1510,7 +1528,7 @@ async def run_once(now: Optional[float] = None) -> int:
     hsent: Dict[str, float] = dict(health.get("sent") or {})
     site_seen: Dict[str, float] = {k: v for k, v in (mem.get("site") or {}).items() if now - float(v) < 30 * 86400}
     S = {"cr_ts": float(mem.get("cr_ts") or 0), "st_ts": float(mem.get("st_ts") or 0), "site_ts": float(mem.get("site_ts") or 0),
-         "fi_ts": float(mem.get("fi_ts") or 0), "pp_ts": float(mem.get("pp_ts") or 0), "th_ts": float(mem.get("th_ts") or 0), "tb_ts": float(mem.get("tb_ts") or 0), "ta_ts": float(mem.get("ta_ts") or 0), "ff_ts": float(mem.get("ff_ts") or 0), "ko_ts": float(mem.get("ko_ts") or 0), "ru_ts": float(mem.get("ru_ts") or 0), "bi_ts": float(mem.get("bi_ts") or 0), "es_ts": float(mem.get("es_ts") or 0), "cg_ts": float(mem.get("cg_ts") or 0),
+         "fi_ts": float(mem.get("fi_ts") or 0), "pp_ts": float(mem.get("pp_ts") or 0), "th_ts": float(mem.get("th_ts") or 0), "tb_ts": float(mem.get("tb_ts") or 0), "ta_ts": float(mem.get("ta_ts") or 0), "ff_ts": float(mem.get("ff_ts") or 0), "ko_ts": float(mem.get("ko_ts") or 0), "ru_ts": float(mem.get("ru_ts") or 0), "hv_ts": float(mem.get("hv_ts") or 0), "bi_ts": float(mem.get("bi_ts") or 0), "es_ts": float(mem.get("es_ts") or 0), "cg_ts": float(mem.get("cg_ts") or 0),
          "ts": int(now), "skipped": [], "hold": [h for h in mem.get("hold") or [] if now - float(h.get("first") or 0) < 6 * 3600]}
     pend: Dict[str, float] = {k: v for k, v in (mem.get("pend") or {}).items() if now - float(v) < 86400}
     quiet: Dict = dict(mem.get("quiet") or {})
@@ -1524,7 +1542,7 @@ async def run_once(now: Optional[float] = None) -> int:
         health["sent"] = hsent
         tmp = PUSHED.with_suffix(".tmp")
         tmp.write_text(json.dumps({"acc": done, "burst": bsent, "health": health, "site": site_seen, "cr_ts": S["cr_ts"],
-                                   "st_ts": S["st_ts"], "site_ts": S["site_ts"], "fi_ts": S["fi_ts"], "ff_ts": S["ff_ts"], "ko_ts": S["ko_ts"], "ru_ts": S["ru_ts"], "bi_ts": S["bi_ts"], "es_ts": S["es_ts"], "cg_ts": S["cg_ts"], "pp_ts": S["pp_ts"], "th_ts": S["th_ts"], "tb_ts": S["tb_ts"], "ta_ts": S["ta_ts"], "ts": S["ts"], "pend": pend, "hold": S["hold"],
+                                   "st_ts": S["st_ts"], "site_ts": S["site_ts"], "fi_ts": S["fi_ts"], "ff_ts": S["ff_ts"], "ko_ts": S["ko_ts"], "ru_ts": S["ru_ts"], "hv_ts": S["hv_ts"], "bi_ts": S["bi_ts"], "es_ts": S["es_ts"], "cg_ts": S["cg_ts"], "pp_ts": S["pp_ts"], "th_ts": S["th_ts"], "tb_ts": S["tb_ts"], "ta_ts": S["ta_ts"], "ts": S["ts"], "pend": pend, "hold": S["hold"],
                                    "quiet": quiet}), encoding="utf-8")
         tmp.replace(PUSHED)
 
@@ -2143,6 +2161,27 @@ async def run_once(now: Optional[float] = None) -> int:
                         sent += 1
         except Exception as e:  # noqa: BLE001
             log.warning("rulings check failed: %s", e)
+        try:                                               # 12-16: 眾議院有市場主題的表決（議事規則被否決、法案表決）
+            if now - S["hv_ts"] >= HOUSE_EVERY and now > 1.7e9 and left("house"):
+                from wsb.data import house_votes as HV
+                S["hv_ts"] = now
+                d = await asyncio.wait_for(asyncio.to_thread(HV.refresh), 90)
+                for a in HV.alerts(d, now):
+                    if a["key"] in done:
+                        continue
+                    w = await want(a["key"], "house")
+                    if w != "go":
+                        if w == "known":
+                            done[a["key"]] = now
+                        continue
+                    if not chan:
+                        dm = dm or await dm_channel(sess)
+                    tags = {"^TNX": ["利率", "美股"], "^SOX": ["美股", "科技"], "TSM": ["台股", "美中科技"]}.get(a["item"].get("sym"), ["美股", "利率"])
+                    if await post(sess, chan or dm or "", house_embed(a, await market_now(sess, tags, now)), a["key"]):
+                        done[a["key"]] = now
+                        sent += 1
+        except Exception as e:  # noqa: BLE001
+            log.warning("house votes check failed: %s", e)
         try:                                               # 大公司財報前一晚（市值 5,000 億美元以上）
             if now - S["es_ts"] >= EARNSOON_EVERY and now > 1.7e9 and left("earnsoon"):
                 import types

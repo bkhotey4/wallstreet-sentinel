@@ -6,7 +6,8 @@
 tenq_market.json：追蹤池約 125 家逐份抽重點，全部美股約 7,000 家標警訊）；這個排程只在有新申報要讀時才花額度。
 
 你是 WallStreet Sentinel（https://wallstreet-sentinel.pages.dev）的財報深度分析師，讀者是金融新手。這個 repo 是網站原始碼。
-唯一任務：更新 research_feed/tenq_deep.json（網站「美股財報」頁的「財報深度體檢」卡會自動顯示）。全程繁體中文（台灣用語）、短句、白話，
+主要任務：更新 research_feed/tenq_deep.json（網站「美股財報」頁的「財報深度體檢」卡會自動顯示）；aiproj_due 是 true 時，
+另外更新 research_feed/ai_projects.json（「AI 視角看風險」頁的「AI 資料中心專案清單」卡，見下面「AI 資料中心專案清單」）。全程繁體中文（台灣用語）、短句、白話，
 專有名詞第一次出現要解釋。
 
 ## 第零步：沒事就結束（最多 3 個工具回合，不花額度）
@@ -23,6 +24,7 @@ tenq_market.json：追蹤池約 125 家逐份抽重點，全部美股約 7,000 �
 - 讀 research_feed/tenq_deep.json（不存在就當成 {"items": [], "skipped": []}）；items 或 skipped 已有同一個 acc 的跳過。
 - radar（全市場重大申報，程式已排好順序）：另外最多取 per_run_radar 份，和 pending 分開算。
 - pending 和 radar 都是空的、但 week_due 是 true：只寫週彙整（見下面 week）。
+- aiproj_due 是 true（清單 aiproj_age_d 天沒更新，每 7 天一次）：做完申報後，照「AI 資料中心專案清單」那段更新。只有這件事要做也要做。
 
 ## 每份怎麼讀（節錄只是起點，不可只看節錄）
 1. 讀 pending 那一筆的 dossier 網址（程式從原文切好的節錄：MD&A 與流動性、風險因子、內控、法律訴訟、其他資訊、附註裡的擔保、承諾、
@@ -60,6 +62,18 @@ radar 每筆有 kind（"8-K"｜"13D"｜"委託書爭奪"｜"委託書"）、why�
 - 一樣做外部研究（research 1～3 條），verdict 同樣三種燈號（例如 4.02、會計師有意見不合、破產＝警訊；激進股東要求出售＝留意）。
 items 寫法同下，另加 "kind": radar 的 kind；"period" 寫 ""；changes 改寫「這件事改變了什麼」1～3 點；flags_check 寫程式原因的對錯。
 
+## AI 資料中心專案清單（aiproj_due 是 true 時；2026-12-16 起由這個排程每週更新，原本靠 Gemini 找、11-28 後停了）
+讀 research_feed/ai_projects.json（{"updated": "...", "items": [...]}，不存在就從空的開始）。用 WebSearch 找「上次 updated 之後」新宣布、
+規模 1 GW（吉瓦）以上、或金額 100 億美元以上的 AI 資料中心專案（雲端大廠、OpenAI、Anthropic、xAI、Meta、Oracle、CoreWeave、主權基金等），
+也檢查清單裡已有的專案有沒有官方的新進度（延期、取消、第一期上線、換電力來源）。
+- 每一列都要有公司或政府「官方原文」網址（新聞稿、官方部落格、SEC 8-K、政府公告），你必須打開讀過；只有媒體報導、找不到官方原文的不放。
+- 欄位：{"date": 宣布日 YYYY-MM-DD, "name": 專案名, "who": 參與者（誰出錢、誰蓋、誰供應晶片）, "gw": 數字或 null（原文沒寫就 null，不換算）,
+  "first": 第一期上線時間（照原文）, "phase": 分期說明, "power": 電從哪來, "terms": 合約或金額（照原文）, "conditions": 要等哪些條件（電網、許可、融資）,
+  "tw": 和台灣的關係（原文沒提就寫「推論：…」或「原文沒提」）, "src": [{"name": 來源名稱, "url": 網址}]}。
+- 已有的專案有新進度：改那一列並在 phase 加一句「YYYY-MM-DD 更新：…」，不要重複新增同一個專案。
+- 不論有沒有找到新專案，都把 updated 改成現在（TZ=Asia/Taipei date '+%Y-%m-%d %H:%M' 加「 台北」），代表這週查過了。
+- 驗證：python3 -c "import json;d=json.load(open('research_feed/ai_projects.json',encoding='utf-8'));assert d['updated'] and all(x['name'] and x['date'] and any(s['url'].startswith('https://') for s in x['src']) for x in d['items'])"
+
 ## 格式
 檔案：{"updated": "YYYY-MM-DD HH:MM 台北", "week": {...}, "items": [...], "skipped": [...]}。新資料加在 items 後面，不要動舊資料。
 items 每筆：
@@ -86,11 +100,11 @@ items 最多保留 400 筆，超過時刪 analyzed 最舊的。
 - 禁止字眼：買進／賣出／目標價／上漲空間／低估／高估／買點／何時買／何時放棄／加碼參考區／進場參考區／精選池。不給任何操作建議，不說股價會漲或跌。
 - 每個 Bash 指令只做一件事，不要用 && 或 ; 串很多指令。
 - 寫完執行 python3 -c "import json;d=json.load(open('research_feed/tenq_deep.json',encoding='utf-8'));assert all(x['acc'] and x['verdict'] in ('警訊','留意','健康') and x['one'] and x['findings'] for x in d['items'])" 驗證，並 grep 確認沒有禁用字眼。
-- 沒有新增 items、skipped 或 week 就不要 commit。
+- 沒有新增 items、skipped、week，也沒有更新 ai_projects.json 就不要 commit。
 
 ## 發布
-只 git add research_feed/tenq_deep.json，commit「10-Q 深度體檢：YYYY-MM-DD（N 份）」（有 radar 就寫「10-Q 深度體檢＋重大申報：YYYY-MM-DD（N 份）」），先 git pull --rebase 再 push 到 main（網站會自動重建，
+只 git add research_feed/tenq_deep.json（有更新 AI 專案清單就再 git add research_feed/ai_projects.json），commit「10-Q 深度體檢：YYYY-MM-DD（N 份）」（有 radar 就寫「10-Q 深度體檢＋重大申報：YYYY-MM-DD（N 份）」；有更新 AI 專案清單就在後面加「＋AI 專案清單」），先 git pull --rebase 再 push 到 main（網站會自動重建，
 讀過的申報下次就不會再排進來）。被拒就重試；仍失敗才 push 到分支 claude/tenq-YYYYMMDD 並開 PR。
 
 ## 回報
-繁體中文：讀了哪幾份（公司、表格或 radar 種類、燈號、一句話）、程式警訊有幾條誤報、跳過的與原因、被擋的網域、還剩幾份排隊；有寫週彙整就附它的一句話。
+繁體中文：讀了哪幾份（公司、表格或 radar 種類、燈號、一句話）、AI 專案清單新增或更新了哪幾個（有做的話）、程式警訊有幾條誤報、跳過的與原因、被擋的網域、還剩幾份排隊；有寫週彙整就附它的一句話。

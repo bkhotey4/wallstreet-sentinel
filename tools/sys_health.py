@@ -436,7 +436,7 @@ def overrun_issues(lines: List[str], now: float, hours: float = 2, min_n: int = 
     zh = {"sec": "SEC 申報", "cb": "央行非例行動作", "sector": "族群急跌", "stock": "個股大動", "mops": "台股重大訊息",
           "burst": "多家媒體同時報導", "txnight": "台指期夜盤", "country": "各國危機雷達", "fiscal": "政府停擺與債務上限",
           "site": "網站警示補位", "health": "系統健康", "holdings": "持股私訊", "forced": "被迫進出的錢", "korea": "韓國出口快報",
-          "rulings": "法院與監管", "earnsoon": "大公司財報倒數"}
+          "rulings": "法院與監管", "earnsoon": "大公司財報倒數", "house": "眾議院表決"}
     top = "、".join(zh.get(k, k) for k, _ in sorted(left.items(), key=lambda kv: -kv[1])[:5])
     return [{"key": "overrun", "urgent": False,
              "text": f"**即時推送**：過去 {hours:g} 小時有 {hits} 輪超過時間上限，被延到下一輪的檢查：{top}。要看是哪個來源變慢。"}]

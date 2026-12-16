@@ -77,6 +77,24 @@ def main(feed: Path = FEED) -> dict:
         out["opt_strikes"] = {"day": s.get("day"), "contract": s.get("contract"), "strikes": len(s.get("strikes") or [])}
     except Exception as e:  # noqa: BLE001
         out["opt_strikes"] = {"error": str(e)}
+    try:                                                   # 12-16: 南向資金、JPX 投資部門別、日銀日程（雲端可能連不到）
+        from wsb.data import hkjp as HJ
+        s = HJ.write_seed(FEED / "hkjp_seed.json")
+        out["hkjp"] = {"hk": max(s.get("hk") or {"": 0}) or None, "jp": max(s.get("jp") or {"": 0}) or None, "boj": len(s.get("boj") or [])}
+    except Exception as e:  # noqa: BLE001
+        out["hkjp"] = {"error": str(e)}
+    try:                                                   # 12-16: FINRA 空單餘額（PC 有 SEC 流通股數）
+        from wsb.data import short_interest as SHI
+        s = SHI.write_seed(FEED / "short_interest_seed.json")
+        out["short_interest"] = {"settle": s.get("settle"), "rows": len(s.get("rows") or {})}
+    except Exception as e:  # noqa: BLE001
+        out["short_interest"] = {"error": str(e)}
+    try:                                                   # 12-16: 眾議院表決
+        from wsb.data import house_votes as HVS
+        s = HVS.write_seed(FEED / "house_votes_seed.json")
+        out["house_votes"] = {"votes": len(s.get("votes") or []), "last": (s.get("votes") or [{}])[0].get("roll")}
+    except Exception as e:  # noqa: BLE001
+        out["house_votes"] = {"error": str(e)}
     try:
         from wsb.data import tw_msci as MS
         s = MS.write_seed(FEED / "tw_msci_seed.json")

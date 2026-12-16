@@ -99,7 +99,9 @@ def sec_forecast_trust(eng) -> str:
         for x in live:
             gap = x.get("gap")
             flag = ' <span class="pill warn">分歧</span>' if gap is not None and abs(gap) >= 0.2 else ""
-            rows += (f'<tr><td>{esc(x.get("name"))}{flag}<div class="small muted">{esc(x.get("call"))}</div></td><td class="r"><b>{_pct(x.get("ai"))}</b></td>'
+            # 12-16: calls written after 12-08 carry only "call" (no "name"); esc(None) broke the whole card in the build
+            title, sub = (x.get("name") or x.get("call") or ""), (x.get("call") if x.get("name") else "")
+            rows += (f'<tr><td>{esc(title)}{flag}<div class="small muted">{esc(sub or "")}</div></td><td class="r"><b>{_pct(x.get("ai"))}</b></td>'
                      f'<td class="r">{_pct(x.get("mkt"))}<div class="small muted">{esc(x.get("mkt_src") or "")}</div></td><td class="r">{_pct(x.get("model"))}</td>'
                      f'<td class="r">{esc(str(x.get("by") or "")[5:])}</td></tr>')
         body += ('<h3>三方對照：同一題，三種機率</h3><div class="scroll"><table class="mini"><thead><tr><th>題目</th><th class="r">AI</th>'
@@ -121,7 +123,7 @@ def sec_forecast_trust(eng) -> str:
     auto = fb.get("auto_scored") or []
     if auto:
         body += ('<details class="sgx"><summary>程式自動對答案的題目（' + str(len(auto)) + ' 題）</summary>'
-                 + "".join(f'<p class="small"><b>{esc(a.get("name"))}</b> <b class="{"up" if a["result"] == "對" else "dn"}">{esc(a["result"])}</b>：{esc(a.get("note"))}</p>' for a in auto)
+                 + "".join(f'<p class="small"><b>{esc(a.get("name") or a.get("call") or "")}</b> <b class="{"up" if a["result"] == "對" else "dn"}">{esc(a["result"])}</b>：{esc(a.get("note") or "")}</p>' for a in auto)
                  + "</details>")
     body += ('<p class="note">只對答案「某資產某天收在某範圍」這類題目；經濟數據題由寫預判的 AI 自己查官方數字。每一題第一次出現時記下三方當時的機率，'
              '到期後各自計分。不構成投資建議。</p>')

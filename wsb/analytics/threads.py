@@ -120,7 +120,8 @@ THREADS = [
     # new Congress (seated 2027-01-03) means for tariffs, AI rules, the budget and Fed oversight
     ("us_politics", "美國政治與政策路徑",
      ["期中選舉", "國會", "眾議院", "參議院", "眾議長", "民主黨", "共和黨", "白宮", "預算案", "撥款", "midterm", "midterms", "Congress",
-      "House Democrats", "Senate", "Speaker", "Democrats", "Republicans", "White House", "appropriations", "filibuster", "impeachment"],
+      "House Democrats", "Senate", "Speaker", "Democrats", "Republicans", "White House", "appropriations", "filibuster", "impeachment",
+      "House roll call"],   # 12-16: market-topic roll calls from wsb/data/house_votes (official clerk XML)
      [("^GSPC", "標普 500"), ("^TNX", "美國 10 年期殖利率"), ("DX-Y.NYB", "美元指數")],
      "選舉結果決定 2027 年後的關稅權限、AI 監管、預算與債務上限怎麼走；國會換人，政策的方向和不確定性都會跟著變，影響利率、美元與科技股。"),
     # 11-28 gap review: Section 232 (national-security tariffs, incl. semiconductors) had zero coverage — closer to Taiwan than 301

@@ -292,6 +292,21 @@ def test_cards_render_and_wording():
     assert fb["lessons"] and fb["live"]
 
 
+def test_trust_card_calls_without_name():
+    """12-16: calls written after 12-08 have only 'call' (no 'name'); esc(None) failed the whole 預判可信度 card in the build."""
+    from tools import site_macro_intel as SMI
+    SMI.LAST.clear()
+    SMI.LAST["feedback"] = {"calibration": {},
+                            "auto_scored": [{"call": "VIX 會在 15 到 28 之間", "result": "對", "note": None}],
+                            "live": [{"call": "VIX 會在 15 到 28 之間", "ai": 0.7, "mkt": 0.6, "model": 0.65, "by": "2026-12-31"},
+                                     {"name": "原油", "call": "WTI 55–75", "ai": 0.6, "mkt": 0.5}]}
+    try:
+        html = SMI.sec_forecast_trust(None)
+    finally:
+        SMI.LAST.clear()
+    assert "VIX 會在 15 到 28 之間" in html and "原油" in html and "WTI 55–75" in html, html[:500]
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):

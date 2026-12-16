@@ -182,7 +182,7 @@ def stop_reason(sub: Dict) -> List[str]:
     return out
 
 
-def explain_stopped(rows: List[Dict]) -> List[Dict]:
+def explain_stopped(rows: List[Dict], until: Optional[float] = None, rep: Optional[Dict] = None) -> List[Dict]:
     """Add 'why' from SEC for each stopped ticker (company map first; efts entity search when the ticker left the map)."""
     try:
         from wsb.data.edgar_holdings import _MAP_FILE
@@ -201,7 +201,10 @@ def explain_stopped(rows: List[Dict]) -> List[Dict]:
         names.update({k: v.get("zh") for k, v in auto.items() if isinstance(v, dict) and v.get("zh") and k not in names})
     except Exception:  # noqa: BLE001
         dcache = {}
-    for r in rows:
+    for i, r in enumerate(rows):
+        if over(until):
+            cut(rep, "stopped", i, len(rows), "檔停止交易的股票查了原因")
+            break
         cik = (cmap.get(r["sym"]) or {}).get("cik") or (dcache.get(r["sym"]) or {}).get("cik")   # distress radar keeps its own CIKs
         try:
             if not cik:
@@ -371,7 +374,7 @@ def untracked_us(rows: List[Dict], tracked: set, min_mcap: float = BLIND_MCAP) -
 
 
 # 12-16: the audit ran ~50 min on 12-15 (each Yahoo call may wait 20 s × a few hundred names). Each market scan now stops at
-# this budget and says how far it got, so the daily run keeps its 40-minute budget and a cut scan is visible, not silent.
+# this budget (and at the audit step's own deadline) and says how far it got; a cut scan is visible, not silent.
 SCAN_BUDGET_S = 480
 SCAN_TIMEOUT_S = 8
 
@@ -381,10 +384,10 @@ def budget_left(start: float, budget: float, now: Optional[float] = None) -> boo
     return ((time.time() if now is None else now) - start) < budget
 
 
-def scan_untracked(min_mcap: float = BLIND_MCAP, pause: float = 0.15, budget: float = SCAN_BUDGET_S,
-                   info: Optional[Dict] = None) -> List[Dict]:
+def scan_untracked(min_mcap: float = BLIND_MCAP, pause: float = 0.15, budget: float = SCAN_BUDGET_S, info: Optional[Dict] = None,
+                   until: Optional[float] = None, rep: Optional[Dict] = None) -> List[Dict]:
     """US companies ≥ min_mcap in the full-market list that the site does not track → blind_movers (Yahoo chart API, ~2 min).
-    Stops after `budget` seconds; `info` gets {"done", "total", "cut"}."""
+    Stops after `budget` seconds or at `until`; `info` gets {"done", "total", "cut"}."""
     from wsb.data.stocks import universe
     rows = (json.loads((DATA_DIR / "fullmarket_lists.json").read_text(encoding="utf-8")).get("markets") or {}).get("us") or []
     tracked = set()
@@ -393,7 +396,8 @@ def scan_untracked(min_mcap: float = BLIND_MCAP, pause: float = 0.15, budget: fl
     big = untracked_us(rows, tracked, min_mcap)
     closes, start, done = {}, time.time(), 0
     for sym in big:
-        if not budget_left(start, budget):
+        if over(until) or not budget_left(start, budget):
+            cut(rep, "blind", done, len(big), "檔沒追蹤的美股掃過")
             break
         done += 1
         try:
@@ -443,7 +447,7 @@ def tw_clusters(series: Dict[str, Dict[str, float]], bench: Dict[str, float], me
 
 
 def scan_untracked_tw(top: int = 200, otc_top: int = 60, pause: float = 0.12, budget: float = SCAN_BUDGET_S,
-                      info: Optional[Dict] = None) -> List[Dict]:
+                      info: Optional[Dict] = None, until: Optional[float] = None, rep: Optional[Dict] = None) -> List[Dict]:
     """The day's most traded TWSE / TPEx stocks the site does not track → tw_clusters (official day tables + Yahoo, ~4 min)."""
     from datetime import datetime, timedelta, timezone
     from wsb.data.stocks import universe
@@ -468,9 +472,10 @@ def scan_untracked_tw(top: int = 200, otc_top: int = 60, pause: float = 0.12, bu
 
     bench = series("^TWII")
     out, start, done = {}, time.time(), 0
-    todo = [s for s in cand if s not in tracked]
+    todo = [x for x in cand if x not in tracked]
     for sym in todo:
-        if not budget_left(start, budget):
+        if over(until) or not budget_left(start, budget):
+            cut(rep, "tw_clusters", done, len(todo), "檔沒追蹤的台股掃過")
             break
         done += 1
         try:
@@ -483,24 +488,51 @@ def scan_untracked_tw(top: int = 200, otc_top: int = 60, pause: float = 0.12, bu
     return tw_clusters(out, bench, cand)
 
 
-def main() -> Dict:
-    rep: Dict = {"ts": int(time.time())}
+# 12-16: the 12-15 run took ~50 minutes and ate the whole daily-task budget.  Every step is now timed (rep["timing"], seconds),
+# each long loop stops at its own limit and says how far it got (rep["unfinished"]), and the whole audit stops starting new
+# steps after TOTAL_S.  The report file is rewritten after every step, so a killed run still leaves what it found.
+TOTAL_S = 20 * 60
+STEP_S = {"site": 120, "selfcheck": 240, "stopped": 180, "blind": 300, "tw_clusters": 360, "officers": 180}
+DEFAULT_STEP_S = 90
+
+
+def over(until: Optional[float]) -> bool:
+    return until is not None and time.time() > until
+
+
+def cut(rep: Optional[Dict], step: str, done: int, total: int, what: str) -> None:
+    """A loop hit its time limit: say how far it got (shown in the summary as 未完成)."""
+    if rep is not None:
+        rep.setdefault("unfinished", []).append(f"{STEP_ZH.get(step, step)}：時間到，只有 {done}／{total} {what}")
+
+
+def _s_site(rep, until):
     try:
-        html = _get(SITE + f"?v={int(time.time())}")
+        html = _get(SITE + f"?v={int(time.time())}", int(max(10, min(60, until - time.time()))))
         rep["stale"] = [dict(c, tips=classify(c["tips"], time.time())) for c in stale_cards(html)]
     except Exception as e:  # noqa: BLE001
         html, rep["stale"] = "", []
         rep["site_error"] = str(e)
+    rep["_html"] = html
+
+
+def _s_hardcode(rep, until):
     rep["hardcode"] = [c for p, ls in changed_since().items() for c in hardcode_candidates(p, ls)][:60]
+
+
+def _s_ipo(rep, until):
     from wsb.data.econcal import us_today
-    rep["ipo_blank"] = ipo_blank_price(html, us_today()) if html else []
+    rep["ipo_blank"] = ipo_blank_price(rep["_html"], us_today()) if rep.get("_html") else []
+
+
+def _s_selfcheck(rep, until):
     try:
         import asyncio
         from tools import sys_health as H
         sc = DATA_DIR / "selfcheck_site.json"
         if sc.exists():
             sc.unlink()                                       # force a fresh hourly check now
-        rep["selfcheck"] = asyncio.run(H.site_shown(time.time()))
+        rep["selfcheck"] = asyncio.run(asyncio.wait_for(H.site_shown(time.time()), timeout=max(5.0, until - time.time())))
         sp = H.read_tail(DATA_DIR / "sec_push.log")
         rep["offline"] = H.offline_issues(sp, time.time())
         rep["overrun"] = [] if rep["offline"] else H.overrun_issues(sp, time.time()) + H.slow_source_issues(sp, time.time())
@@ -510,7 +542,10 @@ def main() -> Dict:
                                      "text": "**金鑰外洩**：sec_push.log 有沒遮住的 api_key/token（錯誤訊息帶了完整網址）；找出那個來源，錯誤字串改用 wsb.health.redact。"})
     except Exception as e:  # noqa: BLE001
         rep["selfcheck"], rep["overrun"] = [], []
-        rep["selfcheck_error"] = str(e)
+        rep["selfcheck_error"] = str(e) or type(e).__name__
+
+
+def _s_routines(rep, until):
     try:                                                      # 3 routines: documented above but never run until 11-21
         from tools import site_routines as SR
         feed = Path(__file__).resolve().parents[2] / "wallstreet-sentinel" / "research_feed"
@@ -519,6 +554,9 @@ def main() -> Dict:
                            for r in SR.rows(feed_dir=feed if feed.is_dir() else SR.FEED_DIR) if r["st"] not in ("ok", "wait", "done", "paused")]
     except Exception as e:  # noqa: BLE001
         rep["routines"], rep["routines_error"] = [], str(e)
+
+
+def _s_holdings(rep, until):
     try:                                                      # private: holdings files that disagree (symbols only)
         from tools import holdings_guard as HG
         g = HG.compare(HG.read_all())
@@ -527,6 +565,10 @@ def main() -> Dict:
         rep["holdings_mismatch"] = []
     except Exception as e:  # noqa: BLE001
         rep["holdings_mismatch"], rep["holdings_error"] = [], str(e)
+
+
+def _s_ahead(rep, until):
+    from wsb.data.econcal import us_today
     try:
         rep["ahead"] = json.loads(_get(SITE + f"upcoming.json?v={int(time.time())}", 30)).get("items") or []
     except Exception:  # noqa: BLE001
@@ -535,36 +577,48 @@ def main() -> Dict:
         rep["ahead_missing"] = missing_rule_releases(rep["ahead"], us_today()) if rep["ahead"] else []
     except Exception as e:  # noqa: BLE001
         rep["ahead_missing"], rep["ahead_missing_error"] = [], str(e)
+
+
+def _s_lagging(rep, until):
     try:
         from datetime import datetime, timedelta, timezone
         rep["lagging_rows"] = lagging_rows(json.loads(_get(SITE + f"macro_dash.json?v={int(time.time())}", 30)),
                                            datetime.now(timezone(timedelta(hours=8))).date())
     except Exception as e:  # noqa: BLE001
         rep["lagging_rows"], rep["lagging_rows_error"] = [], str(e)
+
+
+def _s_stopped(rep, until):
     try:
         import pandas as pd
-        rep["stopped"] = explain_stopped(stopped_trading((pd.read_pickle(DATA_DIR / "stock_prices.pkl") or {}).get("close")))
+        rep["stopped"] = explain_stopped(stopped_trading((pd.read_pickle(DATA_DIR / "stock_prices.pkl") or {}).get("close")), until, rep)
     except Exception:  # noqa: BLE001
         rep["stopped"] = []
-    rep["secs"], rep["scan"] = {"before_scans": round(time.time() - rep["ts"])}, {}
-    t = time.time()
+
+
+def _s_blind(rep, until):
     try:                                                      # 11-26: big untracked movers (the Sandisk / SK hynix blind spot)
-        rep["scan"]["us"] = {}
-        rep["blind"] = scan_untracked(info=rep["scan"]["us"])
+        rep["blind"] = scan_untracked(info=rep.setdefault("scan", {}).setdefault("us", {}), until=until, rep=rep)
     except Exception as e:  # noqa: BLE001
         rep["blind"], rep["blind_error"] = [], str(e)
-    rep["secs"]["blind"], t = round(time.time() - t), time.time()
+
+
+def _s_tw_clusters(rep, until):
     try:                                                      # 11-26: Taiwan theme moves among untracked names (資安族群)
-        rep["scan"]["tw"] = {}
-        rep["tw_clusters"] = scan_untracked_tw(info=rep["scan"]["tw"])
+        rep["tw_clusters"] = scan_untracked_tw(info=rep.setdefault("scan", {}).setdefault("tw", {}), until=until, rep=rep)
     except Exception as e:  # noqa: BLE001
         rep["tw_clusters"], rep["tw_clusters_error"] = [], str(e)
-    rep["secs"]["tw_clusters"], t = round(time.time() - t), time.time()
+
+
+def _s_relay(rep, until):
     try:                                                      # PC-only official rows: tools.relay_push uploads them itself (11-26)
         from tools import relay_push as RP
         rep["relay"] = RP.summary(RP.load(), time.time())
     except Exception as e:  # noqa: BLE001
         rep["relay"] = f"電腦端接力狀態讀不到：{e}"
+
+
+def _s_reads(rep, until):
     try:                                                      # hand-written reads older than the news they explain (11-25)
         feed = Path(__file__).resolve().parents[2] / "wallstreet-sentinel" / "research_feed"
         tj = json.loads(_get(SITE + f"threads.json?v={int(time.time())}", 30))
@@ -573,19 +627,32 @@ def main() -> Dict:
         rep["empty_threads"] = empty_threads(tj.get("threads") or [])
     except Exception as e:  # noqa: BLE001
         rep["old_reads"], rep["old_reads_error"] = [], str(e)
+
+
+def _s_officers(rep, until):
     try:                                                      # 12-09: Gemini-only seeds that nobody refreshed
         import requests
-        rep["officers"] = officer_titles(requests.get("https://wallstreet-sentinel.pages.dev/sec_alerts.json", timeout=20).json().get("items") or [])
+        rep["officers"] = officer_titles(requests.get("https://wallstreet-sentinel.pages.dev/sec_alerts.json", timeout=20).json().get("items") or [],
+                                         until=until, rep=rep)
     except Exception as e:  # noqa: BLE001
         rep["officers"], rep["officers_error"] = [], str(e)
+
+
+def _s_late_index(rep, until):
     try:                                                      # 12-11: an index crash that waited in the hourly digest
         rep["late_index"] = scan_late_index(time.time())
     except Exception as e:  # noqa: BLE001
         rep["late_index"], rep["late_index_error"] = [], str(e)
+
+
+def _s_hand_seeds(rep, until):
     try:
         rep["hand_seeds"] = stale_hand_seeds(Path(__file__).resolve().parents[2] / "wallstreet-sentinel" / "research_feed", time.time())
     except Exception as e:  # noqa: BLE001
         rep["hand_seeds"], rep["hand_seeds_error"] = [], str(e)
+
+
+def _s_gemini(rep, until):
     try:
         gr = Path(__file__).resolve().parents[2] / "wallstreet-sentinel" / "research_feed" / "gemini_reply.md"
         rep["gemini_groups"] = gemini_unknown_groups(gr.read_text(encoding="utf-8")) if gr.exists() else []
@@ -593,9 +660,43 @@ def main() -> Dict:
         rep["gemini_parse"] = gemini_parse_fault(gr.read_text(encoding="utf-8")) if gr.exists() else ""
     except Exception as e:  # noqa: BLE001
         rep["gemini_groups"], rep["gemini_groups_error"] = [], str(e)
-    rep["secs"]["after_scans"] = round(time.time() - t)
-    rep["secs"]["total"] = round(time.time() - rep["ts"])
-    OUT.write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+# Cheap local checks first, the slow network scans last: when time runs out, what is skipped is the scan, not the basics.
+STEPS = [("site", _s_site), ("hardcode", _s_hardcode), ("ipo", _s_ipo), ("routines", _s_routines), ("holdings", _s_holdings),
+         ("relay", _s_relay), ("late_index", _s_late_index), ("hand_seeds", _s_hand_seeds), ("gemini", _s_gemini),
+         ("ahead", _s_ahead), ("lagging", _s_lagging), ("reads", _s_reads), ("selfcheck", _s_selfcheck),
+         ("officers", _s_officers), ("stopped", _s_stopped), ("blind", _s_blind), ("tw_clusters", _s_tw_clusters)]
+STEP_ZH = {"site": "讀網站", "hardcode": "寫死數字", "ipo": "IPO 發行價", "routines": "排程燈號", "holdings": "持股檔", "relay": "電腦端接力",
+           "late_index": "急跌通知", "hand_seeds": "手寫資料檔", "gemini": "Gemini 回答", "ahead": "接下來 3 天", "lagging": "總經儀表",
+           "reads": "手寫判讀", "selfcheck": "網站自我檢查", "officers": "人事警報原文", "stopped": "停止交易股票",
+           "blind": "沒追蹤的美股大動", "tw_clusters": "沒追蹤的台股族群"}
+
+
+def _save(rep: Dict) -> None:
+    try:
+        OUT.write_text(json.dumps({k: v for k, v in rep.items() if not k.startswith("_")}, ensure_ascii=False, indent=1), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def main(total_s: float = TOTAL_S, steps=None) -> Dict:
+    rep: Dict = {"ts": int(time.time()), "timing": {}, "unfinished": []}
+    end = time.time() + total_s
+    for name, fn in steps or STEPS:
+        if time.time() >= end:
+            rep["unfinished"].append(f"{STEP_ZH.get(name, name)}：總時限 {total_s / 60:g} 分鐘到了，這步沒跑")
+            continue
+        t = time.time()
+        try:
+            fn(rep, min(end, t + STEP_S.get(name, DEFAULT_STEP_S)))
+        except Exception as e:  # noqa: BLE001
+            rep[f"{name}_error"] = str(e) or type(e).__name__
+        rep["timing"][name] = round(time.time() - t, 1)
+        _save(rep)
+    rep.pop("_html", None)
+    rep["total_s"] = round(time.time() - rep["ts"], 1)
+    _save(rep)
     return rep
 
 
@@ -648,7 +749,7 @@ def scan_late_index(now: float) -> List[str]:
     return late_index_alerts(keys, json.loads((DATA_DIR / "sec_push.json").read_text(encoding="utf-8")).get("acc") or {})
 
 
-def officer_titles(alerts: List[Dict], read=None, limit: int = 12) -> List[str]:
+def officer_titles(alerts: List[Dict], read=None, limit: int = 12, until: Optional[float] = None, rep: Optional[Dict] = None) -> List[str]:
     """12-10: 「輝達執行長離職」 was a pay filing and 「Constellation 執行長離職」 a title change; nobody compared the headline with the
     filing.  Each personnel headline of the last 3 days next to the first words of its own Item 5.02, for the daily run to read."""
     import asyncio
@@ -660,7 +761,11 @@ def officer_titles(alerts: List[Dict], read=None, limit: int = 12) -> List[str]:
 
     async def go():
         out = []
-        for a in [x for x in alerts if x.get("item") == "5.02"][:limit]:
+        todo = [x for x in alerts if x.get("item") == "5.02"][:limit]
+        for i, a in enumerate(todo):
+            if over(until):
+                cut(rep, "officers", i, len(todo), "則人事警報對過原文")
+                break
             try:
                 said = S.item502(await (read or fetch)(a.get("u") or a.get("url")))[:220]
             except Exception as e:  # noqa: BLE001
@@ -692,10 +797,23 @@ def empty_threads(threads: List[Dict]) -> List[str]:
     return [f"{t.get('zh') or t.get('id')}（{t.get('id')}）" for t in threads if not (t.get("items") or [])]
 
 
+def timing_lines(rep: Dict) -> List[str]:
+    """12-16: how long the audit took, its slowest steps, and anything it stopped early (so 'none found' is not misread)."""
+    tm = rep.get("timing") or {}
+    if not tm:
+        return []
+    slow = sorted(tm.items(), key=lambda kv: -kv[1])[:4]
+    out = [f"稽核耗時 {float(rep.get('total_s') or sum(tm.values())) / 60:.1f} 分鐘；最慢："
+           + "、".join(f"{STEP_ZH.get(k, k)} {v:.0f} 秒" for k, v in slow)]
+    out += ["⚠ 未完成（結果只有一部分，不代表沒有問題）：" + x for x in rep.get("unfinished") or []]
+    return out
+
+
 def summary(rep: Dict) -> str:
     # 2026-11-17: the site read timed out (home internet down) and this still printed 「偏舊卡片 0 張」 as if all were fresh
     lines = ([f"⚠ 讀不到網站（{rep['site_error']}）：偏舊卡片無法判斷，不是 0 張"] if rep.get("site_error")
              else [f"偏舊卡片 {len(rep.get('stale') or [])} 張："])
+    lines = timing_lines(rep) + lines
     lines += ["⚠ " + i["text"] for i in rep.get("offline") or []]
     for c in rep.get("stale") or []:
         lines.append("  - " + c["card"] + "｜" + "；".join(
@@ -762,7 +880,7 @@ def scan_lines(rep: Dict) -> List[str]:
     out = []
     names = {"us": "美股沒追蹤大公司", "tw": "台股沒追蹤族群"}
     for k, v in (rep.get("scan") or {}).items():
-        if v.get("cut"):
+        if v.get("cut") and "timing" not in rep:          # step-timed runs already list it under 未完成 (cut())
             out.append(f"⚠ {names.get(k, k)}掃描到 {SCAN_BUDGET_S // 60} 分鐘上限就停：只看了 {v.get('done')}／{v.get('total')} 檔，名單不完整（Yahoo 慢；明天再看是否常態）")
     s = rep.get("secs") or {}
     if s:

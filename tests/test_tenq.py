@@ -61,9 +61,25 @@ def test_periodic_and_auditor():
     assert Q.auditor("/s/ Deloitte & Touche\nTaipei, Taiwan") == "Deloitte"
 
 
+AIPROJ_REAL = Q.AIPROJ_FILE
+
+
+def test_aiproj_due():
+    """12-16: the AI data-center list (stopped 11-28 with Gemini) is refreshed by the same routine once a week."""
+    tmp = Path(tempfile.mkdtemp()) / "ai.json"
+    now = 1796900000.0                                       # 2026-12-10 ~12:53 Taipei
+    assert Q.aiproj_due(now, tmp) == 999                     # missing → due
+    tmp.write_text(json.dumps({"updated": "2026-11-28 19:53", "items": []}), encoding="utf-8")
+    assert Q.aiproj_due(now, tmp) == 11
+    tmp.write_text(json.dumps({"updated": "2026-12-05 09:00 台北", "items": []}), encoding="utf-8")
+    assert Q.aiproj_due(now, tmp) is None
+
+
 def _patch(tmp: Path, docs: dict, subs: dict, feed: dict):
     Q.FILE, Q.FEED = tmp / "earn_tenq.json", tmp / "tenq_deep.json"
     Q.FEED.write_text(json.dumps(feed), encoding="utf-8")
+    Q.AIPROJ_FILE = tmp / "ai_projects.json"                     # 12-16: a fresh AI-projects list, so only filings decide `run`
+    Q.AIPROJ_FILE.write_text(json.dumps({"updated": "2026-12-09 12:00 台北", "items": []}), encoding="utf-8")
     Q.pool = lambda: {"AAA": "甲公司", "BBB": "乙公司", "NVDA": "輝達"}
 
     async def get(url, kind="json", **_k):
@@ -136,6 +152,7 @@ def test_refresh_queue_and_outputs():
         assert R.tenq_idle() is True
     finally:
         Q.FILE, Q.FEED, Q.pool, Q.http.get = real
+        Q.AIPROJ_FILE = AIPROJ_REAL
         EH.ticker_map = real_tm
 
 
@@ -211,6 +228,7 @@ def test_market():
         assert not any(b in h for b in BANNED)
     finally:
         Q.FILE, Q.FEED, Q.pool, Q.http.get = real
+        Q.AIPROJ_FILE = AIPROJ_REAL
         EH.ticker_map = real_tm
 
 
@@ -219,6 +237,7 @@ def main() -> None:
     test_periodic_and_auditor()
     test_refresh_queue_and_outputs()
     test_market()
+    test_aiproj_due()
     print("test_tenq OK")
 
 

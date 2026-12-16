@@ -107,6 +107,9 @@ from tools import site_memspot as SMS
 from tools import site_freight as SFRT
 from tools import site_tw_qall as STQA
 from tools import site_ai_projects as SAIP
+from tools import site_hkjp as SHKJ            # 12-16: 港股・日股 page (南向資金、JPX 投資部門別、日銀與美日利差)
+from tools import site_short_interest as SSHI   # 12-16: FINRA short interest
+from tools import site_votes as SVOT           # 12-16: House roll-call votes
 from tools import site_macro_map as SMM
 from tools import site_policy_cal as SPCL
 from tools import site_fiscal as SFI
@@ -1442,7 +1445,7 @@ def render(eng, ai_text: str = "", ai_engine: str = "") -> str:
             ("industry", "產業體檢", "Sector health", [SIN2.sec_industry_note, SRP.sec_research_press, SMS.sec_mem_spot, SFRT.sec_freight, SIN.sec_sector_brief, SIN.sec_sector_table, SCR.sec_credit_health, SIN.sec_transmission, SIN.sec_real_economy, SIN.sec_ai_ledger, SIN.sec_themes_health, SIN.sec_company_health]),
             ("mood", "情緒與警報", "Mood & alarms", [SA.sec_vix_explain, SW2.sec_vix_term, S4.sec_fg, SBT.sec_bottom, SDC.sec_drop_check, SQ.sec_street, S4.sec_em, S4.sec_rules, S4.sec_geo]),
             ("risk", "風險模型", "Risk model", [S2.sec_canary, S2.sec_distress, sec_shock, sec_playbook_breaks, sec_macro, SMI.sec_quad_trans, sec_quality, SRG.sec_regime_split, sec_model_health, STK.sec_track_record, SRT.sec_routine_health]),
-            ("flows", "Gamma／暗池", "Gamma & flows", [sec_gamma, sec_darkpool, S2.sec_smart_retail_divergence, sec_positioning]),
+            ("flows", "Gamma／暗池", "Gamma & flows", [sec_gamma, sec_darkpool, SSHI.sec_short_interest, S2.sec_smart_retail_divergence, sec_positioning]),
             ("forced", "被迫進出的錢", "Forced flows", [SFO.sec_index_events, SFO.sec_mech_funds, SFO.sec_rebalance]),
             ("gurus", "大師持倉", "Gurus & insiders", [S2.sec_gurus, S2.sec_insiders]),
             ("daytrade", "當沖情報", "Day-trade desk", [SDTR.sec_dt_orb, SDTR.sec_dt_backtest, SDTR.sec_dt_congress, SDTR.sec_dt_private]),
@@ -1462,6 +1465,7 @@ def render(eng, ai_text: str = "", ai_engine: str = "") -> str:
             ("crisis", "歷史危機", "Past crises", [SCT.sec_crisis_track, sec_crisis, SRG.sec_analogs]),
             ("valuation", "估值泡沫", "Valuation", [sec_valuation]),
             ("markets", "全球行情", "Markets", [SEA.sec_country, SEA.sec_asia, SCN.sec_china, sec_markets]),
+            ("hkjp", "港股・日股", "Hong Kong & Japan", [SHKJ.sec_hk_southbound, SHKJ.sec_jp_investors, SHKJ.sec_boj]),
             ("tw_ai", "AI 視角看台灣", "AI view of Taiwan", [STW.sec_tw_brief, STF.sec_tw_forecast, SMI.sec_tw_exports, STW.sec_tw_note, STW.sec_tw_calendar]),
             ("taiwan", "台股", "Taiwan", [STL.sec_tw_live, STPO.sec_tw_preopen, STRG.sec_tw_regime, STBB.sec_tw_bubble, STRB.sec_tw_rebound, STPP.sec_tw_paper, STL.sec_tw_days, S4.sec_link, SW2.sec_tw_foi, sec_taiwan_trends, sec_taiwan]),
             ("tw_desk", "台股專業判讀", "Taiwan desk", [STD.sec_tw_flowcal, STD.sec_tw_valband, STD.sec_tw_revheat, STD.sec_calib, STCHP.sec_tw_chips, STCHP.sec_tw_squeeze, STNSF.sec_tw_nsf, STMSCI.sec_tw_msci]),   # 11-22: 台股覆蓋清單 is my own checklist (research_feed/tw_coverage.json), not shown to the user
@@ -1472,7 +1476,7 @@ def render(eng, ai_text: str = "", ai_engine: str = "") -> str:
             ("tw_money", "央行與資金", "Central bank & money", [STW.sec_tw_money, STB.sec_tw_bank]),
             ("tw_life", "壽險・房市・外資", "Insurers, housing & foreign money", [STW.sec_tw_life]),
             ("tw_etf", "台灣 ETF", "Taiwan ETFs", [STE.sec_etf_flow, STE.sec_etf_table, STEP.sec_etf_rank, STE.sec_etf_div, STEP.sec_etf_payout, STEP.sec_etf_rate, STEP.sec_etf_lev, STEP.sec_etf_active, STE.sec_etf_all, STE.sec_etf_tool]),
-            ("news", "新聞日曆", "News & calendar", [SEB.sec_event_board, SDT.sec_dots, STHR.sec_threads, SGM.sec_gemini, SQ.sec_news_digest, SFR.sec_fed_register, SPCL.sec_policy_calendar, SRU.sec_rulings, sec_calendar, sec_news]),
+            ("news", "新聞日曆", "News & calendar", [SEB.sec_event_board, SDT.sec_dots, STHR.sec_threads, SGM.sec_gemini, SQ.sec_news_digest, SFR.sec_fed_register, SPCL.sec_policy_calendar, SVOT.sec_votes, SRU.sec_rulings, sec_calendar, sec_news]),
             ("history", "時光機", "Time machine", [S2.sec_timemachine]),
             ("research", "學術研究", "Research", [SRS.sec_research_now, SRS.sec_research_feed, SRS.sec_research_points, SRS.sec_research_bonds]),
             ("ai", "AI 視角看風險", "AI view of risk", [SAI.sec_ai_brief, SOB.sec_ai_observer, SAI.sec_ai_score, SAI.sec_ai_bubble, SCH.sec_ai_chain, SAIP.sec_ai_projects, SOL.sec_openai_links, SNV.sec_nvda_links, SCX.sec_ai_capex, SAI.sec_ai_elephant, SAI.sec_ai_heat, SAI.sec_ai_turb, SAI.sec_ai_flock, SAI.sec_ai_quake, SAI.sec_ai_analog, SAI.sec_ai_cross, SAI.sec_ai_intro]),
@@ -1912,6 +1916,13 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
         await asyncio.wait_for(RUL.refresh(), 90)
     except Exception as e:  # noqa: BLE001
         log.warning("rulings failed: %s", e if str(e) else type(e).__name__)
+    for _nm, _mod, _sec in (("hkjp", "hkjp", 150), ("short interest", "short_interest", 150), ("house votes", "house_votes", 120)):
+        try:                                       # 12-16: 南向資金／JPX／日銀（3 小時）、FINRA 空單（6 小時）、眾院表決（1 小時）；PC relay seeds back them up
+            import importlib
+            _m = importlib.import_module(f"wsb.data.{_mod}")
+            await asyncio.wait_for(asyncio.to_thread(_m.refresh), _sec)
+        except Exception as e:  # noqa: BLE001
+            log.warning("%s failed: %s", _nm, e if str(e) else type(e).__name__)
     try:                                           # 中國經濟：FRED（OECD 貿易）、IMF 世界經濟展望、Yahoo（12 小時一次）
         from wsb.data import china_watch as CWT
         await asyncio.wait_for(CWT.refresh(), 120)
@@ -2129,7 +2140,12 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
             log.warning("live news for threads unavailable: %s", e)
             nj = {}
         STH.VIEW.clear()
-        STH.VIEW.update(THR.view(THR.archive((nj or {}).get("items") or [])))
+        try:                                               # 12-16: market-topic House roll calls join the threads as official items
+            from wsb.data import house_votes as HVT
+            votes_items = HVT.thread_items(HVT.load())
+        except Exception:  # noqa: BLE001
+            votes_items = []
+        STH.VIEW.update(THR.view(THR.archive(((nj or {}).get("items") or []) + votes_items)))
     except Exception:  # noqa: BLE001
         log.exception("story threads failed")
     page_html = render(eng, ai_text, ai_engine)

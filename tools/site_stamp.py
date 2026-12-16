@@ -991,6 +991,52 @@ CARD.update({"tw_earn::sec_tw_earn_preview": ["twirs"], "tw_earn::sec_tw_earn_ve
              "tw_earn::sec_tw_forecast": ["twfin"], "tw_earn::sec_tw_pledge": ["twchips"]})
 
 
+def _hkjp(part: str):
+    """12-16: 港股・日股 page.  part = 'hk' (latest southbound day), 'jp' (latest JPX week end), 'boj' (schedule page)."""
+    try:
+        from wsb.data import hkjp as H
+        d = H.load()
+    except Exception:  # noqa: BLE001
+        return None, None
+    if part == "hk":
+        return _ts(d.get("hk_ts")), max(d.get("hk") or {"": 0}) or None
+    if part == "jp":
+        jp = d.get("jp") or {}
+        return _ts(d.get("jp_ts")), (jp[max(jp)].get("end") if jp else None)
+    return _ts(d.get("boj_ts")), None
+
+
+def _short_int():
+    try:
+        from wsb.data import short_interest as SI
+        d = SI.load()
+    except Exception:  # noqa: BLE001
+        return None, None
+    return _ts(d.get("ts")), d.get("settle")
+
+
+def _house_votes():
+    try:
+        from wsb.data import house_votes as HV
+        d = HV.load()
+    except Exception:  # noqa: BLE001
+        return None, None
+    v = d.get("votes") or []
+    return _ts(d.get("ts")), (v[0].get("date") if v else None)
+
+
+SOURCES.update({
+    "hksouth": ("港交所滬深港通每日統計", "HKEX Stock Connect daily statistics", lambda e: _hkjp("hk"), 5),      # holidays: Christmas/New Year
+    "jpxinv": ("JPX 投資部門別週報", "JPX trading by investor type (weekly)", lambda e: _hkjp("jp"), 14),     # posted the Thursday after the week
+    "bojsched": ("日銀會議日程", "BOJ meeting schedule", lambda e: _hkjp("boj"), 0),
+    "shortint": ("FINRA 空單餘額", "FINRA short interest", lambda e: _short_int(), 30),                     # twice a month, ~8 business days late
+    "housevotes": ("眾議院官方表決紀錄", "House Clerk roll calls", lambda e: _house_votes(), 0),            # recess: no votes is not staleness
+})
+MAX_AGE_H.update({"hksouth": 24, "jpxinv": 24, "bojsched": 24 * 3, "shortint": 24, "housevotes": 6})
+CARD.update({"sec_hk_southbound": ["hksouth"], "sec_jp_investors": ["jpxinv"], "sec_boj": ["bojsched", "jgb", "fred"],
+             "sec_short_interest": ["shortint"], "sec_votes": ["housevotes", "px"]})     # 12-16: 港股・日股 page, short interest, House votes
+
+
 def sources_for(fname: str, tab: str) -> List[str]:
     if fname in NONE or fname in LIVE:
         return []

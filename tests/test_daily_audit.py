@@ -249,6 +249,49 @@ if __name__ == "__main__":
     print("ok test_late_index_alerts")
 
 
+def test_time_limits():
+    """12-16: the 12-15 audit ran ~50 minutes.  Steps are timed, a step past the total limit is skipped and said so, a loop
+    past its own limit says how far it got, and the report file is written after every step."""
+    import time
+    import tools.daily_audit as A2
+    tmp = pathlib.Path(tempfile.mkdtemp()) / "daily_audit.json"
+    old = A2.OUT
+    A2.OUT = tmp
+    try:
+        def fast(rep, until):
+            rep["fast"] = 1
+
+        def slow(rep, until):
+            time.sleep(0.3)
+
+        def loop(rep, until):
+            for i in range(10):
+                if A2.over(until):
+                    A2.cut(rep, "blind", i, 10, "檔沒追蹤的美股掃過")
+                    break
+                time.sleep(0.05)
+        old_s = dict(A2.STEP_S)
+        A2.STEP_S["blind"] = 0.12
+        rep = A2.main(total_s=0.2, steps=[("site", fast), ("hardcode", slow), ("blind", loop), ("ipo", fast)])
+        assert rep["fast"] == 1 and set(rep["timing"]) == {"site", "hardcode"}, rep
+        assert any("IPO 發行價" in x and "沒跑" in x for x in rep["unfinished"]), rep
+        assert tmp.exists() and '"timing"' in tmp.read_text(encoding="utf-8")
+        rep = A2.main(total_s=5, steps=[("blind", loop)])
+        A2.STEP_S.clear()
+        A2.STEP_S.update(old_s)
+        assert any("沒追蹤的美股大動：時間到，只有" in x for x in rep["unfinished"]), rep
+        s = A2.summary(rep)
+        assert s.startswith("稽核耗時") and "未完成" in s, s
+        assert A2.timing_lines({}) == []
+    finally:
+        A2.OUT = old
+
+
+if __name__ == "__main__":
+    test_time_limits()
+    print("ok test_time_limits")
+
+
 def test_scan_budget_and_timing():
     """12-16: the audit ran ~50 min on 12-15; a scan that hits its budget says it is incomplete, and timing is printed."""
     assert A.budget_left(100.0, 60, now=150.0) and not A.budget_left(100.0, 60, now=161.0)
