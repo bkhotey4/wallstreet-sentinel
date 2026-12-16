@@ -9,4 +9,8 @@ const t = moveText(rows[0]);
 assert.ok(t.includes("正常盤收 -4.6%") && t.includes("盤後再 +3.2%") && t.includes("合計 -1.6%"), t);
 assert.equal(moveText({ chg: 0.4, reg: 0.4, ext: null }), "今天 +0.4%");
 assert.ok(moveText({ reg: -1.0, ext: 2.0, sess: "pre" }).startsWith("盤前 +2.0%"));
+// 12-16 (Gemini): 「low marks」 is not Lowe's; 「Lowe’s」 with either apostrophe is
+const news = [{ t: "Trump AI policy gets low marks in CNBC poll" }, { t: "Lowe’s cuts outlook as housing slows" }, { t: "LOW shares fall" }];
+const low = pick({ LOW: { chg: -3.7 }, A: { chg: 0 }, B: { chg: 0 } }, { LOW: ["勞氏", "Lowe's Companies"] }, news).find((r) => r.s === "LOW");
+assert.deepEqual(low.heads.map((n) => n.t), [news[1].t, news[2].t]);
 console.log("gemini_ask ok");

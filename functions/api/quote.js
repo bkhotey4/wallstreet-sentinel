@@ -209,7 +209,15 @@ export async function prevFromDaily(sym, fetchImpl, m) {
     const res = (((await r.json()).chart || {}).result || [])[0];
     const ts = res?.timestamp || [], closes = ((((res || {}).indicators || {}).quote || [])[0] || {}).close || [];
     const off = m.gmtoffset || 0, day = (s) => Math.floor((s + off) / 86400), today = day(m.regularMarketTime || 0);
-    for (let i = closes.length - 1; i >= 0; i--) if (typeof closes[i] === "number" && ts[i] != null && day(ts[i]) < today) return closes[i];
+    for (let i = closes.length - 1; i >= 0; i--) {
+      if (ts[i] == null || day(ts[i]) >= today) continue;
+      if (typeof closes[i] === "number") return closes[i];
+      // 12-16: Yahoo's 12/15 TAIEX bar had a null close (a session without data, not a holiday), so this skipped to 12/12 and
+      // the +2.1% day showed as −0.4%.  The latest earlier session has no close: use Yahoo's own day change instead of
+      // reaching further back, and give up (meta fallback) when that is missing too.
+      const c = typeof m.fulldayChange === "number" ? m.fulldayChange : m.regularMarketChange;
+      return typeof c === "number" && typeof m.regularMarketPrice === "number" ? m.regularMarketPrice - c : null;
+    }
   } catch (e) { /* fall back to the meta value */ }
   return null;
 }

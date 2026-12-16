@@ -6,6 +6,11 @@
 // each with the headlines this site already matched to it, or "no reason found here".  Public data only — never the holdings.
 const TTL = 120, MOVE = 3.0, TOP = 12;
 
+export function nameRx(k) {
+  const body = k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/['’]/g, "['’]");
+  return new RegExp("(^|[^A-Za-z])" + body + "(?![A-Za-z])");
+}
+
 export function pick(q, names, news) {
   const rows = [];
   for (const [s, v] of Object.entries(q)) {
@@ -21,9 +26,11 @@ export function pick(q, names, news) {
   const big = rows.filter((r) => Math.abs(r.chg) >= MOVE);
   const out = (big.length >= 3 ? big : rows.slice(0, 3)).slice(0, TOP);
   for (const r of out) {
+    // 12-16 (Gemini): matching ignored case, so the ticker LOW took CNBC's 「Trump AI policy gets low marks」 as a Lowe's
+    // headline; and stripping the apostrophe turned 「Lowe's」 into 「Lowes」, which never matched the real name.  Tickers and
+    // names are now matched as written (case kept, punctuation escaped, both apostrophes accepted).
     const keys = [r.s, r.zh, r.en.split(/[\s,.(]/)[0]].filter((k) => k && k.length >= 2);
-    r.heads = news.filter((n) => keys.some((k) => /^[ -~]+$/.test(k)
-      ? new RegExp("(^|[^A-Za-z])" + k.replace(/[^A-Za-z0-9]/g, "") + "(?![A-Za-z])", "i").test(n.t) : n.t.includes(k))).slice(0, 3);
+    r.heads = news.filter((n) => keys.some((k) => /^[ -~’]+$/.test(k) ? nameRx(k).test(n.t) : n.t.includes(k))).slice(0, 3);
   }
   return out;
 }

@@ -98,3 +98,18 @@ console.log("quote tests ok");
   assert.deepEqual(f.trend, { p0: 358, p1: 357, p5: 353, p20: 338 });
   console.log("ok trend");
 }
+
+// 12-16: the TAIEX's 12/15 daily bar had a null close; prev must not jump back to 12/12 (37,028 → −0.4% instead of +2.1%)
+{
+  const { prevFromDaily } = await import("../functions/api/quote.js");
+  const m = { gmtoffset: 28800, regularMarketTime: 1797399205, regularMarketPrice: 36866.52, fulldayChange: 764.461 };
+  const body = { chart: { result: [{ timestamp: [1797210000, 1797296400, 1797382800],
+    indicators: { quote: [{ close: [37028.17, null, 36866.52] }] } }] } };
+  const fake = async () => ({ ok: true, json: async () => body });
+  const p = await prevFromDaily("^TWII", fake, m);
+  assert.ok(Math.abs(p - 36102.06) < 0.01, p);
+  assert.equal(await prevFromDaily("^TWII", fake, { ...m, fulldayChange: undefined }), null);
+  body.chart.result[0].indicators.quote[0].close[1] = 36102.06;
+  assert.equal(await prevFromDaily("^TWII", fake, m), 36102.06);
+  console.log("ok null bar");
+}
