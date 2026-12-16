@@ -42,7 +42,10 @@ def test_ledger_and_summary():
     led = st["ledger"]["tw"]
     assert n > 0 and len(led["days"]) == 25 and max(led["days"]) == last.isoformat()
     r = led["rows"][0]
-    assert {"s", "d", "side", "t", "r1", "r2", "c"} <= set(r) and r["c"] > 0                 # cost in R is charged
+    assert {"s", "d", "side", "t", "r1", "r2", "c", "cl", "m1", "m2", "mc", "l1", "l2", "lc", "rv", "w", "g"} <= set(r) and r["c"] > 0
+    assert r["cl"] <= r["c"] + 1e-9                                                         # a wider stop costs fewer R
+    assert any(x["rv"] is not None for x in led["rows"]) and any(x["g"] is not None for x in led["rows"])
+    assert led["v"] == PB.LEDGER_V
     assert all(x["r1"] in (1.0,) or x["r1"] <= 1.0 for x in led["rows"])
     # a second run the same evening adds nothing; the next day uses the 5-day feed
     assert PB.update_ledger(st, "tw", now, fetch_many=lambda *a: data) == 0
@@ -69,6 +72,49 @@ def test_quiet_filled_bar_does_not_break_orb():
     noise = [None] * len(f)
     noise[:3] = f[:3]                                               # only the range, then nothing: expires cleanly
     assert P.orb_trigger("tw", [x or {"o": 1, "h": 1, "l": 1, "c": 1, "v": 0, "m": None} for x in noise], 15)["status"] == "expired"
+
+
+def _lab_rows():
+    """30 days × 4 trades: high-volume breakouts win 1.5R (gross) in both halves, the rest lose; cost 0.1R."""
+    import random
+    rnd = random.Random(3)
+    rows = []
+    for i in range(30):
+        d = f"2026-{10 + i // 28:02d}-{1 + i % 28:02d}"
+        for k in range(4):
+            hi = k < 2
+            r = (1.0 if rnd.random() < 0.8 else -1.0) if hi else (-1.0 if rnd.random() < 0.7 else 1.0)
+            rows.append({"s": f"S{k}", "d": d, "side": "buy", "t": "09:30" if k % 2 else "11:30", "rv": 2.5 if hi else 0.8,
+                         "w": 1.0, "g": 0.5, "c": 0.1, "cl": 0.05, "m1": r, "m2": r, "mc": r * 0.5, "l1": r, "l2": r, "lc": r,
+                         "r1": r, "r2": r})
+    return rows
+
+
+def test_rule_lab_picks_in_sample_and_checks_out_of_sample():
+    st = {"ledger": {"tw": {"v": PB.LEDGER_V, "days": {}, "rows": _lab_rows(), "syms": ["S0"]}}}
+    lb = PB.lab(st, "tw", "buy")
+    assert lb["days"] == 30 and lb["is_days"] == 20 and lb["oos_days"] == 10 and lb["tested"] > 20
+    assert lb["base"] and lb["base"]["is"]["n"] == 80                                       # 20 in-sample days × 4
+    assert lb["held"] and lb["held"]["rule"]["rv"] in (1.5, 2.0) and lb["held"]["oos"]["avg_r"] > 0
+    assert "量能" in lb["held"]["name"] and lb["held"]["oos"]["avg_r"] >= PB.MIN_OOS_R
+    old_min, PB.MIN_OOS_R = PB.MIN_OOS_R, 5.0                                                # a bar no rule can clear → no ✅
+    try:
+        assert PB.lab(st, "tw", "buy")["held"] is None
+    finally:
+        PB.MIN_OOS_R = old_min
+    # the scan marks hits that meet the held rule
+    r = {"hits": [{"sym": "2330.TW", "side": "buy", "time": "09:35", "entry": 101.0, "or_hi": 100.5, "or_lo": 99.0, "rvol": 3.0, "gap_pct": 0.4},
+                  {"sym": "2303.TW", "side": "buy", "time": "09:35", "entry": 50.2, "or_hi": 50.1, "or_lo": 49.5, "rvol": 0.7, "gap_pct": 0.4}]}
+    PB.tag_hits(st, "tw", r)
+    assert r["rules"]["buy"] and r["hits"][1]["rule_ok"] is False
+    assert r["hits"][0]["rule_ok"] == PB.passes(PB.hit_row("tw", r["hits"][0]), "tw", lb["held"]["rule"])
+    # too few days: no verdict
+    assert "不夠" in PB.lab({"ledger": {"tw": {"rows": _lab_rows()[:40]}}}, "tw")["why"]
+    # an old ledger (no conditions) is rebuilt from 60 days
+    old = {"ledger": {"tw": {"days": {"2026-12-10": 3}, "rows": [{"s": "x", "d": "2026-12-10", "side": "buy", "t": "09:30", "r1": 1}]}}}
+    seen = []
+    PB.update_ledger(old, "tw", datetime(2026, 12, 11, 15, 0, tzinfo=TPE), fetch_many=lambda syms, rng, iv: seen.append(rng) or {})
+    assert seen == ["60d"] and old["ledger"]["tw"]["v"] == PB.LEDGER_V and not old["ledger"]["tw"]["rows"]
 
 
 def test_scan_due_and_last_session():
@@ -135,6 +181,7 @@ def test_cards_render_without_banned_words():
     html_ = SDT.sec_dt_orb() + SDT.sec_dt_backtest() + SDT.sec_dt_congress() + SDT.sec_dt_private()
     assert "台積電" in html_ and "向上突破" in html_ and "41%" in html_ and "歷史回測" in html_ and "NVDA" in html_ and "賣掉" in html_
     assert "/me/trader" in html_ and "日股" in html_ and "-0.40%" in html_                    # a break down shows a minus sign
+    assert "規則實驗室" in html_ and "出場方式比較" in html_
     assert "1797" not in SDT.sec_dt_congress() and "（台北）" in SDT.sec_dt_congress()
     for w in BANNED:
         assert w not in html_, w

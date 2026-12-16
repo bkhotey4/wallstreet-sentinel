@@ -192,39 +192,66 @@ def _qty(mk: str, sym: str) -> int:
 
 
 # ------------------------------------------------------------------ 3. backtest ledger
-def day_trades(mk: str, sym: str, d: date, day: List[Dict], qty: int) -> List[Dict]:
-    """Every ORB trigger of one full session, both sides, each target.  Rows are compact (r1/r2 gross R, c = cost in R)."""
+LEDGER_V = 2            # 12-15：每筆多記條件（量能、區間寬度、跳空、成本）與 6 種出場；舊版帳本重建
+RVOL_DAYS = 4           # 量能倍數：和前 4 個交易日同一段時間比（和盤中掃描用的 5 天資料一致）
+EXITS = (("m1", "or-mid", 1.0), ("m2", "or-mid", 2.0), ("mc", "or-mid", None),
+         ("l1", "or-low", 1.0), ("l2", "or-low", 2.0), ("lc", "or-low", None))
+EXIT_ZH = {"m1": "區間中點停損・賺 1R 出場", "m2": "區間中點停損・賺 2R 出場", "mc": "區間中點停損・抱到收盤前",
+           "l1": "區間另一端停損・賺 1R 出場", "l2": "區間另一端停損・賺 2R 出場", "lc": "區間另一端停損・抱到收盤前"}
+
+
+def day_trades(mk: str, sym: str, d: date, day: List[Dict], qty: int, prev_close: Optional[float] = None,
+               past: Optional[List[List[Dict]]] = None) -> List[Dict]:
+    """Every ORB trigger of one full session, both sides.  Per row: the conditions at the trigger (rv = volume so far vs the
+    same minutes of the previous days, w = range width % of price, g = opening gap %, c / cl = round-trip cost in R for the
+    two stop rules) and the gross R of each exit in EXITS (m1 … lc).  r1 / r2 / c stay as before (= m1 / m2 / c)."""
     out = []
     m = M.get(mk)
     end = TM._end(M.slots(mk), m.flat_by.strftime("%H:%M"))
+    cfg = _cfg(mk)
     for side in SIDES:
         t = P.orb_trigger(mk, day, OR_MIN, allow_short=side == "sell")
         if t.get("status") != "triggered" or t["side"] != side:
             continue
         chk = {"sym": sym, "mk": mk, "date": d.isoformat(), "prev_close": None, **t}
-        row = {"s": sym, "d": d.isoformat(), "side": side, "t": t["time"]}
+        long_ = side == "buy"
+        e, rng = float(t["entry"]), t["range"]
+        upto = t["slot"] + 1
+        vol = sum(b["v"] for b in day[:upto] if b)
+        pv = [sum(b["v"] for b in x[:upto] if b) for x in (past or [])[-RVOL_DAYS:]]
+        row = {"s": sym, "d": d.isoformat(), "side": side, "t": t["time"],
+               "rv": round(vol / (sum(pv) / len(pv)), 2) if pv and sum(pv) > 0 else None,
+               "w": round((rng["hi"] - rng["lo"]) / e * 100, 3),
+               "g": round((day[0]["o"] / prev_close - 1) * 100, 2) if prev_close and day[0] else None}
         path = [(b["o"], b["h"], b["l"], b["c"]) for b in day[t["slot"] + 1:end]]
         ok = True
-        for tr in TARGETS:
+        for key, stop, tr in EXITS:
             try:
-                p = P.make_plan(chk, "or-mid", tr)
+                p = P.make_plan(chk, stop, tr or 1.0)
             except ValueError:
                 ok = False
                 break
             risk = abs(p["entry"] - p["stop"])
-            out_, xp = TM._walk(path, side == "buy", p["entry"], p["stop"], p["target"])
-            r = p["target_r"] if out_ == "target" else -1.0 if out_ == "stop" else ((xp - p["entry"]) if side == "buy" else (p["entry"] - xp)) / risk
-            row[f"r{int(tr)}"] = round(r, 3)
-            row["c"] = round(M.round_trip(mk, p["entry"], p["entry"], qty, _cfg(mk), short=side == "sell") / (risk * qty), 3)
+            tg = p["target"] if tr else (float("inf") if long_ else -float("inf"))
+            out_, xp = TM._walk(path, long_, p["entry"], p["stop"], tg)
+            r = p["target_r"] if out_ == "target" else -1.0 if out_ == "stop" else ((xp - p["entry"]) if long_ else (p["entry"] - xp)) / risk
+            row[key] = round(r, 3)
+            cost = round(M.round_trip(mk, p["entry"], p["entry"], qty, cfg, short=not long_) / (risk * qty), 3)
+            row["c" if stop == "or-mid" else "cl"] = cost
         if ok:
+            row["r1"], row["r2"] = row["m1"], row["m2"]
             out.append(row)
     # 做多＝當天第一根收盤站上區間高點；放空＝當天第一個突破就是往下（先往上突破的日子不算放空），兩種分開記
     return out
 
 
 def update_ledger(st: Dict, mk: str, now: datetime, fetch_many: Callable = B.fetch_many, budget_s: float = 60) -> int:
-    """Add every finished session not in the ledger yet.  First run per market: 60 days; then 5 days."""
+    """Add every finished session not in the ledger yet.  First run per market (or an older ledger version): 60 days; then 5."""
     led = st.setdefault("ledger", {}).setdefault(mk, {"days": {}, "rows": []})
+    if led.get("v") != LEDGER_V:                      # the frozen symbol list is kept (no picking after the fact)
+        syms = led.get("syms")
+        led.clear()
+        led.update({"days": {}, "rows": [], "v": LEDGER_V, **({"syms": syms} if syms else {})})
     ls = last_session(mk, now)
     if not ls or (led["days"] and max(led["days"]) >= ls.isoformat()):
         return 0
@@ -244,12 +271,16 @@ def update_ledger(st: Dict, mk: str, now: datetime, fetch_many: Callable = B.fet
         if not js or not js.get("bars"):
             continue
         q = _qty(mk, s)
+        prev_c, past = None, []
         for d, day in B.full_sessions(mk, js["bars"], before=ls + timedelta(days=1)).items():
             ds = d.isoformat()
             try:
-                rows = day_trades(mk, s, d, day, q)
+                rows = day_trades(mk, s, d, day, q, prev_c, past)
             except Exception as e:  # noqa: BLE001   (one bad day never stops the ledger, and is not counted as done)
                 log.warning("daytrade ledger %s %s %s: %s", mk, s, ds, e)
+                rows = None
+            prev_c, past = day[-1]["c"], (past + [day])[-RVOL_DAYS:]
+            if rows is None:
                 continue
             led["days"][ds] = led["days"].get(ds, 0) + 1
             for r in rows:
@@ -261,6 +292,81 @@ def update_ledger(st: Dict, mk: str, now: datetime, fetch_many: Callable = B.fet
     led["days"] = {k: v for k, v in led["days"].items() if k >= cut}
     led["updated"] = now.isoformat(timespec="minutes")
     return added
+
+
+# ------------------------------------------------------------------ 4. rule lab: pick on the first 2/3 of the days, check on the rest
+FILTERS = {
+    "rv": ((None, "不看量能"), (1.5, "量能 ≥ 1.5 倍"), (2.0, "量能 ≥ 2 倍")),
+    "cost": ((None, "不看成本"), (0.15, "成本 ≤ 0.15R")),
+    "early": ((False, "任何時間突破"), (True, "開盤後 1 小時內突破")),
+    "gap": ((False, "不看跳空"), (True, "跳空方向和突破同向")),
+}
+MIN_IS, MIN_OOS = 30, 15
+MIN_OOS_R = 0.10        # 12-15 PC 實測：台股放空一條後段只有 +0.01R 也算「站得住」→ 後段至少要 +0.1R（扣成本）
+
+
+def _net(r: Dict, ex: str) -> Optional[float]:
+    if ex not in r:
+        return None
+    return r[ex] - (r.get("c" if ex[0] == "m" else "cl") or 0)
+
+
+def passes(r: Dict, mk: str, rule: Dict) -> bool:
+    if rule.get("rv") and (r.get("rv") is None or r["rv"] < rule["rv"]):
+        return False
+    if rule.get("cost") is not None and (r.get("c" if rule["exit"][0] == "m" else "cl") or 9) > rule["cost"]:
+        return False
+    if rule.get("early"):
+        h, mi = (int(x) for x in r["t"].split(":"))
+        if h * 60 + mi > M.mins(M.get(mk).sessions[0][0]) + 60:
+            return False
+    if rule.get("gap") and (r.get("g") is None or (r["g"] <= 0 if r["side"] == "buy" else r["g"] >= 0)):
+        return False
+    return True
+
+
+def rule_name(rule: Dict) -> str:
+    parts = [dict(FILTERS["rv"]).get(rule.get("rv")), dict(FILTERS["cost"]).get(rule.get("cost")),
+             dict(FILTERS["early"]).get(bool(rule.get("early"))), dict(FILTERS["gap"]).get(bool(rule.get("gap")))]
+    conds = [p for p in parts if p and not p.startswith(("不看", "任何"))]
+    return ("、".join(conds) or "不加條件") + "；" + EXIT_ZH[rule["exit"]]
+
+
+def _stats(rs: List[float]) -> Dict:
+    if not rs:
+        return {"n": 0}
+    return {"n": len(rs), "win": round(sum(x > 0 for x in rs) / len(rs), 3), "avg_r": round(mean(rs), 3), "total_r": round(sum(rs), 2)}
+
+
+def lab(st: Dict, mk: str, side: str = "buy", top: int = 3) -> Dict:
+    """Every combination of FILTERS × EXITS: ranked on the first 2/3 of the trading days (in-sample, ≥ MIN_IS trades), then the
+    same rule on the last 1/3 (out-of-sample).  Only rows from LEDGER_V 2 (with the conditions) take part."""
+    led = (st.get("ledger") or {}).get(mk) or {}
+    rows = [r for r in led.get("rows") or [] if r["side"] == side and "m1" in r]
+    days = sorted({r["d"] for r in rows})
+    if len(days) < 15:
+        return {"days": len(days), "why": "回測天數還不夠（至少 15 天）"}
+    cut = days[int(len(days) * 2 / 3)]
+    ins = [r for r in rows if r["d"] < cut]
+    oos = [r for r in rows if r["d"] >= cut]
+    import itertools
+    res = []
+    for rv, cost, early, gap in itertools.product(*(tuple(v for v, _ in FILTERS[k]) for k in ("rv", "cost", "early", "gap"))):
+        for ex, _stop, _tr in EXITS:
+            rule = {"rv": rv, "cost": cost, "early": early, "gap": gap, "exit": ex}
+            a = [_net(r, ex) for r in ins if passes(r, mk, rule)]
+            a = [x for x in a if x is not None]
+            if len(a) < MIN_IS:
+                continue
+            b = [x for x in (_net(r, ex) for r in oos if passes(r, mk, rule)) if x is not None]
+            res.append({"rule": rule, "name": rule_name(rule), "is": _stats(a), "oos": _stats(b)})
+    base_rule = {"rv": None, "cost": None, "early": False, "gap": False, "exit": "m1"}
+    base = next((x for x in res if x["rule"] == base_rule), None)
+    res.sort(key=lambda x: -x["is"]["avg_r"])
+    best = res[:top]
+    held = [x for x in best if x["oos"].get("n", 0) >= MIN_OOS and x["oos"]["avg_r"] >= MIN_OOS_R and x["is"]["avg_r"] > 0]
+    return {"days": len(days), "split": cut, "is_days": sum(1 for x in days if x < cut), "oos_days": sum(1 for x in days if x >= cut),
+            "tested": len(res), "base": base, "best": best, "held": held[0] if held else None}
 
 
 def _agg(rows: List[Dict], key: str) -> Dict:
@@ -306,6 +412,9 @@ def summary(st: Dict) -> Dict:
             ss.sort(key=lambda x: -x["avg_r"])
             sd["best"], sd["worst"] = ss[:5], ss[-5:][::-1]
             sd["cost_r"] = round(mean(r.get("c", 0) for r in rr), 3) if rr else None
+            sd["exits"] = [{"k": ex, "name": EXIT_ZH[ex], **_stats([x for x in (_net(r, ex) for r in rr) if x is not None])}
+                           for ex, _s, _t in EXITS]
+            sd["lab"] = lab(st, mk, side)
             res["sides"][side] = sd
         out[mk] = res
     return out
@@ -335,9 +444,34 @@ def refresh(now: Optional[datetime] = None, fetch_many: Callable = B.fetch_many,
                 log.info("daytrade ledger %s: +%d rows", mk, n)
         except Exception as e:  # noqa: BLE001
             log.warning("daytrade ledger %s failed: %s", mk, e)
+    for mk, r in (st.get("scan") or {}).items():
+        try:
+            tag_hits(st, mk, r)
+        except Exception as e:  # noqa: BLE001
+            log.warning("daytrade rule tag %s failed: %s", mk, e)
     st["ts"] = now.isoformat(timespec="minutes")
     save(st)
     return st
+
+
+def hit_row(mk: str, h: Dict) -> Dict:
+    """A scan hit in the ledger's shape, so the lab's rule can be checked on it."""
+    e, hi, lo = float(h["entry"]), float(h["or_hi"]), float(h["or_lo"])
+    q = _qty(mk, h["sym"])
+    mid_risk = abs(e - (hi + lo) / 2) or None
+    low_risk = abs(e - (lo if h["side"] == "buy" else hi)) or None
+    cost = M.round_trip(mk, e, e, q, _cfg(mk), short=h["side"] == "sell") / q
+    return {"side": h["side"], "t": h["time"], "rv": h.get("rvol"), "g": h.get("gap_pct"),
+            "c": round(cost / mid_risk, 3) if mid_risk else 9, "cl": round(cost / low_risk, 3) if low_risk else 9}
+
+
+def tag_hits(st: Dict, mk: str, r: Dict) -> None:
+    """Mark the hits that meet the rule that held up out-of-sample (if any) for their side."""
+    held = {side: (lab(st, mk, side).get("held") or None) for side in SIDES}
+    r["rules"] = {side: (x["name"] if x else None) for side, x in held.items()}
+    for h in r.get("hits") or []:
+        x = held.get(h["side"])
+        h["rule_ok"] = bool(x and passes(hit_row(mk, h), mk, x["rule"]))
 
 
 def public(st: Dict) -> Dict:

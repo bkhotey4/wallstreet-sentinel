@@ -61,7 +61,8 @@ def _scan_pane(r: Dict) -> str:
                     + (f'，{_r(tm["hist_avg_r_net"])}' if tm.get("hist_avg_r_net") is not None else ""))
         else:
             t1, avg, hist = ("—", "—", esc(tm.get("why") or "—"))
-        rows.append(f'<tr><td class="nw"><b>{esc(h.get("name") or h["sym"])}</b> <span class="muted small">{esc(h["sym"])}</span></td>'
+        mark = ' <span title="符合回測驗證過的條件">✅</span>' if h.get("rule_ok") else ""
+        rows.append(f'<tr><td class="nw"><b>{esc(h.get("name") or h["sym"])}</b>{mark} <span class="muted small">{esc(h["sym"])}</span></td>'
                     f'<td class="nw">{SIDE.get(h["side"], h["side"])}</td><td>{esc(h.get("time") or "")}</td>'
                     f'<td class="r nw">{h["or_lo"]:g}–{h["or_hi"]:g}</td><td class="r">{h["entry"]:g}</td>'
                     f'<td class="r">{(h["edge_pct"] if h["side"] == "buy" else -h["edge_pct"]):+.2f}%</td><td class="r">{(str(h["rvol"]) + " 倍") if h.get("rvol") else "—"}</td>'
@@ -69,8 +70,19 @@ def _scan_pane(r: Dict) -> str:
     top = (f'<p class="small">{esc(r.get("date") or "")}{"（盤中，還在更新）" if not r.get("final") else "（收盤後）"}：'
            f'掃了 {r.get("scanned", 0)}／{r.get("of", 0)} 檔，{len(hits)} 檔突破開盤區間，'
            f'其中量能 1.5 倍以上的 {sum(1 for h in hits if (h.get("rvol") or 0) >= 1.5)} 檔（依量能排序）。'
-           f'時光機只跑量能最大的前 5 檔。</p>')
+           f'時光機只跑量能最大的前 5 檔。</p>'
+           + _rule_line(r))
     return top + (fold_rows(rows, 12, head, "檔") if rows else '<p class="muted small">這一盤沒有股票突破開盤區間。</p>')
+
+
+def _rule_line(r: Dict) -> str:
+    rs = r.get("rules") or {}
+    parts = [f'{"做多" if k == "buy" else "放空"}：{esc(v)}' for k, v in rs.items() if v]
+    n = sum(1 for h in r.get("hits") or [] if h.get("rule_ok"))
+    if not parts:
+        return ('<p class="small muted">回測裡還沒有一組條件在「後 1/3 的日子」也站得住，所以這裡不標任何股票'
+                '（見下面「開盤區間突破歷史回測」的規則實驗室）。</p>')
+    return f'<p class="small">✅＝符合回測驗證過的條件（{"；".join(parts)}），這一盤有 {n} 檔。條件是規則的歷史紀錄，不是推薦。</p>'
 
 
 def sec_dt_orb(eng=None) -> str:
@@ -120,9 +132,42 @@ def _bt_pane(b: Dict) -> str:
                + ("，扣完成本是賺的。" if a1["avg_r"] > 0.02 else "，扣完成本是賠的。" if a1["avg_r"] < -0.02 else "，扣完成本差不多打平。")
                + (f'成本平均吃掉 {sd["cost_r"]:.2f}R。' if sd.get("cost_r") is not None else "") + "</b></p>")
     return (one + f'<table class="mini">{head}{"".join(rows)}</table>'
+            + _exits(sd) + _lab(sd.get("lab") or {}, "做多") + _lab(((b.get("sides") or {}).get("sell") or {}).get("lab") or {}, "放空")
             + (f'<p class="small"><b>依突破時間（做多・1R）</b></p><table class="mini"><tr><th>時間</th><th>筆數</th><th>勝率</th><th>平均</th></tr>{"".join(bt)}</table>' if bt else "")
             + (f'<p class="small">做多・1R 平均最好的：{best}</p>' if best else "")
             + (f'<p class="small">平均最差的：{worst}</p>' if worst else ""))
+
+
+def _exits(sd: Dict) -> str:
+    xs = [x for x in sd.get("exits") or [] if x.get("n")]
+    if not xs:
+        return ""
+    rows = "".join(f'<tr><td class="nw">{esc(x["name"])}</td><td class="r">{x["n"]:,}</td><td class="r">{_pct(x.get("win"))}</td>'
+                   f'<td class="r">{_r(x.get("avg_r"))}</td></tr>' for x in xs)
+    return ('<p class="small"><b>出場方式比較（做多、不加條件、扣成本）</b></p><table class="mini"><tr><th>出場</th><th>筆數</th><th>勝率</th><th>平均</th></tr>'
+            f'{rows}</table>')
+
+
+def _lab(lb: Dict, zh: str) -> str:
+    if not lb:
+        return ""
+    if lb.get("why"):
+        return f'<p class="small muted">規則實驗室（{zh}）：{esc(lb["why"])}。</p>'
+    def row(x, tag=""):
+        i, o = x["is"], x["oos"]
+        return (f'<tr><td>{tag}{esc(x["name"])}</td><td class="r">{i["n"]}</td><td class="r">{_r(i.get("avg_r"))}</td>'
+                f'<td class="r">{o.get("n", 0)}</td><td class="r">{_r(o.get("avg_r"))}</td><td class="r">{_pct(o.get("win"))}</td></tr>')
+    rows = "".join(row(x) for x in lb.get("best") or [])
+    base = row(lb["base"], "基準：") if lb.get("base") else ""
+    held = lb.get("held")
+    verdict = (f'在後 {lb["oos_days"]} 天也站得住的：<b>{esc(held["name"])}</b>（後段 {held["oos"]["n"]} 筆，平均 {held["oos"]["avg_r"]:+.2f}R）。'
+               '樣本還短，下個月可能就不成立。' if held else
+               f'前 {lb["is_days"]} 天挑出來最好的幾組，到了後 {lb["oos_days"]} 天都沒有站得住（扣成本後平均不到 +0.1R 或筆數太少），'
+               '代表目前看到的優勢多半是運氣，照著做不代表會賺。')
+    return (f'<p class="small"><b>規則實驗室（{zh}）</b>：試了 {lb["tested"]} 組條件×出場，用前 {lb["is_days"]} 天（到 {esc(lb["split"])} 前）挑最好的 3 組，'
+            f'再看它們在後 {lb["oos_days"]} 天的表現。{verdict}</p>'
+            '<table class="mini"><tr><th>條件；出場</th><th>前段筆數</th><th>前段平均</th><th>後段筆數</th><th>後段平均</th><th>後段勝率</th></tr>'
+            f'{base}{rows}</table>')
 
 
 def sec_dt_backtest(eng=None) -> str:
@@ -138,6 +183,11 @@ def sec_dt_backtest(eng=None) -> str:
               '同一根 K 同時碰到停損和停利算停損（保守）。成本是一手的來回手續費與稅（台股當沖證交稅 0.15%、港股印花稅等），換算成 R 扣掉。</p>'
               '<p class="small">Yahoo 的 5 分 K 只提供最近 60 天，所以第一次回補 60 天，之後每天收盤後加新的一天，樣本會一天天變長（最多留 400 天）。'
               '名單在第一次回測時固定，避免事後挑股票。放空要看各市場是否可當沖放空（台股有平盤下限制、港股只有指定證券可放空）。</p>'
+              '<p class="small"><b>規則實驗室</b>：條件有量能倍數（到突破那根為止的量 ÷ 前 4 天同一段時間）、成本占風險的比例、'
+              '是否在開盤後 1 小時內突破、開盤跳空方向是否和突破同向；出場有 6 種（停損放區間中點或區間另一端 × 賺 1R、2R 或抱到收盤前）。'
+              '所有組合只用前 2/3 的交易日排名，後 1/3 的日子完全不看，用來檢查是不是事後挑出來的運氣；'
+              '後段扣成本平均至少 +0.1R、至少 15 筆才算站得住。台股手續費用牌告 0.1425% 計，'
+              '有折扣的人實際成本比較低。</p>'
               '<p class="small">限制：樣本短時結論很不穩；沒有滑價、漲跌停鎖死與跳空的額外損失；過去的結果不代表未來。</p></details>'
             + '<p class="note">規則的歷史紀錄，不是投資建議。</p>')
     return card("開盤區間突破歷史回測（四個市場，每天加一天）", "Opening-range breakout backtest", body, "wide")

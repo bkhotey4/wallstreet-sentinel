@@ -76,8 +76,12 @@ def orb(mk: str, syms: Dict[str, str], or_min: int = 15, allow_short: bool = Fal
         vol_today = sum(b["v"] for b in day[:upto] if b)
         past = [sum(b["v"] for b in ses[x][:upto] if b) for x in sorted(ses) if x < d]
         rvol = vol_today / (sum(past) / len(past)) if past and sum(past) else None
+        prior = [x for x in sorted(ses) if x < d and ses[x][-1]]
+        prev_c = ses[prior[-1]][-1]["c"] if prior else js.get("prev")
+        gap = round((day[0]["o"] / prev_c - 1) * 100, 2) if prev_c and day[0] else None
         hits.append({"sym": s, "name": syms.get(s, s), "date": d.isoformat(), "side": t["side"], "time": t["time"], "entry": t["entry"],
-                     "or_hi": rng["hi"], "or_lo": rng["lo"], "edge_pct": round(edge, 2), "rvol": round(rvol, 2) if rvol else None})
+                     "or_hi": rng["hi"], "or_lo": rng["lo"], "edge_pct": round(edge, 2), "rvol": round(rvol, 2) if rvol else None,
+                     "gap_pct": gap})
     hits.sort(key=lambda h: -(h["rvol"] or 0))
     return {"mk": m.key, "at": now.isoformat(timespec="minutes"), "scanned": n_ok, "of": len(syms), "hits": hits}
 
