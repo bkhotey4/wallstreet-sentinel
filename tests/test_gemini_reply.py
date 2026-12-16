@@ -73,3 +73,16 @@ def test_stale_note():
     n = S.stale_note("2026-11-20 10:38", now)
     assert "12 小時" in n and "Claude 代班" in n, n
     assert S.stale_note("", now) == "" and S.stale_note("壞掉", now) == ""
+
+
+def test_title_line_time():
+    # 12-16: the recreated automation puts the time in a title line, not on its own line
+    t = ("# WallStreet Sentinel 回覆（台北 2026-12-16 17:04）\n\n"
+         "> 題目來源：https://wallstreet-sentinel.pages.dev/api/gemini_ask（台北 2026-12-16 17:02 版）\n\n"
+         "### ORCL｜財報\n- 事實：x（https://example.com/a/orcl，時間未確認）\n")
+    d = G.parse(t)
+    assert d["when"] == "2026-12-16 17:04", d["when"]
+    assert [i["sym"] for i in d["items"]] == ["ORCL"]
+
+
+test_title_line_time()

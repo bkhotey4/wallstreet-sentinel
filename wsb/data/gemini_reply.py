@@ -110,7 +110,10 @@ def parse(text: str) -> Dict:
         m_when = WHEN_RX.search(ln)
         # A batch line starts with its time (「台北時間 2026-11-22 10:55」).  11-22: a numbered line inside an NR item quoted a
         # publish time (「1. **原文**：…2026-11-20 14:00…」) and was taken for the next batch: every section after it vanished.
-        if (m_when and re.match(r"^[\W_]*(?:台北時間|台北|Taipei time|Taipei)?\s*[:：]?\s*[\W_]*20\d\d", ln)
+        # 12-16: the recreated hourly automation opens with a title 「# WallStreet Sentinel 回覆（台北 2026-12-16 17:04）」 —
+        # a top-level heading that names the Taipei time is a batch line too (else the card has no time and looks stale).
+        title_when = bool(re.match(r"^#{1,2}\s", ln) and re.search(r"(?:台北時間|台北|Taipei)\s*[:：]?\s*20\d\d", ln))
+        if (m_when and (title_when or re.match(r"^[\W_]*(?:台北時間|台北|Taipei time|Taipei)?\s*[:：]?\s*[\W_]*20\d\d", ln))
                 and not ln.startswith(("-", "*", "•")) and not HEAD_RX.match(ln)):
             if seen_block:
                 break                                           # the next (older) batch starts here
