@@ -113,7 +113,10 @@ OWNER_USER_ID = env("OWNER_USER_ID")                # DM copies of critical aler
 
 ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY")
 ANTHROPIC_MODEL = env("ANTHROPIC_MODEL", "claude-sonnet-4-5")
-GEMINI_API_KEY = env("GEMINI_API_KEY")
+# 12-16 SK: Gemini is used only through the hourly Antigravity second opinion (his login), not through an API key.
+# The key in the cloud build and the PC .env was invalid (401 on every call); with gemini_api: false it is ignored, so the
+# AI features use Claude / OpenAI when those keys exist and otherwise fall back to their keyword versions.
+GEMINI_API_KEY = env("GEMINI_API_KEY") if SETTINGS.get("gemini_api", False) else ""
 GEMINI_MODEL = env("GEMINI_MODEL", "gemini-3.1-pro-preview")
 LLM_PRIMARY = env("LLM_PRIMARY", "claude").lower()
 AI_OFF = env("WSB_AI_OFF") == "1"                  # the local bot makes no AI calls; site builds on Actions keep theirs
