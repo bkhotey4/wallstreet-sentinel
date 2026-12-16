@@ -247,3 +247,18 @@ def test_late_index_alerts():
 if __name__ == "__main__":
     test_late_index_alerts()
     print("ok test_late_index_alerts")
+
+
+def test_scan_budget_and_timing():
+    """12-16: the audit ran ~50 min on 12-15; a scan that hits its budget says it is incomplete, and timing is printed."""
+    assert A.budget_left(100.0, 60, now=150.0) and not A.budget_left(100.0, 60, now=161.0)
+    s = A.summary({"scan": {"us": {"done": 40, "total": 120, "cut": True}, "tw": {"done": 9, "total": 9, "cut": False}},
+                   "secs": {"blind": 480, "total": 900}})
+    assert "只看了 40／120 檔" in s and "台股沒追蹤族群掃描" not in s, s
+    assert "稽核耗時（秒）：blind 480、total 900" in s, s
+    assert A.SCAN_BUDGET_S * 2 < 40 * 60                  # both scans together must fit the daily 40-minute run
+
+
+if __name__ == "__main__":
+    test_scan_budget_and_timing()
+    print("ok test_scan_budget_and_timing")

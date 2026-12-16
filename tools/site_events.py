@@ -370,6 +370,25 @@ def econ_items(eng, now: datetime, days: int, have: set) -> list:
     return out
 
 
+def jp_items(now: datetime, days: int, boj: dict = None) -> list:
+    """12-16: the BOJ's 12/18 rate decision (a possible hike; yen carry trades and Japanese chip stocks react) was in neither
+    the countdown nor upcoming.json.  Dates come from the BOJ's own schedule table (wsb/data/boj_meetings); the decision time
+    is not fixed, so the row carries the date only."""
+    from datetime import date as _date
+    try:
+        if boj is None:
+            from wsb.data import boj_meetings as BM
+            boj = BM.refresh()
+        from wsb.data import boj_meetings as BM
+        nd = BM.next_decision(boj, now.date())
+        if nd and _date.fromisoformat(nd["date"]) <= (now + timedelta(days=days)).date():
+            return [{"kind": "jp_macro", "key": "boj", "zh": "日本央行利率決策（會議最後一天公布，時間不固定）", "et": "",
+                     "tpe": nd["date"] + " 23:58", "date_only": True, "src": nd["url"]}]
+    except Exception:  # noqa: BLE001
+        pass
+    return []
+
+
 def tw_items(now: datetime, days: int, irs: dict = None, cbc: dict = None, tw50: set = None) -> list:
     """11-29: upcoming.json had no Taiwan event.  The central bank's meeting (its own published schedule, wsb/data/cbc_meetings)
     and every 自辦法說 of a 台灣 50 company in the window (公開資訊觀測站法人說明會一覽表, PC relay seed in the cloud).
@@ -502,10 +521,12 @@ def upcoming(eng, now=None, days: int = 7) -> dict:
         out.append({"kind": "index", "key": r["kind"], "zh": r["zh"], "et": r["next"][:16], "tpe": tp.strftime("%Y-%m-%d %H:%M"),
                     "volume_x": r.get("med")})
     out += tw_items(now, days)
+    out += jp_items(now, days)
     out += deadline_items(now, days)
     out.sort(key=lambda x: x["tpe"])
     return {"asof": now.strftime("%Y-%m-%d %H:%M"), "days": days, "items": out, "released": released_list(eng, now),
             "note": "財報時間：盤後以美東 16:05、盤前以 08:00 估，實際以公司公告為準。unconfirmed＝日曆沒有時段也沒有分析師預估，日子可能是推估的，不要寫成確定日期。"
                     "released＝今天（紐約日期）已經公布的財報與總經數據：寫「已公布」，不要寫「今晚幾點公布」。"
                     "tw_macro＝台灣央行理監事會（央行公告的日期；date_only＝公告沒寫決議時間，不要寫幾點）；tw_conf＝台灣 50 成分股自辦法說會（公開資訊觀測站）。"
+                    "jp_macro＝日本央行利率決策（日銀官方會議表；date_only＝公布時間不固定，不要寫幾點）。"
                     "sec_deadline＝追蹤公司申請延期（NT 10-Q／NT 10-K）後，依 SEC 規則 12b-25 最晚要交財報的日子（從延期申請日起算，approx＝約，可能提早交；寫「最晚約」，不要寫成確定公布日）。"}

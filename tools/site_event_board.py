@@ -133,7 +133,7 @@ def render(d: Dict, now: Optional[datetime] = None) -> str:
 
 AUTO_DAYS = 3                            # calendar events this close are always on the board
 AUTO_MCAP_T = 0.5                        # earnings of companies worth ≥ $500B (the daily task's 72-hour bar)
-AUTO_KINDS = ("macro", "index", "tw_macro")
+AUTO_KINDS = ("macro", "index", "tw_macro", "jp_macro")
 
 
 def auto_events(items: List[Dict], have: List[Dict]) -> List[Dict]:

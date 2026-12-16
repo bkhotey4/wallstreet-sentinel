@@ -370,22 +370,40 @@ def untracked_us(rows: List[Dict], tracked: set, min_mcap: float = BLIND_MCAP) -
             and ADR_HOME.get(r.get("sym")) not in tracked and "%" not in str(r.get("name"))}
 
 
-def scan_untracked(min_mcap: float = BLIND_MCAP, pause: float = 0.15) -> List[Dict]:
-    """US companies ≥ min_mcap in the full-market list that the site does not track → blind_movers (Yahoo chart API, ~2 min)."""
+# 12-16: the audit ran ~50 min on 12-15 (each Yahoo call may wait 20 s × a few hundred names). Each market scan now stops at
+# this budget and says how far it got, so the daily run keeps its 40-minute budget and a cut scan is visible, not silent.
+SCAN_BUDGET_S = 480
+SCAN_TIMEOUT_S = 8
+
+
+def budget_left(start: float, budget: float, now: Optional[float] = None) -> bool:
+    """Pure: True while a scan that began at `start` is still inside `budget` seconds."""
+    return ((time.time() if now is None else now) - start) < budget
+
+
+def scan_untracked(min_mcap: float = BLIND_MCAP, pause: float = 0.15, budget: float = SCAN_BUDGET_S,
+                   info: Optional[Dict] = None) -> List[Dict]:
+    """US companies ≥ min_mcap in the full-market list that the site does not track → blind_movers (Yahoo chart API, ~2 min).
+    Stops after `budget` seconds; `info` gets {"done", "total", "cut"}."""
     from wsb.data.stocks import universe
     rows = (json.loads((DATA_DIR / "fullmarket_lists.json").read_text(encoding="utf-8")).get("markets") or {}).get("us") or []
     tracked = set()
     for m in universe().values():
         tracked |= set(m["symbols"])
     big = untracked_us(rows, tracked, min_mcap)
-    closes = {}
+    closes, start, done = {}, time.time(), 0
     for sym in big:
+        if not budget_left(start, budget):
+            break
+        done += 1
         try:
-            j = json.loads(_get(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range=6mo&interval=1d", 20))
+            j = json.loads(_get(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range=6mo&interval=1d", SCAN_TIMEOUT_S))
             closes[sym] = j["chart"]["result"][0]["indicators"]["quote"][0]["close"]
         except Exception:  # noqa: BLE001
             pass
         time.sleep(pause)
+    if info is not None:
+        info.update(done=done, total=len(big), cut=done < len(big))
     return blind_movers(closes, big, z_min=BLIND_Z)
 
 
@@ -424,7 +442,8 @@ def tw_clusters(series: Dict[str, Dict[str, float]], bench: Dict[str, float], me
     return out
 
 
-def scan_untracked_tw(top: int = 200, otc_top: int = 60, pause: float = 0.12) -> List[Dict]:
+def scan_untracked_tw(top: int = 200, otc_top: int = 60, pause: float = 0.12, budget: float = SCAN_BUDGET_S,
+                      info: Optional[Dict] = None) -> List[Dict]:
     """The day's most traded TWSE / TPEx stocks the site does not track → tw_clusters (official day tables + Yahoo, ~4 min)."""
     from datetime import datetime, timedelta, timezone
     from wsb.data.stocks import universe
@@ -444,19 +463,23 @@ def scan_untracked_tw(top: int = 200, otc_top: int = 60, pause: float = 0.12) ->
     tz = timezone(timedelta(hours=8))
 
     def series(sym: str) -> Dict[str, float]:
-        j = json.loads(_get(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range=6mo&interval=1d", 20))["chart"]["result"][0]
+        j = json.loads(_get(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range=6mo&interval=1d", SCAN_TIMEOUT_S))["chart"]["result"][0]
         return {datetime.fromtimestamp(t, tz).date().isoformat(): c for t, c in zip(j["timestamp"], j["indicators"]["quote"][0]["close"]) if c is not None}
 
     bench = series("^TWII")
-    out = {}
-    for sym in cand:
-        if sym in tracked:
-            continue
+    out, start, done = {}, time.time(), 0
+    todo = [s for s in cand if s not in tracked]
+    for sym in todo:
+        if not budget_left(start, budget):
+            break
+        done += 1
         try:
             out[sym] = series(sym)
         except Exception:  # noqa: BLE001
             pass
         time.sleep(pause)
+    if info is not None:
+        info.update(done=done, total=len(todo), cut=done < len(todo))
     return tw_clusters(out, bench, cand)
 
 
@@ -523,14 +546,20 @@ def main() -> Dict:
         rep["stopped"] = explain_stopped(stopped_trading((pd.read_pickle(DATA_DIR / "stock_prices.pkl") or {}).get("close")))
     except Exception:  # noqa: BLE001
         rep["stopped"] = []
+    rep["secs"], rep["scan"] = {"before_scans": round(time.time() - rep["ts"])}, {}
+    t = time.time()
     try:                                                      # 11-26: big untracked movers (the Sandisk / SK hynix blind spot)
-        rep["blind"] = scan_untracked()
+        rep["scan"]["us"] = {}
+        rep["blind"] = scan_untracked(info=rep["scan"]["us"])
     except Exception as e:  # noqa: BLE001
         rep["blind"], rep["blind_error"] = [], str(e)
+    rep["secs"]["blind"], t = round(time.time() - t), time.time()
     try:                                                      # 11-26: Taiwan theme moves among untracked names (資安族群)
-        rep["tw_clusters"] = scan_untracked_tw()
+        rep["scan"]["tw"] = {}
+        rep["tw_clusters"] = scan_untracked_tw(info=rep["scan"]["tw"])
     except Exception as e:  # noqa: BLE001
         rep["tw_clusters"], rep["tw_clusters_error"] = [], str(e)
+    rep["secs"]["tw_clusters"], t = round(time.time() - t), time.time()
     try:                                                      # PC-only official rows: tools.relay_push uploads them itself (11-26)
         from tools import relay_push as RP
         rep["relay"] = RP.summary(RP.load(), time.time())
@@ -564,6 +593,8 @@ def main() -> Dict:
         rep["gemini_parse"] = gemini_parse_fault(gr.read_text(encoding="utf-8")) if gr.exists() else ""
     except Exception as e:  # noqa: BLE001
         rep["gemini_groups"], rep["gemini_groups_error"] = [], str(e)
+    rep["secs"]["after_scans"] = round(time.time() - t)
+    rep["secs"]["total"] = round(time.time() - rep["ts"])
     OUT.write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
     return rep
 
@@ -722,7 +753,21 @@ def summary(rep: Dict) -> str:
                                           for x in (rep.get("ahead") or [])[:10]))
     if rep.get("ahead_missing"):
         lines.append("⚠ 固定規則排得出、但 upcoming.json 沒有的總經發布（倒數與口播都會漏）：" + "、".join(rep["ahead_missing"]))
+    lines += scan_lines(rep)
     return "\n".join(lines)
+
+
+def scan_lines(rep: Dict) -> List[str]:
+    """Pure: the run's timing, and a warning when a market scan hit its budget (its blind-spot list is then incomplete)."""
+    out = []
+    names = {"us": "美股沒追蹤大公司", "tw": "台股沒追蹤族群"}
+    for k, v in (rep.get("scan") or {}).items():
+        if v.get("cut"):
+            out.append(f"⚠ {names.get(k, k)}掃描到 {SCAN_BUDGET_S // 60} 分鐘上限就停：只看了 {v.get('done')}／{v.get('total')} 檔，名單不完整（Yahoo 慢；明天再看是否常態）")
+    s = rep.get("secs") or {}
+    if s:
+        out.append("稽核耗時（秒）：" + "、".join(f"{k} {v}" for k, v in s.items()))
+    return out
 
 
 if __name__ == "__main__":
