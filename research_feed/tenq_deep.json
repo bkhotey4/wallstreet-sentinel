@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16 10:52 台北",
+ "updated": "2026-12-17 10:54 台北",
  "week": {
   "date": "2026-12-14",
   "one": "本週讀到的申報中，小型公司（VEEE）有繼續經營疑慮，大型公司多靠併購推高負債或稀釋股權。",
@@ -2486,6 +2486,732 @@
     {
      "name": "RenX 股東信",
      "url": "https://www.financialcontent.com/article/accwirecq-2026-10-26-renx-enterprises-issues-letter-to-shareholders"
+    }
+   ]
+  },
+  {
+   "acc": "0001755672-26-000035",
+   "kind": "10-Q",
+   "sym": "CTVA",
+   "name": "科迪華（Corteva）",
+   "src": "market",
+   "cik": 1755672,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1755672/000175567226000035/ctva-20260930.htm",
+   "analyzed": "2026-12-17",
+   "verdict": "留意",
+   "one": "種子業務 10/1 分拆為 Vylor；總負債 74.5 億美元（年初 25.8 億），前九個月營運現金流 -38.8 億，FTC 案和解已提列損失。",
+   "changes": [
+    "10 月 1 日完成 Vylor（種子業務）分拆，Corteva 收到 7.61 億美元現金，還清 6 億美元 364 天循環信貸和 1.61 億美元商業本票；財報期間的種子仍列在本季數字內，之後的 Corteva 以作物保護為主。",
+    "總負債從年初 25.8 億美元升到 74.46 億美元，主因是為分拆做的資本結構安排（發行新債），以及拜耳和解款與 FMC 預付款。",
+    "FTC 忠誠回饋案由調查走到和解：9 月送件和解，11 月 11 日法院表示將核准；原文說已提列估計損失，並禁止某些忠誠與回饋方案。",
+    "本季（第三季）持續經營單位稅前虧損 5.89 億美元（去年同期虧 3.70 億），分拆費用 0.99 億美元（去年 0.07 億）。"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "第三季營收 24.58 億美元，年減 6%：銷量 -6%、價格 -2%、匯率 +2%。拉丁美洲 -19%，作物保護價格競爭是主因；前九個月營收 137.42 億美元，年增 2%。",
+     "quote": "Operating EBITDA was $(68) million for the three months ended September 30, 2026",
+     "where": "Item 2 MD&A 本季重點"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "前九個月持續經營單位營運現金流為 -38.78 億美元（去年 -9.41 億），原因包括 15 億美元自願提撥退休金、拜耳和解款、FMC 預付款。期末現金 39.33 億美元。",
+     "quote": "Cash provided by (used for) operating activities - continuing operations was $(3,878) million for the nine months ended September 30, 2026",
+     "where": "Item 2 流動性與資本資源"
+    },
+    {
+     "area": "負債與條款",
+     "text": "總負債 74.46 億美元，年初 25.80 億。循環信貸有負債對總資本不得超過 0.60 的條款，9 月 30 日符合規定；未動用額度約 78 億美元。分拆後 Corteva 的循環信貸降到 20 億美元。",
+     "quote": "The increase in debt balances from December 31, 2025 was primarily due to capital structure activities required to effect the Vylor Separation",
+     "where": "Item 2 流動性與資本資源；Note 11"
+    },
+    {
+     "area": "法律與調查",
+     "text": "2020 年 FTC 傳票發展成 2022 年的訴訟，現已和解（不承認不當行為），已提列損失，金額原文未單列。另有毒死蜱（chlorpyrifos）人身傷害訴訟與 PFAS 遺留責任，也已有提列。",
+     "quote": "As of September 30, 2026, an accrual has been established for the estimated resolution of claims.",
+     "where": "Note 12 FTC Investigation、Chlorpyrifos Lawsuits"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "拜耳爭議在 2026 年 1 月達成和解，交叉授權終止，Corteva 付 6.1 億美元，截至第三季已全部付清，不再有這筆未付款。",
+     "quote": "the cross-license agreement has been terminated",
+     "where": "Note 12 Bayer Dispute"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "管理層認定揭露控制有效，本季內控沒有重大變動；Item 5 其他資訊寫「None」，沒有高層 10b5-1 交易計畫。",
+     "quote": "the CEO and CFO concluded that these disclosure controls and procedures are effective",
+     "where": "Item 4；Item 5"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "確認但已進入和解：原文確實有 2020 年 FTC 傳票，之後 FTC 與多州提告，現已和解並提列損失（Note 12）；另有 EPA、司法部對 PFAS 與路易斯安那州 La Place 氯丁橡膠廠（已出售）案的描述，後者 DuPont 負責辯護與補償。不是新的調查。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：反壟斷風險因子新增 2026 年與 FTC 及多州和解的說明；；原文風險因子另有分拆後 Corteva 與 Vylor 互相提供服務的風險。屬一般更新，無存續疑慮。"
+    },
+    {
+     "flag": "先交延遲申報通知（NT）再補交",
+     "read": "未能核對：10-Q 原文沒有提到延遲申報或 NT，Item 4 稱控制有效；data.sec.gov 與申報清單在本環境讀不到，無法直接確認有沒有 NT 10-Q。申報日 11/12 晚於 40 天期限（11/9），可能用了 5 天寬限，但此點沒有原文佐證。"
+    }
+   ],
+   "research": [
+    {
+     "text": "FTC 公布與 Corteva 的和解：禁止 10 年內推行綁定購買比例的忠誠回饋方案；農業媒體報導另有 3,500 萬美元付給參與的州（AgWeb 報導）。",
+     "src": "FTC 新聞稿",
+     "url": "https://ftc.gov/news-events/news/press-releases/2026/09/ftc-states-win-protections-lower-pesticide-prices-american-farmers-antitrust-case-against-corteva",
+     "date": "2026-09"
+    },
+    {
+     "text": "Corteva 第三季（分拆後純作物保護口徑）營收 15.91 億美元，年減 9%，調整後 EBITDA 2.22 億美元；全年 EBITDA 指引下調至 11 億至 11.25 億美元，理由是巴西庫存過多與市場疲弱。",
+     "src": "Corteva 8-K 財報新聞稿",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001755672/000175567226000037/newcorteva-q326_25carvexou.htm",
+     "date": "2026-11"
+    },
+    {
+     "text": "Vylor 另行公布第三季業績並維持全年指引；申報前後沒有找到 Reuters、Bloomberg 等對信評或監管動作的報導。",
+     "src": "Vylor 新聞稿（經 finviz 轉載）",
+     "url": "https://finviz.com/news/421263/vylor-reaffirms-full-year-guidance-on-strong-ytd-results-advances-leading-technology",
+     "date": "2026-11"
+    }
+   ],
+   "spill": "分拆後 Corteva 以作物保護為主，拉丁美洲（巴西）需求與價格走弱會直接影響其農藥通路商與台灣的農藥原料供應商訂單；Vylor 成為獨立種子公司，兩家之間仍有過渡服務與商業協議。",
+   "watch": "分拆後第一份 10-Q／10-K：Corteva 單獨的負債、利息費用與作物保護毛利，以及巴西庫存調整是否結束。",
+   "sources": [
+    {
+     "name": "Corteva 10-Q（2026-09-30）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1755672/000175567226000035/ctva-20260930.htm"
+    },
+    {
+     "name": "程式節錄 dossier",
+     "url": "https://wallstreet-sentinel.pages.dev/tenq/0001755672-26-000035.json"
+    },
+    {
+     "name": "Corteva 8-K 財報新聞稿",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001755672/000175567226000037/newcorteva-q326_25carvexou.htm"
+    },
+    {
+     "name": "FTC 新聞稿",
+     "url": "https://ftc.gov/news-events/news/press-releases/2026/09/ftc-states-win-protections-lower-pesticide-prices-american-farmers-antitrust-case-against-corteva"
+    }
+   ]
+  },
+  {
+   "acc": "0001868159-26-000051",
+   "kind": "10-Q",
+   "sym": "LINE",
+   "name": "Lineage（冷鏈倉儲 REIT）10-Q",
+   "src": "market",
+   "cik": 1868159,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/1868159/000186815926000051/line-20260930.htm",
+   "analyzed": "2026-12-17",
+   "verdict": "留意",
+   "one": "內控重大缺失（IT 控制）還沒補好；前九個月淨損 2.56 億美元，總負債升到 68.41 億美元；調查旗標是誤報。",
+   "changes": [
+    "總負債從 2025 年底 61.40 億美元升到 68.41 億美元，其中無擔保信貸額度從 25.65 億升到 41.26 億美元。",
+    "前九個月營運現金流 4.31 億美元，去年同期 6.27 億；營收持平在 40.19 億美元，淨損 2.56 億（去年同期淨損 1.19 億）。",
+    "新增 6 月 17 日洛杉磯倉庫火災的訴訟與空氣品質主管機關的 39 張違規通知；風險因子沒有改寫（rf_changed 為否）。",
+    "11 月 3 日新增 5 億美元定期貸款，用來還循環信貸，2033 年到期。"
+   ],
+   "findings": [
+    {
+     "area": "內控與會計師",
+     "text": "公司說揭露控制無效，原因是 2025 年報就有的 IT 一般控制重大缺失，到 9 月底還在。公司說已補人力、做測試，但時間表沒定。這是舊問題延續，不是新發現。",
+     "quote": "our disclosure controls and procedures were not effective as of September 30, 2026",
+     "where": "Item 4 控制與程序"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "本季營收 13.61 億美元，比去年同期 13.77 億微降；本季淨損 1.73 億美元（去年同期 1.12 億）。折舊與利息費用都增加，利息淨額前九個月 2.63 億（去年 1.95 億）。",
+     "quote": "",
+     "where": "Item 2 營運結果、FFO 表"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "9 月底現金 5,800 萬美元，循環信貸可用 3.13 億美元。前九個月資本支出 4.83 億，股利 4.03 億，合計超過營運現金流 4.31 億，缺口靠借款補。",
+     "quote": "",
+     "where": "Item 2 流動性與資金來源"
+    },
+    {
+     "area": "負債與條款",
+     "text": "總負債 68.41 億美元，43.2% 為未避險浮動利率。公司說所有財務條款（負債比、利息保障倍數 1.5 倍以上）都符合。",
+     "quote": "The Company was in compliance with all financial covenants as of September 30, 2026",
+     "where": "Note 債務"
+    },
+    {
+     "area": "法律與調查",
+     "text": "有兩件重大訴訟：IPO 證券集體訴訟（駁回動議聽證排在 2027 年 3 月 11 日）與洛杉磯火災訴訟。兩件都無法估計可能損失。沒有看到政府調查或傳票，但空氣品質主管機關已發 39 張違規通知，可能罰超過 100 萬美元。",
+     "quote": "not able to estimate the possible loss or range of loss in connection with the June 17, 2026 fire",
+     "where": "Note 15 或有事項；Part II Item 1"
+    },
+    {
+     "area": "其他",
+     "text": "11 月 3 日期後事項：子公司與 CoBank 簽 5 億美元定期貸款，7 年期不分期還本，用來償還循環信貸。可再增額最多 5 億美元。",
+     "quote": "",
+     "where": "Item 5 其他資訊"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：揭露控制無效，起因是 2025 年報揭露的 IT 一般控制重大缺失，仍未補完（Item 4）。公司稱財報仍公允表達。"
+    },
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "誤報：文中的「Department of Justice」只出現在受管機關的一般列舉，找不到傳票或調查。真正的政府動作是空氣品質主管機關的違規通知（Part II Item 1），屬環保罰則，不是調查傳票。"
+    }
+   ],
+   "research": [
+    {
+     "text": "洛杉磯 Boyle Heights 倉庫 6 月 17 日起火，消防局無法確定起火原因；公司說清理與整治花費超過 1 億美元，並對太陽能業者提告。",
+     "src": "LAist／NBC Los Angeles 等地方媒體（非指定主流來源，僅供對照；公司稱的金額未獨立查證）",
+     "url": "https://laist.com/news/climate-environment/lafd-closes-investigation-into-lineage-warehouse-fire-without-determining-a-cause",
+     "date": "2026-12"
+    },
+    {
+     "text": "第三季營收 13.61 億美元、淨損 1.73 億美元；公司把全年調整後 EBITDA 預期收窄為 12.5 億至 12.7 億美元。",
+     "src": "Lineage 第三季財報新聞稿（SEC 8-K 附件 99.1）",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001868159/000186815926000050/earningsreleaseex991-linea.htm",
+     "date": "2026-11-09"
+    },
+    {
+     "text": "Reuters、Bloomberg、CNBC、WSJ、FT、AP 沒有找到相關報導（搜尋範圍內）。",
+     "src": "WebSearch",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001868159/000186815926000050/earningsreleaseex991-linea.htm",
+     "date": "2026-12-17"
+    }
+   ],
+   "spill": "客戶是食品業者，倉庫出事會影響他們的存貨與運送；公司借款多為浮動利率，利率變動會直接影響利息費用。台灣供應鏈沒有明顯連帶影響。",
+   "watch": "下一份財報看 IT 控制重大缺失是否宣布補完，以及利息費用、淨負債與火災訴訟損失估計有沒有變化。",
+   "sources": [
+    {
+     "name": "Lineage 10-Q（2026-09-30）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1868159/000186815926000051/line-20260930.htm"
+    },
+    {
+     "name": "本站 dossier",
+     "url": "https://wallstreet-sentinel.pages.dev/tenq/0001868159-26-000051.json"
+    }
+   ]
+  },
+  {
+   "acc": "0001193125-26-497485",
+   "kind": "10-Q",
+   "sym": "ORCL",
+   "name": "甲骨文（10-Q）",
+   "src": "pool",
+   "cik": 1341439,
+   "form": "10-Q",
+   "period": "2026-11-30",
+   "filed": "2026-12-15",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526497485/orcl-20261130.htm",
+   "analyzed": "2026-12-17",
+   "verdict": "警訊",
+   "one": "營收年增38%，但上半年資本支出593億美元、自由現金流-298億美元，另有2,630億美元資料中心租約尚未入帳。",
+   "changes": [
+    "資本支出：上半年用掉593億美元，去年同期是205億美元；公司說本財年還會比上一年更高。",
+    "新增資金：上半年靠增資約298億美元、發行100億美元公司債，負債合計（流動加非流動）約1,349億美元，5月底約1,295億美元。",
+    "11月美國政府新規限制向特定地區客戶提供進階運算服務；公司取消部分合約並調降未履約合約金額，另有133億美元預收款將退還。",
+    "營運資金由5月底的正48.03億美元轉為負20.5億美元。"
+   ],
+   "findings": [
+    {
+     "area": "現金流與流動性",
+     "text": "上半年營運現金流295億美元，但資本支出593億美元，自由現金流為負298億美元（去年同期負103億美元）。營運現金流含119億美元雲端客戶預收款，這種錢以後要用服務償還。",
+     "quote": "Cash used for capital expenditures increased from $20.5 billion in the first half of fiscal 2026 to $59.3 billion in the first half of fiscal 2027",
+     "where": "Item 2 流動性與資本支出"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "還沒開始的資料中心租約有2,630億美元，預計2027會計年度第三季到2029年陸續開始，租期15到19年；另有採購承諾合計621.96億美元（元件與電力）。這些以後都是固定支出。",
+     "quote": "we had $263 billion of additional lease commitments, substantially all related to data center arrangements",
+     "where": "Note 7 承諾與或有事項"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "未履約合約金額（RPO，已簽約但還沒認列的營收）6,380億美元，去年同期5,230億美元。11月美國新規後，公司取消部分合約並因此調降這個數字；90天寬限期內還在審查其餘合約。",
+     "quote": "we reduced remaining performance obligations associated with certain contracts that we have canceled",
+     "where": "Item 2 Remaining Performance Obligations"
+    },
+    {
+     "area": "負債與條款",
+     "text": "11月發行100億美元公司債，利率7.00%到8.65%；另與供應商簽下最多157億美元、固定利率5.50%的有擔保貸款，以設備作擔保，期末尚未動用。上半年利息費用29.6億美元，去年同期19.8億美元。",
+     "quote": "a secured delayed draw term loan credit agreement with a supplier that provides for aggregate commitments of up to $15.7 billion",
+     "where": "Note 4 與 Item 2 融資"
+    },
+    {
+     "area": "其他",
+     "text": "有133億美元客戶預收款（流動65億、非流動68億）會因新規退還，已列為負債。",
+     "quote": "Certain prepayments received from customers will be refunded in connection with actions that we have taken as a result of U.S. regulatory requirements published in November 2026.",
+     "where": "Note 1 客戶預收款"
+    },
+    {
+     "area": "法律與調查",
+     "text": "有一件股東集體訴訟，指控公司對雲端基礎設施業務的說法不實；公司已聲請駁回，12月18日前完成書狀往返，公司認為不會有重大影響。",
+     "quote": "false and misleading statements regarding Oracle’s cloud infrastructure business",
+     "where": "Note 12 法律訴訟"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "誤報：Part II Item 1A 只寫請參考年報（10-K）的風險因子，沒有新增或改寫的風險內容；實際新風險（美國新規、取消合約）是寫在 MD&A 與附註。"
+    },
+    {
+     "flag": "財務壓力：資金缺口（資本支出÷營運現金流 1.6）",
+     "read": "確認：以上半年算，資本支出593億美元對營運現金流295億美元，約2.0倍，自由現金流負298億美元（Item 2 流動性）；公司說現金加營運現金加可用融資足夠未來12個月。"
+    },
+    {
+     "flag": "財務壓力：負債快速擴張（負債一年成長43.6%）",
+     "read": "確認：負債合計約1,349億美元（資產負債表流動99.24億加非流動1,249.27億），5月底約1,295億美元；利息費用也明顯增加。"
+    }
+   ],
+   "research": [
+    {
+     "text": "公司新聞稿：第二季營收221億美元年增38%；報導摘要提到未履約合約金額6,380億美元、單季資本支出308億美元、自由現金流負244億美元（以公司新聞稿頁面的搜尋摘要為準，未能直接開啟全文）。",
+     "src": "Oracle Investor Relations",
+     "url": "https://investor.oracle.com/investor-news/news-details/2026/Oracle-announces-Strong-Q2-Results-beating-revenue-guidance-by-nearly-1-billion",
+     "date": "2026-12-14"
+    },
+    {
+     "text": "CNBC 報導：公司單季自由現金流約負244億美元，預期下兩季合計約負50億美元，負債近1,350億美元。",
+     "src": "CNBC",
+     "url": "https://www.cnbc.com/2026/12/15/oracle-stock-earnings.html",
+     "date": "2026-12-15"
+    }
+   ],
+   "spill": "資料中心租約、設備與電力採購要靠晶片、伺服器與電力供應鏈履約，若新規讓部分合約取消，供應商出貨節奏可能受影響；台灣伺服器與零組件廠是否受影響，文件沒提，這點是推論。債券利率7%到8.65%也反映市場對AI基礎建設融資要求的利率。",
+   "watch": "下一份財報看：被取消合約的最終金額與133億美元預收款退還進度、資本支出與自由現金流是否如公司預期收斂、供應商貸款開始動用。",
+   "sources": [
+    {
+     "name": "甲骨文 10-Q（2026-11-30）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526497485/orcl-20261130.htm"
+    },
+    {
+     "name": "本站申報節錄",
+     "url": "https://wallstreet-sentinel.pages.dev/tenq/0001193125-26-497485.json"
+    },
+    {
+     "name": "Oracle Investor Relations",
+     "url": "https://investor.oracle.com/investor-news/news-details/2026/Oracle-announces-Strong-Q2-Results-beating-revenue-guidance-by-nearly-1-billion"
+    },
+    {
+     "name": "CNBC",
+     "url": "https://www.cnbc.com/2026/12/15/oracle-stock-earnings.html"
+    }
+   ]
+  },
+  {
+   "acc": "0000320193-26-000026",
+   "kind": "10-K",
+   "sym": "AAPL",
+   "name": "蘋果（10-K 年報）",
+   "src": "pool",
+   "cik": 320193,
+   "form": "10-K",
+   "period": "2026-09-26",
+   "filed": "2026-11-03",
+   "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm",
+   "analyzed": "2026-12-17",
+   "verdict": "留意",
+   "one": "獲利健康，但存貨從 57 億升到 145 億美元，製造採購承諾 897 億，記憶體成本還會再升。",
+   "changes": [
+    "存貨（庫存）從 57.2 億美元增加到 145.4 億美元，其中零組件從 21.2 億增到 104.5 億美元；去年同期是減少的，今年現金流量表顯示存貨增加 89.1 億美元。",
+    "毛利率 48.8%，高於去年的 46.9%，但原因含產品組合與關稅退款；公司說記憶體成本上升，並寫毛利率會有波動與下行壓力。",
+    "研發費用增加 32%，到 457.7 億美元，主因是含人工智慧的基礎設施成本與人事費用。",
+    "商業本票（短期借款）從 80 億降到 20 億美元，總債務在下降；資本支出 90.4 億美元，比去年的 127.2 億減少。"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "全年營收 4,788 億美元，成長 15%。iPhone 成長 21%，大中華區成長 28%；iPad 與穿戴裝置持平。",
+     "quote": "iPhone net sales increased during 2026 compared to 2025 due to higher net sales of Pro models.",
+     "where": "Item 7 營運結果"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "產品毛利率 39.3%（去年 36.8%），其中有關稅退款幫忙，也有記憶體成本壓抑。這種退款不一定會再有。",
+     "quote": "The Company’s future gross margins can be impacted by a variety of factors",
+     "where": "Item 7 毛利"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "營運現金流 1,451 億美元，現金與有價證券 1,369 億美元，債券本金 787 億美元（12 個月內到期 100 億）。去年回購股票 858 億美元，股利 157 億美元。流動性沒有問題。",
+     "quote": "which totaled $136.9 billion as of September 26, 2026",
+     "where": "Item 7 流動性"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "製造採購承諾（跟代工廠與零件商簽好要買的量）897 億美元，其中 827 億在 12 個月內要付；另有其他採購承諾 273 億美元。存貨暴增和這些承諾要一起看。",
+     "quote": "manufacturing purchase obligations of $89.7 billion, with $82.7 billion payable within 12 months",
+     "where": "Item 7 流動性"
+    },
+    {
+     "area": "風險因子",
+     "text": "公司說記憶體與儲存零件供不應求，預期會更嚴重，也提醒算力與雲端容量可能不足。這是供應鏈與成本風險。",
+     "quote": "The Company expects these trends to intensify for memory and storage components.",
+     "where": "Item 7 總體經濟；Note 13"
+    },
+    {
+     "area": "法律與調查",
+     "text": "美國司法部反壟斷訴訟、歐盟數位市場法調查與 Epic 案都還在進行。最高法院 2026-06-30 同意審理 Epic 案的藐視法庭標準。公司仍說沒有達到可能的重大損失。Google 搜尋授權收入也受司法部案件影響。",
+     "quote": "On June 30, 2026, the Supreme Court granted the Company’s petition to review the applicable legal standard for civil contempt.",
+     "where": "Item 3；Item 1A"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "內控有效，會計師是安永（EY），沒有更換。高層 Deirdre O’Brien 在 2026-08-24 訂了 10b5-1 交易計畫（預先排定的出售計畫）。",
+     "quote": "its internal control over financial reporting was effective as of September 26, 2026",
+     "where": "Item 9A；Item 9B"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "確認：Item 3 有司法部反壟斷訴訟與歐盟調查，但都是公開多年的案件，公司說沒有可能的重大損失（Note 13）；沒有新的傳票。"
+    },
+    {
+     "flag": "年報（內容最完整）",
+     "read": "誤報：這只是申報類型的標記，不是風險訊號。"
+    },
+    {
+     "flag": "財務壓力：存貨堆積",
+     "read": "確認：存貨 57.2 億升到 145.4 億美元（Note 7），主要是零組件；公司風險因子提醒有存貨減損與採購承諾取消風險。"
+    }
+   ],
+   "research": [
+    {
+     "text": "蘋果財報新聞稿：第四季營收 1,145 億美元、毛利率 47.9%，其中關稅退款約貢獻 1 個百分點。",
+     "src": "Apple Newsroom",
+     "url": "https://www.apple.com/newsroom/2026/11/apple-reports-fourth-quarter-results/",
+     "date": "2026-11-02"
+    },
+    {
+     "text": "最高法院同意審理蘋果對 Epic 案藐視法庭裁定的上訴，只審法院是否可認定蘋果故意違反命令，不審是否壟斷。",
+     "src": "Bloomberg Law",
+     "url": "https://news.bloomberglaw.com/us-law-week/supreme-court-to-hear-apple-appeal-over-epic-app-store-fees",
+     "date": "2026-06-30"
+    },
+    {
+     "text": "記憶體成本與存貨的外部報導：沒有在 Reuters、Bloomberg、CNBC 等指定來源找到可直接引用的文章，沒有找到相關報導。",
+     "src": "查無",
+     "url": "",
+     "date": ""
+    }
+   ],
+   "spill": "蘋果的記憶體與零件需求大，採購承諾 897 億美元會傳到台灣的代工、封裝與零組件供應商，記憶體漲價也會壓縮同業的成本；這是推論，原文沒有點名供應商。",
+   "watch": "下一季看存貨是否回落、毛利率是否因記憶體成本降到公司指引的區間，以及採購承諾是否繼續增加。",
+   "sources": [
+    {
+     "name": "Apple 10-K FY2026",
+     "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019326000026/aapl-20260926.htm"
+    },
+    {
+     "name": "本站 dossier",
+     "url": "https://wallstreet-sentinel.pages.dev/tenq/0000320193-26-000026.json"
+    },
+    {
+     "name": "Apple Newsroom",
+     "url": "https://www.apple.com/newsroom/2026/11/apple-reports-fourth-quarter-results/"
+    },
+    {
+     "name": "Bloomberg Law",
+     "url": "https://news.bloomberglaw.com/us-law-week/supreme-court-to-hear-apple-appeal-over-epic-app-store-fees"
+    }
+   ]
+  },
+  {
+   "acc": "0001018724-26-000040",
+   "kind": "10-Q",
+   "sym": "AMZN",
+   "name": "亞馬遜（10-Q）",
+   "src": "pool",
+   "cik": 1018724,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-10-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/amzn-20260930.htm",
+   "analyzed": "2026-12-17",
+   "verdict": "留意",
+   "one": "AI 投資燒錢：前 9 月資本支出 1,722 億美元超過營運現金流 1,138 億，長期負債從 688 億升到 1,809 億（面額）。",
+   "changes": [
+    "長期負債面額從 2025 年底的 688.4 億美元增到 2026 年 9 月底的 1,808.9 億美元；2026 年新發行美元、歐元、瑞士法郎、加幣、英鎊債券，另提領 175 億美元定期貸款。",
+    "前 9 個月資本支出 1,722 億美元（去年同期 899 億），超過營運現金流 1,138 億；公司說 2027 年資本支出會「明顯增加」。",
+    "現金加有價證券從 1,230 億降到 1,142 億美元；應收帳款及其他從 677 億增到 982 億美元，營收只成長 12%。",
+    "新增約 800 億美元的設備供應商擔保貸款額度（2027 年第一季起可借），並以所購資產設定擔保；對 OpenAI 累計投資 500 億美元、Anthropic 優先股帳面 925 億美元。"
+   ],
+   "findings": [
+    {
+     "area": "現金流與流動性",
+     "text": "前 9 個月營運現金流 1,138 億美元，資本支出 1,722 億美元，缺口靠發債補。現金與有價證券仍有 1,142 億美元，公司說未來 12 個月資金足夠；200 億美元循環信用額度沒有動用。",
+     "quote": "We expect cash capital expenditures to meaningfully increase in 2027, primarily driven by investments in technology infrastructure.",
+     "where": "Item 2 流動性與資本資源"
+    },
+    {
+     "area": "負債與條款",
+     "text": "長期負債面額 1,808.9 億美元，債券沒有財務限制條款（covenant，貸款人設的財務門檻）。另有 175 億美元定期貸款已提領，並有最多約 800 億美元的設備擔保貸款額度，2027 年第一季到 2028 年第三季可借，會抵押所買資產。",
+     "quote": "We will grant a security interest in certain purchased assets in connection with the Loan Facility.",
+     "where": "Note 5 債務"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "尚未認列的長期合約承諾（主要是 AWS）約 5,780 億美元，加權剩餘年限 6.1 年。AWS 本季營收 459.8 億美元，成長 39%，營業利益 177.7 億美元。",
+     "quote": "those commitments not yet recognized were estimated to be approximately $ 578 billion as of September 30, 2026",
+     "where": "Note 1 營收（履約義務）"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "合約承諾總額 8,836 億美元，其中尚未開始的租賃 1,649 億、不動產與設備 1,596 億、無條件採購 948 億。另有 216 億美元備用信用狀。",
+     "quote": "Total commitments",
+     "where": "Note 4 承諾"
+    },
+    {
+     "area": "其他",
+     "text": "對 OpenAI 的 500 億美元優先股已全部投入，對 Anthropic 的優先股帳面 925 億美元。前 9 個月其他收益 684 億美元大多來自 Anthropic 股權評價上調，是帳面利得，不是現金；公司說最大損失以帳面價值加未來出資承諾為限。",
+     "quote": "Our maximum exposure to loss is generally limited to the current carrying values of these investments and any future funding commitments.",
+     "where": "Note 2 金融工具"
+    },
+    {
+     "area": "法律與調查",
+     "text": "2026 年 8 月 FTC 與 22 州就廣告拍賣底價提告，求償金額未列；另有 Xockets 專利案（含 ITC）、反壟斷與生物辨識案。公司都說會抗辯，原文未估損失。",
+     "quote": "The complaints seek injunctive relief and unspecified amounts of civil penalties",
+     "where": "Note 4 法律訴訟"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：程式比對判定風險因子文字有變動；但本次沒有上一季原文逐句對照，無法指出具體新增哪一條，僅確認 Item 1A 中沒有出現內控或繼續經營疑慮的字句。"
+    },
+    {
+     "flag": "財務壓力：資金缺口、負債快速擴張",
+     "read": "確認但不是流動性危機：資本支出大於營運現金流、負債面額成長約 163%（Item 2、Note 5）；但現金與有價證券 1,142 億美元，無財務限制條款，且公司說 12 個月資金足夠。"
+    }
+   ],
+   "research": [
+    {
+     "text": "公司財報新聞稿：本季營收 2,019 億美元成長 12%，AWS 成長 39%，近 12 個月自由現金流為流出 424 億美元，公司歸因於 AI 投資。",
+     "src": "Amazon 投資人關係新聞稿",
+     "url": "https://ir.aboutamazon.com/news-release/news-release-details/2026/Amazon-com-Announces-Third-Quarter-Results/",
+     "date": "2026-10-29"
+    },
+    {
+     "text": "CNBC 報導：每股盈餘 1.89 美元低於市場預期 1.96 美元，公司維持 2026 年資本支出不變。",
+     "src": "CNBC",
+     "url": "https://www.cnbc.com/2026/10/29/amazon-amzn-q3-earnings-report-2026.html",
+     "date": "2026-10-29"
+    },
+    {
+     "text": "路透報導亞馬遜 9 月首次發行英鎊債券，規模 42.5 億英鎊；報導稱需求弱於 Alphabet 先前的英鎊債，顯示債市對 AI 相關債更挑剔。",
+     "src": "路透（The Star 轉載）",
+     "url": "https://www.thestar.com.my/tech/tech-news/2026/09/09/amazon-set-to-raise-over-5-billion-in-first-sterling-bond-sale-lead-managers-say",
+     "date": "2026-09-09"
+    },
+    {
+     "text": "FTC 新聞稿：FTC 與 22 州 8 月 31 日起訴，指亞馬遜在廣告拍賣中暗加底價，向廣告主多收錢；亞馬遜回應稱底價是業界常見做法。",
+     "src": "美國 FTC 新聞稿",
+     "url": "https://ftc.gov/news-events/news/press-releases/2026/08/ftc-states-sue-amazon-over-secret-ad-surcharge-scheme",
+     "date": "2026-08-31"
+    }
+   ],
+   "spill": "AWS 的巨額資本支出會傳到伺服器、晶片與資料中心設備供應商（含台灣伺服器與零組件廠）；若亞馬遜放慢採購，這些廠商訂單會先受影響。另外 OpenAI 與 Anthropic 同時是客戶與被投資對象，它們的資金狀況會回頭影響 AWS 的合約。",
+   "watch": "下一份財報看資本支出與營運現金流的缺口有沒有繼續擴大，以及 800 億美元設備擔保貸款開始動用的金額。",
+   "sources": [
+    {
+     "name": "SEC 10-Q 原文（2026-09-30）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/amzn-20260930.htm"
+    },
+    {
+     "name": "本站 dossier",
+     "url": "https://wallstreet-sentinel.pages.dev/tenq/0001018724-26-000040.json"
+    },
+    {
+     "name": "SEC 申報索引",
+     "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/0001018724-26-000040-index.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000813672-26-000121",
+   "kind": "10-Q",
+   "sym": "CDNS",
+   "name": "益華電腦 Cadence（10-Q）",
+   "src": "pool",
+   "cik": 813672,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/813672/000081367226000121/cdns-20260930.htm",
+   "analyzed": "2026-12-17",
+   "verdict": "留意",
+   "one": "營收年增 22% 至 16.3 億美元，但存貨年初以來增 48% 至 4.49 億，現金減半至 14.5 億，另有裁員。",
+   "changes": [
+    "收購 Hexagon 設計與工程事業（2026-02-23，約 30 億美元，其中現金 22 億）後，現金從年初 30.0 億降到 14.5 億美元，營運資金從 30.3 億降到 8.9 億美元；2027 到期的 5 億美元債券改列流動負債。",
+    "存貨從 3.04 億增到 4.49 億美元，成品從 0.43 億增到 1.25 億美元；營運現金流前九個月仍增到 14.1 億美元（去年同期 11.8 億）。",
+    "第三季營業利益率 26%，去年同期 32%，原因是收購帶來的費用與無形資產攤銷、捐款增加；9 月啟動 2026 重組計畫，第三季重組費用 4,216 萬美元（去年同期 2,739 萬）。",
+    "循環信貸期末仍有 1.5 億美元借款；董事會 10 月 23 日再批准 25 億美元庫藏股額度。"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "第三季營收 16.33 億美元，年增 22%；沒有單一客戶占營收或應收款 10% 以上；未履約合約金額 82 億美元，其中 58%（不含非取消承諾）預計 12 個月內認列。",
+     "quote": "No single customer accounted for 10% or more of total revenue",
+     "where": "Item 2 營收；Note 3、Note 4"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "經常性營收占比從 82% 降到 79%，一次性認列（硬體、IP）從 18% 升到 21%，所以營收更依賴硬體與 IP 的交貨時點。",
+     "quote": "",
+     "where": "Note 3 營收表"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "現金 14.52 億美元，比年初少 15.49 億，主因是併購付款與庫藏股；管理層說現金與營運現金足以支應至少 12 個月，包括 2027 年債券。",
+     "quote": "our 2027 Notes being classified as a current liability",
+     "where": "Item 2 流動性"
+    },
+    {
+     "area": "負債與條款",
+     "text": "優先債券本金 25 億美元（2027、2029、2034 年到期），循環信貸額度 12.5 億、已借 1.5 億；公司說遵守所有財務條款。",
+     "quote": "Cadence was in compliance with all covenants under the Credit Facility",
+     "where": "Note 5"
+    },
+    {
+     "area": "法律與調查",
+     "text": "2025 年 7 月與美國商務部 BIS、司法部和解的出口管制案仍在履行：認罪協議有三年緩刑期與持續稽核義務；文件提醒美中貿易安排若變動，可能再限制對中國出售。",
+     "quote": "the temporary license requirements negatively impacted our revenue in China during this period",
+     "where": "Part II Item 1A；Note 15"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "產品與維護成本年增 46%（1.19 億到 1.74 億美元），比營收成長快，反映硬體占比與併購。存貨成品增加與此有關但原文未直接說明原因。",
+     "quote": "Finished goods 124,804 43,393",
+     "where": "Note 14 存貨"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "誤報：提到的是 2025 年 7 月已和解的 BIS／司法部出口管制案，Note 15 與 Item 1A 都寫明是已披露的舊案，未見新調查或傳票；但緩刑期內的合規義務仍要留意。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：Item 1A 寫「已更新三條風險因子」，主要是全球經濟與地緣政治、出口管制（含 BIS 50% 持股規則暫停到 2026-11-09、美中安排延到 2027-01-10）與網路攻擊。"
+    },
+    {
+     "flag": "財務壓力：存貨堆積",
+     "read": "確認：存貨 4.49 億美元對年初 3.04 億，成長 48%，快於營收；成品增加最多。不過營運現金流同期仍增加，且原文未說明異常。"
+    }
+   ],
+   "research": [
+    {
+     "text": "公司 10 月 26 日公布第三季：營收 16.33 億美元，年增 22%；積壓訂單創高 82 億；全年營收成長預期上調到約 21%。",
+     "src": "Cadence 新聞稿（SEC 8-K 附件 99.1）",
+     "url": "https://www.sec.gov/Archives/edgar/data/0000813672/000081367226000116/cdns10262026ex9901.htm",
+     "date": "2026-10-26"
+    }
+   ],
+   "spill": "客戶是晶片與電子系統設計公司，Cadence 的硬體（驗證設備）與 IP 出貨放緩或美中出口限制變動，會影響台灣的 IC 設計業者取得工具與 IP 的成本與時程。",
+   "watch": "下一季存貨（尤其成品）是否回落，以及重組費用與美中出口規則（2027-01-10 到期）的後續。",
+   "sources": [
+    {
+     "name": "Cadence 10-Q（2026-09-30）",
+     "url": "https://www.sec.gov/Archives/edgar/data/813672/000081367226000121/cdns-20260930.htm"
+    },
+    {
+     "name": "網站 dossier",
+     "url": "https://wallstreet-sentinel.pages.dev/tenq/0000813672-26-000121.json"
+    },
+    {
+     "name": "Cadence 新聞稿 8-K 99.1",
+     "url": "https://www.sec.gov/Archives/edgar/data/0000813672/000081367226000116/cdns10262026ex9901.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001437749-26-040042",
+   "kind": "8-K",
+   "sym": "HL",
+   "name": "赫克拉礦業",
+   "src": "radar",
+   "cik": 719413,
+   "form": "8-K",
+   "period": "",
+   "filed": "2026-12-16",
+   "url": "https://www.sec.gov/Archives/edgar/data/719413/000143774926040042/0001437749-26-040042-index.htm",
+   "analyzed": "2026-12-17",
+   "verdict": "健康",
+   "one": "赫克拉決定換掉簽證會計師 BDO，改請 Deloitte 查 2027 年帳；BDO 稱無意見不合，2026 年仍由 BDO 查帳。",
+   "changes": [
+    "2027 年度財報預計改由 Deloitte 查核，取代 BDO；Deloitte 尚未正式聘任，還要完成客戶接受與獨立性程序。",
+    "BDO 不是馬上離開：要等 2026 年財報與內控查核報告出具、且 2026 年 10-K 送出後才生效，公司之後會再補一份 8-K。",
+    "另有一項小改動：董事會修改公司章程，把兩個委員會改名，並把第四季董事會從 11 月改到 12 月。"
+   ],
+   "findings": [
+    {
+     "area": "內控與會計師",
+     "text": "審計委員會 2026-12-10 批准解聘 BDO，起因是一次 BDO 也參加的公開遴選，選的是 2027 年度的會計師。換會計師是正常的定期輪替式安排，不是臨時被解聘。",
+     "quote": "The Audit Committee’s decision followed a competitive process, in which BDO participated",
+     "where": "8-K Item 4.01(a)"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "BDO 對 2025 與 2024 年財報出具的意見都沒有負面、也沒有保留；期間沒有與公司的意見不合（disagreements），也沒有應報告事項（reportable events）。這是 4.01 最該看的兩件事，兩項都是否。",
+     "quote": "there were (1) no “disagreements”",
+     "where": "8-K Item 4.01(a)"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "BDO 的信（Exhibit 16.1，2026-12-16）表示同意公司的說法。若會計師不同意，通常會在這封信寫明，這次沒有。",
+     "quote": "We agree with the statements made in response to that Item insofar as they relate to our Firm.",
+     "where": "Exhibit 16.1"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "BDO 會做完 2026 年度查核才離開，查核連續性不中斷。新任 Deloitte 還沒簽約，屬於「選定、未聘任」。",
+     "quote": "Until then, BDO will continue to serve as the Company’s independent registered public accounting firm.",
+     "where": "8-K Item 4.01(a)(b)"
+    },
+    {
+     "area": "其他",
+     "text": "Item 5.03：章程修訂只改委員會名稱與董事會開會月份，公司稱其他修訂不實質影響股東權利。",
+     "quote": "",
+     "where": "8-K Item 5.03、Exhibit 3.1"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "更換會計師",
+     "read": "確認（事實屬實）：Item 4.01 寫明解聘 BDO、選定 Deloitte。但性質是遴選後的輪替，無意見不合、無應報告事項、BDO 信函同意，不屬異常警訊。"
+    }
+   ],
+   "research": [
+    {
+     "text": "沒有找到相關報導（Reuters、Bloomberg、CNBC、WSJ、FT、AP 或公司新聞稿）說明這次換會計師的額外原因。",
+     "src": "WebSearch 查詢",
+     "url": "https://www.sec.gov/Archives/edgar/data/719413/000143774926040042/0001437749-26-040042-index.htm",
+     "date": "2026-12-17"
+    }
+   ],
+   "spill": "沒有明顯連帶影響。",
+   "watch": "2026 年 10-K 前後的補充 8-K（BDO 離任生效日）與 Deloitte 正式聘任的公告，以及 2026 年 10-K 的內控結論。",
+   "sources": [
+    {
+     "name": "Hecla 8-K（Item 4.01、5.03）",
+     "url": "https://www.sec.gov/Archives/edgar/data/719413/000143774926040042/hl20261215_8k.htm"
+    },
+    {
+     "name": "BDO 致 SEC 信函（Exhibit 16.1）",
+     "url": "https://www.sec.gov/Archives/edgar/data/719413/000143774926040042/ex_1059185.htm"
     }
    ]
   }
