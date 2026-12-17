@@ -33,6 +33,9 @@ CFTC_URL = "https://publicreporting.cftc.gov/resource/gpe5-46if.json"
 EQ_FUT = {"209742": "那斯達克 100", "13874A": "S&P 500"}
 TTL_FF = 15 * 86400
 TTL_CFTC = 12 * 3600
+TTL_DUE = 86400          # once a newer month is expected, look daily (12-17: Ken French posted Oct on 12-08, hours after our fetch → 15-day TTL left the card 78 days old)
+FF_EXPECT_DAYS = 30      # Ken French posts month M about 5–6 weeks after M ends (Oct 2026 → 12-08)
+CREDIT_EXPECT_DAYS = 3   # FRED monthly Baa/Aaa averages appear in the first business days of the next month
 H, DD, RUN = 24, 0.40, 1.0
 PERIODS = ("1926", "1946", "1970")
 BASKETS = (("SMH", "半導體（SMH）"), ("^SOX", "費城半導體"), ("^NDX", "那斯達克 100"))
@@ -95,12 +98,33 @@ def parse_cftc(rows: List[Dict]) -> Dict[str, List[List]]:
     return {k: sorted(v) for k, v in out.items()}
 
 
+def monthly_due(ts: float, last_month: Optional[str], now: float, expect_days: int) -> bool:
+    """Refetch a monthly source: every TTL_FF, or daily once the month after `last_month` is expected to be out
+    (that month's end + expect_days) — a fixed TTL alone can sit on stale data for weeks if the source posts just after we fetch."""
+    age = now - float(ts or 0)
+    if age > TTL_FF:
+        return True
+    try:
+        y, m = int(str(last_month)[:4]), int(str(last_month)[5:7])
+    except (TypeError, ValueError):
+        return False
+    y2, m2 = (y + 1, 1) if m == 12 else (y, m + 1)          # the month we are waiting for
+    y3, m3 = (y2 + 1, 1) if m2 == 12 else (y2, m2 + 1)      # it ends when this one starts
+    import datetime as _dt
+    expected = _dt.datetime(y3, m3, 1, tzinfo=_dt.timezone.utc).timestamp() + expect_days * 86400
+    return now > expected and age > TTL_DUE
+
+
+def _ff_last(ff: Dict) -> Optional[str]:
+    return max(max(v) for v in ff.values() if v) if ff else None
+
+
 async def refresh(force: bool = False) -> Dict:
     from ..data import http
     d = load()
     now = time.time()
     bad = []
-    if force or now - float(d.get("ts_ff", 0)) > TTL_FF or not d.get("ff"):
+    if force or not d.get("ff") or monthly_due(d.get("ts_ff", 0), _ff_last(d.get("ff") or {}), now, FF_EXPECT_DAYS):
         try:
             ff = parse_ff(await http.get(FF_URL, kind="bytes", timeout=90, retries=1))
             if len(ff) < 40:
@@ -123,7 +147,7 @@ async def refresh(force: bool = False) -> Dict:
         except Exception as e:  # noqa: BLE001
             bad.append(f"cftc: {e if str(e) else type(e).__name__}")
     d["ts_check"] = now
-    if force or now - float(d.get("ts_credit", 0)) > TTL_FF or not d.get("credit"):
+    if force or not d.get("credit") or monthly_due(d.get("ts_credit", 0), str(max(d["credit"]))[:7], now, CREDIT_EXPECT_DAYS):
         try:
             d["credit"], d["ts_credit"] = await fetch_credit(), now
         except Exception as e:  # noqa: BLE001

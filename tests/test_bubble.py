@@ -139,6 +139,20 @@ def test_cards():
     assert "各來源最後檢查" in s and "產業歷史" in s and "檢查" in s and ("資料日" in s or "資料月" in s), s
 
 
+def test_monthly_due():
+    """12-17: fetched 12-08 14:00 UTC, Ken French posted Oct at 21:24 UTC → 15-day TTL kept Sep for 9 days."""
+    import datetime as dt
+    ts = lambda s: dt.datetime.fromisoformat(s).replace(tzinfo=dt.timezone.utc).timestamp()
+    f = ts("2026-12-08T14:00")
+    assert BB.monthly_due(f, "2026-09", ts("2026-12-09T15:00"), BB.FF_EXPECT_DAYS)        # Oct overdue → daily
+    assert not BB.monthly_due(f, "2026-09", ts("2026-12-08T20:00"), BB.FF_EXPECT_DAYS)    # fetched < 1 day ago
+    assert not BB.monthly_due(f, "2026-10", ts("2026-12-12T00:00"), BB.FF_EXPECT_DAYS)    # Nov not expected before 12-31+30
+    assert BB.monthly_due(f, "2026-10", ts("2026-12-24T00:00"), BB.FF_EXPECT_DAYS)        # plain 15-day TTL still applies
+    assert BB.monthly_due(ts("2027-01-02T00:00"), "2026-11", ts("2027-01-05T00:00"), BB.CREDIT_EXPECT_DAYS)  # FRED Dec due 01-03
+    assert not BB.monthly_due(ts("2027-01-02T00:00"), "2026-12", ts("2027-01-05T00:00"), BB.CREDIT_EXPECT_DAYS)
+    assert BB.monthly_due(0, None, ts("2026-12-09T00:00"), 30)                                # never fetched
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):
