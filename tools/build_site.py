@@ -109,6 +109,9 @@ from tools import site_tw_qall as STQA
 from tools import site_ai_projects as SAIP
 from tools import site_hkjp as SHKJ            # 12-16: 港股・日股 page (南向資金、JPX 投資部門別、日銀與美日利差)
 from tools import site_short_interest as SSHI   # 12-16: FINRA short interest
+from tools import site_implied as SIMP           # 12-17: option-implied odds (Cboe whole curve)
+from tools import site_scenarios as SSCN         # 12-17: bull / base / bear scenarios (SK 選 B)
+from tools import site_earn_odds as SEO          # 12-17: pre-earnings odds (SK 選 D)
 from tools import site_votes as SVOT           # 12-16: House roll-call votes
 from tools import site_macro_map as SMM
 from tools import site_policy_cal as SPCL
@@ -1431,7 +1434,7 @@ def render(eng, ai_text: str = "", ai_engine: str = "") -> str:
     tabs = [("overview", "總覽", "Overview", [SFC.sec_macro_voice, SEB.sec_event_board, SNL.sec_news_live, SLY.sec_today_slot, SSN.sec_sessions, SFC.sec_forecast, SMI.sec_forecast_trust, SLN.sec_learn, SDP.sec_deep, SLY.sec_more_slot, SDU.sec_dual, SCG.sec_changes, SEV.sec_event_clock, S2.sec_focus, SA.sec_vix_hot, sec_ssi, sec_radar, sec_odds, SO.sec_outlook_mini, None, S3.sec_econ_mini, S4.sec_fg_mini,
                                                S2.sec_scores_mini, sec_trends]),
             ("premarket", "開盤前 30 秒與即時情勢", "Pre-open & live session", [SSN.sec_sessions, SQ.sec_premarket, SXG.sec_ext_gaps, SID.sec_intraday, SID.sec_why_days]),
-            ("outlook", "全方位風險", "Risk outlook", [SMM.sec_macro_map, SO.sec_outlook_hero, SO.sec_outlook_dims, SSL.sec_vulnerability, SSL.sec_mpd, SO.sec_intel, SO.sec_exposure]),
+            ("outlook", "全方位風險", "Risk outlook", [SMM.sec_macro_map, SIMP.sec_implied, SSCN.sec_scenarios, SO.sec_outlook_hero, SO.sec_outlook_dims, SSL.sec_vulnerability, SSL.sec_mpd, SO.sec_intel, SO.sec_exposure]),
             ("portfolio", "我的持股", "My holdings", [SP.sec_portfolio]),
             ("entry", "AI 視角看進場", "AI view of entry", [SEN.sec_ai_entry, SMK.sec_marks, SCD.sec_cool_check, SCD.sec_cool_history, SEN.sec_bull_env,
                                                        SEN.sec_cheap, SEN.sec_phased, SEN.sec_entry_links]),
@@ -1439,7 +1442,7 @@ def render(eng, ai_text: str = "", ai_engine: str = "") -> str:
             ("signals", "技術型態觀察", "Pattern watch", [S2.sec_signals, SQ.sec_signal_scorecard, SQ.sec_rule_sim, S4.sec_exhaust, lambda e: S2.sec_fullmarket(e, "signal")]),
             ("intel", "個股情報", "Stock intel", [SQ.sec_rev_exposure, SCF.sec_share_supply, S4.sec_earn_moves, S4.sec_analyst, S4.sec_dividends, S4.sec_filings]),
             ("econ", "財經日曆", "Econ calendar", [SAF.sec_earn_after, S3.sec_econ_week, SFO.sec_exchange_cal, SEVR.sec_event_react, S3.sec_nowcast, SMI.sec_nowcast_plus, SMI.sec_surprise, SMI.sec_highfreq, SMI.sec_predmkt, S3.sec_fomc, SA.sec_fomc_drift, S3.sec_econ_list, S3.sec_latest_reports, S3.sec_earn_cal, SIPO.sec_ipo]),
-            ("tech", "美股財報", "US earnings", [SPV.sec_earn_preview, S3.sec_earn_verdict, SER.sec_est_rev, SAF.sec_earn_after_us, STQ.sec_tenq, SRD.sec_radar, SAF.sec_earn_all, S3.sec_tech_season, S3.sec_tech_board, S3.sec_tw_rev, S3.sec_us_tech, S3.sec_us_read]),
+            ("tech", "美股財報", "US earnings", [SPV.sec_earn_preview, SEO.sec_earn_odds, S3.sec_earn_verdict, SER.sec_est_rev, SAF.sec_earn_after_us, STQ.sec_tenq, SRD.sec_radar, SAF.sec_earn_all, S3.sec_tech_season, S3.sec_tech_board, S3.sec_tw_rev, S3.sec_us_tech, S3.sec_us_read]),
             ("growth", "成長估值", "Growth value", [SSC.sec_stock_check, SSC.sec_fund_trend, S3.sec_growth, S4.sec_debate]),
             ("themes", "族群", "Themes", [S2.sec_themes, S4.sec_explainer]),
             ("industry", "產業體檢", "Sector health", [SIN2.sec_industry_note, SRP.sec_research_press, SMS.sec_mem_spot, SFRT.sec_freight, SIN.sec_sector_brief, SIN.sec_sector_table, SCR.sec_credit_health, SIN.sec_transmission, SIN.sec_real_economy, SIN.sec_ai_ledger, SIN.sec_themes_health, SIN.sec_company_health]),
@@ -1916,6 +1919,11 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
         await asyncio.wait_for(RUL.refresh(), 90)
     except Exception as e:  # noqa: BLE001
         log.warning("rulings failed: %s", e if str(e) else type(e).__name__)
+    try:                                           # 12-17: 選擇權隱含機率（Cboe 整條曲線，25 分鐘一次；每天記一筆供到期對答案）
+        from wsb.analytics import implied_dist as IDS
+        await asyncio.wait_for(asyncio.to_thread(IDS.refresh, False, 100), 130)
+    except Exception as e:  # noqa: BLE001
+        log.warning("implied odds failed: %s", e if str(e) else type(e).__name__)
     for _nm, _mod, _sec in (("hkjp", "hkjp", 150), ("short interest", "short_interest", 150), ("house votes", "house_votes", 120)):
         try:                                       # 12-16: 南向資金／JPX／日銀（3 小時）、FINRA 空單（6 小時）、眾院表決（1 小時）；PC relay seeds back them up
             import importlib

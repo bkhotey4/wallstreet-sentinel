@@ -7,10 +7,13 @@ from __future__ import annotations
 import json
 import os
 import time
+from datetime import date
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from tools.sitekit import T, card, esc, guard_safe
+import numpy as np
+
+from tools.sitekit import T, card, esc, guard_safe, tpe_today
 
 MIN_N = 20
 VERDICT = {"win": ("贏過基準", "Beats baseline", "up"), "lose": ("輸給基準", "Below baseline", "dn"), "tie": ("和基準差不多", "About the baseline", ""),
@@ -190,15 +193,100 @@ def alert_rows(eng) -> List[Dict]:
     return out
 
 
+def forecast_row(eng) -> Optional[Dict]:
+    """一個月總經預判（AI 寫、程式與 routine 對答案）：說的機率 vs 實際命中（校準），另附同題 AI 與市場定價的 Brier。"""
+    from tools import site_macro_intel as SMI
+    fb = SMI.feedback(eng) or {}
+    cal = fb.get("calibration") or {}
+    if not cal.get("n"):
+        return _row("一個月總經預判（AI）：說的機率 vs 實際", "Monthly macro calls (AI)", 0, 0, None, "—", "—", None)
+    hd = (fb.get("scoreboard") or {}).get("head") or {}
+    read = (f'同一批題目 Brier：AI {hd["ai"]:.2f}、市場定價 {hd["mkt"]:.2f}（{hd["n"]} 題，越低越準）' if hd.get("n") else "")
+    return _row("一個月總經預判（AI）：說的機率 vs 實際", "Monthly macro calls (AI)", cal["n"], cal["hits"], cal.get("avg_prob"),
+                f'當時平均估 {cal.get("avg_prob", 0):.0f}%', "Stated odds", cal["n"] - cal["hits"], read)
+
+
+def dist_row(eng) -> Dict:
+    """選擇權隱含分布（12-17 起每天記一筆）：實際收盤落在市場 90% 區間內的比例，定價準的話約 90%。"""
+    from wsb.analytics import implied_dist as ID
+    c = ID.cal_summary(eng)
+    r = _row("選擇權隱含分布：到期收盤落在市場 90% 區間", "Option-implied 90% range held", c["n"], c["in90"], 90.0,
+             "分布準的話約 90%", "≈90% if fair", None, "這一項評的是選擇權市場；多期限每天記錄，彼此重疊")
+    r["start"] = c.get("start")
+    return r
+
+
+def scenario_row(eng) -> Dict:
+    """多空情境劇本：最高機率的情境有沒有發生，對照「一律猜最常發生的那一種」。"""
+    from wsb.analytics import scenarios as SC
+    sc = SC.score(SC._load(SC.LOG_FILE), {sym: SC._series(eng, sym) for sym, _o, _n in SC.IDX}, tpe_today())
+    n = sum(o["n"] for o in sc.values())
+    hits = sum(o["top_hits"] for o in sc.values())
+    common = sum(o["common"] for o in sc.values())
+    bl = [o["brier"] for o in sc.values() if o["brier"].get("blend") is not None]
+    read = ""
+    if bl:
+        read = (f'三類 Brier：綜合 {np.mean([b["blend"] for b in bl]):.2f}、一律報歷史平均 '
+                f'{np.mean([b["base"] for b in bl if b.get("base") is not None]):.2f}（越低越準）')
+    return _row("多空情境劇本：最高機率的情境", "Scenarios: top call", n, hits, common / n * 100 if n else None,
+                "一律猜最常發生的那一種", "Always the most common", n - hits if n else None, read, common if n else None)
+
+
+def earn_odds_row() -> Dict:
+    """財報前預判（量化）：「會不會跳得比選擇權預期大」說對的次數，對照一律猜「不會」。"""
+    from wsb.analytics import earn_odds as EO
+    st = EO.load_stats()
+    n = st.get("n", 0)
+    read = (f'Brier {st["brier_over"]:.2f}，一律報同一個比例 {st["brier_over_base"]:.2f}；上漲機率 Brier {st["brier_up"]:.2f}' if n else "")
+    return _row("財報前預判：會不會跳得比選擇權預期大", "Pre-earnings: beyond implied?", n, st.get("hits_over", 0),
+                st.get("base_over", 0) / n * 100 if n else None, "一律猜「不會」", "Always 'no'", None, read, st.get("base_over") if n else None)
+
+
+def signal_row(eng) -> Optional[Dict]:
+    """技術型態訊號的實盤紀錄（樣本外）：滿 20 日後勝過同一天隨機挑一檔的比例。"""
+    from wsb.analytics import signal_ledger as SL
+    sg = getattr(eng, "signals", None) or {}
+    n = hits = 0
+    for m in (sg.get("markets") or {}).values():
+        h = (((m.get("ledger") or {}).get("h") or {}).get("20")) or {}
+        for k, (_zh, _en, d) in SL.KINDS.items():
+            x = h.get(k) or {}
+            if d > 0 and x.get("n"):
+                n += x["n"]
+                hits += round(x["n"] * x.get("hit", 0) / 100)
+    if not sg.get("available"):
+        return None
+    return _row("技術型態訊號（實盤）：20 日後勝過隨機挑股", "Pattern signals (live, 20d vs random pick)", n, hits, 50.0,
+                "隨機挑一檔約 50%", "Random pick ≈50%", n - hits if n else None, "同一天的訊號會一起漲跌，細節在「技術型態觀察」頁")
+
+
+def _health_note(eng, rows: List[Dict]) -> None:
+    """模型健康度說最近失準的，在那一列加註（風險模型頁「模型健康度」同一份判斷）。"""
+    try:
+        from wsb.analytics import model_health as MH
+        mh = getattr(eng, "model_health", None) or {}
+    except Exception:  # noqa: BLE001
+        return
+    for r in rows:
+        key = f'crash_{r["days"]}' if "calib" in r else "alerts" if "fam" in r else "earn_move" if "pending" in r else None
+        fl = MH.flag(mh, key) if key else None
+        if fl:
+            word = "最近明顯失準" if fl["status"] == "drift" else "最近需要留意"
+            r["read"] = (r["read"] + "；" if r["read"] else "") + f"{word}（模型健康度）"
+
+
 def rows_all(eng) -> List[Dict]:
     out: List[Dict] = []
-    for f in (lambda: [preview_row()], lambda: [implied_row()], lambda: crash_rows(eng), lambda: [r for r in [rules_row(eng)] if r], lambda: alert_rows(eng)):
+    for f in (lambda: [preview_row()], lambda: [implied_row()], lambda: crash_rows(eng), lambda: [r for r in [rules_row(eng)] if r], lambda: alert_rows(eng),
+              lambda: [r for r in [forecast_row(eng)] if r], lambda: [dist_row(eng)], lambda: [scenario_row(eng)], lambda: [earn_odds_row()],
+              lambda: [r for r in [signal_row(eng)] if r]):        # 12-17: every model that makes a call, in one table (SK 選 C)
         try:
             out += f()
         except Exception:  # noqa: BLE001
             pass                                      # one broken record must not hide the others
     if not any("fam" in r for r in out):              # say it is missing rather than drop the line
         out.append(_row("已發出的風險警報", "Sent alerts", 0, 0, None, "—", "—", None, "這次更新讀不到警報紀錄"))
+    _health_note(eng, out)
     return out
 
 
@@ -283,7 +371,8 @@ def sec_track_record(eng) -> str:
            + (_rules_detail(ru) if ru else "") + _fam_detail([r for r in rows if "fam" in r]))
     note = T(f"命中＝事後真的發生。基準＝不用模型也能得到的成績，贏過基準要連 90% 信賴區間都高過它；樣本少於 {MIN_N} 次一律標「樣本太少」，只列次數，不算命中率。"
              "崩跌機率用彼此不重疊的期間計算，「機率偏高」指模型機率高於當時的歷史平均，用的是逐年只看當時資料的樣本外成績；校準表的天數彼此重疊，只看大方向。"
-             "技術型態訊號的成績單在「技術型態觀察」頁。過去成績不代表未來，也不構成投資建議。",
+             "技術型態訊號的細節在「技術型態觀察」頁；選擇權隱含分布、多空情境、財報前預判從 2026-12-17 開始記錄，到期後才有成績。"
+             "標「最近需要留意／明顯失準」的，是模型健康度發現最近的成績比它自己長期的紀錄差。過去成績不代表未來，也不構成投資建議。",
              f"A hit means it really happened. The baseline is what you get with no model; beating it needs the 90% interval above it. Under {MIN_N} cases only counts are shown. "
              "Crash windows do not overlap and are out-of-sample. Past record, not advice.")
     body = (f'<p class="rimp big2"><b>{T(lz, le)}</b></p>'

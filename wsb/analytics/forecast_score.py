@@ -42,6 +42,8 @@ BELOW = re.compile(rf"(?:維持在|在|低於|不超過)?\s*({NUM})\s*%?\s*(?:�
 ABOVE = re.compile(rf"(?:維持在|在|高於)?\s*({NUM})\s*%?\s*(?:美元|點)?\s*以上")
 # 市場隱含波動率：資產 → (波動率代號, 單位)。MOVE 是美債選擇權隱含的年化 bp 波動。
 IMPLIED = {"^GSPC": ("^VIX", "pct"), "CL=F": ("^OVX", "pct"), "DGS10": ("^MOVE", "bp"), "DGS2": ("^MOVE", "bp")}
+# 有整條選擇權曲線可用的資產（wsb.analytics.implied_dist，Cboe 報價）：資產 → (Cboe 代號, 來源說明)
+CURVES = {"^GSPC": ("_SPX", "標普選擇權整條曲線"), "^VIX": ("_VIX", "VIX 選擇權整條曲線")}
 BINS = ((0, 55), (55, 65), (65, 75), (75, 85), (85, 101))
 MIN_CAL = 5            # 一組少於 5 題只列次數，不下結論
 
@@ -324,6 +326,16 @@ def three_way(c: Dict, market, fred, fedwatch: Optional[Dict] = None, today: Opt
     if s.empty:
         return out
     out["model"] = None if (p := prob_hist(spec, s, days)) is None else round(p, 3)
+    curve = CURVES.get(spec["id"])                    # 12-17: whole option curve (skew included) when an expiry is ≤ 3 days off
+    if curve:
+        try:
+            from . import implied_dist as IDS
+            r = IDS.prob_range(curve[0], spec.get("lo"), spec.get("hi"), end)
+        except Exception:  # noqa: BLE001
+            r = None
+        if r is not None:
+            out.update(mkt=round(r[0], 3), mkt_src=f"{curve[1]}（{r[1][5:].replace('-', '/')} 到期）")
+            return out
     iv = IMPLIED.get(spec["id"])
     if iv and market is not None:
         try:

@@ -1037,6 +1037,21 @@ CARD.update({"sec_hk_southbound": ["hksouth"], "sec_jp_investors": ["jpxinv"], "
              "sec_short_interest": ["shortint"], "sec_votes": ["housevotes", "px"]})     # 12-16: 港股・日股 page, short interest, House votes
 
 
+def _implied():
+    try:
+        from wsb.analytics import implied_dist as ID
+        d = ID.load()
+    except Exception:  # noqa: BLE001
+        return None, None
+    spx = (d.get("u") or {}).get("_SPX") or {}
+    return _ts(d.get("ts")), (spx.get("asof") or "")[:10] or None
+
+
+SOURCES.update({"impdist": ("Cboe 選擇權延遲報價", "Cboe delayed option quotes", lambda e: _implied(), 4)})   # 12-17: Friday quotes read on a Taipei Monday + a holiday
+MAX_AGE_H.update({"impdist": 6})
+CARD.update({"sec_implied": ["impdist", "px"], "sec_scenarios": ["px", "ssi", "impdist"], "sec_earn_odds": ["options", "px"]})
+
+
 def sources_for(fname: str, tab: str) -> List[str]:
     if fname in NONE or fname in LIVE:
         return []

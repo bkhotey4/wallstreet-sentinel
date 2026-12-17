@@ -106,8 +106,8 @@ def sec_forecast_trust(eng) -> str:
                      f'<td class="r">{esc(str(x.get("by") or "")[5:])}</td></tr>')
         body += ('<h3>三方對照：同一題，三種機率</h3><div class="scroll"><table class="mini"><thead><tr><th>題目</th><th class="r">AI</th>'
                  f'<th class="r">市場定價</th><th class="r">歷史模型</th><th class="r">到期</th></tr></thead><tbody>{rows}</tbody></table></div>'
-                 '<p class="small muted">市場定價：用選擇權的隱含波動率（標普看 VIX、原油看 OVX、美債看 MOVE）或聯邦基金期貨換算成「到期時落在範圍內」的機率，'
-                 '假設沒有漂移。歷史模型：過去 10 年同樣天數的實際漲跌，套在今天的價位上，有幾成會落在範圍內。差 20 個百分點以上標「分歧」。</p>')
+                 '<p class="small muted">市場定價：標普與 VIX 題目有到期日相近（3 天內）的選擇權時，用整條報價曲線（含下跌比上漲貴的偏斜）算「到期時落在範圍內」的機率；'
+                 '其他用選擇權的隱含波動率（標普看 VIX、原油看 OVX、美債看 MOVE）或聯邦基金期貨換算，假設沒有漂移。歷史模型：過去 10 年同樣天數的實際漲跌，套在今天的價位上，有幾成會落在範圍內。差 20 個百分點以上標「分歧」。</p>')
     sb = fb.get("scoreboard") or {}
     if (sb.get("ai") or {}).get("n"):
         parts = [f'{zh} {sb[k]["n"]} 題 Brier {sb[k]["brier"]:.2f}' for k, zh in (("ai", "AI"), ("mkt", "市場定價"), ("model", "歷史模型"))
