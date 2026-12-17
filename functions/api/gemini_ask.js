@@ -46,6 +46,11 @@ export function moveText(r) {
   return `正常盤收 ${pc(reg)}，${lab}再 ${pc(ext)}（相對收盤；合計 ${pc(((1 + reg / 100) * (1 + ext / 100) - 1) * 100)}）`;
 }
 
+// 12-17: Gemini answered only this list for two days (12-16 17:04 → 12-17 19:36, about 14 runs) and skipped the task sheet,
+// because this page never mentioned it. Point to the task sheet both before and after the list.
+export const TASKS_NOTE = "這份清單只是第一段。答完個股後，請接著打開 wallstreet-sentinel 資料夾裡的 research_feed/gemini_tasks.md（任務單）"
+  + "與 research_feed/claude_notes.md，照任務單做 D 討論（先回答 Claude 的 Q 題）、SITE、CODE、B 段，寫在同一份回覆裡，個股段落之後。";
+
 export function sheet(rows, nowSec) {
   const tpe = new Date((nowSec + 8 * 3600) * 1000).toISOString().slice(0, 16).replace("T", " ");
   const L = [`WallStreet Sentinel 題目清單（台北 ${tpe}；每次打開都是即時的）`, "",
@@ -55,6 +60,7 @@ export function sheet(rows, nowSec) {
     "3. 特別找：分析師調整評等或看法、供應鏈（台灣、日本、韓國）的報導、公司或主管機關公告、人事變動。",
     "4. 如果本站列的標題已經足以解釋，回「同意本站」並補充本站漏掉的。",
     "5. 最後另列：今天還有哪些會影響美股或台股、但下面沒列到的大事（附來源）。",
+    `6. ${TASKS_NOTE}`,
     "回覆格式（每家一段）：", "### 代號｜一句話原因", "- 事實：…（來源網址，時間）", "- 傳聞：…（誰說的，來源網址）", "- 本站漏掉的：…", "",
     "---- 今天的題目 ----"];
   for (const r of rows) {
@@ -62,6 +68,7 @@ export function sheet(rows, nowSec) {
     if (r.heads.length) r.heads.forEach((h) => L.push(`- 本站已有：${h.t}（${h.s || ""}）${h.u || ""}`));
     else L.push("- 本站沒有找到對得上的新聞");
   }
+  L.push("", "---- 個股題目到此結束 ----", TASKS_NOTE);
   return L.join("\n");
 }
 
