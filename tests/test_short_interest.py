@@ -84,6 +84,15 @@ def test_refresh_and_card():
         assert d["settle"] == "2026-11-30" and "NVDA" in d["rows"] and d["n_all"] > 500, (d.get("settle"), len(d.get("rows") or {}))
         d2 = S.refresh(force=True, today=date(2026, 12, 16), fetch=lambda day: None)     # nothing newer yet: keeps the period
         assert d2["settle"] == "2026-11-30" and d2["tried"] == 7
+        assert d2.get("checked") and d2["checked"] > d2["ts"]            # 12-18: a clean "not yet" still counts as checked
+        from tools import site_stamp as ST
+        assert ST._short_int()[0] == d2["checked"], ST._short_int()       # the card's check time follows it
+        c0 = d2["checked"]
+
+        def boom(day):
+            raise OSError("down")
+        d2b = S.refresh(force=True, today=date(2026, 12, 16), fetch=boom)  # a failing fetch must not look checked
+        assert d2b["checked"] == c0, (d2b.get("checked"), c0)
         newer = cur.replace("2026-11-30", "2026-12-15").replace('"20261130"', '"20261215"')
         d3 = S.refresh(force=True, today=date(2026, 12, 24), fetch=lambda day: newer if day == "2026-12-15" else None)
         assert d3["settle"] == "2026-12-15" and "2026-12-15" in d3["dates"], d3.get("settle")

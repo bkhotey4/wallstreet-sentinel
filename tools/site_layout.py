@@ -271,9 +271,13 @@ if(btn)btn.addEventListener('click',function(ev){ev.stopPropagation();side.class
 document.addEventListener('keydown',function(ev){if(ev.key==='Escape')side.classList.remove('open');});
 var qs=document.getElementById('qsearch'),qn=document.getElementById('qsnone');
 function rows(){return side.querySelectorAll('.sg:not(.pinned) .prow');}
-function filt(){var q=(qs.value||'').trim().toLowerCase(),hit=0;
- rows().forEach(function(r){var a=r.querySelector('.ptab'),k=a.dataset.p,s=document.getElementById('ps-'+k),m=!q||a.textContent.toLowerCase().indexOf(q)>=0||(a.dataset.en||'').toLowerCase().indexOf(q)>=0,sub=0;
-  if(s)s.querySelectorAll('.pca').forEach(function(c){var ok=!q||m||c.textContent.toLowerCase().indexOf(q)>=0||(c.dataset.en||'').toLowerCase().indexOf(q)>=0;c.style.display=ok?'':'none';if(ok&&q)sub++;});
+// 12-18: "全方位風險分頁" found nothing (the page is named 全方位風險). Drop words like 分頁／頁面／卡片 and spaces, and also
+// match when the query contains a whole page or card name (≥ 2 Chinese characters, ≥ 4 Latin: 'ai' must not match 'taiwan').
+function norm(t){return (t||'').toLowerCase().replace(/分頁|頁面|頁籤|卡片|這張卡|那張卡|[\s　「」『』"'，,。：:]/g,'');}
+function has(t,q){t=norm(t);return t.indexOf(q)>=0||(t.length>=(/^[\x00-\x7f]*$/.test(t)?4:2)&&q.indexOf(t)>=0);}
+function filt(){var q=norm(qs.value),hit=0;
+ rows().forEach(function(r){var a=r.querySelector('.ptab'),k=a.dataset.p,s=document.getElementById('ps-'+k),m=!q||has(a.textContent,q)||has(a.dataset.en,q),sub=0;
+  if(s)s.querySelectorAll('.pca').forEach(function(c){var ok=!q||m||has(c.textContent,q)||has(c.dataset.en,q);c.style.display=ok?'':'none';if(ok&&q)sub++;});
   var show=!q||m||sub>0;r.style.display=show?'':'none';if(s){if(q){s.hidden=!(sub>0||m);}else{var b=r.querySelector('.pcar');s.hidden=!(b&&b.getAttribute('aria-expanded')==='true');}}if(show&&q)hit++;});
  side.querySelectorAll('.sg:not(.pinned)').forEach(function(g){var any=[].some.call(g.querySelectorAll('.prow'),function(r){return r.style.display!=='none';});g.style.display=any?'':'none';});
  if(qn)qn.hidden=!q||hit>0;}

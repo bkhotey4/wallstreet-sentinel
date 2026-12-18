@@ -274,7 +274,7 @@ def refresh(force: bool = False, today: Optional[date] = None, fetch=None) -> Di
     today = today or datetime.now(ET).date()
     known = sorted(set((d.get("dates") or []) + KNOWN))
     newest = d.get("settle")
-    tried = 0
+    tried = errs = 0
     todo = candidates(known[-1], today) if newest else []
     got = None
     for day in reversed(todo):                           # newest first; one success is enough
@@ -284,6 +284,7 @@ def refresh(force: bool = False, today: Optional[date] = None, fetch=None) -> Di
         except Exception as e:  # noqa: BLE001
             log.info("FINRA short interest %s: %s", day, e)
             txt = None
+            errs += 1
         if txt:
             got = (day, txt)
             break
@@ -304,6 +305,8 @@ def refresh(force: bool = False, today: Optional[date] = None, fetch=None) -> Di
                      fetched=time.strftime("%Y-%m-%d %H:%M"))
             d["dates"] = sorted(set(known + [got[0]]))[-12:]
     d["tried"] = tried
+    if newest and (got or not errs):                     # 12-18: every candidate answered (new file or "not published yet"):
+        d["checked"] = now                               # the card was checked now, even though the settlement is unchanged
     try:
         tmp = FILE.with_suffix(".tmp")
         tmp.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -315,11 +318,16 @@ def refresh(force: bool = False, today: Optional[date] = None, fetch=None) -> Di
 
 def with_seed(d: Dict) -> Dict:
     s = _load(SEED)
+    out = d
     if s.get("rows") and str(s.get("settle") or "") > str(d.get("settle") or ""):
-        return s
-    if s.get("rows") and str(s.get("settle") or "") == str(d.get("settle") or "") and len(s["rows"]) > len(d.get("rows") or {}):
-        return s                                         # same period, but the PC had the SEC share counts
-    return d
+        out = s
+    elif s.get("rows") and str(s.get("settle") or "") == str(d.get("settle") or "") and len(s["rows"]) > len(d.get("rows") or {}):
+        out = s                                          # same period, but the PC had the SEC share counts
+    if out is s and str(s.get("settle") or "") == str(d.get("settle") or ""):
+        c = max(float(s.get("checked") or 0), float(d.get("checked") or 0))
+        if c:
+            out = dict(s, checked=c)                     # either side's clean check counts for the same period
+    return out
 
 
 def load() -> Dict:
@@ -329,7 +337,7 @@ def load() -> Dict:
 def write_seed(path=SEED) -> Dict:
     d = refresh()
     if d.get("rows"):
-        Path(path).write_text(json.dumps({k: d[k] for k in ("settle", "rows", "n_all", "sq", "up", "dates", "fetched", "ts") if k in d},
+        Path(path).write_text(json.dumps({k: d[k] for k in ("settle", "rows", "n_all", "sq", "up", "dates", "fetched", "ts", "checked") if k in d},
                                          ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return d
 

@@ -1012,7 +1012,9 @@ def _short_int():
         d = SI.load()
     except Exception:  # noqa: BLE001
         return None, None
-    return _ts(d.get("ts")), d.get("settle")
+    # 12-18: 'ts' moves only when a new settlement arrives (twice a month), so the 24 h check age went stale between
+    # releases although the PC asked FINRA every 6 h.  'checked' is set only when every candidate answered cleanly.
+    return _ts(max(float(d.get("ts") or 0), float(d.get("checked") or 0)) or None), d.get("settle")
 
 
 def _house_votes():

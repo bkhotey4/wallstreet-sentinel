@@ -190,6 +190,10 @@ def test_card():
         html = SIMP.sec_implied(eng)
         assert "市場用錢押的機率" in html and "標普 500" in html and "VIX 到期時會在哪裡" in html and "輝達" in html, html[:500]
         assert "歷史頻率" in html and "對答案" in html
+        import re as _re
+        assert not _re.search(r"500\d+ ?個月", html), _re.search(r".{20}500\d+ ?個月.{20}", html)   # 12-18 「標普 5001 個月」
+        if "差最多的是" in html:
+            assert "的「" in html.split("差最多的是", 1)[1][:40], html.split("差最多的是", 1)[1][:60]
         for w in BANNED:
             assert w not in html, w
     finally:

@@ -124,7 +124,8 @@ def lead(v: Dict) -> str:
         x = g[0]
         word = "是歷史的" if x["ratio"] > 1 else "只有歷史的"
         base = "波動相近時期" if x.get("same") else "歷史"
-        s += (f' 市場跟歷史差最多的是{x["name"]}{HZ_ZH[x["h"]]}{MOVE_ZH[x["m"]]}以上：市場 {_p(x["mkt"])}、{base} {_p(x["hist"])}，'
+        # 12-18: "標普 500" + "1 個月" printed as 「標普 5001 個月」; the label and the horizon need a separator
+        s += (f' 市場跟歷史差最多的是{x["name"]}的「{HZ_ZH[x["h"]]}{MOVE_ZH[x["m"]]}以上」：市場 {_p(x["mkt"])}、{base} {_p(x["hist"])}，'
               f'{word} {x["ratio"]:.1f} 倍。')
     return s
 
