@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17 10:54 台北",
+ "updated": "2026-12-18 10:53 台北",
  "week": {
   "date": "2026-12-14",
   "one": "本週讀到的申報中，小型公司（VEEE）有繼續經營疑慮，大型公司多靠併購推高負債或稀釋股權。",
@@ -3212,6 +3212,306 @@
     {
      "name": "BDO 致 SEC 信函（Exhibit 16.1）",
      "url": "https://www.sec.gov/Archives/edgar/data/719413/000143774926040042/ex_1059185.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000877860-26-000221",
+   "kind": "10-Q",
+   "sym": "NHI",
+   "name": "國家健康投資人（NHI，醫療不動產信託）",
+   "src": "market",
+   "cik": 877860,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/877860/000087786026000221/nhi-20260930.htm",
+   "analyzed": "2026-12-18",
+   "verdict": "健康",
+   "one": "程式標的「繼續經營疑慮」是租戶 Bickford 的舊問題，NHI 本身手握 4.97 億美元可動用額度，出售 NHC 資產案獲利 5.4 億。",
+   "changes": [
+    "7/1 以 5.6 億美元出售 35 處租給 NHC 的資產，認列 5.416 億美元處分利益，前九個月淨利 6.58 億（去年同期 1.03 億），但這是一次性的。",
+    "還清 1.25 億美元銀行定期貸款；總負債約 10 億美元，循環信貸 2.03 億已動用。",
+    "季報新增風險因子：出售 NHC 資產拿到的錢，可能找不到報酬相當的投資標的。"
+   ],
+   "findings": [
+    {
+     "area": "其他",
+     "text": "程式抓到的「繼續經營疑慮」是指租戶 Bickford 自 2022 年起財務有重大疑慮，改為現金基礎收租（收到才認列）；NHI 自己沒有這個問題。",
+     "quote": "raising substantial doubt about its ability to continue as a going concern",
+     "where": "Note 4／MD&A 現金基礎租戶"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "循環信貸 7 億美元已用 2.03 億，可再動用 4.97 億；現金 4,660 萬，另有 5 億美元的 ATM（市價增資）額度。前九個月營運現金流 1.66 億，略減 1.4%。",
+     "quote": "$497.0 million available to draw on our $700.0 million unsecured revolving credit facility",
+     "where": "Item 2 流動性"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "前九個月營收 3.50 億，成長 29.7%，主因取得 20 處 SHOP（長者住宅營運）資產；最大租戶 Senior Living 占 12.2%，NHC 資產出售後占比降到 6.3%。",
+     "quote": "Total revenues 349,932 269,805",
+     "where": "Item 2 營運結果"
+    },
+    {
+     "area": "負債與條款",
+     "text": "主要債務是 2031 年 3%、2033 年 5.35% 的無擔保債券與 1 億私募票據；循環信貸 2028 年 10 月到期，可延期。",
+     "quote": "matures in October 2028",
+     "where": "Note 7 債務"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "管理層認定揭露控制有效，本季內控沒有重大變動；高層沒有新的 10b5-1 交易計畫。",
+     "quote": "disclosure controls and procedures were effective",
+     "where": "Item 4／Item 5"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到對繼續經營的重大疑慮",
+     "read": "誤報：這句話講的是租戶 Bickford，不是 NHI（Note 4 現金基礎租戶段）。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：新增一條「出售 NHC 資產所得能否再投資」的風險（Part II Item 1A）。"
+    }
+   ],
+   "research": [
+    {
+     "text": "NHI 4 月宣布以 5.6 億美元賣 35 處資產給租戶 NHC，經獨立董事特別委員會審查，7/1 完成；管理層提醒再投資期間獲利會承壓。",
+     "src": "NHI 公司新聞稿與 Skilled Nursing News",
+     "url": "https://investors.nhireit.com/news/news-details/2026/NHI-Announces-Sale-of-NHC-Portfolio-for-560-Million/default.aspx",
+     "date": "2026-04"
+    }
+   ],
+   "spill": "Bickford 若付不出租金，NHI 約 3,200 萬美元（前九個月）的收入會受影響；對其他公司沒有明顯連帶影響。",
+   "watch": "出售 NHC 資產的現金何時、以多少報酬率再投資，以及 Bickford 的租金是否仍照付。",
+   "sources": [
+    {
+     "name": "NHI 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/877860/000087786026000221/nhi-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001628280-26-072119",
+   "kind": "10-Q",
+   "sym": "QUBT",
+   "name": "量子運算公司（Quantum Computing Inc.）",
+   "src": "market",
+   "cik": 1758009,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/1758009/000162828026072119/qubt-20260930.htm",
+   "analyzed": "2026-12-18",
+   "verdict": "警訊",
+   "one": "內控寫明無效（重大缺失，指會計人力不足、資訊系統管控不全），且有集體訴訟；但現金與投資約 12 億美元，暫無資金壓力。",
+   "changes": [
+    "營收 950 萬美元（去年同期 38.4 萬），幾乎全來自併購 LSI、NuCrypt、NHanced；不含併購的前九個月只多 90 萬。",
+    "前九個月毛利為負 150 萬，淨損 3,090 萬；營運現金流出 3,500 萬（去年 1,930 萬）。",
+    "季報新增風險因子：若被認定是「投資公司」將受嚴格監管，因為公司持有大量現金與投資。"
+   ],
+   "findings": [
+    {
+     "area": "內控與會計師",
+     "text": "揭露控制無效；重大缺失包括：會計人員不足、職務分工不夠、風險評估流程不足、資訊系統（權限、變更、備份）管控不全。公司說尚未造成財報錯誤，今年已補聘 5 名會計人員。",
+     "quote": "not effective to provide reasonable assurance",
+     "where": "Item 4"
+    },
+    {
+     "area": "法律與調查",
+     "text": "2025/2/25 起有證券集體訴訟，指控公司對客戶與合約的說法有誤導；駁回動議待法院裁定，公司無法估計損失，並承認不利結果可能有重大影響。另有股東衍生訴訟。",
+     "quote": "unable to estimate a range of potential loss",
+     "where": "Part II Item 1"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "現金 1.74 億，加短長期投資共約 11 億，營運資金 9.17 億；公司稱足夠至少 12 個月。「going concern」只是基礎說明，結論是資金充足。",
+     "quote": "adequate liquid assets on hand",
+     "where": "Note 1／Item 2 流動性"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "九個月毛利為負 150 萬；併購進來的業務成本率很高（成本 1,650 萬對營收 1,740 萬）。",
+     "quote": "gross profit (loss) for the nine months ... was a loss of $1.5 million",
+     "where": "Item 2 營運結果"
+    },
+    {
+     "area": "風險因子",
+     "text": "新增「投資公司法」風險，說明大量現金的資產配置可能影響公司法律定位。",
+     "quote": "if we were required to register as an investment company",
+     "where": "Part II Item 1A"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：Item 4 明寫揭露控制無效，並列出重大缺失。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：新增投資公司法風險因子。"
+    }
+   ],
+   "research": [
+    {
+     "text": "公司公布第三季營收 950 萬美元、淨損 1,515 萬、在手訂單約 3,910 萬，現金與投資約 13 億（含應計利息）；我找到的報導沒有提到內控缺失。",
+     "src": "PR Newswire（Morningstar 轉載）",
+     "url": "https://www.morningstar.com/news/pr-newswire/20261109ph92923/mailto:qci@imsinvestorrelations.com",
+     "date": "2026-11-09"
+    }
+   ],
+   "spill": "沒有明顯連帶影響；若財報需要更正，會影響持有其股票者對併購標的（LSI、NHanced）會計處理的信任。",
+   "watch": "年度報告時管理層是否宣布缺失已補強，以及集體訴訟駁回動議的結果。",
+   "sources": [
+    {
+     "name": "QUBT 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/1758009/000162828026072119/qubt-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001437749-26-040069",
+   "kind": "8-K",
+   "sym": "DJT",
+   "name": "川普媒體科技集團（Trump Media & Technology Group）",
+   "src": "radar",
+   "cik": 1849635,
+   "form": "8-K",
+   "period": "",
+   "filed": "2026-12-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/1849635/000143774926040069/0001437749-26-040069-index.htm",
+   "analyzed": "2026-12-18",
+   "verdict": "留意",
+   "one": "12/16 完成併購核融合公司 TAE：發行約 2.46 億新股，原 TAE 股東持股約 46.9%（完全稀釋後 50%），董事會與管理層大改組。",
+   "changes": [
+    "每股 TAE 換 4.831949 股 DJT；完全稀釋後總股數約 5.87 億股，原 DJT 與 TAE 股東各占 50%。",
+    "公司章程修改：授權股數增至 20 億股、董事會分三級、罷免董事需 66.67% 投票權且須有正當理由。",
+    "管理層：McGurn 與 Binderbauer 擔任共同執行長，Burgher 為財務長，新任會計長 Ferreira；Donald Trump Jr. 等續任董事。"
+   ],
+   "findings": [
+    {
+     "area": "其他",
+     "text": "原 TAE 股東取得約 46.88% 已發行股份，公司在 Item 5.01 說「若視為控制權變動」，意思是控制權歸屬有模糊空間。",
+     "quote": "To the extent that a change in control of the Company is deemed to have occurred",
+     "where": "Item 5.01"
+    },
+    {
+     "area": "風險因子",
+     "text": "董事會分三級、罷免董事要 66.67% 投票權，這會讓外部股東更換董事更難（反接管條款）。",
+     "quote": "directors may be removed only for cause",
+     "where": "Item 3.03"
+    },
+    {
+     "area": "會計政策",
+     "text": "授權股數增加近一倍，之後可發行的股份更多，現有股東被稀釋的空間變大。",
+     "quote": "increase the total number of authorized shares ... to 2,000,000,000",
+     "where": "Item 3.03"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "兩種業務（社群媒體與核融合能源）合併，財務與法務主管都出現雙頭職稱，整合期間內控壓力較大。新會計長曾任安永資深經理。",
+     "quote": "Chief Accounting Officer and principal accounting officer",
+     "where": "Item 5.02(c)"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "公司控制權變動",
+     "read": "部分確認：Item 5.01 有寫，但用「若視為」措辭，實質上是合併而非單一買家取得控制。"
+    }
+   ],
+   "research": [
+    {
+     "text": "DJT 股東 12/14 以近 99% 通過發行新股案；報導預期最晚 12/18 完成，與 8-K 寫的 12/16 完成一致。",
+     "src": "Fox Business",
+     "url": "https://foxbusiness.com/markets/trump-media-shareholders-approve-tae-technologies-merger",
+     "date": "2026-12"
+    }
+   ],
+   "spill": "核融合業務需要大量資本投入；若公司再增資，現有股東持股比例會再下降。對其他公司沒有明顯連帶影響。",
+   "watch": "合併後第一份財報的商譽金額、現金消耗與合併後內控評估。",
+   "sources": [
+    {
+     "name": "DJT 8-K",
+     "url": "https://www.sec.gov/Archives/edgar/data/1849635/000143774926040069/0001437749-26-040069-index.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000950103-26-019386",
+   "kind": "8-K",
+   "sym": "IRDM",
+   "name": "銥衛星通訊（Iridium Communications）",
+   "src": "radar",
+   "cik": 1418819,
+   "form": "8-K",
+   "period": "",
+   "filed": "2026-12-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/1418819/000095010326019386/0000950103-26-019386-index.htm",
+   "analyzed": "2026-12-18",
+   "verdict": "留意",
+   "one": "12/17 被 Rocket Lab 完成收購：每股 27 美元現金加 0.4 股 RKLB，Iridium 股票下市並將停止公開申報；17.75 億美元定期貸款續存。",
+   "changes": [
+    "Iridium 股東每股拿 27 美元現金＋0.4000 股 Rocket Lab 股票。",
+    "Nasdaq 暫停交易並提出下市（Form 25），公司預計申請 Form 15 終止申報。",
+    "原預期 2027 年中完成，實際提早在 2026 年 12 月完成。"
+   ],
+   "findings": [
+    {
+     "area": "其他",
+     "text": "收購完成，股票下市；「收到下市通知」的程式警訊是因收購而下市，不是違反上市規定。",
+     "quote": "suspend trading of the Iridium Common Stock",
+     "where": "Item 3.01"
+    },
+    {
+     "area": "負債與條款",
+     "text": "Iridium 既有信貸協議下 17.75 億美元定期貸款在收購後仍維持；Rocket Lab 現金部分由現金與 ATM 增資所得支付。",
+     "quote": "$1.775 billion of term loans ... will remain outstanding",
+     "where": "Ex.99.1 交易細節"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "Iridium 2025 年營收 8.717 億美元，OEBITDA（未計利息稅項折舊攤銷前盈餘）4.95 億、利潤率 57%；超過 262 萬活躍用戶，客戶含政府與國防。",
+     "quote": "$871.7M revenue, $495M OEBITDA",
+     "where": "Ex.99.1"
+    },
+    {
+     "area": "其他",
+     "text": "執行長 Desch 預計再留任數個月協助整合，之後領導層會更換。",
+     "quote": "Desch is expected to continue ... for several months",
+     "where": "Ex.99.1"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "收到下市或不符上市規定通知",
+     "read": "誤報（部分）：Item 3.01 是因合併完成而下市，不是不符規定。"
+    },
+    {
+     "flag": "公司控制權變動",
+     "read": "確認：Rocket Lab 完成收購 Iridium。"
+    }
+   ],
+   "research": [
+    {
+     "text": "Rocket Lab 12/17 新聞稿稱已完成收購 Iridium；先前預告為 2027 年中，所以提早完成。我只找到公司自己的資料，沒有獨立媒體確認。",
+     "src": "Rocket Lab 8-K／新聞稿",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001819994/000175392626002444/g086077_ex99-1.htm",
+     "date": "2026-12-17"
+    }
+   ],
+   "spill": "Rocket Lab 自己造衛星與火箭，Iridium 原本的第三方供應商與發射服務商會受到影響；用戶端的衛星服務合約不變。",
+   "watch": "Rocket Lab 下一份財報如何合併 Iridium 的 17.75 億美元債務，以及新一代衛星星座的資本支出。",
+   "sources": [
+    {
+     "name": "Iridium 8-K",
+     "url": "https://www.sec.gov/Archives/edgar/data/1418819/000095010326019386/0000950103-26-019386-index.htm"
+    },
+    {
+     "name": "Rocket Lab 新聞稿",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001819994/000175392626002444/g086077_ex99-1.htm"
     }
    ]
   }
