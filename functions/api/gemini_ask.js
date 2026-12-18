@@ -51,7 +51,37 @@ export function moveText(r) {
 export const TASKS_NOTE = "這份清單只是第一段。答完個股後，請接著打開 wallstreet-sentinel 資料夾裡的 research_feed/gemini_tasks.md（任務單）"
   + "與 research_feed/claude_notes.md，照任務單做 D 討論（先回答 Claude 的 Q 題）、SITE、CODE、B 段，寫在同一份回覆裡，個股段落之後。";
 
-export function sheet(rows, nowSec) {
+// 12-18: the pointer above did not work either — about 23 more runs (12-17 20:40 → 12-18 19:36) answered only the list.
+// Gemini follows what is on this page, so the newest round's questions from research_feed/claude_notes.md are copied here.
+// claude_notes.md is not served by Pages, so it is read from the public GitHub repo.
+export const NOTES_URL = "https://raw.githubusercontent.com/bkhotey4/wallstreet-sentinel/main/research_feed/claude_notes.md";
+const Q_MAX = 3000;
+
+export function qBlock(md) {
+  const lines = String(md || "").split(/\r?\n/);
+  const top = lines.findIndex((l) => /^## 第 ?\d+ ?輪/.test(l));
+  if (top < 0) return null;
+  const round = (lines[top].match(/第 ?(\d+) ?輪/) || [])[1];
+  let i = lines.findIndex((l, k) => k > top && /^### 想問你的/.test(l));
+  const end = lines.findIndex((l, k) => k > top && /^## /.test(l));
+  if (i < 0 || (end > 0 && i > end)) return null;
+  const out = [lines[i].replace(/^###\s*/, "")];
+  for (i += 1; i < lines.length && !/^##/.test(lines[i]); i++) if (lines[i].trim()) out.push(lines[i]);
+  if (out.length < 2) return null;
+  let text = out.join("\n");
+  if (text.length > Q_MAX) text = text.slice(0, Q_MAX) + "…（其餘見 claude_notes.md）";
+  return { round, text };
+}
+
+export function qSection(qb) {
+  if (!qb) return [];
+  const q1 = (qb.text.match(/Q(\d+)/) || [])[1] || "…";
+  return ["", `---- 第二段：Claude 的問題（claude_notes.md 第 ${qb.round} 輪，必答）----`, qb.text, "",
+    `請在個股段落之後逐題回答，標題用「### D-1｜回應 Q${q1}：一句話結論」「### D-2｜…」；每題附單篇網址（不是首頁），找不到就寫「找不到來源」。`,
+    "答完再照任務單做 SITE、CODE、B 段。回覆裡沒有 D 段，本站會把這一輪記成「只做了第一段」。"];
+}
+
+export function sheet(rows, nowSec, qb = null) {
   const tpe = new Date((nowSec + 8 * 3600) * 1000).toISOString().slice(0, 16).replace("T", " ");
   const L = [`WallStreet Sentinel 題目清單（台北 ${tpe}；每次打開都是即時的）`, "",
     "請針對下面每一家公司，用 Google 搜尋找出「今天股價為什麼這樣動」：",
@@ -68,7 +98,7 @@ export function sheet(rows, nowSec) {
     if (r.heads.length) r.heads.forEach((h) => L.push(`- 本站已有：${h.t}（${h.s || ""}）${h.u || ""}`));
     else L.push("- 本站沒有找到對得上的新聞");
   }
-  L.push("", "---- 個股題目到此結束 ----", TASKS_NOTE);
+  L.push("", "---- 個股題目到此結束 ----", ...qSection(qb), "", TASKS_NOTE);
   return L.join("\n");
 }
 
@@ -83,7 +113,8 @@ export async function onRequestGet(ctx) {
   const qs = await Promise.all(parts.map((p) => get("/api/quote?s=" + encodeURIComponent(p.join(",")) + "&ext=" + encodeURIComponent(p.join(",")))));
   const q = Object.assign({}, ...qs.map((x) => (x && x.q) || {}));
   const nj = await get("/api/news");
+  const md = await fetch(NOTES_URL, { signal: AbortSignal.timeout(6000) }).then((r) => (r.ok ? r.text() : "")).catch(() => "");
   const now = Math.floor(Date.now() / 1000);
-  const body = sheet(pick(q, names, (nj && nj.items) || []), now);
+  const body = sheet(pick(q, names, (nj && nj.items) || []), now, qBlock(md));
   return new Response(body, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=" + TTL } });
 }

@@ -1,6 +1,7 @@
 // /api/gemini_ask (11-30, Gemini SITE-2): both the regular-session close and the after-hours move are printed.
 import assert from "node:assert/strict";
-import { pick, moveText, sheet, TASKS_NOTE } from "../functions/api/gemini_ask.js";
+import { readFileSync } from "node:fs";
+import { pick, moveText, sheet, qBlock, TASKS_NOTE } from "../functions/api/gemini_ask.js";
 
 const q = { CNQ: { chg: -4.63, ext: { chg: 3.2, sess: "post" } }, AAPL: { chg: 0.4 }, NVDA: { chg: 1.0, ext: { chg: -0.2, sess: "post" } } };
 const rows = pick(q, { CNQ: ["加拿大自然資源", "Canadian Natural"] }, []);
@@ -18,4 +19,18 @@ const sh = sheet(rows, 1797510000);
 assert.ok(TASKS_NOTE.includes("research_feed/gemini_tasks.md") && TASKS_NOTE.includes("SITE"), TASKS_NOTE);
 assert.equal(sh.split(TASKS_NOTE).length - 1, 2, sh);
 assert.ok(sh.trimEnd().endsWith(TASKS_NOTE));
+// 12-18: the newest round's questions from claude_notes.md are copied onto the page (the pointer alone was ignored)
+const md = "# t\n\n## 第 18 輪（台北）\n文字\n### 想問你的（Q86 仍有效）\n- Q97：日銀？\n\n- Q98：外資？\n\n## 第 17 輪\n### 想問你的\n- Q93：舊題\n";
+const qb = qBlock(md);
+assert.equal(qb.round, "18");
+assert.ok(qb.text.includes("Q97") && qb.text.includes("Q98") && !qb.text.includes("Q93"), qb.text);
+const sh2 = sheet(rows, 1797510000, qb);
+assert.ok(sh2.includes("第 18 輪") && sh2.includes("Q98") && sh2.includes("### D-1｜回應 Q86"), sh2);
+assert.ok(sh2.indexOf("Q97") > sh2.indexOf("個股題目到此結束") && sh2.trimEnd().endsWith(TASKS_NOTE));
+assert.equal(qBlock("## 第 18 輪\n沒有問題段\n## 第 17 輪\n### 想問你的\n- Q1"), null);  // never borrow an older round
+assert.equal(qBlock(""), null);
+assert.equal(sheet(rows, 1797510000, null), sh);
+// the real notes file must keep a parseable newest round, or the page silently loses the questions
+const real = qBlock(readFileSync(new URL("../research_feed/claude_notes.md", import.meta.url), "utf8"));
+assert.ok(real && /^\d+$/.test(real.round) && /Q\d+/.test(real.text), JSON.stringify(real));
 console.log("gemini_ask ok");
