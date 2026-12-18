@@ -112,6 +112,7 @@ from tools import site_short_interest as SSHI   # 12-16: FINRA short interest
 from tools import site_implied as SIMP           # 12-17: option-implied odds (Cboe whole curve)
 from tools import site_scenarios as SSCN         # 12-17: bull / base / bear scenarios (SK 選 B)
 from tools import site_earn_odds as SEO          # 12-17: pre-earnings odds (SK 選 D)
+from tools import site_event_odds as SEVO        # 12-18: event-day implied moves (FOMC / CPI / jobs)
 from tools import site_votes as SVOT           # 12-16: House roll-call votes
 from tools import site_macro_map as SMM
 from tools import site_policy_cal as SPCL
@@ -1441,7 +1442,7 @@ def render(eng, ai_text: str = "", ai_engine: str = "") -> str:
             ("scores", "個股評分", "Stock scores", [S2.sec_scores, lambda e: S2.sec_fullmarket(e, "score")]),
             ("signals", "技術型態觀察", "Pattern watch", [S2.sec_signals, SQ.sec_signal_scorecard, SQ.sec_rule_sim, S4.sec_exhaust, lambda e: S2.sec_fullmarket(e, "signal")]),
             ("intel", "個股情報", "Stock intel", [SQ.sec_rev_exposure, SCF.sec_share_supply, S4.sec_earn_moves, S4.sec_analyst, S4.sec_dividends, S4.sec_filings]),
-            ("econ", "財經日曆", "Econ calendar", [SAF.sec_earn_after, S3.sec_econ_week, SFO.sec_exchange_cal, SEVR.sec_event_react, S3.sec_nowcast, SMI.sec_nowcast_plus, SMI.sec_surprise, SMI.sec_highfreq, SMI.sec_predmkt, S3.sec_fomc, SA.sec_fomc_drift, S3.sec_econ_list, S3.sec_latest_reports, S3.sec_earn_cal, SIPO.sec_ipo]),
+            ("econ", "財經日曆", "Econ calendar", [SAF.sec_earn_after, S3.sec_econ_week, SEVO.sec_event_odds, SFO.sec_exchange_cal, SEVR.sec_event_react, S3.sec_nowcast, SMI.sec_nowcast_plus, SMI.sec_surprise, SMI.sec_highfreq, SMI.sec_predmkt, S3.sec_fomc, SA.sec_fomc_drift, S3.sec_econ_list, S3.sec_latest_reports, S3.sec_earn_cal, SIPO.sec_ipo]),
             ("tech", "美股財報", "US earnings", [SPV.sec_earn_preview, SEO.sec_earn_odds, S3.sec_earn_verdict, SER.sec_est_rev, SAF.sec_earn_after_us, STQ.sec_tenq, SRD.sec_radar, SAF.sec_earn_all, S3.sec_tech_season, S3.sec_tech_board, S3.sec_tw_rev, S3.sec_us_tech, S3.sec_us_read]),
             ("growth", "成長估值", "Growth value", [SSC.sec_stock_check, SSC.sec_fund_trend, S3.sec_growth, S4.sec_debate]),
             ("themes", "族群", "Themes", [S2.sec_themes, S4.sec_explainer]),

@@ -1051,7 +1051,8 @@ def _implied():
 
 SOURCES.update({"impdist": ("Cboe 選擇權延遲報價", "Cboe delayed option quotes", lambda e: _implied(), 4)})   # 12-17: Friday quotes read on a Taipei Monday + a holiday
 MAX_AGE_H.update({"impdist": 6})
-CARD.update({"sec_implied": ["impdist", "px"], "sec_scenarios": ["px", "ssi", "impdist"], "sec_earn_odds": ["options", "px"]})
+CARD.update({"sec_implied": ["impdist", "px"], "sec_scenarios": ["px", "ssi", "impdist"], "sec_earn_odds": ["options", "px"],
+             "sec_event_odds": ["impdist", "px"]})
 
 
 def sources_for(fname: str, tab: str) -> List[str]:

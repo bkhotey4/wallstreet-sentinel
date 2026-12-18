@@ -143,7 +143,8 @@ def parse(js: Dict, now: Optional[datetime] = None) -> Dict:
             exps[day] = {**e, "_n": n}
     ts = js.get("timestamp")
     try:
-        asof = datetime.strptime(str(ts), "%Y-%m-%d %H:%M:%S").replace(tzinfo=NY).astimezone(timezone.utc) if ts else now
+        # 12-18 PC check: Cboe's "timestamp" is UTC (raw 15:51:22 when it was 15:52 UTC), not New York time
+        asof = datetime.strptime(str(ts), "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc) if ts else now
     except ValueError:
         asof = now
     return {"spot": spot, "asof": asof.strftime("%Y-%m-%d %H:%M UTC"), "asof_dt": asof, "exps": exps}
@@ -423,6 +424,9 @@ def build_one(sym: str, js: Dict, now: datetime, rate_D: Optional[Dict[int, floa
     curves = {day: compact_cdf(f) for day, f in d["exps"].items()} if sym in ("_SPX", "_VIX", "_NDX") else {}
     return {"spot": d["spot"], "ref": round(ref, 4), "ref_how": how, "asof": d["asof"], "hz": hz, "curves": curves,
             "n_exp": len(d["exps"]),
+            # 12-18: ATM vol and exact time to each expiry (years) → event-day variance (wsb.analytics.event_odds)
+            "term": ({day: [round(f["T"], 7), round(f["atm"], 5)] for day, f in d["exps"].items() if f["mode"] == "mid"}
+                     if sym in ("_SPX", "_NDX") else {}),
             "rates": {str(int(round(f["T"] * 365))): round(f["D"], 6) for f in d["exps"].values() if f["mode"] == "mid"}}
 
 

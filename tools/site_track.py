@@ -242,6 +242,20 @@ def earn_odds_row() -> Dict:
                 st.get("base_over", 0) / n * 100 if n else None, "一律猜「不會」", "Always 'no'", None, read, st.get("base_over") if n else None)
 
 
+def event_odds_row() -> Dict:
+    """重大事件的市場定價：「當天漲跌會不會超過 1%」說對的次數（機率 ≥ 50% 算說會），對照一律猜「不會」。"""
+    from wsb.analytics import event_odds as EVO
+    st = EVO.load_stats()
+    n = st.get("n", 0)
+    read = ""
+    if n:
+        read = f'實際 ÷ 市場押的漲跌 {st["ratio"]:.2f}；Brier {st["brier"]:.2f}'
+        if st.get("brier_hist") is not None:
+            read += f'，一律報近 3 年歷史比例 {st["brier_hist"]:.2f}'
+    return _row("重大事件的市場定價：當天漲跌會不會超過 1%", "Event days: move ≥1%?", n, st.get("hits", 0),
+                st.get("base_no", 0) / n * 100 if n else None, "一律猜「不會」", "Always 'no'", None, read, st.get("base_no") if n else None)
+
+
 def signal_row(eng) -> Optional[Dict]:
     """技術型態訊號的實盤紀錄（樣本外）：滿 20 日後勝過同一天隨機挑一檔的比例。"""
     from wsb.analytics import signal_ledger as SL
@@ -278,7 +292,7 @@ def _health_note(eng, rows: List[Dict]) -> None:
 def rows_all(eng) -> List[Dict]:
     out: List[Dict] = []
     for f in (lambda: [preview_row()], lambda: [implied_row()], lambda: crash_rows(eng), lambda: [r for r in [rules_row(eng)] if r], lambda: alert_rows(eng),
-              lambda: [r for r in [forecast_row(eng)] if r], lambda: [dist_row(eng)], lambda: [scenario_row(eng)], lambda: [earn_odds_row()],
+              lambda: [r for r in [forecast_row(eng)] if r], lambda: [dist_row(eng)], lambda: [scenario_row(eng)], lambda: [earn_odds_row()], lambda: [event_odds_row()],
               lambda: [r for r in [signal_row(eng)] if r]):        # 12-17: every model that makes a call, in one table (SK 選 C)
         try:
             out += f()
