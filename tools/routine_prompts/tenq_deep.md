@@ -71,8 +71,16 @@ items 寫法同下，另加 "kind": radar 的 kind；"period" 寫 ""；changes �
   "first": 第一期上線時間（照原文）, "phase": 分期說明, "power": 電從哪來, "terms": 合約或金額（照原文）, "conditions": 要等哪些條件（電網、許可、融資）,
   "tw": 和台灣的關係（原文沒提就寫「推論：…」或「原文沒提」）, "src": [{"name": 來源名稱, "url": 網址}]}。
 - 已有的專案有新進度：改那一列並在 phase 加一句「YYYY-MM-DD 更新：…」，不要重複新增同一個專案。
+- 怎麼找（每次都要做完，不要只搜一兩次就停）：至少搜 8 次，涵蓋 (1) 微軟、Google、亞馬遜、Meta、甲骨文 各自的官方新聞室
+  "data center" + 上次 updated 之後的月份；(2) OpenAI Stargate、Anthropic、xAI、CoreWeave、Crusoe 的新站點；(3) 主權基金與政府
+  （沙烏地 Humain、阿聯 G42／Stargate UAE、美國能源部聯邦土地）；(4) "gigawatt" "AI campus" 最新新聞，從媒體報導回頭找官方原文。
 - 不論有沒有找到新專案，都把 updated 改成現在（TZ=Asia/Taipei date '+%Y-%m-%d %H:%M' 加「 台北」），代表這週查過了。
-- 驗證：python3 -c "import json;d=json.load(open('research_feed/ai_projects.json',encoding='utf-8'));assert d['updated'] and all(x['name'] and x['date'] and any(s['url'].startswith('https://') for s in x['src']) for x in d['items'])"
+- 同時在檔案最上層的 "checks" 陣列最後加一筆這次的紀錄（只留最近 8 筆）：
+  {"at": 同 updated, "queries": [這次實際搜的關鍵字，每個一句，至少 8 個], "opened": [打開讀過的官方原文網址],
+   "added": 新增幾列, "progressed": 更新幾列, "missed": [找到媒體報導但沒有官方原文、所以沒放的專案，一句一個],
+   "why_none": added 和 progressed 都是 0 時寫一句「為什麼沒有」（例如「這週只有媒體轉述，官方沒發稿」），否則寫 ""}。
+  12-18 起：清單 123 天只有 1 筆，卡片卻每週顯示「查過了」，看不出有沒有真的在找；這筆紀錄會顯示在卡片上。
+- 驗證：python3 -c "import json;d=json.load(open('research_feed/ai_projects.json',encoding='utf-8'));assert d['updated'] and d['checks'] and len(d['checks'][-1]['queries'])>=8 and all(x['name'] and x['date'] and any(s['url'].startswith('https://') for s in x['src']) for x in d['items'])"
 
 ## 格式
 檔案：{"updated": "YYYY-MM-DD HH:MM 台北", "week": {...}, "items": [...], "skipped": [...]}。新資料加在 items 後面，不要動舊資料。

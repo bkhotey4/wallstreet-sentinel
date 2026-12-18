@@ -64,6 +64,14 @@ def test_periodic_and_auditor():
 AIPROJ_REAL = Q.AIPROJ_FILE
 
 
+def test_aiproj_check_line():
+    from tools import site_ai_projects as P
+    assert "沒有留下紀錄" in P.check_line({"updated": "2026-12-16 10:50 台北"})
+    s = P.check_line({"checks": [{"at": "2026-12-21 10:50 台北", "queries": ["q"] * 9, "opened": ["https://a"], "added": 0, "progressed": 0,
+                                  "missed": ["某園區 2 GW（只有媒體報導）"], "why_none": "這週只有媒體轉述"}]})
+    assert "搜了 9 組" in s and "讀了 1 份" in s and "新增 0 個" in s and "這週只有媒體轉述" in s and "某園區" in s, s
+
+
 def test_aiproj_due():
     """12-16: the AI data-center list (stopped 11-28 with Gemini) is refreshed by the same routine once a week."""
     tmp = Path(tempfile.mkdtemp()) / "ai.json"
@@ -238,6 +246,7 @@ def main() -> None:
     test_refresh_queue_and_outputs()
     test_market()
     test_aiproj_due()
+    test_aiproj_check_line()
     print("test_tenq OK")
 
 

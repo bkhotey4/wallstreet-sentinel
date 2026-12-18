@@ -36,6 +36,20 @@ def lead(items: List[Dict]) -> str:
     return s
 
 
+def check_line(d: Dict) -> str:
+    """12-18: what the last weekly search actually did, so "updated" alone can't look like a check that found nothing."""
+    c = (d.get("checks") or [None])[-1]
+    if not isinstance(c, dict):
+        return "最近一次搜尋沒有留下紀錄（2026-12-18 起每次都會寫搜了什麼）。"
+    s = (f'最近一次搜尋 {esc(c.get("at") or "—")}：搜了 {len(c.get("queries") or [])} 組關鍵字、讀了 {len(c.get("opened") or [])} 份官方原文，'
+         f'新增 {int(c.get("added") or 0)} 個、更新 {int(c.get("progressed") or 0)} 個專案。')
+    if c.get("why_none"):
+        s += f'沒有新進度的原因：{esc(c["why_none"])}'
+    if c.get("missed"):
+        s += f'（有媒體報導但找不到官方原文、所以沒放：{esc("；".join(str(x) for x in c["missed"][:5]))}）'
+    return s
+
+
 def sec_ai_projects(eng=None) -> str:
     d = load()
     items = sorted((x for x in d.get("items") or [] if x.get("name")), key=lambda x: str(x.get("date")), reverse=True)
@@ -52,7 +66,7 @@ def sec_ai_projects(eng=None) -> str:
     head = ('<tr><th>宣布</th><th>專案與參與者</th><th class="r">規模（GW）</th><th>什麼時候上線</th><th>電從哪來</th>'
             '<th>合約與條件</th><th>和台灣的關係</th><th>官方原文</th></tr>')
     note = ("每一列都只寫公司或政府官方原文說了什麼（例如容量、時程、誰出錢），不估算金額；「和台灣的關係」若公告沒提，會標「推論」。"
-            "GW（吉瓦）是電力容量，1 GW 約等於一座大型核電機組。資料由 Gemini 協助找官方公告、Claude 讀過原文後加入，"
+            "GW（吉瓦）是電力容量，1 GW 約等於一座大型核電機組。每週由 10-Q 深度體檢排程搜尋官方公告、讀過原文後加入，"
             f"最後更新 {esc(d.get('updated') or '—')}。新聞只留 30 天，所以舊的大型專案放在這裡，不會被洗掉。")
     return card("AI 資料中心專案清單：誰承諾蓋多大、什麼時候上線", "Announced AI data-center projects",
-                f'<p class="rimp big2"><b>{esc(lead(items))}</b></p>' + fold_rows(trs, 10, head, "個專案") + f'<p class="note">{note}</p>', "wide")
+                f'<p class="rimp big2"><b>{esc(lead(items))}</b></p><p class="small muted">{check_line(d)}</p>' + fold_rows(trs, 10, head, "個專案") + f'<p class="note">{note}</p>', "wide")
