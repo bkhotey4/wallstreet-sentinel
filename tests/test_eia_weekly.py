@@ -30,5 +30,25 @@ def main():
     print("test_eia_weekly ok")
 
 
+def test_eia_says_what_client_it_is():
+    """12-19: api.eia.gov answers 403 to the shared browser-style UA (key fine); every EIA request sends aiohttp's own UA."""
+    import asyncio
+    import os
+    seen = []
+
+    async def fake_get(url, **kw):
+        seen.append((kw.get("headers") or {}).get("User-Agent", ""))
+        raise ConnectionError("stop")
+    real, os.environ["EIA_API_KEY"] = E.http.get, "x"
+    E.http.get = fake_get
+    try:
+        asyncio.run(E.EIAData().refresh(force=True))
+    finally:
+        E.http.get = real
+    assert len(seen) == 3 and all(u and "Mozilla" not in u for u in seen), seen
+
+
 if __name__ == "__main__":
     main()
+    test_eia_says_what_client_it_is()
+    print("test_eia_says_what_client_it_is ok")

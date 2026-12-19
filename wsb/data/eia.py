@@ -16,6 +16,13 @@ from . import http
 
 log = logging.getLogger(__name__)
 URL = "https://api.eia.gov/v2/seriesid/PET.WDISTUS1.W"
+# 12-19 audit: api.eia.gov now answers 403 to the shared browser-style User-Agent (and to no key / DEMO_KEY alike) but
+# serves the same request, same key, when the client says what it is.  It was not the key: send aiohttp's own UA.
+try:
+    from aiohttp.http import SERVER_SOFTWARE as _AIO
+except Exception:  # noqa: BLE001
+    _AIO = "Python aiohttp"
+HDR = {"User-Agent": _AIO}
 FILE = DATA_DIR / "econ_eia_distillate.json"        # econ_* is kept by the site workflow's cache
 
 
@@ -82,7 +89,7 @@ class EIAData:
         if not force and len(self.distillate) and self.weekly and time.time() - self.ts < 86400:
             return
         try:
-            js = await http.get(URL, params={"api_key": key, "length": 5000}, timeout=30, retries=1)
+            js = await http.get(URL, params={"api_key": key, "length": 5000}, headers=HDR, timeout=30, retries=1)
             s = parse(js)
             self.distillate, self.ts = s, time.time()
             tmp = FILE.with_suffix(".tmp")
@@ -96,7 +103,7 @@ class EIAData:
         for k, (sid, _zh) in WEEKLY.items():                 # crude and gasoline stocks (same key, same daily limit)
             try:
                 got[k] = parse(await http.get("https://api.eia.gov/v2/seriesid/" + sid, params={"api_key": key, "length": 5000},
-                                              timeout=30, retries=1))
+                                              headers=HDR, timeout=30, retries=1))
             except Exception as e:  # noqa: BLE001
                 log.warning("EIA %s stocks failed: %s", k, e)
         if got:
