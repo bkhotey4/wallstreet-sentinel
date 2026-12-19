@@ -127,7 +127,41 @@ def test_public_inspection():
         assert w not in html
 
 
+def test_bis_rule_alert():
+    """12-19: the 47-name Entity List rule of 12/18 12:30 ET (no press release) must alert; corrections, notices, other
+    agencies and rules older than 30 hours must not.  The list is shown only when it adds up to the stated total."""
+    from wsb.data import fed_register as FR
+    from tools import sec_push as P
+    base = {"id": "2026-26009", "title": "Additions and Revisions to the Entity List", "date": "2026-12-22", "filed": "2026-12-18T12:30",
+            "type": "Rule", "agency": "Industry and Security Bureau", "url": "https://www.federalregister.gov/x", "raw": "r",
+            **FR.topic("Additions and Revisions to the Entity List")}
+    ts = FR.filed_ts(base)
+    assert ts == 1797615000, ts                                                   # 17:30 UTC = 01:30 Taipei on 12/19
+    rows = [base, {**base, "id": "C1-2026-1"}, {**base, "id": "2026-2", "type": "Notice"},
+            {**base, "id": "2026-3", "agency": "Foreign Assets Control Office"}, {**base, "id": "2026-4", "filed": ""}]
+    a = FR.pi_alerts({"pi": rows}, ts + 3600)
+    assert [x["key"] for x in a] == ["bispi:2026-26009"], a
+    assert FR.pi_alerts({"pi": rows}, ts + 31 * 3600) == [] and FR.pi_alerts({"pi": rows}, ts - 60) == []
+    txt = ("(EAR) by adding 4 entities to the Entity List, under the destinations of Singapore and Taiwan.\n"
+           "this final rule adds the following 4 entities, including\naliases where appropriate, to the Entity List:\n"
+           "Singapore\n\u2022\n\nAolani Cloud Pte Ltd.; and\n\u2022\n\nICool Pte. Ltd.;\n\nTaiwan\n\u2022\n\nFlying Tiger Technology Co., Ltd.; and\n"
+           "\u2022\n\nSome Person;\n\nModifications to the Entity List\nUnder Malaysia\nthe entry is revised.")
+    e = FR.entity_list(txt)
+    assert e == {"total": 4, "by": {"新加坡": 2, "台灣": 2}, "tw": ["Flying Tiger Technology Co., Ltd."]}, e
+    two = FR.entity_list(txt.replace("Some Person", "ICool Pte. Ltd.").replace("adding 4", "adding 3"))      # one name, two places
+    assert two["total"] == 3 and sum(two["by"].values()) == 4, two
+    assert FR.entity_list(txt.replace("adding 4", "adding 5")) == {} and FR.entity_list("") == {}
+    h = P.bispi_embed(a[0], e, ["台積電 ADR +1.0%"])
+    assert "其中台灣 2 個" in h["description"] and "台北 12/19 01:30（美東 12/18 12:30）" in h["description"], h["description"]
+    assert "Some Person" not in h["description"] and "台積電 ADR" in h["description"]
+    g = P.bispi_embed(a[0], {}, [])
+    assert "官方全文已經可以讀" in g["description"] and "黑名單" not in g["description"]
+    for w in ("買進", "賣出", "目標價", "低估", "高估"):
+        assert w not in h["description"] + g["description"]
+
+
 if __name__ == "__main__":
     test_timeline_future_steps()
     test_public_inspection()
+    test_bis_rule_alert()
     print("ok timeline, public inspection")

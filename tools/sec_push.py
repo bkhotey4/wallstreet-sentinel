@@ -1148,6 +1148,31 @@ def bis_embed(a: Dict, lines: List[str]) -> Dict:
             "footer": {"text": "美國商務部工業安全局官方新聞稿 · WallStreet Sentinel · 不構成投資建議"}}
 
 
+def bispi_embed(a: Dict, ent: Dict, lines: List[str]) -> Dict:
+    """12-19: a BIS rule on public inspection — the official text, often with no press release at all (2026-26009)."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    x = a["item"]
+    tp = datetime.fromtimestamp(x["ts"], ZoneInfo("Asia/Taipei"))
+    et = datetime.fromtimestamp(x["ts"], ZoneInfo("America/New_York"))
+    if ent:
+        n_tw = ent["by"].get("台灣", 0)
+        lead = (f"美國商務部把 {ent['total']} 個公司和個人列入出口管制黑名單（實體清單）" + (f"，其中台灣 {n_tw} 個" if n_tw else "，沒有台灣的")
+                + "；賣美國技術的東西給他們要先拿到許可。")
+        why = ("各地數量：" + "、".join(f"{k} {v}" for k, v in ent["by"].items())
+               + ("（同一個名字列在兩地會各算一次）" if sum(ent["by"].values()) > ent["total"] else "") + "。"
+               + (NL + "台灣的公司（官方英文名）：" + "、".join(ent["tw"]) + "。" if ent["tw"] else "")
+               + NL + "對你的意思：被列名的公司拿不到貨，和它們往來的伺服器、通路、物流業者要重新查客戶，出貨可能變慢。文件沒有附股票代號，"
+               "本站也沒有逐一比對是不是上市公司。")
+    else:
+        lead = f"美國商務部工業安全局（BIS）送出一份新的{'規則草案' if x['type'] == 'Proposed Rule' else '規則'}「{x['title']}」，官方全文已經可以讀。"
+        why = "出口管制先打到被管的晶片與設備公司，再傳到台灣的晶圓代工、伺服器與封測供應鏈。實際範圍和生效日以全文為準。"
+    when = f"台北 {tp:%m/%d %H:%M}（美東 {et:%m/%d %H:%M}）公開全文，{str(x.get('date') or '')[5:].replace('-', '/')} 正式刊登；有些規則公開當天就生效。"
+    return {"title": f"🏛️ 美國出口管制新規則：{x['title']}"[:256], "url": x.get("url") or x.get("raw"), "color": 0xDC2626,
+            "description": ("一句話看懂：" + lead + NL + why + NL + when + (NL + "**相關行情現在**" + NL + NL.join(lines) if lines else ""))[:4000],
+            "footer": {"text": "美國聯邦公報預先公開文件 · WallStreet Sentinel · 不構成投資建議"}}
+
+
 RULINGS_EVERY = 3 * 3600         # 法院與監管：最高法院判決、SEC／CFTC 通過的規則、司法部反壟斷（模組 6 小時才真的去抓）
 
 
@@ -1813,6 +1838,32 @@ async def run_once(now: Optional[float] = None) -> int:
                         sent += 1
         except Exception as e:  # noqa: BLE001
             log.warning("BIS check failed: %s", e)
+        try:                                               # 12-19：BIS 規則送聯邦公報、全文先公開的當下（常常沒有新聞稿；模組自己 1 小時才真的去抓）
+            if now > 1.7e9 and left("bispi"):
+                from wsb.data import fed_register as FRG
+                d = await asyncio.wait_for(FRG.refresh_pi(now), 30)
+                for a in FRG.pi_alerts(d, now):
+                    if a["key"] in done:
+                        continue
+                    w = await want(a["key"], "bis")
+                    if w != "go":
+                        if w == "known":
+                            done[a["key"]] = now
+                        continue
+                    ent = {}
+                    if "entity list" in a["item"]["title"].lower():
+                        try:
+                            ent = FRG.entity_list(await asyncio.wait_for(FRG.rule_text(a["item"]), 30))
+                        except Exception as e:  # noqa: BLE001
+                            log.info("entity list text: %s", e)
+                    if not chan:
+                        dm = dm or await dm_channel(sess)
+                    lines = await market_now(sess, ["科技", "台股", "美股"], now)
+                    if await post(sess, chan or dm or "", bispi_embed(a, ent, lines), a["key"]):
+                        done[a["key"]] = now
+                        sent += 1
+        except Exception as e:  # noqa: BLE001
+            log.warning("BIS public inspection check failed: %s", e)
         save()
         try:                                               # 台股重大訊息（即時，官方 RSS）：一家公司一則；只有持股才有的公司只私訊
             if left("mops"):

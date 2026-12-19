@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-05 00:37 台北（Claude，逐家讀 SEC 原文）",
+ "updated": "2026-12-19 10:51 台北（Claude，重讀甲骨文、博通、輝達的新財報）",
  "news": {"date": "2026-12-04", "text": "華爾街日報引述知情人士：OpenAI 11 月底年化營收約 500 億美元，比這一季的內部目標少將近兩成（本站讀到的是 Bloomberg 轉述；OpenAI 沒有證實也沒有否認）。", "verified": false},
  "items": [
   {"sym": "CBRS", "cik": 2021728, "zh": "Cerebras", "role": "推論算力供應商", "depth": 1,
@@ -8,11 +8,11 @@
    "form": "10-Q", "filed": "2026-11-12", "period": "2026-09-30",
    "url": "https://www.sec.gov/Archives/edgar/data/2021728/000162828026073494/cbrs-20260930.htm"},
   {"sym": "NVDA", "cik": 1045810, "zh": "輝達", "role": "租約擔保人＋晶片供應商", "depth": 1,
-   "what": "輝達替 OpenAI 在俄亥俄州 PORTS-Pike 園區 4.25 GW、9 棟機房的 20 年租約提供擔保，上限 1,050 億美元：每棟完工就多擔一份，之後隨 OpenAI 付租金逐年減少。OpenAI 拿到夠好的信用評等，擔保就解除。",
+   "what": "輝達替 OpenAI 在俄亥俄州 PORTS-Pike 園區 4.25 GW、9 棟機房的 20 年租約提供擔保，上限 1,050 億美元：每棟完工就多擔一份，之後隨 OpenAI 付租金逐年減少。OpenAI 拿到夠好的信用評等，擔保就解除；OpenAI 另外答應補償輝達的部分損失。",
    "if": "OpenAI 付不出租金或破產，輝達可能要接手租約或另找房客；輝達自己寫「不一定能及時或全額拿回」。",
-   "form": "10-Q＋財務長說明", "filed": "2026-11-17", "period": "2026-10-26",
-   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27cfocommentary.htm",
-   "url2": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000075/nvda-20260726.htm"},
+   "form": "10-Q", "filed": "2026-12-09", "period": "2026-10-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm",
+   "url2": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000088/q3fy27cfocommentary.htm"},
   {"sym": "MSFT", "cik": 789019, "zh": "微軟", "role": "主要投資人＋雲端供應商", "depth": 2,
    "what": "2026 年 7～9 月從 OpenAI 認列營收 100 億美元（含分潤），約占微軟這一季營收 923 億的 10.8%；OpenAI 欠微軟 72 億美元（6 月底 60 億）。OpenAI 是微軟用權益法認列的投資，賺賠會進微軟的損益。",
    "if": "OpenAI 少用 Azure，微軟約一成營收受影響；應收帳款一季增加 12 億美元，要看收不收得回來。",
@@ -24,10 +24,11 @@
    "form": "10-Q", "filed": "2026-10-30", "period": "2026-09-30",
    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/amzn-20260930.htm"},
   {"sym": "ORCL", "cik": 1341439, "zh": "甲骨文", "role": "雲端供應商", "depth": 2,
-   "what": "已簽約、還沒認列的營收（剩餘履約義務）6,640 億美元（2026-08-31），財報沒有拆出 OpenAI 占多少。2026 年 2 月的發債文件寫：借錢是為了蓋機房，滿足最大雲端客戶的合約需求，名單裡有 OpenAI。",
+   "what": "已簽約、還沒認列的營收（剩餘履約義務）6,380 億美元（2026-11-30），比 8 月底的 6,640 億少 260 億。原因之一寫在財報裡：11 月美國新規定限制把先進算力給總部在特定地區的客戶，甲骨文取消或不再服務部分合約，90 天寬限期內還在繼續清查。財報沒有拆出 OpenAI 占多少。另有 2,630 億美元機房租約已經簽了、還沒開始算（15～19 年）。2026 年 2 月的發債文件寫：借錢是為了蓋機房，滿足最大雲端客戶的合約需求，名單裡有 OpenAI。",
    "if": "甲骨文借錢蓋機房在先、客戶付錢在後；最大客戶付款能力變差，債市會先反應。",
-   "form": "10-Q（XBRL）＋發債文件", "filed": "2026-09-11", "period": "2026-08-31", "rpo_tag": true,
-   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526032650/d36096dfwp.htm"},
+   "form": "10-Q", "filed": "2026-12-15", "period": "2026-11-30", "rpo_tag": true,
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526497485/orcl-20261130.htm",
+   "url2": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526032650/d36096dfwp.htm"},
   {"sym": "CRWV", "cik": 1769628, "zh": "CoreWeave", "role": "雲端供應商", "depth": 2,
    "what": "10-Q 寫 OpenAI 2025 年 9 月的訂單承諾付款最多約 65 億美元、到 2031 年 5 月，並列為重要客戶（另一家是微軟）。公司整體剩餘履約義務 1,323 億美元（2026-09-30），沒有拆出 OpenAI 的總額。",
    "if": "CoreWeave 靠舉債買 GPU，再用客戶合約還債；大客戶付款能力變差，融資成本會先上升。",
@@ -39,9 +40,9 @@
    "form": "S-3ASR", "filed": "2026-11-23", "period": "",
    "url": "https://www.sec.gov/Archives/edgar/data/2488/000119312526472370/d171551ds3asr.htm"},
   {"sym": "AVGO", "cik": 1730168, "zh": "博通", "role": "客製晶片（文件沒寫）", "depth": 0,
-   "what": "博通 2025 年 9 月以來的 SEC 文件都沒有提到 OpenAI。2025 年 10 月的 10 GW 客製晶片合作是 OpenAI 自己宣布的，博通財報沒有揭露金額。",
+   "what": "博通 12/16 交的年報全文沒有提到 OpenAI。2025 年 10 月的 10 GW 客製晶片合作是 OpenAI 自己宣布的，博通沒有揭露金額。年報寫的是合計：不可取消的多年合約還有約 1,860 億美元沒認列（含一份客製 AI 晶片長約，沒寫客戶名），前五大客戶約占營收一半。",
    "if": "市場把博通當成 OpenAI 受益股，但官方文件查不到它占多少。",
-   "form": "SEC 全文搜尋", "filed": "2026-12-05", "period": "",
-   "url": "https://efts.sec.gov/LATEST/search-index?q=%22OpenAI%22&ciks=0001730168"}
+   "form": "10-K", "filed": "2026-12-16", "period": "2026-11-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000094/avgo-20261101.htm"}
  ]
 }

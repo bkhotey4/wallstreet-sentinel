@@ -514,7 +514,8 @@ def _freight():
 
 
 def _handjson(mod: str):
-    """12-06: hand-read SEC maps (research_feed/*.json) — updated stamp is both the fetch time and the data day."""
+    """12-06: hand-read SEC maps (research_feed/*.json) — `updated` is the data day; the fetch time is the later of the hand
+    reading and the last clean daily SEC check (12-19; a company with a newer, unread report keeps the old time)."""
     try:
         import importlib
         m = importlib.import_module(f"tools.{mod}")
@@ -523,7 +524,11 @@ def _handjson(mod: str):
         return None, None
     from tools.site_routines import parse_updated
     u = str(d.get("updated") or "")
-    return parse_updated(u), (u[:10] if len(u) >= 10 else None)
+    try:
+        chk = m.checked_ts(d)
+    except Exception:  # noqa: BLE001
+        chk = None
+    return max((t for t in (parse_updated(u), chk) if t), default=None), (u[:10] if len(u) >= 10 else None)
 
 
 def _stablecoin():

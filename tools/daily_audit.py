@@ -652,6 +652,32 @@ def _s_hand_seeds(rep, until):
         rep["hand_seeds"], rep["hand_seeds_error"] = [], str(e)
 
 
+def unread_filings() -> List[str]:
+    """12-19: hand-read SEC maps whose company has filed a newer 10-Q/10-K.  The card marked Oracle ⚠️ from 12/15, but nothing
+    told the daily run, so the old backlog number stayed four days."""
+    from tools import site_nvda_links as SNL, site_openai_links as SOL
+    feed = Path(__file__).resolve().parents[2] / "wallstreet-sentinel" / "research_feed"     # on this PC the maps live in the site repo
+    out = []
+    for zh, name, extra in (("OpenAI 依賴地圖", "openai_links.json", None), ("輝達依賴地圖", "nvda_links.json", SNL.NVDA_CIK)):
+        d = SOL.load(feed / name)
+        if not d.get("items"):
+            out.append(f"{zh}：讀不到 {name}")
+            continue
+        items = d.get("items") or []
+        latest = SOL.latest_periodic(sorted({int(x["cik"]) for x in items if x.get("cik")} | ({extra} if extra else set())))
+        out += [f"{zh}：{sym} {day}" for sym, day in SOL.stale(items, latest).items()]
+        if extra and str(latest.get(str(extra)) or "") > str(d.get("self_filed") or "9999"):
+            out.append(f"{zh}：輝達自己 {latest[str(extra)]}")
+    return out
+
+
+def _s_unread(rep, until):
+    try:
+        rep["unread"] = unread_filings()
+    except Exception as e:  # noqa: BLE001
+        rep["unread"], rep["unread_error"] = [], str(e)
+
+
 def _s_gemini(rep, until):
     try:
         gr = Path(__file__).resolve().parents[2] / "wallstreet-sentinel" / "research_feed" / "gemini_reply.md"
@@ -664,11 +690,11 @@ def _s_gemini(rep, until):
 
 # Cheap local checks first, the slow network scans last: when time runs out, what is skipped is the scan, not the basics.
 STEPS = [("site", _s_site), ("hardcode", _s_hardcode), ("ipo", _s_ipo), ("routines", _s_routines), ("holdings", _s_holdings),
-         ("relay", _s_relay), ("late_index", _s_late_index), ("hand_seeds", _s_hand_seeds), ("gemini", _s_gemini),
+         ("relay", _s_relay), ("late_index", _s_late_index), ("hand_seeds", _s_hand_seeds), ("unread", _s_unread), ("gemini", _s_gemini),
          ("ahead", _s_ahead), ("lagging", _s_lagging), ("reads", _s_reads), ("selfcheck", _s_selfcheck),
          ("officers", _s_officers), ("stopped", _s_stopped), ("blind", _s_blind), ("tw_clusters", _s_tw_clusters)]
 STEP_ZH = {"site": "讀網站", "hardcode": "寫死數字", "ipo": "IPO 發行價", "routines": "排程燈號", "holdings": "持股檔", "relay": "電腦端接力",
-           "late_index": "急跌通知", "hand_seeds": "手寫資料檔", "gemini": "Gemini 回答", "ahead": "接下來 3 天", "lagging": "總經儀表",
+           "late_index": "急跌通知", "hand_seeds": "手寫資料檔", "unread": "待重讀財報", "gemini": "Gemini 回答", "ahead": "接下來 3 天", "lagging": "總經儀表",
            "reads": "手寫判讀", "selfcheck": "網站自我檢查", "officers": "人事警報原文", "stopped": "停止交易股票",
            "blind": "沒追蹤的美股大動", "tw_clusters": "沒追蹤的台股族群"}
 
@@ -843,6 +869,8 @@ def summary(rep: Dict) -> str:
         lines.append("⚠ 大盤急跌卻沒有立即通知（查 tools/sec_push.index_alerts 的報價與門檻）：" + "、".join(rep["late_index"]))
     if rep.get("hand_seeds"):
         lines.append("⚠ 只有 Gemini／手寫會更新的資料檔太久沒寫（Gemini 暫停時由 Claude 到官方公告頁補，或改成程式抓）：" + "、".join(rep["hand_seeds"]))
+    if rep.get("unread"):
+        lines.append("⚠ 手工讀的 SEC 對照表有公司交了更新的財報，今天要重讀原文並更新那一列：" + "、".join(rep["unread"]))
     if rep.get("empty_threads"):
         lines.append("⚠ 主線整段時間 0 則新聞（多半是關鍵字漏了，到 wsb/analytics/threads.py THREADS 對新聞標題補字）：" + "、".join(rep["empty_threads"]))
     rd = rep.get("read") or {}

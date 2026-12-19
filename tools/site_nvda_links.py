@@ -21,6 +21,11 @@ def _a(url: str, label: str) -> str:
     return f'<a href="{esc(url)}" target="_blank" rel="noopener">{esc(label)}</a>'
 
 
+def checked_ts(d: Dict):
+    """Same rule as the OpenAI map, plus NVIDIA's own half (self_filed)."""
+    return SOL.checked_ts(d, {NVDA_CIK: d.get("self_filed") or ""})
+
+
 def lead(d: Dict) -> str:
     it = [x for x in d.get("items") or [] if x.get("depth") == 1]
     if not it:

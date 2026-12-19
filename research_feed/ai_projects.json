@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-17 10:54 台北",
+ "updated": "2026-12-19 10:51 台北",
  "items": [
   {
    "date": "2026-08-17",
@@ -18,6 +18,42 @@
      "url": "https://openai.com/index/openai-joins-ports-pike-project/"
     }
    ]
+  },
+  {
+   "date": "2026-12-14",
+   "name": "Abilene（德州）",
+   "who": "甲骨文（雲端業者）；這份公告沒有寫承租客戶是誰",
+   "gw": null,
+   "first": "已完工（2026-12-14 宣布，公司說比預定提早）",
+   "phase": "公告只寫「吉瓦級」（約 1 GW），沒有給精確數字，所以規模欄留空",
+   "power": "公告沒寫",
+   "terms": "公告沒寫這個園區花多少錢；同一季因為機房提早交付，資本支出提前，自由現金流是負 244 億美元",
+   "conditions": "已完工；接下來看客戶付款與甲骨文的現金流",
+   "tw": "原文沒提台灣。推論：已完工代表這批伺服器、電源、散熱多半已出貨，對台廠是已經發生的訂單，不是新增的。",
+   "src": [
+    {
+     "name": "甲骨文財報新聞稿（SEC 8-K 附件，2026-12-14）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526495937/orcl-ex99_1.htm"
+    }
+   ]
+  }
+ ],
+ "checks": [
+  {
+   "at": "2026-12-19 10:51 台北",
+   "queries": [
+    "official announcement new AI data center campus gigawatt December 2026 press release"
+   ],
+   "opened": [
+    "https://www.sec.gov/Archives/edgar/data/1341439/000119312526495937/orcl-ex99_1.htm"
+   ],
+   "added": 1,
+   "progressed": 0,
+   "missed": [
+    "韓國 GS 集團東海市園區 1.2 GW（韓媒報導，沒讀到官方原文）",
+    "Google 喬治亞州哥倫比亞郡園區（只讀到轉述，沒有公布容量）"
+   ],
+   "why_none": ""
   }
  ]
 }

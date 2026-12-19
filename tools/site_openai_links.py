@@ -41,7 +41,7 @@ def latest_periodic(ciks: List[int], get=None) -> Dict[str, str]:
         c = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
     except (OSError, ValueError):
         c = {}
-    if get is None and (os.environ.get("WSB_OFFLINE") or time.time() - float(c.get("ts") or 0) < TTL) and c.get("d"):
+    if get is None and (os.environ.get("WSB_OFFLINE") or (c.get("ok") and time.time() - float(c.get("ts") or 0) < TTL)) and c.get("d"):
         return c["d"]
     if get is None and os.environ.get("WSB_OFFLINE"):
         return c.get("d") or {}
@@ -53,33 +53,52 @@ def latest_periodic(ciks: List[int], get=None) -> Dict[str, str]:
             r = requests.get(f"https://data.sec.gov/submissions/CIK{int(cik):010d}.json", headers=SEC_HDR, timeout=30)
             r.raise_for_status()
             return r.json()
-    out = dict(c.get("d") or {})
+    out, ok = dict(c.get("d") or {}), dict(c.get("ok") or {})
     for cik in ciks:
         try:
             rec = (get(cik).get("filings") or {}).get("recent") or {}
             ds = [d for fm, d in zip(rec.get("form") or [], rec.get("filingDate") or []) if fm in ("10-Q", "10-K", "20-F")]
             if ds:
                 out[str(cik)] = max(ds)
+                ok[str(cik)] = time.time()
         except Exception as e:  # noqa: BLE001
             log.info("SEC submissions %s: %s", cik, e)
         time.sleep(0.15)
     try:
-        f.write_text(json.dumps({"d": out, "ts": time.time()}), encoding="utf-8")
+        f.write_text(json.dumps({"d": out, "ok": ok, "ts": time.time()}), encoding="utf-8")
     except OSError:
         pass
     return out
 
 
 def stale(items: List[Dict], latest: Dict[str, str]) -> Dict[str, str]:
-    """sym → newer periodic filing date, when the company filed a 10-Q/10-K after the one the row was read from."""
+    """sym → newer periodic filing date, when the company filed a 10-Q/10-K after the one the row was read from.
+    12-19: rows without a `period` (read from an S-3 or a full-text search: AMD, Broadcom) count too — Broadcom's 12/16 10-K
+    was never flagged; only rows with no company behind them (cik 0) are skipped."""
     out = {}
     for x in items:
         d = latest.get(str(x.get("cik")))
-        per = str(x.get("period") or "")
         filed = str(x.get("filed") or "")
-        if d and per and filed and d > filed[:10]:
+        if d and x.get("cik") and filed and d > filed[:10]:
             out[x["sym"]] = d
     return out
+
+
+def checked_ts(d: Dict, extra: Optional[Dict[int, str]] = None) -> Optional[float]:
+    """When the map was last confirmed current: the oldest per-company SEC check, if every company was checked and none has a
+    newer report than the one read.  None otherwise, so the card's time stays at the last hand reading and goes stale.
+    (12-19: the daily check ran clean for days but only `updated` counted — the same kind as the FINRA `checked` stamp.)"""
+    try:
+        c = json.loads(_cache_file().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    items, latest, ok = d.get("items") or [], c.get("d") or {}, c.get("ok") or {}
+    ciks = {str(x["cik"]) for x in items if x.get("cik")} | {str(k) for k in extra or {}}
+    if not ciks or any(k not in ok for k in ciks) or stale(items, latest):
+        return None
+    if any(str(latest.get(str(k)) or "") > str(filed or "") for k, filed in (extra or {}).items()):
+        return None
+    return min(float(ok[k]) for k in ciks)
 
 
 def lead(d: Dict) -> str:
@@ -126,5 +145,5 @@ def sec_openai_links(eng=None) -> str:
               '（日本上市，不交 SEC 文件）查不到官方數字；OpenAI 和各家的合約常有「有條件」的條款（交貨、股價、評等），'
               '表上寫的是上限或承諾，不是一定會付的錢。</p></details>'
             + f'<p class="note">只放各公司交給美國 SEC 的原文（10-Q、10-K、8-K、S-3、發債文件）寫了什麼，不估算。每天檢查各公司有沒有交更新的 10-Q／10-K，'
-              f'有的話該列標 ⚠️ 待重讀。整理時間：{esc(d.get("updated", ""))}。描述現況，不是預測。</p>')
+              f'有的話該列標 ⚠️ 待重讀；都沒有新財報時，卡片的更新時間就是這次檢查的時間。整理時間：{esc(d.get("updated", ""))}。描述現況，不是預測。</p>')
     return card("OpenAI 依賴地圖：誰的訂單、投資、擔保綁在 OpenAI 身上", "OpenAI dependency map", body, "wide")

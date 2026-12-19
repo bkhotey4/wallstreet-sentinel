@@ -144,6 +144,78 @@ async def _refresh_pi(d: Dict, now: float, force: bool) -> bool:
     return True
 
 
+# 2026-12-19: BIS filed the 47-name Entity List rule (2026-26009, 12 of them in Taiwan) on 12/18 12:30 ET with no press
+# release, and the Discord alert watched only the press-release page — nothing was sent.  BIS rules on public inspection now
+# alert too.  Replay of 2026-06-20 → 12-19: 10 of 13 BIS rules match, at most 2 on one day.
+PI_FRESH_S = 30 * 3600
+
+
+def filed_ts(x: Dict) -> float:
+    """Pure: "2026-12-18T12:30" (US Eastern, as the Federal Register writes it) → epoch seconds; 0 when missing."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    try:
+        return datetime.fromisoformat((x.get("filed") or "")[:16]).replace(tzinfo=ZoneInfo("America/New_York")).timestamp()
+    except ValueError:
+        return 0.0
+
+
+def pi_alerts(d: Dict, now: float) -> List[Dict]:
+    """Pure: BIS rules (final or proposed) about chips / export control filed within 30 hours; corrections (C1-…) are not news."""
+    out = []
+    for x in d.get("pi") or []:
+        ts = filed_ts(x)
+        if (x.get("agency") == "Industry and Security Bureau" and x.get("type") in ("Rule", "Proposed Rule") and x.get("sym") == "SMH"
+                and not str(x.get("id")).startswith("C") and 0 <= now - ts <= PI_FRESH_S):
+            out.append({"key": f"bispi:{x['id']}", "item": {**x, "ts": ts}})
+    return out
+
+
+async def refresh_pi(now: float) -> Dict:
+    """Only the public-inspection list (one request), for the 3-minute alert loop; the 45-day history stays with refresh()."""
+    d = load()
+    if await _refresh_pi(d, now, False):
+        tmp = FILE.with_suffix(".tmp")
+        tmp.write_text(json.dumps(d), encoding="utf-8")
+        os.replace(tmp, FILE)
+    return d
+
+
+_PLACES = {"Taiwan": "台灣", "People's Republic of China": "中國", "China": "中國", "Hong Kong": "香港", "Singapore": "新加坡", "Malaysia": "馬來西亞",
+           "Japan": "日本", "South Korea": "南韓", "Korea, South": "南韓", "Indonesia": "印尼", "Thailand": "泰國", "Vietnam": "越南", "India": "印度",
+           "UAE": "阿聯", "United Arab Emirates": "阿聯", "Russia": "俄羅斯", "Pakistan": "巴基斯坦", "Iran": "伊朗", "Turkey": "土耳其",
+           "Brazil": "巴西", "France": "法國", "Germany": "德國", "United Kingdom": "英國", "Canada": "加拿大", "Netherlands": "荷蘭"}
+
+
+def entity_list(text: str) -> Dict:
+    """Pure: an Entity List rule's official text → {"total": 47, "by": {"新加坡": 13, …}, "tw": [company names]}.
+    A name listed under two places counts once in the rule's own total (2026-26009: 51 lines, 47 names), so the check is on
+    unique names; empty when they do not add up, so a half-parsed count is never shown."""
+    t = (text or "").replace("\u00e2\u0080\u0099", "'").replace("\u2019", "'").replace("\u00e2\u0080\u00a2", "\u2022")
+    m = re.search(r"adding (\d+) entit", t)
+    a = re.search(r"adds the following (?:\d+ )?entit[^:]*:", t)
+    if not m or not a:
+        return {}
+    end = re.search(r"Modifications? to the Entity List|Savings Clause|Removals? from the Entity List", t[a.end():])
+    total, cur, by, tw, names = int(m.group(1)), None, {}, [], set()
+    for ln in (x.strip() for x in t[a.end():a.end() + end.start() if end else None].splitlines()):
+        if ln in _PLACES:
+            cur = _PLACES[ln]
+            continue
+        name = re.sub(r"(;\s*and|;)$", "", ln.lstrip("\u2022 ").strip()).strip()
+        if not cur or len(name) < 3 or not re.search(r"[A-Za-z]{2}", name):
+            continue
+        by[cur] = by.get(cur, 0) + 1
+        names.add(re.sub(r"[^a-z0-9]", "", name.lower()))
+        if cur == "台灣" and re.search(r"\b(Co|Ltd|Limited|Corp\w*|Inc|LLC)\b", name):      # companies only: no private persons in a message
+            tw.append(name)
+    return {"total": total, "by": dict(sorted(by.items(), key=lambda kv: -kv[1])), "tw": tw} if len(names) == total else {}
+
+
+async def rule_text(x: Dict) -> str:
+    return await http.get(x["raw"], kind="text", timeout=25, retries=1) if x.get("raw") else ""
+
+
 _MON = "January|February|March|April|May|June|July|August|September|October|November|December"
 _DATE = re.compile(rf"({_MON})\s+(\d{{1,2}}),\s+(\d{{4}})")
 

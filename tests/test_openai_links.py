@@ -19,9 +19,29 @@ def _d():
 def test_stale_and_lead():
     d = _d()
     st = O.stale(d["items"], {"1": "2026-11-12", "2": "2027-01-28", "3": "2027-02-01"})
-    assert st == {"B": "2027-01-28"}, st                    # same filing → fresh; no-period row never flagged
+    assert st == {"B": "2027-01-28", "C": "2027-02-01"}, st   # same filing → fresh; 12-19: a no-period row is flagged too (AVGO)
     ld = O.lead(d)
     assert "至少 2 家" in ld and "A" in ld
+
+
+def test_checked_ts():
+    """12-19: a clean daily check counts as a check; an unread newer report, or a company never checked, does not."""
+    real = O._cache_file
+    f = Path(tempfile.mkdtemp()) / "c.json"
+    O._cache_file = lambda: f
+    try:
+        d = _d()
+        assert O.checked_ts(d) is None                                           # no cache yet
+        clean = {"1": "2026-11-12", "2": "2026-10-28", "3": "2026-09-11"}
+        f.write_text(json.dumps({"d": clean, "ok": {"1": 300, "2": 200, "3": 250}}), encoding="utf-8")
+        assert O.checked_ts(d) == 200                                            # the oldest company check
+        assert O.checked_ts(d, {9: "2026-12-09"}) is None                        # the extra company was never checked
+        f.write_text(json.dumps({"d": clean, "ok": {"1": 300, "2": 200}}), encoding="utf-8")
+        assert O.checked_ts(d) is None                                           # one fetch failed
+        f.write_text(json.dumps({"d": {**clean, "3": "2026-12-16"}, "ok": {"1": 300, "2": 200, "3": 250}}), encoding="utf-8")
+        assert O.checked_ts(d) is None                                           # a newer report is waiting to be read
+    finally:
+        O._cache_file = real
 
 
 def test_card_offline():
