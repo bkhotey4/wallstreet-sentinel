@@ -27,6 +27,18 @@ def verd(r: Dict) -> str:
     return s
 
 
+def _after_close(asof: Optional[str], day: str) -> bool:
+    """True when the option quote comes from a later US session than the curve's close (12-19 PC: an 08:57 Taipei quote is
+    19:57 New York the same evening — nothing has traded since the close, so 'VIX may have moved' misled)."""
+    try:
+        from datetime import datetime, timezone
+        from zoneinfo import ZoneInfo
+        ny = datetime.strptime(str(asof), "%Y-%m-%d %H:%M UTC").replace(tzinfo=timezone.utc).astimezone(ZoneInfo("America/New_York"))
+    except (TypeError, ValueError):
+        return False
+    return ny.date().isoformat() > day and ny.weekday() < 5 and ny.hour * 60 + ny.minute >= 9 * 60 + 30   # a later regular session
+
+
 def _tpe(asof: Optional[str]) -> str:
     """'2026-12-18 15:52 UTC' → '12/18 23:52 台北'."""
     try:
@@ -105,8 +117,9 @@ def curve(v: Dict) -> str:
         show = [p for p in v["path"] if p["dte"] <= max(45, m["dte"] if m else 0)][:6] or v["path"][:3]
         fw = "、".join(f'{_md(p["day"])} 到期 {p["F"]:.1f}' for p in show)
         at = _tpe(v.get("path_asof"))
+        later = _after_close(v.get("path_asof"), now["date"])
         out += (f'<p class="small">選擇權押的 VIX（每個到期日的遠期值，等同 VIX 期貨）：{esc(fw)}'
-                + (f'（報價時間 {esc(at)}，比上面的收盤新，VIX 可能已經動了）' if at else "") + '。</p>')
+                + (f'（報價時間 {esc(at)}' + ("，比上面的收盤晚，VIX 可能已經動了" if later else "") + "）" if at else "") + '。</p>')
     return out
 
 

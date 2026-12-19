@@ -216,6 +216,16 @@ def _tw_beta(allp) -> Dict[str, float]:
     return out
 
 
+def _ny_day(asof) -> str:
+    """'2026-12-19 00:57 UTC' → '2026-12-18' (the New York quote day; 12-19 PC: the UTC date showed a Saturday)."""
+    from datetime import datetime, timezone
+    from zoneinfo import ZoneInfo
+    try:
+        return datetime.strptime(str(asof), "%Y-%m-%d %H:%M UTC").replace(tzinfo=timezone.utc).astimezone(ZoneInfo("America/New_York")).strftime("%Y-%m-%d")
+    except (TypeError, ValueError):
+        return str(asof or "")[:10]
+
+
 def _imp(eng) -> dict:
     """12-19: the options markets' own one-month bad cases for the US (S&P 500, Cboe) and Taiwan (TAIEX, TAIFEX TXO): the 5 % and
     10 % quantiles of the price ~1 month out, as a return from today.  Public numbers; the page applies them to the holdings
@@ -227,7 +237,7 @@ def _imp(eng) -> dict:
         h = (one.get("hz") or {}).get("30")
         if h and one.get("ref"):
             out["us"] = {"q05": round(h["q"]["0.05"] / one["ref"] - 1, 4), "q10": round(h["q"]["0.10"] / one["ref"] - 1, 4),
-                         "day": h["day"], "dte": h["dte"], "asof": (one.get("asof") or "")[:10]}
+                         "day": h["day"], "dte": h["dte"], "asof": _ny_day(one.get("asof"))}
     except Exception:  # noqa: BLE001
         pass
     try:

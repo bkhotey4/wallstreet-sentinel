@@ -41,8 +41,14 @@ def latest_periodic(ciks: List[int], get=None) -> Dict[str, str]:
         c = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
     except (OSError, ValueError):
         c = {}
-    if get is None and (os.environ.get("WSB_OFFLINE") or (c.get("ok") and time.time() - float(c.get("ts") or 0) < TTL)) and c.get("d"):
-        return c["d"]
+    # 12-19: the cache is shared by two maps.  A fresh file filled for the OpenAI map used to be returned to the NVIDIA map as is,
+    # so Super Micro, TSMC and Micron were never looked up; freshness is now per company.
+    tried = c.get("tried") or {}
+    if get is None and not os.environ.get("WSB_OFFLINE"):
+        ciks = [k for k in ciks if time.time() - float((c.get("ok") or {}).get(str(k)) or 0) >= TTL
+                and time.time() - float(tried.get(str(k)) or 0) >= 3600]
+        if not ciks:
+            return c.get("d") or {}
     if get is None and os.environ.get("WSB_OFFLINE"):
         return c.get("d") or {}
     if get is None:
@@ -55,6 +61,7 @@ def latest_periodic(ciks: List[int], get=None) -> Dict[str, str]:
             return r.json()
     out, ok = dict(c.get("d") or {}), dict(c.get("ok") or {})
     for cik in ciks:
+        tried[str(cik)] = time.time()
         try:
             rec = (get(cik).get("filings") or {}).get("recent") or {}
             ds = [d for fm, d in zip(rec.get("form") or [], rec.get("filingDate") or []) if fm in ("10-Q", "10-K", "20-F")]
@@ -65,7 +72,7 @@ def latest_periodic(ciks: List[int], get=None) -> Dict[str, str]:
             log.info("SEC submissions %s: %s", cik, e)
         time.sleep(0.15)
     try:
-        f.write_text(json.dumps({"d": out, "ok": ok, "ts": time.time()}), encoding="utf-8")
+        f.write_text(json.dumps({"d": out, "ok": ok, "tried": tried, "ts": time.time()}), encoding="utf-8")
     except OSError:
         pass
     return out

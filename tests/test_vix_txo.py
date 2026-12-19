@@ -67,6 +67,9 @@ def test_vix_signal():
     from tools import site_vix_signal as SVS0
     assert "樣本少" in SVS0.verd({"verdict": "up", "n_a": 400, "n_b": 120}) and "樣本少" not in SVS0.verd({"verdict": "up", "n_a": 400, "n_b": 400})
     assert SVS0._tpe("2026-12-18 15:52 UTC") == "12/18 23:52 台北"
+    assert not SVS0._after_close("2026-12-19 00:57 UTC", "2026-12-18")      # 19:57 New York the same evening: nothing traded since
+    assert SVS0._after_close("2026-12-21 15:00 UTC", "2026-12-18")          # Monday 10:00 New York: a later session
+    assert not SVS0._after_close("2026-12-18 18:00 UTC", "2026-12-18")
     assert v["now"]["b"] == VS.bucket(v["now"]["r"]) and v["hist_vix"] is not None
     assert v["short"] and v["short"]["n"] > 0                           # VIX9D > VIX on every day here
     # ledger: today's reading uses only outcomes known by then; resolves after 21 sessions
@@ -128,7 +131,7 @@ def test_txo_real_fixture():
     tw = pd.Series(np.cumprod(1 + np.random.default_rng(2).normal(0.0004, 0.012, len(idx))) * 6000, index=idx)
     from tools import site_txo as STX
     h = STX.sec_txo(_eng({"^TWII": tw}))
-    assert "台指選擇權隱含機率" in h and "1/20（24）" in h and "台指期位置約" in h and "波動相近" in h and not any(b in h for b in BANNED)
+    assert "台指選擇權隱含機率" in h and "1/20（24）" in h and "台指期位置約" in h and " 台北）" in h and "波動相近" in h and not any(b in h for b in BANNED)
     lg = json.loads(TX.LOG_FILE.read_text(encoding="utf-8"))
     assert [r["h"] for r in lg["rows"]] == ["202612W4", "202701", "202702", "202703"] and all(r["u"] == "TXO" for r in lg["rows"])
     # scoring: pretend the W4 expiry has passed and TAIEX closed at the market's median → inside both ranges
@@ -147,10 +150,10 @@ def test_portfolio_imp():
     from tools import site_portfolio as SP
     from wsb.analytics import implied_dist as ID
     ID.FILE = TMP / "impdist.json"
-    ID.FILE.write_text(json.dumps({"u": {"_SPX": {"ref": 6000.0, "asof": "2026-12-18 20:00 UTC",
+    ID.FILE.write_text(json.dumps({"u": {"_SPX": {"ref": 6000.0, "asof": "2026-12-19 00:57 UTC",
                                                   "hz": {"30": {"day": "2027-01-15", "dte": 28, "q": {"0.05": 5520.0, "0.10": 5700.0}}}}}}), encoding="utf-8")
     d = SP._imp(None)
-    assert d["us"] == {"q05": -0.08, "q10": -0.05, "day": "2027-01-15", "dte": 28, "asof": "2026-12-18"}
+    assert d["us"] == {"q05": -0.08, "q10": -0.05, "day": "2027-01-15", "dte": 28, "asof": "2026-12-18"}                                                                   # New York day, not the UTC Saturday
     assert d["tw"]["day"] == "2027-01-20" and -0.30 < d["tw"]["q05"] < d["tw"]["q10"] < 0
     print("PASS portfolio option quantiles")
 

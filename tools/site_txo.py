@@ -30,6 +30,16 @@ def _hist(r: Dict, key: str) -> str:
     return _p(a) + (f'<div class="small muted">波動相近 {_p(s)}</div>' if s is not None else "")
 
 
+def _read_at(v: Dict) -> str:
+    """Fetch time in Taipei from the epoch (12-19 PC: the cloud build's local clock is UTC, so the stored string was 8 h off)."""
+    try:
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        return datetime.fromtimestamp(float(v["ts"]), ZoneInfo("Asia/Taipei")).strftime("%Y-%m-%d %H:%M 台北")
+    except (KeyError, TypeError, ValueError):
+        return v.get("fetched") or ""
+
+
 def lead(v: Dict) -> str:
     mo = [r for r in v["show"] if r["kind"] == "月選"]
     r = mo[0] if mo else (v["show"][0] if v["show"] else None)
@@ -78,7 +88,7 @@ def sec_txo(eng=None) -> str:
     body = f'<p class="rimp big2"><b>{esc(lead(v))}</b></p>'
     body += f'<div class="scroll"><table class="mini"><thead>{HEAD}</thead><tbody>{"".join(_row(r) for r in v["show"])}</tbody></table></div>'
     body += ('<p class="small muted">下檔偏斜：同樣價外程度（約 25 delta）的賣權波動率減買權波動率，單位百分點；越大代表跌的保險相對越貴。'
-             f'資料：期交所選擇權每日行情 {esc(v["day"])}（讀取 {esc(v.get("fetched") or "")}）。</p>')
+             f'資料：期交所選擇權每日行情 {esc(v["day"])}（讀取 {esc(_read_at(v))}）。</p>')
     body += cal_block(v.get("cal") or {}) + f'<p class="note">{NOTE}</p>'
     return card("台指選擇權隱含機率：市場押加權指數到期會在哪裡", "TAIEX option-implied odds", body, "wide",
                 sub="期交所 TXO 結算價換算到期時的機率，跟加權指數 20 年歷史並排，每天記錄、到期對答案")

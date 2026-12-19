@@ -44,6 +44,29 @@ def test_checked_ts():
         O._cache_file = real
 
 
+def test_shared_cache_per_company():
+    """12-19: a cache filled for one map must not stand in for companies it never asked about."""
+    import os
+    import requests
+    real, real_get, off = O._cache_file, requests.get, os.environ.pop("WSB_OFFLINE", None)
+    f, asked = Path(tempfile.mkdtemp()) / "c.json", []
+    O._cache_file = lambda: f
+
+    class R:
+        def raise_for_status(self): pass
+        def json(self): return {"filings": {"recent": {"form": ["10-Q", "8-K"], "filingDate": ["2026-11-10", "2026-12-01"]}}}
+    requests.get = lambda url, **k: (asked.append(url[-15:-5]), R())[1]
+    try:
+        O.latest_periodic([1, 2])
+        d = O.latest_periodic([2, 3])
+        assert asked == ["0000000001", "0000000002", "0000000003"], asked        # 2 is fresh, 3 was never asked
+        assert d["3"] == "2026-11-10"
+    finally:
+        O._cache_file, requests.get = real, real_get
+        if off is not None:
+            os.environ["WSB_OFFLINE"] = off
+
+
 def test_card_offline():
     real, real_lp = O.FILE, O.latest_periodic
     try:

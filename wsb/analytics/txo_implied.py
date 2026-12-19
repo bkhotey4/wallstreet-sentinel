@@ -275,7 +275,7 @@ def view(eng, today: Optional[date] = None, write: bool = True) -> Optional[Dict
     v = build(ch, tw)
     if not v:
         return None
-    v["fetched"] = ch.get("fetched")
+    v["fetched"], v["ts"] = ch.get("fetched"), ch.get("ts")
     v["show"] = pick(v)
     if write:
         record(v, today)
