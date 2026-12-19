@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18 10:53 台北",
+ "updated": "2026-12-19 10:52 台北",
  "week": {
   "date": "2026-12-14",
   "one": "本週讀到的申報中，小型公司（VEEE）有繼續經營疑慮，大型公司多靠併購推高負債或稀釋股權。",
@@ -3512,6 +3512,188 @@
     {
      "name": "Rocket Lab 新聞稿",
      "url": "https://www.sec.gov/Archives/edgar/data/0001819994/000175392626002444/g086077_ex99-1.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001193125-26-449827",
+   "kind": "10-Q",
+   "sym": "TMDX",
+   "name": "TransMedics（器官移植運送與保存系統）",
+   "src": "market",
+   "cik": 1756262,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1756262/000119312526449827/tmdx-20260930.htm",
+   "analyzed": "2026-12-19",
+   "verdict": "留意",
+   "one": "內控寫明無效：製造網絡的存貨移動沒有有效控管；營收年增 41% 至 2.03 億美元，但前九個月營運現金流減半至 7,780 萬美元。",
+   "changes": [
+    "內控：2026 年第三季申報寫明揭露控制「無效」，原因是工廠網絡之間的存貨移動沒有設計好有效控管（年底盤點有控管，季中沒有）；公司說新控管在第二季上線，目標年底前補救完成。",
+    "現金流：前九個月營運現金流 7,780 萬美元，去年同期 1.583 億；應收帳款增加 2,810 萬、存貨增加 1,940 萬。",
+    "毛利率：第三季整體 58%（去年同期 59%），因為毛利較低的服務收入（器官取得與運送，毛利 32%）占比變高；產品毛利維持 79%。",
+    "新負債：2026 年 1 月簽了新總部的融資租賃，前九個月利息費用 2,170 萬美元（去年同期 1,040 萬）；CIBC 貸款 7 月起每月分期還款，2027 年 7 月到期。"
+   ],
+   "findings": [
+    {
+     "area": "內控與會計師",
+     "text": "管理層認定揭露控制無效（內控重大缺失：重大缺失＝可能讓財報錯誤沒被發現的漏洞）。缺失在「季中」的存貨移動記錄；公司仍說財報整體公允表達。補救測試預計第四季完成。",
+     "quote": "effective controls have not been designed and maintained to verify that inventory movements are appropriately recorded",
+     "where": "Item 4 控制與程序"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "期末現金 4.93 億美元；前九個月營運現金流 7,780 萬，比去年同期少約一半（淨利也從 8,490 萬降到 3,910 萬）；資本支出 5,210 萬（買兩塊地與蓋新總部）。",
+     "quote": "our principal source of liquidity was cash of $493.0 million",
+     "where": "Item 2 流動性"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "第三季營收 2.03 億，年增 41%（去年同期 1.438 億）；沒有任何客戶占營收或應收帳款超過 10%。",
+     "quote": "no customer accounted for more than 10% of revenue",
+     "where": "Note 1 客戶集中"
+    },
+    {
+     "area": "負債與條款",
+     "text": "可轉換債 4.6 億美元，利率 1.5%；CIBC 貸款有擔保（以幾乎全部資產與智慧財產權擔保）並有最低流動性等條款。",
+     "quote": "secured by substantially all of the Company’s and each guarantor’s assets",
+     "where": "Note 7 債務"
+    },
+    {
+     "area": "法律與調查",
+     "text": "證券集體訴訟（指控 2023 年 2 月至 2025 年 1 月間的陳述）：法院 7 月 21 日部分駁回、部分准許公司的駁回聲請，案件進入證據調查階段；公司說無法估計可能損失。",
+     "quote": "unable to predict the outcome of the class action litigation or reasonably estimate a range of possible losses",
+     "where": "Note 10 法律訴訟"
+    },
+    {
+     "area": "風險因子",
+     "text": "季報只指向 2025 年年報的風險因子，本季的內控缺失被新增到前瞻性聲明的風險清單。",
+     "quote": "we have identified a material weakness in our internal control over financial reporting",
+     "where": "前瞻性聲明"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：Item 4 寫揭露控制無效，缺失在存貨移動（非年底盤點），公司稱已補救設計、待測試。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "部分確認：Item 1A 只引用年報；新增內容是前瞻性聲明裡的內控缺失，沒有看到獨立的新風險章節。"
+    }
+   ],
+   "research": [
+    {
+     "text": "第三季營收 2.03 億美元、淨利 1,710 萬、全年營收預期上調至 7.64～7.74 億美元（公司新聞稿）。",
+     "src": "TransMedics 新聞稿（Morningstar 轉載）",
+     "url": "https://www.morningstar.com/news/pr-newswire/20261105ne90479/transmedics-reports-third-quarter-2026-financial-results",
+     "date": "2026-11-05"
+    },
+    {
+     "text": "沒有找到信評機構或監管機關針對此內控缺失的動作；新聞稿摘要裡也沒看到提到缺失。",
+     "src": "WebSearch",
+     "url": "https://www.morningstar.com/news/pr-newswire/20261105ne90479/transmedics-reports-third-quarter-2026-financial-results",
+     "date": "2026-12-19"
+    }
+   ],
+   "spill": "器官移植醫院與器官移植運送（自家飛機與第三方包機）是主要夥伴；存貨記錄問題若擴大，會影響醫療器材耗材（OCS 組件）供應商的訂單可見度，目前沒有明顯連帶影響。",
+   "watch": "2027 年 2 月年報：內控缺失是否補救完成，以及營運現金流是否回升。",
+   "sources": [
+    {
+     "name": "TransMedics 10-Q（2026 Q3）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1756262/000119312526449827/tmdx-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001839341-26-000030",
+   "kind": "10-Q",
+   "sym": "CORZ",
+   "name": "Core Scientific（AI 與高效能運算資料中心）",
+   "src": "market",
+   "cik": 1839341,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000030/core-20260930.htm",
+   "analyzed": "2026-12-19",
+   "verdict": "警訊",
+   "one": "內控重大缺失（拆除與減損會計）尚未補救，且 84% 營收來自單一客戶 CoreWeave；債務含 33 億美元 7.75% 擔保票據，資本支出龐大。",
+   "changes": [
+    "內控：去年年報揭露的重大缺失（挖礦設施轉型為運算資料中心時的拆除與資產減損，因人手不足）到 9 月底仍未補救，並曾導致過去年度與季度財報重編；公司預計 2026 年底評估後補救。",
+    "客戶集中：前九個月 CoreWeave 占總營收約 84%，目前租賃收入全部來自這一家客戶。",
+    "新合約：7 月與 AMD 及另一家 Neocloud 簽約約 530 MW 電力容量，AMD 另有權利保留 1,925 MW；租約預計 2027 年起分期開始，目前尚無收入；公司發給 AMD 認股權證，最多 3,000 萬股，行使價 23.47 美元。",
+    "負債：5 月發行 33 億美元 7.75% 擔保票據（2031 年到期）償還 10 億美元過橋貸款；8 月新增 1 億美元循環信用與 5 億美元信用狀額度。"
+   ],
+   "findings": [
+    {
+     "area": "內控與會計師",
+     "text": "揭露控制無效，重大缺失未補救：拆除建築與基礎設施資產及減損的會計控制，因缺乏受過訓練的人員。已導致重編；董事會依追回條款評估後決定不追回獎金。",
+     "quote": "this material weakness has not been remediated",
+     "where": "Item 4 控制與程序"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "前九個月營收 5.12 億美元（去年同期 2.39 億），第三季 2.33 億（去年同期 8,110 萬）；其中 CoreWeave 約 84%。",
+     "quote": "CoreWeave represented approximately 84% of our total revenue",
+     "where": "MD&A／風險因子"
+    },
+    {
+     "area": "負債與條款",
+     "text": "33 億美元 7.75% 擔保票據以多個子公司資產擔保；債務償還準備帳戶尚存 3.479 億美元；另有 4.6 億（3%，2029）與 6.25 億（0%，2031）可轉換債。",
+     "quote": "$3.30 billion aggregate principal amount of 7.75% Senior Secured Notes due 2031",
+     "where": "Note 7 債務"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "前九個月投資活動現金流出 21.7 億美元（去年同期 4.63 億）；應計未付資本支出 3.53 億美元；AMD 容量租約尚未開始，建置需要融資。",
+     "quote": "none of the AMD Leases had commenced, no related lease revenue had been recognized",
+     "where": "Note 6 租賃"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "第三季淨利 11.8 億美元，主要是認股權證公允價值變動的非現金收益；前九個月淨損 3.24 億。獲利品質低，營運現金流前九個月為 2.96 億。",
+     "quote": "Net income 1,178,130",
+     "where": "損益表／Note 13"
+    },
+    {
+     "area": "法律與調查",
+     "text": "2022 年證券集體訴訟仍在進行（Pang 案），申報中未見新的重大調查。",
+     "quote": "purported class-action complaint",
+     "where": "Note 10"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：Item 4 明寫揭露控制無效，重大缺失未補救。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "未能逐項確認：Item 1A 在季報只引用年報；新增內容主要出現在 MD&A 的客戶集中與融資段落。"
+    }
+   ],
+   "research": [
+    {
+     "text": "公司公布第三季結果：淨利約 11.8 億美元（認股權證收益），調整後 EBITDA 1.336 億，託管營收 2.154 億。",
+     "src": "Core Scientific 新聞稿（Morningstar 轉載）",
+     "url": "https://www.morningstar.com/news/business-wire/20261105707046/core-scientific-announces-third-quarter-2026-results",
+     "date": "2026-11-05"
+    },
+    {
+     "text": "第三方分析指出：AMD 擴建尚未完全有資金，融資是主要變數（非官方，僅供對照）。",
+     "src": "Finviz 轉載評論",
+     "url": "https://finviz.com/news/417254/core-scientifics-colocation-ramp-delivers-a-real-operating-inflection-but-a-warrant-driven-eps-beat-and-unfunded-amd-buildout-leave-financing-as-the-story",
+     "date": "2026-11-05"
+    }
+   ],
+   "spill": "CoreWeave 是主要客戶，若 CoreWeave 的付款能力或需求變化會直接影響 Core Scientific 的收入；AI 伺服器與電力設備供應商（含台灣伺服器供應鏈）也透過 AMD 擴建計畫間接相關，但原文沒有提到台灣。",
+   "watch": "2026 年年報：內控缺失是否補救，AMD 租約是否按時開始及其資金來源。",
+   "sources": [
+    {
+     "name": "Core Scientific 10-Q（2026 Q3）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000030/core-20260930.htm"
     }
    ]
   }
