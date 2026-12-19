@@ -77,6 +77,12 @@ def main(feed: Path = FEED) -> dict:
         out["opt_strikes"] = {"day": s.get("day"), "contract": s.get("contract"), "strikes": len(s.get("strikes") or [])}
     except Exception as e:  # noqa: BLE001
         out["opt_strikes"] = {"error": str(e)}
+    try:                                                   # 12-19: 台指選擇權隱含機率（結算價精簡版，雲端連不到期交所）
+        from wsb.analytics import txo_implied as TXI
+        s = TXI.write_seed(FEED / "txo_seed.json")
+        out["txo"] = {"day": s.get("day"), "contracts": len(s.get("c") or {})}
+    except Exception as e:  # noqa: BLE001
+        out["txo"] = {"error": str(e)}
     try:                                                   # 12-16: 南向資金、JPX 投資部門別、日銀日程（雲端可能連不到）
         from wsb.data import hkjp as HJ
         s = HJ.write_seed(FEED / "hkjp_seed.json")

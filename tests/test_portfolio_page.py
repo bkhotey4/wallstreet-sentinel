@@ -29,12 +29,13 @@ def main():
     html = SP.sec_portfolio(eng)
     m = re.search(r'<script type="application/json" id="pf-data">(.*?)</script>', html, re.S)
     data = json.loads(m.group(1))                                       # the only server-provided data
-    assert set(data) == {"fx", "q", "gcid", "hist", "earn", "crisis", "beta", "sym", "rules", "macro", "fac", "seg", "fund"}   # public data only
+    assert set(data) == {"fx", "q", "gcid", "hist", "earn", "crisis", "beta", "imp", "sym", "rules", "macro", "fac", "seg", "fund"}   # public data only
     assert all(set(x) <= {"d", "zh", "en", "tpe", "sep"} for x in data["macro"])      # the public US calendar, nothing personal
     for k in ("function pmFill()", "PMF=bi>=0?{k:FAC.keys[bi]", "renderEvents(rows);", "renderChecks(rows);", "fxPrev(c)", "CHK.ratio&&!confirm("):
         assert k in SP.JS, k                                           # event radar, data checks, FX split, typo guard
     assert set(data["rules"]) <= {"cfg", "ssi", "sym", "dz", "surp", "surpc", "gb", "bench", "built", "px_asof"}      # rule inputs per public symbol, no holdings
-    assert set(data["sym"]) == {"beta", "vol"}
+    assert set(data["sym"]) == {"beta", "vol", "twbeta"}
+    assert set(data["imp"]) <= {"us", "tw"}                              # 12-19: public option quantiles only
     for bad in ("600:(addSym", "w * 1.1", "found.b : 1.1", "stopPct = 0.10", "建議分批減碼", "千億美元", ": 1.0; }"):
         assert bad not in SP.JS, bad                                   # no invented prices / betas / advice
     assert data["earn"] == [] and data["crisis"] == {} and data["beta"] == {}  # no data in this fixture → nothing invented
@@ -95,6 +96,9 @@ def main():
         sim = Path(__file__).with_name("js") / "pf_sync_sim.js"
         r = subprocess.run([node, str(sim), str(js)], capture_output=True, text=True, encoding="utf-8", timeout=120)
         assert r.returncode == 0 and "ALL SIM PASS" in r.stdout, r.stdout[-2000:] + r.stderr[-2000:]
+        sim2 = Path(__file__).with_name("js") / "pf_opt_sim.js"                 # 12-19: option-priced one-month stress test
+        r = subprocess.run([node, str(sim2), str(js)], capture_output=True, text=True, encoding="utf-8", timeout=120)
+        assert r.returncode == 0 and "ALL OPT SIM PASS" in r.stdout, r.stdout[-2000:] + r.stderr[-2000:]
     else:
         print("node not installed: sync simulation skipped")
     assert "回本進度" in SP.JS and "換成別的股票，這個百分比不會變小" in SP.JS      # whole-account break-even, computed in the browser

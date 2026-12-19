@@ -1055,6 +1055,20 @@ CARD.update({"sec_implied": ["impdist", "px"], "sec_scenarios": ["px", "ssi", "i
              "sec_event_odds": ["impdist", "px"]})
 
 
+def _txo():
+    try:
+        from wsb.analytics import txo_implied as TX
+        d = TX.load()
+    except Exception:  # noqa: BLE001
+        return None, None
+    return _ts(d.get("ts")), d.get("day") or None
+
+
+SOURCES.update({"txo": ("期交所選擇權每日行情（家裡電腦接力）", "TAIFEX daily option report (PC relay)", lambda e: _txo(), 5)})  # Lunar New Year
+MAX_AGE_H.update({"txo": 12})
+CARD.update({"sec_txo": ["txo", "tw"], "sec_vix_signal": ["px", "impdist"]})       # 12-19
+
+
 def sources_for(fname: str, tab: str) -> List[str]:
     if fname in NONE or fname in LIVE:
         return []

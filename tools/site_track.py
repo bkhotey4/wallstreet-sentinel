@@ -256,6 +256,28 @@ def event_odds_row() -> Dict:
                 st.get("base_no", 0) / n * 100 if n else None, "一律猜「不會」", "Always 'no'", None, read, st.get("base_no") if n else None)
 
 
+def vix_signal_row() -> Dict:
+    """VIX 期限結構訊號：每天記「這個形狀之後 21 個交易日內跌 ≥5%」的歷史比例，滿 21 天對答案（說會＝比例 ≥ 50%）。"""
+    from wsb.analytics import vix_signal as VS
+    st = VS.load_stats()
+    n = st.get("n", 0)
+    read = f'Brier {st["brier"]:.3f}，一律報全部日子比例 {st["brier_base"]:.3f}（越低越準）' if n else ""
+    return _row("VIX 期限結構訊號：21 天內跌 ≥5%", "VIX term-structure signal: ≥5% drop in 21d", n, st.get("right", 0),
+                st.get("base_no", 0) / n * 100 if n else None, "一律猜「不會」", "Always 'no'", None, read, st.get("base_no") if n else None)
+
+
+def txo_row(eng) -> Dict:
+    """台指選擇權隱含機率：到期時加權指數落在市場 90% 區間內的比例（定價剛好約 90%）。評的是選擇權市場，不是本站。"""
+    from wsb.analytics import txo_implied as TX
+    c = TX.calibration(TX._twii(eng))
+    n = c.get("n", 0)
+    read = f'50% 區間內 {c["in50"]} 筆、低於中位數 {c["below_med"]} 筆' if n else ""
+    r = _row("台指選擇權隱含機率：到期落在 90% 區間", "TAIEX options: expiry inside the 90% range", n, c.get("in90", 0), 90.0,
+             "定價剛好時約 90%", "Fair pricing ≈90%", None, read)
+    r["pending"] = c.get("pending", 0)
+    return r
+
+
 def signal_row(eng) -> Optional[Dict]:
     """技術型態訊號的實盤紀錄（樣本外）：滿 20 日後勝過同一天隨機挑一檔的比例。"""
     from wsb.analytics import signal_ledger as SL
@@ -292,7 +314,7 @@ def _health_note(eng, rows: List[Dict]) -> None:
 def rows_all(eng) -> List[Dict]:
     out: List[Dict] = []
     for f in (lambda: [preview_row()], lambda: [implied_row()], lambda: crash_rows(eng), lambda: [r for r in [rules_row(eng)] if r], lambda: alert_rows(eng),
-              lambda: [r for r in [forecast_row(eng)] if r], lambda: [dist_row(eng)], lambda: [scenario_row(eng)], lambda: [earn_odds_row()], lambda: [event_odds_row()],
+              lambda: [r for r in [forecast_row(eng)] if r], lambda: [dist_row(eng)], lambda: [scenario_row(eng)], lambda: [earn_odds_row()], lambda: [event_odds_row()], lambda: [vix_signal_row()], lambda: [txo_row(eng)],
               lambda: [r for r in [signal_row(eng)] if r]):        # 12-17: every model that makes a call, in one table (SK 選 C)
         try:
             out += f()

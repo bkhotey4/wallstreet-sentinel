@@ -113,6 +113,8 @@ from tools import site_implied as SIMP           # 12-17: option-implied odds (C
 from tools import site_scenarios as SSCN         # 12-17: bull / base / bear scenarios (SK 選 B)
 from tools import site_earn_odds as SEO          # 12-17: pre-earnings odds (SK 選 D)
 from tools import site_event_odds as SEVO        # 12-18: event-day implied moves (FOMC / CPI / jobs)
+from tools import site_txo as STXO                # 12-19: TAIEX option-implied odds (TAIFEX TXO settlement prices)
+from tools import site_vix_signal as SVS          # 12-19: VIX term-structure shape → next-month odds, OOS check, ledger
 from tools import site_votes as SVOT           # 12-16: House roll-call votes
 from tools import site_macro_map as SMM
 from tools import site_policy_cal as SPCL
@@ -1447,7 +1449,7 @@ def render(eng, ai_text: str = "", ai_engine: str = "") -> str:
             ("growth", "成長估值", "Growth value", [SSC.sec_stock_check, SSC.sec_fund_trend, S3.sec_growth, S4.sec_debate]),
             ("themes", "族群", "Themes", [S2.sec_themes, S4.sec_explainer]),
             ("industry", "產業體檢", "Sector health", [SIN2.sec_industry_note, SRP.sec_research_press, SMS.sec_mem_spot, SFRT.sec_freight, SIN.sec_sector_brief, SIN.sec_sector_table, SCR.sec_credit_health, SIN.sec_transmission, SIN.sec_real_economy, SIN.sec_ai_ledger, SIN.sec_themes_health, SIN.sec_company_health]),
-            ("mood", "情緒與警報", "Mood & alarms", [SA.sec_vix_explain, SW2.sec_vix_term, S4.sec_fg, SBT.sec_bottom, SDC.sec_drop_check, SQ.sec_street, S4.sec_em, S4.sec_rules, S4.sec_geo]),
+            ("mood", "情緒與警報", "Mood & alarms", [SA.sec_vix_explain, SW2.sec_vix_term, SVS.sec_vix_signal, S4.sec_fg, SBT.sec_bottom, SDC.sec_drop_check, SQ.sec_street, S4.sec_em, S4.sec_rules, S4.sec_geo]),
             ("risk", "風險模型", "Risk model", [S2.sec_canary, S2.sec_distress, sec_shock, sec_playbook_breaks, sec_macro, SMI.sec_quad_trans, sec_quality, SRG.sec_regime_split, sec_model_health, STK.sec_track_record, SRT.sec_routine_health]),
             ("flows", "Gamma／暗池", "Gamma & flows", [sec_gamma, sec_darkpool, SSHI.sec_short_interest, S2.sec_smart_retail_divergence, sec_positioning]),
             ("forced", "被迫進出的錢", "Forced flows", [SFO.sec_index_events, SFO.sec_mech_funds, SFO.sec_rebalance]),
@@ -1472,7 +1474,7 @@ def render(eng, ai_text: str = "", ai_engine: str = "") -> str:
             ("hkjp", "港股・日股", "Hong Kong & Japan", [SHKJ.sec_hk_southbound, SHKJ.sec_jp_investors, SHKJ.sec_boj]),
             ("tw_ai", "AI 視角看台灣", "AI view of Taiwan", [STW.sec_tw_brief, STF.sec_tw_forecast, SMI.sec_tw_exports, STW.sec_tw_note, STW.sec_tw_calendar]),
             ("taiwan", "台股", "Taiwan", [STL.sec_tw_live, STPO.sec_tw_preopen, STRG.sec_tw_regime, STBB.sec_tw_bubble, STRB.sec_tw_rebound, STPP.sec_tw_paper, STL.sec_tw_days, S4.sec_link, SW2.sec_tw_foi, sec_taiwan_trends, sec_taiwan]),
-            ("tw_desk", "台股專業判讀", "Taiwan desk", [STD.sec_tw_flowcal, STD.sec_tw_valband, STD.sec_tw_revheat, STD.sec_calib, STCHP.sec_tw_chips, STCHP.sec_tw_squeeze, STNSF.sec_tw_nsf, STMSCI.sec_tw_msci]),   # 11-22: 台股覆蓋清單 is my own checklist (research_feed/tw_coverage.json), not shown to the user
+            ("tw_desk", "台股專業判讀", "Taiwan desk", [STD.sec_tw_flowcal, STD.sec_tw_valband, STD.sec_tw_revheat, STD.sec_calib, STCHP.sec_tw_chips, STXO.sec_txo, STCHP.sec_tw_squeeze, STNSF.sec_tw_nsf, STMSCI.sec_tw_msci]),   # 11-22: 台股覆蓋清單 is my own checklist (research_feed/tw_coverage.json), not shown to the user
             ("tw_earn", "台股財報", "Taiwan earnings", [STE2.sec_tw_earn_preview, STE2.sec_tw_earn_verdict, STE2.sec_tw_earn_after, STCHP.sec_tw_quarter, STQA.sec_tw_qall, STWQ.sec_twq, STWF.sec_tw_filings, STCF.sec_tw_cashflow, STCHP.sec_tw_forecast, STE2.sec_tw_corp, STCHP.sec_tw_pledge]),
             ("tw_bonds", "台灣債市", "Taiwan bonds", [STW.sec_tw_gov]),
             ("tw_credit", "台灣公司債", "Taiwan corporate bonds", [STW.sec_tw_corp]),

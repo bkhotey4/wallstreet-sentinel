@@ -169,12 +169,12 @@ def _sym_stats(eng) -> Dict[str, Dict[str, float]]:
         if sp is not None and not sp.empty:
             frames.append(sp)
         if not frames:
-            return {"beta": {}, "vol": {}}
+            return {"beta": {}, "vol": {}, "twbeta": {}}
         allp = pd.concat(frames, axis=1)
         allp = allp.loc[:, ~allp.columns.duplicated()]
         m = eng.market.series("^GSPC").dropna()
         if not len(m):
-            return {"beta": {}, "vol": {}}
+            return {"beta": {}, "vol": {}, "twbeta": {}}
         cut = m.index[-1] - pd.Timedelta(days=730)
         mw = m[m.index >= cut].resample("W-FRI").last().pct_change(fill_method=None)
         for c in allp.columns:
@@ -189,8 +189,58 @@ def _sym_stats(eng) -> Dict[str, Dict[str, float]]:
             if len(j) >= 40 and j.iloc[:, 1].var() > 0:
                 out_b[c] = round(float(j.cov().iloc[0, 1] / j.iloc[:, 1].var()), 2)
     except Exception:  # noqa: BLE001
+        return {"beta": out_b, "vol": out_v, "twbeta": {}}
+    return {"beta": out_b, "vol": out_v, "twbeta": _tw_beta(allp)}
+
+
+def _tw_beta(allp) -> Dict[str, float]:
+    """12-19: Taiwan symbols' 2-year weekly beta vs the TAIEX (the option-implied stress test shocks each holding by its home index)."""
+    import pandas as pd
+    out: Dict[str, float] = {}
+    try:
+        tw = allp["^TWII"].dropna() if "^TWII" in allp.columns else None
+        if tw is None or len(tw) < 120:
+            return out
+        cut = tw.index[-1] - pd.Timedelta(days=730)
+        mw = tw[tw.index >= cut].resample("W-FRI").last().pct_change(fill_method=None)
+        for c in allp.columns:
+            if not (str(c).endswith(".TW") or str(c).endswith(".TWO")):
+                continue
+            x = allp[c].dropna()
+            w = x[x.index >= cut].resample("W-FRI").last().pct_change(fill_method=None)
+            j = pd.concat([w, mw], axis=1).dropna()
+            if len(j) >= 40 and j.iloc[:, 1].var() > 0:
+                out[c] = round(float(j.cov().iloc[0, 1] / j.iloc[:, 1].var()), 2)
+    except Exception:  # noqa: BLE001
         pass
-    return {"beta": out_b, "vol": out_v}
+    return out
+
+
+def _imp(eng) -> dict:
+    """12-19: the options markets' own one-month bad cases for the US (S&P 500, Cboe) and Taiwan (TAIEX, TAIFEX TXO): the 5 % and
+    10 % quantiles of the price ~1 month out, as a return from today.  Public numbers; the page applies them to the holdings
+    in the visitor's browser (each holding × its beta to its home index)."""
+    out: dict = {}
+    try:
+        from wsb.analytics import implied_dist as ID
+        one = (ID.load().get("u") or {}).get("_SPX") or {}
+        h = (one.get("hz") or {}).get("30")
+        if h and one.get("ref"):
+            out["us"] = {"q05": round(h["q"]["0.05"] / one["ref"] - 1, 4), "q10": round(h["q"]["0.10"] / one["ref"] - 1, 4),
+                         "day": h["day"], "dte": h["dte"], "asof": (one.get("asof") or "")[:10]}
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        from wsb.analytics import txo_implied as TX
+        v = TX.build(TX.load())
+        mo = [r for r in (v or {}).get("rows") or [] if r["kind"] == "月選" and r["dte"] >= 14]
+        if mo:
+            r = mo[0]
+            out["tw"] = {"q05": round(r["q"]["0.05"] / v["ref"] - 1, 4), "q10": round(r["q"]["0.10"] / v["ref"] - 1, 4),
+                         "day": r["day"], "dte": r["dte"], "asof": v["day"]}
+    except Exception:  # noqa: BLE001
+        pass
+    return out
 
 
 def _earn(eng) -> list:
@@ -337,7 +387,7 @@ def _rules(eng) -> dict:
 def sec_portfolio(eng) -> str:
     gcid = ((SETTINGS.get("site", {}) or {}).get("google_client_id") or "").strip()
     data = json.dumps({"fx": _fx(eng), "q": _quotes(eng), "gcid": gcid, "hist": _hist_30d(eng),
-                       "earn": _earn(eng), "crisis": _crisis(eng), "beta": _beta(eng),
+                       "earn": _earn(eng), "crisis": _crisis(eng), "beta": _beta(eng), "imp": _imp(eng),
                        "sym": _sym_stats(eng), "rules": _rules(eng), "macro": _macro(eng), "fac": _fac(eng), "seg": _seg(eng), "fund": _fund(eng)}, ensure_ascii=False,
                       separators=(",", ":")).replace("</", "<\\/")
     priv = T("持股與現金預設只存在「這台裝置的這個瀏覽器」，不會上傳、不在程式碼或 GitHub 裡，別人打開同一個網址看不到。"
@@ -384,6 +434,7 @@ def sec_portfolio(eng) -> str:
 <div class="pfrules" id="pfrules" style="display:none"></div>
 <div class="pfdx" id="pfdx" style="display:none"></div>
 <div class="pfcrisis" id="pfcrisis" style="display:none"></div>
+<div class="pfcrisis" id="pfopt" style="display:none"></div>
 <div class="pfwhatif" id="pfwhatif" style="display:none"></div>
 <div class="pfevt" id="pfevt" style="display:none"></div>
 <div class="pfchk" id="pfchk" style="display:none"></div>
@@ -1331,6 +1382,7 @@ function renderDx(rows, tot, totV, cashT, CB){
  x.appendChild(list);
 
  renderCrisis(rows, tot, totV, cashT);
+ renderOpt(rows, tot, cashT);
  renderWhatif(rows, tot, totV, cashT, pfBeta, secW);
  renderEarnings(rows, tot);
  renderEvents(rows);
@@ -1523,6 +1575,102 @@ function renderCrisis(rows, tot, totV, cashT){
  tip.appendChild(tipDesc);
  res.appendChild(tip);
 
+ x.appendChild(res);
+}
+
+// ---------------------------------------------------------------- 12-19: option-priced one-month stress (holdings never leave the browser)
+var IMP = PUB.imp || {}, TWB = (PUB.sym || {}).twbeta || {};
+var impQ = 'q05';
+function _md(d){ d = String(d || ''); return d.length >= 10 ? (+d.slice(5, 7)) + '/' + (+d.slice(8, 10)) : d; }
+// each holding × its 2-year weekly beta to its home index (Taiwan → TAIEX, everything else → S&P 500) × that market's quantile;
+// no measured beta → left out and counted in unm (never a guessed 1.0)
+function optLoss(rows, q){
+ var tl = 0, part = {us: 0, tw: 0}, unm = 0, items = [];
+ rows.forEach(function(r){
+  var sym = ((r.p && r.p.sym) || r.h.s || '').toUpperCase();
+  var n = norm(sym), vt = r.vt || 0;
+  var home = (n && n.mk === 'tw' && IMP.tw) ? 'tw' : (IMP.us ? 'us' : 'tw');
+  var b = home === 'tw' ? _symLookup(TWB, sym) : symBeta(sym);
+  if(b == null || !IMP[home]){ unm += vt; return; }
+  b = Math.max(-1, Math.min(3, b));
+  var rate = b * IMP[home][q], loss = -vt * rate;
+  tl += loss; part[home] += loss;
+  items.push({sym: sym, vt: vt, rate: rate, loss: loss, b: b, home: home});
+ });
+ items.sort(function(a, b){ return b.loss - a.loss; });
+ return {tl: tl, part: part, unm: unm, items: items};
+}
+function renderOpt(rows, tot, cashT){
+ var x = document.getElementById('pfopt');
+ if(!x) return;
+ x.textContent = '';
+ if(!rows.length || (!IMP.us && !IMP.tw)){ x.style.display = 'none'; return; }
+ x.style.display = 'block';
+ var hd = el('h3', '');
+ hd.appendChild(L('🎯 選擇權定價的一個月壓力測試', 'Option-priced one-month stress test'));
+ x.appendChild(hd);
+ var sub = el('p', 'muted small');
+ sub.appendChild(L('不是重播過去：用「現在」選擇權市場自己算出的一個月壞情況（標普 500 用 Cboe 選擇權、加權指數用期交所台指選擇權，到期價格分布的最壞 5% 或 10%），'
+   + '套到你的每一檔持股：台股乘上它對加權指數的 Beta，美股、港股、日股乘上它對標普的 Beta。只在你的瀏覽器裡計算，不會上傳。',
+   'Not a replay: the options markets\' own one-month bad case (5th or 10th percentile of the S&P 500 and the TAIEX at expiry), applied to each holding through its beta to its home index. Computed in your browser only.'));
+ x.appendChild(sub);
+ var btns = el('div', 'pfcrisis-btns');
+ [['q05', '選擇權定價的最壞 5%', 'Option-priced worst 5%'], ['q10', '選擇權定價的最壞 10%', 'Option-priced worst 10%']].forEach(function(o){
+  var b = el('button', 'pfcrisis-btn' + (impQ === o[0] ? ' active' : ''));
+  b.type = 'button';
+  b.appendChild(L(o[1], o[2]));
+  b.addEventListener('click', function(){ impQ = o[0]; renderOpt(rows, tot, cashT); });
+  btns.appendChild(b);
+ });
+ x.appendChild(btns);
+ var pz = impQ === 'q05' ? '5%' : '10%';
+ var mk = el('p', 'small');
+ var zh = [], en = [];
+ if(IMP.us){ zh.push('標普 500 選擇權押 ' + _md(IMP.us.day) + ' 到期的最壞 ' + pz + '：' + sgn(IMP.us[impQ] * 100, 1, true)); en.push('S&P 500 to ' + _md(IMP.us.day) + ': ' + sgn(IMP.us[impQ] * 100, 1, true)); }
+ if(IMP.tw){ zh.push('台指選擇權押 ' + _md(IMP.tw.day) + ' 到期的最壞 ' + pz + '：' + sgn(IMP.tw[impQ] * 100, 1, true)); en.push('TAIEX to ' + _md(IMP.tw.day) + ': ' + sgn(IMP.tw[impQ] * 100, 1, true)); }
+ mk.appendChild(L(zh.join('；') + '。', en.join('; ') + '.'));
+ x.appendChild(mk);
+
+ var o = optLoss(rows, impQ), tl = o.tl, part = o.part, unm = o.unm, items = o.items;
+ var dropPct = tot > 0 ? tl / tot * 100 : 0;
+ var cashCover = (cashT > 0 && tl > 0) ? Math.min(100, cashT / tl * 100) : 0;
+ var res = el('div', 'pfcrisis-result');
+ var g = el('div', 'pfcrisis-impact');
+ function add(lz, le, v, sz, se, c){
+  var d = el('div', 'pfdx-k');
+  d.appendChild(el('div', 'lbl')).appendChild(L(lz, le));
+  d.appendChild(el('div', 'val ' + (c || ''), v));
+  if(sz) d.appendChild(el('div', 'sub')).appendChild(L(sz, se));
+  g.appendChild(d);
+ }
+ add('一個月壞情況下少掉', 'One-month bad case', (tl >= 0 ? '-' : '+') + 'NT$ ' + num(Math.abs(tl), 0), '相當於總資產 ' + sgn(-dropPct, 1, true), 'NAV ' + sgn(-dropPct, 1, true), tl > 0 ? 'dn' : 'up');
+ add('來自台股／美股與其他', 'Taiwan / US & others', num(part.tw, 0) + '／' + num(part.us, 0), '新台幣', 'TWD', '');
+ add('現金可以吸收', 'Cash absorbs', num(cashCover, 0) + '%', '現金 ÷ 這個情境的虧損', 'Cash ÷ loss', cashCover >= 50 ? 'up' : '');
+ res.appendChild(g);
+ var t = el('div', 'lbl');
+ t.style.margin = '0 0 6px';
+ t.style.fontSize = '12px';
+ t.appendChild(L('影響最大的持股（Beta × 該市場的壞情況）：', 'Largest holding impacts (beta × home-market bad case):'));
+ res.appendChild(t);
+ var mx = items[0] && items[0].loss > 0 ? items[0].loss : 1, list = el('div', 'pfcrisis-bars');
+ items.slice(0, 6).forEach(function(it){
+  var row = el('div', 'pfcrisis-bar-row');
+  row.appendChild(el('div', 'pfcrisis-bar-lbl', it.sym));
+  var tr = el('div', 'pfcrisis-bar-track'), f = el('div', 'pfcrisis-bar-fill');
+  f.style.width = Math.max(3, Math.max(0, it.loss) / mx * 100) + '%';
+  tr.appendChild(f); row.appendChild(tr);
+  row.appendChild(el('div', 'pfcrisis-bar-val ' + (it.loss > 0 ? 'dn' : 'up'), sgn(it.rate * 100, 1, true) + '（Beta ' + num(it.b, 2) + '）'));
+  list.appendChild(row);
+ });
+ res.appendChild(list);
+ var note = el('p', 'muted small');
+ note.style.marginTop = '8px';
+ note.appendChild(L('讀法：美股和台股「同時」落在各自最壞 ' + pz + ' 的機會比 ' + pz + ' 小，所以合計偏保守。Beta 是過去兩年週報酬的平均（台股對加權指數、其他對標普），個股自己的消息不在裡面；'
+   + '美股大跌時台幣常貶，換回台幣的損失會少一點，這裡沒算。選擇權價格含保險費，壞情況通常比實際發生的略重。'
+   + (unm > 0 ? '有 ' + num(unm / (tot || 1) * 100, 0) + '% 的資產（NT$ ' + num(unm, 0) + '）沒有足夠價格歷史量 Beta，沒有算進去，合計會偏小。' : '')
+   + '報價：' + [IMP.us ? '標普 ' + IMP.us.asof : '', IMP.tw ? '台指 ' + IMP.tw.asof : ''].filter(Boolean).join('、') + '。統計描述，不是買賣建議。',
+   'Both markets hitting their own worst ' + pz + ' together is rarer than ' + pz + ', so the total is conservative. Betas are 2-year weekly averages; FX cushioning is ignored. Not advice.'));
+ res.appendChild(note);
  x.appendChild(res);
 }
 

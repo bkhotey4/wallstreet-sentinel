@@ -427,6 +427,8 @@ def build_one(sym: str, js: Dict, now: datetime, rate_D: Optional[Dict[int, floa
             # 12-18: ATM vol and exact time to each expiry (years) → event-day variance (wsb.analytics.event_odds)
             "term": ({day: [round(f["T"], 7), round(f["atm"], 5)] for day, f in d["exps"].items() if f["mode"] == "mid"}
                      if sym in ("_SPX", "_NDX") else {}),
+            # 12-19: every VIX expiry's parity forward = the market's price for VIX on that day (wsb.analytics.vix_signal)
+            "fwd": ({day: round(f["F"], 3) for day, f in d["exps"].items()} if vix else {}),
             "rates": {str(int(round(f["T"] * 365))): round(f["D"], 6) for f in d["exps"].values() if f["mode"] == "mid"}}
 
 

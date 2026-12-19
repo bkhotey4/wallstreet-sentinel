@@ -42,6 +42,7 @@ universe:
     "^OVX": 原油波動率OVX
     "^VIX9D": VIX 9日
     "^VIX3M": VIX 3個月
+    "^VIX6M": VIX 6個月
     "^VVIX": VVIX(波動率的波動率)
     "^MOVE": MOVE美債波動率
     "^SKEW": SKEW尾部風險
