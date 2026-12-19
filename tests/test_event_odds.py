@@ -120,6 +120,31 @@ def test_real_fixture_and_card():
     assert STK.event_odds_row()["zh"].startswith("重大事件的市場定價")
 
 
+def test_event_clock_countdown_has_cpi_and_jobs():
+    """12-19 audit: FRED's release dates stopped at 12-10 / 12-04 and the overview countdown showed no CPI or jobs report."""
+    from wsb.analytics import event_clock as CLK
+    from wsb.data import econcal as EC
+    real = (CLK.load, EC.load, EC._fomc_cached)
+
+    class _M:
+        def series(self, sym):
+            raise KeyError(sym)
+
+    class _E:
+        market = _M()
+        econ = None
+    try:
+        CLK.load = lambda: {"cpi": ["2026-11-10", "2026-12-10"], "nfp": ["2026-11-06", "2026-12-04"], "ts": 1}
+        EC.load, EC._fomc_cached = (lambda: {}), (lambda: [])
+        v = CLK.build(_E(), datetime(2026, 12, 19, 9, 0, tzinfo=CLK.ET))
+    finally:
+        CLK.load, EC.load, EC._fomc_cached = real
+    nxt = {r["key"]: (r["next"] or "")[:10] for r in v["events"]}
+    assert nxt["cpi"] == "2027-01-13" and nxt["nfp"] == "2027-01-08", nxt
+    assert CLK._short({"cpi": ["2026-12-10"], "nfp": ["2027-02-05"]}, date(2026, 12, 19))       # FRED list too short: ask daily
+    assert not CLK._short({"cpi": ["2027-02-11"], "nfp": ["2027-02-05"]}, date(2026, 12, 19))
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_") and callable(fn):

@@ -384,7 +384,7 @@ def public(st: Optional[Dict] = None, d: Optional[Dict] = None, done: Optional[s
             "note": "SEC 最新申報清單，有股票代號的美國申報公司（含 OTC 與外國公司）；保留 30 天。程式分級，AI 只讀重大的。"}
 
 
-def write_out(out, st: Optional[Dict] = None, done: Optional[set] = None) -> Dict:
-    p = public(st, done=done)
+def write_out(out, st: Optional[Dict] = None, done: Optional[set] = None, now: Optional[float] = None) -> Dict:
+    p = public(st, done=done, now=now)
     (out / "filings_radar.json").write_text(json.dumps(p, ensure_ascii=False), encoding="utf-8")
     return p

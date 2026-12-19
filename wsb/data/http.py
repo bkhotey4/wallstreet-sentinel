@@ -4,7 +4,9 @@ from __future__ import annotations
 import asyncio
 import os
 import logging
-from typing import Any, Optional
+import time
+from typing import Any, Dict, Optional, Tuple
+from urllib.parse import urlsplit
 
 import aiohttp
 
@@ -51,11 +53,46 @@ def run(coro):
     return asyncio.run(go())
 
 
+# 12-19 audit: from 12-17 every api.nasdaq.com request (calendar, estimates, financials) hangs until its timeout, from the
+# cloud build and from the PC alike, while a real browser on the same PC still gets the JSON.  One site build spent 22
+# timeouts × 20–41 s ≈ 10 of its 21 minutes waiting on it.  A host that only times out / drops the connection BREAK_N
+# times in a row is skipped for BREAK_S (one request goes through after that to see if it is back); any answer — even an
+# HTTP error — closes the breaker again.  Per process, so a new build always tries the host first.
+BREAK_N, BREAK_S = 4, 20 * 60
+_dead: Dict[str, Tuple[int, float]] = {}            # host → (consecutive dead tries, time the breaker opened)
+DEAD = (asyncio.TimeoutError, aiohttp.ServerDisconnectedError, aiohttp.ClientConnectorError, aiohttp.ClientOSError)
+
+
+def _host(url: str) -> str:
+    return urlsplit(url).netloc.lower()
+
+
+def host_down(url: str, now: Optional[float] = None) -> bool:
+    n, since = _dead.get(_host(url), (0, 0.0))
+    return n >= BREAK_N and (now or time.time()) - since < BREAK_S
+
+
+def _note(url: str, dead: bool, now: Optional[float] = None) -> None:
+    h = _host(url)
+    if not dead:
+        _dead.pop(h, None)
+        return
+    n, since = _dead.get(h, (0, 0.0))
+    n += 1
+    if n >= BREAK_N:
+        if n == BREAK_N:
+            log.warning("%s: %d requests in a row timed out or dropped; skipping it for %d min", h, n, BREAK_S // 60)
+        since = now or time.time()              # also re-arms after the half-open try fails
+    _dead[h] = (n, since)
+
+
 async def get(url: str, *, kind: str = "json", headers: dict | None = None,
               params: dict | None = None, retries: int = 2, timeout: float = 25) -> Any:
     """kind: json | text | bytes"""
     if os.environ.get("WSB_OFFLINE"):                 # tests: fail fast instead of waiting on the real network (11-17)
         raise ConnectionError(f"offline (WSB_OFFLINE): {url}")
+    if host_down(url):
+        raise ConnectionError(f"host not answering, skipped for now: {_host(url)}")
     last: Exception | None = None
     for attempt in range(retries + 1):
         try:
@@ -64,6 +101,7 @@ async def get(url: str, *, kind: str = "json", headers: dict | None = None,
                              timeout=aiohttp.ClientTimeout(total=timeout)) as r:
                 if r.status == 429:
                     raise aiohttp.ClientResponseError(r.request_info, (), status=429, message="rate limited")
+                _note(url, False)                     # the host answered (an HTTP error is still an answer)
                 r.raise_for_status()
                 if kind == "json":
                     return await r.json(content_type=None)
@@ -72,6 +110,10 @@ async def get(url: str, *, kind: str = "json", headers: dict | None = None,
                 return await r.text()
         except Exception as e:  # noqa: BLE001
             last = e
+            if isinstance(e, DEAD):
+                _note(url, True)
+                if host_down(url):
+                    break
             if attempt < retries:
                 await asyncio.sleep(1.5 * (attempt + 1))
     if isinstance(last, asyncio.TimeoutError):

@@ -123,7 +123,7 @@ def test_refresh_candidates_card():
         # site output and card
         out = tmp / "site"
         out.mkdir()
-        p = R.write_out(out)
+        p = R.write_out(out, now=now)                                             # 12-19: fixed clock (the 7-day count expired)
         assert json.loads((out / "filings_radar.json").read_text(encoding="utf-8"))["events"][0]["sev"] == 5
         assert p["count7"]["4"] == 2 and p["count7"]["8-K"] == 3, p["count7"]
         assert {x["sym"] for x in p["insiders"]} == {"LSCC", "DIBS"} and "1.2 百萬美元" in p["insiders"][0]["why"][0], p["insiders"]

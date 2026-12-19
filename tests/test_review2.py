@@ -137,9 +137,11 @@ def test_mops_sources_split_and_two_sided_mid():
     src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "wsb", "data", "events.py"), encoding="utf-8").read()
     assert '"tw_mops_listed"' in src and '"tw_mops_otc"' in src
     from wsb.data import options as O
+    from datetime import date, timedelta
+    exp = (date.today() + timedelta(days=30)).strftime("%y%m%d")         # 12-19: a fixed 261218 expiry expired and the chain came back empty
     chain = O.parse_quotes({"data": {"current_price": 100, "options": [
-        {"option": "SPY261218P00095000", "bid": 0, "ask": 3.0, "last_trade_price": 2.5},
-        {"option": "SPY261218P00090000", "bid": 1.0, "ask": 1.2}]}})
+        {"option": f"SPY{exp}P00095000", "bid": 0, "ask": 3.0, "last_trade_price": 2.5},
+        {"option": f"SPY{exp}P00090000", "bid": 1.0, "ask": 1.2}]}})
     mids = {r["strike"]: r["mid"] for r in chain["rows"]}
     assert mids[95.0] == 0 and abs(mids[90.0] - 1.1) < 1e-9          # one-sided ask is not a mid
 

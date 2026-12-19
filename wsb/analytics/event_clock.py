@@ -39,7 +39,10 @@ async def refresh(force: bool = False) -> Dict:
     d = load()
     now = time.time()
     d["ts_check"] = now
-    if FRED_API_KEY and (force or now - float(d.get("ts", 0)) > TTL or not d.get("cpi")):
+    ttl = 86400 if _short(d) else TTL
+    due = (now - float(d.get("ts", 0)) > ttl or not d.get("cpi")) and now - float(d.get("try", 0)) > 6 * 3600 - 60
+    if FRED_API_KEY and (force or due):
+        d["try"] = now
         from ..data import http
         try:
             for k, rid in RELEASES.items():
@@ -65,7 +68,45 @@ def quad_witching(y0: int, y1: int) -> List[str]:
     return [third_friday(y, m).isoformat() for y in range(y0, y1 + 1) for m in (3, 6, 9, 12)]
 
 
-def dates_for(eng, key: str, d: Dict) -> List[str]:
+# BLS official 2027 schedule (bls.gov/schedule/news_release/empsit.htm and cpi.htm, read 12-19; BLS notes dates can change).
+# 12-19 audit: FRED's release-date list stopped at 12-10 (CPI) / 12-04 (jobs) and was only re-asked every 7 days, so the
+# countdown card on the overview showed no CPI or jobs report at all (event_odds had its own two-month fallback since 12-18).
+BLS_DATES = {"nfp": ["2027-01-08", "2027-02-05", "2027-03-05", "2027-04-02", "2027-05-07", "2027-06-04", "2027-07-02",
+                     "2027-08-06", "2027-09-03", "2027-10-08", "2027-11-05", "2027-12-03"],
+             "cpi": ["2027-01-13", "2027-02-11", "2027-03-10", "2027-04-13", "2027-05-12", "2027-06-10", "2027-07-14",
+                     "2027-08-11", "2027-09-14", "2027-10-14", "2027-11-10", "2027-12-10"]}
+AHEAD_D = 20                    # FRED dates must reach this far ahead, or the list is asked again the next day (not in 7)
+
+
+def calendar_dates() -> Dict[str, List[str]]:
+    """Upcoming CPI / jobs / FOMC days from the BLS schedule above, the Nasdaq economic calendar cache (econ_days.json,
+    45 days ahead) and the Fed's own meeting calendar (econ_fomc.json)."""
+    out: Dict[str, List[str]] = {"fomc": [], "cpi": list(BLS_DATES["cpi"]), "nfp": list(BLS_DATES["nfp"])}
+    try:
+        from ..data import econcal as EC
+        from . import macro_events as ME
+        for e in ME.all_events(EC.load()):
+            if e.get("key") in out and e.get("date"):
+                out[e["key"]].append(str(e["date"]))
+        for m in EC._fomc_cached():
+            dd = m.get("date") if isinstance(m, dict) else None
+            if dd:
+                out["fomc"].append(str(dd)[:10])
+    except Exception as e:  # noqa: BLE001
+        log.info("event clock calendar dates: %s", e)
+    return out
+
+
+def _short(d: Dict, today: Optional[date] = None) -> bool:
+    """FRED's list does not reach AHEAD_D days ahead for CPI or jobs."""
+    lim = ((today or date.today()) + timedelta(days=AHEAD_D)).isoformat()
+    return any(not d.get(k) or max(d[k]) < lim for k in RELEASES)
+
+
+def dates_for(eng, key: str, d: Dict, extra: Optional[Dict[str, List[str]]] = None) -> List[str]:
+    if key in RELEASES:                         # FRED history + BLS schedule + Nasdaq calendar (FRED alone ran out on 12-10)
+        more = (extra if extra is not None else calendar_dates()).get(key) or []
+        return sorted(set(d.get(key) or []) | set(more))
     if key == "fomc":
         from .fomc_drift import history_dates
         live = [x["date"] for x in (getattr(getattr(eng, "econ", None), "fomc", None) or [])]
@@ -100,8 +141,9 @@ def build(eng, now: Optional[datetime] = None) -> Dict:
     except Exception:  # noqa: BLE001
         spx = pd.Series(dtype=float)
     out = []
+    extra = calendar_dates()
     for key, zh, en, (hh, mm) in EVENTS:
-        ds = dates_for(eng, key, d)
+        ds = dates_for(eng, key, d, extra)
         nxt = None
         for x in ds:
             t = datetime.fromisoformat(x).replace(hour=hh, minute=mm, tzinfo=ET)

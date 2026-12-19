@@ -40,6 +40,24 @@ def test_parse_and_view():
         assert w not in h, w
 
 
+def test_relay_seed():
+    """12-19 audit: the cloud read failed for 40 h while the PC read fine → PC writes a seed, the build takes newer series."""
+    import tempfile
+    from pathlib import Path
+    cloud = {"sme": {"2026-09": 0.23}, "npl": {"month": "2026-09"}, "ts_each": {"sme": 100.0, "npl": 300.0},
+             "npl_snaps": {"2026-09": {"month": "2026-09"}}}
+    B.FILE.write_text(json.dumps({"sme": {"2026-09": 0.23, "2026-10": 0.24}, "npl": {"month": "2026-10"},
+                                  "ts_each": {"sme": 200.0, "npl": 250.0}, "npl_snaps": {"2026-10": {"month": "2026-10"}}}), encoding="utf-8")
+    p = Path(tempfile.mkdtemp()) / "tw_bank_seed.json"
+    got = B.write_seed(p)
+    assert got == {"sme": "2026-10", "npl": "2026-10"}, got
+    took = B.adopt_seed(cloud, json.loads(p.read_text(encoding="utf-8")))
+    assert took == ["sme"] and cloud["sme"]["2026-10"] == 0.24 and cloud["ts_each"]["sme"] == 200.0
+    assert cloud["npl"]["month"] == "2026-09"                            # the cloud's own read is newer: kept
+    assert set(cloud["npl_snaps"]) == {"2026-09", "2026-10"}             # past-month snapshots merged
+
+
 if __name__ == "__main__":
     test_parse_and_view()
+    test_relay_seed()
     print("TW BANK TESTS PASSED [OK]")

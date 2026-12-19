@@ -17,6 +17,7 @@ import logging
 import os
 import re
 import time
+from pathlib import Path
 from typing import Dict, List, Optional
 
 import pandas as pd
@@ -33,6 +34,11 @@ PAGE = "https://www.banking.gov.tw/ch/home.jsp?id=157&parentpath=0,4"
 HOT = 90.0
 BIG = 100_000                         # 放款總額 1,000 億元以上（百萬元）才列進各銀行排行，避免小銀行一筆壞帳就排第一
 UA = {"User-Agent": "Mozilla/5.0"}
+# 12-19 audit: the cloud build's last good read was 12-18 06:15 (40 h, card orange) while the PC read all four files fine;
+# the Bureau's server answers some requests with a page that is not the CSV ("unexpected layout").  The PC relay now writes
+# what it read to research_feed/tw_bank_seed.json and the build takes any series the seed holds newer than its own.
+SEED = Path(__file__).resolve().parents[2] / "research_feed" / "tw_bank_seed.json"
+KEYS = ("quality", "sme", "npl", "land")
 
 
 def load() -> Dict:
@@ -123,6 +129,37 @@ def parse_land(raw: bytes) -> Dict:
     return {"month": mon, "banks": banks}
 
 
+def write_seed(path=SEED) -> Dict:
+    """PC relay: the series this machine read, with their own fetch times (a relayed row never looks fresher than it is)."""
+    d = load()
+    each = d.get("ts_each") or {}
+    out = {k: d[k] for k in KEYS if d.get(k) and each.get(k)}
+    if not out:
+        return {}
+    out["ts_each"] = {k: each[k] for k in out}
+    for k in ("npl", "land"):
+        if d.get(f"{k}_snaps"):
+            out[f"{k}_snaps"] = d[f"{k}_snaps"]
+    Path(path).write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return {k: (max(out[k]) if k in ("quality", "sme") else out[k].get("month")) for k in KEYS if k in out}
+
+
+def adopt_seed(d: Dict, seed: Dict) -> List[str]:
+    """Take each series the seed read later than this cache did; snapshots of past months are merged, never dropped."""
+    each, s_each, took = d.setdefault("ts_each", {}), seed.get("ts_each") or {}, []
+    for k in KEYS:
+        if seed.get(k) and float(s_each.get(k) or 0) > float(each.get(k) or 0):
+            d[k], each[k] = seed[k], float(s_each[k])
+            took.append(k)
+    for k in ("npl", "land"):
+        snaps = d.setdefault(f"{k}_snaps", {})
+        for m, v in (seed.get(f"{k}_snaps") or {}).items():
+            snaps.setdefault(m, v)
+        for old in sorted(snaps)[:-36]:
+            snaps.pop(old)
+    return took
+
+
 async def refresh(force: bool = False) -> Dict:
     from .freshness import bundle_ts, due
     d = load()
@@ -130,6 +167,14 @@ async def refresh(force: bool = False) -> Dict:
     d["ts_check"] = now
     keys = ["quality", "sme", "npl", "land"]
     each = d.setdefault("ts_each", {})
+    try:                                                       # the PC relay's newer reads first: nothing to fetch then
+        seed = json.loads(SEED.read_text(encoding="utf-8")) if SEED.exists() else {}
+        took = adopt_seed(d, seed) if isinstance(seed, dict) else []
+        if took:
+            log.info("TW bank data: took %s from the PC relay seed", ",".join(took))
+            d["ts"] = bundle_ts(d, keys)
+    except (OSError, ValueError) as e:
+        log.info("TW bank seed unreadable: %s", e)
     todo = due(d, keys, TTL, now, force)
     if todo:
         bad = []

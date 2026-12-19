@@ -216,30 +216,8 @@ def stats(lg: Dict) -> Dict:
     return out
 
 
-# BLS official schedule (12-18 read on the PC from bls.gov/schedule/news_release/empsit.htm and cpi.htm; BLS notes dates
-# can change).  Fallback only: on 12-18 neither FRED (ends 12-10 / 12-04) nor Nasdaq (no rows yet for 01-08 / 01-13) had
-# January's releases, so the card called the 01-27 FOMC "the next event".  Extend when BLS posts more of 2027.
-BLS_DATES = {"nfp": ["2027-01-08", "2027-02-05"], "cpi": ["2027-01-13", "2027-02-11"]}
-
-
-def calendar_dates() -> Dict[str, List[str]]:
-    """Upcoming CPI / jobs / FOMC days from the Nasdaq economic calendar cache (data_cache/econ_days.json, 45 days ahead)
-    and the Fed's own meeting calendar (econ_fomc.json).  12-18: FRED's release-date list ended at 12-10 (CPI) and 12-04
-    (jobs), so without this the card had no upcoming events at all."""
-    out: Dict[str, List[str]] = {"fomc": [], "cpi": list(BLS_DATES["cpi"]), "nfp": list(BLS_DATES["nfp"])}
-    try:
-        from ..data import econcal as EC
-        from . import macro_events as ME
-        for e in ME.all_events(EC.load()):
-            if e.get("key") in out and e.get("date"):
-                out[e["key"]].append(str(e["date"]))
-        for m in EC._fomc_cached():
-            dd = m.get("date") if isinstance(m, dict) else None
-            if dd:
-                out["fomc"].append(str(dd)[:10])
-    except Exception as e:  # noqa: BLE001
-        log.info("event odds calendar dates: %s", e)
-    return out
+# 12-19: the BLS schedule and the calendar merge moved to event_clock, so the countdown card and event_react get them too
+from .event_clock import BLS_DATES, calendar_dates  # noqa: E402,F401
 
 
 def view(eng, now: Optional[datetime] = None) -> Optional[Dict]:
@@ -249,8 +227,9 @@ def view(eng, now: Optional[datetime] = None) -> Optional[Dict]:
     now = now or datetime.now(timezone.utc)
     one = (ID.load().get("u") or {}).get("_SPX")
     d = CLK.load()
-    dates = {k: CLK.dates_for(eng, k, d) for k, *_ in EVENTS}
-    for k, extra in calendar_dates().items():               # FRED lists next year's CPI/jobs dates late; Nasdaq has the next 45 days
+    cal = calendar_dates()
+    dates = {k: CLK.dates_for(eng, k, d, cal) for k, *_ in EVENTS}
+    for k, extra in cal.items():                            # FOMC: the live meeting calendar too (CPI/jobs merged in dates_for)
         dates[k] = sorted(set(dates.get(k) or []) | set(extra))
     try:
         spx = eng.market.series("^GSPC").dropna()

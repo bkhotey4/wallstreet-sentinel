@@ -178,6 +178,12 @@ def write(feed: Path) -> Dict:
             out["quota"] = d.get("level")
     except Exception as e:  # noqa: BLE001
         out["quota"] = {"error": str(e)}
+    try:                                                # 12-19: 金管會銀行局 (the cloud read failed for 40 h; PC reads fine)
+        from wsb.data import tw_bank as TB
+        _run(TB.refresh())
+        out["tw_bank"] = TB.write_seed(feed / "tw_bank_seed.json")
+    except Exception as e:  # noqa: BLE001
+        out["tw_bank"] = {"error": str(e)}
     try:                                                # 12-02: 主計總處預告發布時間表 (stat.gov.tw)
         from wsb.data import tw_relcal as TRC
         TRC.refresh()

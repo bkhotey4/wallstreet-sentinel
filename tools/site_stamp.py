@@ -1182,3 +1182,39 @@ JS = r"""
 var en=document.documentElement.lang==='en';var t=a<90?(en?'just now':'剛剛'):a<5400?Math.round(a/60)+(en?' min ago':' 分鐘前'):a<172800?Math.round(a/3600)+(en?' h ago':' 小時前'):Math.round(a/86400)+(en?' d ago':' 天前');
 s.textContent='（'+t+'）';});}f();setInterval(f,60000);})();
 """
+
+
+def _daytrade():
+    """當沖情報 (12-19 audit: its cards had no source and said 「不隨行情變動」, so a stuck scan could never turn orange).
+    Run time = the scan pass; data day = the OLDEST market's newest session in the backtest ledger (only real bars add one)."""
+    try:
+        from wsb.daytrade import public as PB
+        st = PB.load()
+    except Exception:  # noqa: BLE001
+        return None, None
+    ts = None
+    try:
+        t = datetime.fromisoformat(str(st.get("ts") or ""))
+        ts = (t if t.tzinfo else t.replace(tzinfo=TPE)).timestamp()
+    except ValueError:
+        pass
+    last = [max(v["days"]) for v in (st.get("ledger") or {}).values() if isinstance(v, dict) and v.get("days")]
+    return ts, (min(last) if last else None)
+
+
+def _congress():
+    try:
+        from wsb.daytrade import public as PB
+        from wsb.data import congress_ptr as CG
+        st = CG.load_state(PB._path("econ_congress.json")) or {}
+    except Exception:  # noqa: BLE001
+        return None, None
+    filed = [str(v.get("filed") or "") for v in (st.get("filings") or {}).values() if isinstance(v, dict)]
+    filed = [f for f in filed if len(f) == 10]
+    return _ts(st.get("ts")), (max(filed) if filed else None)
+
+
+SOURCES.update({"daytrade": ("四個市場 5 分鐘線（開盤區間突破掃描與回測）", "5-minute bars, 4 markets (ORB scan + ledger)", lambda e: _daytrade(), 6),
+                "congress": ("眾議院財務揭露（PTR）", "House Clerk PTR filings", lambda e: _congress(), 0)})   # recess: no filings is not staleness
+MAX_AGE_H.update({"daytrade": 12, "congress": 24})
+CARD.update({"sec_dt_orb": ["daytrade"], "sec_dt_backtest": ["daytrade"], "sec_dt_congress": ["congress"]})   # sec_dt_private: login page
