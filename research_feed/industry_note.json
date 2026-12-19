@@ -1,6 +1,151 @@
 {
- "updated": "2026-12-12",
+ "updated": "2026-12-19",
  "notes": [
+  {
+   "month": "2026-W51",
+   "date": "2026-12-19",
+   "title": "2026 年第 51 週產業筆記：美光營收年增 366%、甲骨文資本支出飆升、油價跌到四個月低點",
+   "summary": [
+    "【焦點：記憶體——業績創高，但現貨價在走弱】美光 12/17 公布 2027 財年第 1 季營收 636.1 億美元，上一季 542.3 億、去年同期 136.4 億（年增約 366%）；下一季指引營收約 680 億美元、毛利率約 87%（美光新聞稿，12/17，經 Stocktitan、Yahoo Finance 轉述）。同時 TrendForce 12/16 的現貨報告標題指出 DDR5 現貨價單週跌 5.28%，NAND 跌幅預期趨緩；12/9 時 512Gb TLC NAND 晶圓現貨價單週曾跌 20.46%（TrendForce，12/9、12/16）。這代表：財報反映的是已談好的合約價，現貨價是比較先反映買家態度的指標，兩者方向不同，是景氣高點附近常見的『分歧』訊號；本週選記憶體當焦點，是因為本站成長標籤資料讀不到（見 data_gaps），改以來源中數字變化最極端的產業來挑。",
+    "【AI 資本支出：甲骨文單季花 308 億美元】甲骨文 12/14 公布 2027 財年第 2 季：營收 221 億美元、年增 38%，雲端基礎設施（IaaS）營收 100 億美元、年增 146%；單季資本支出 308 億美元（去年同期 120 億），全年資本支出指引 900～950 億美元，並預期下半年自由現金流約負 50 億美元（甲骨文新聞稿，12/14，經 TheNextWeb、stockanalysis 轉述）。這代表：AI 機房擴建持續，受惠鏈包括記憶體、伺服器、電力與散熱；但自由現金流轉負表示要靠借錢或發債補資金，公司債供給會增加、信用利差值得追蹤。",
+    "【利率：聯準會 12/9 升息一碼，點陣圖預告 2027 年再升】利率升至 4.00%～4.25%，中位數預測 2027 年底 4.6%，下次會議 1/26～27（Fed 聲明與 Central Banking 報導，12/9；細節見上週筆記）。這代表：資金成本短期難降，對房貸、不動產、公用事業等高負債產業壓力較大；銀行淨利差相對有利。",
+    "【能源：布蘭特原油 12/15 收 83.17 美元，四個月低點】單日跌 1.61 美元，原因是對經濟放緩與能源需求轉弱的擔憂（Reuters 經 Nation Thailand 報導，12/15）；市場摘要顯示 12/16 因美國原油庫存意外下降與波灣油輪遇襲反彈約 3.9% 至 85.77 美元（Kalshi 市場頁面彙整，可靠度較低，僅供參考）。這代表：油價走低有助壓低整體通膨，但能源公司獲利預期承壓；中東供給風險讓價格來回震盪。",
+    "【半導體鏈：記憶體營收爆發，下游關注能否續漲】美光 87% 的下季毛利率指引代表記憶體廠目前議價力極強；TrendForce 前一週預期 2027 年 NAND 供給寬鬆、DRAM 漲幅逐步收斂（TrendForce 摘要，12/2026）。這代表：AI 需求把記憶體推到歷史高點，但供給在擴張，市場正在評估『高點還能持續多久』；消費性電子廠商則面臨零組件成本壓力。"
+   ],
+   "sectors": [
+    {
+     "name": "科技",
+     "state": "分歧",
+     "read": "硬體端強：美光營收年增約 366%、甲骨文雲端基礎設施營收年增 146%；本週軟體端沒有查到新財報，上週 Adobe 財測低於預期的疑慮仍在。"
+    },
+    {
+     "name": "通訊服務",
+     "state": "持平",
+     "read": "本週沒有查到通訊服務大型公司的新財報或數據，暫列持平。"
+    },
+    {
+     "name": "非必需消費",
+     "state": "持平",
+     "read": "本週沒有查到零售或汽車的新財報（Nike 等 12 月財報未能查到）；利率升到 4.00%～4.25% 是消費成本的壓力。"
+    },
+    {
+     "name": "必需消費",
+     "state": "持平",
+     "read": "本週沒有查到必需消費大型公司的新資料，暫列持平。"
+    },
+    {
+     "name": "金融",
+     "state": "持平",
+     "read": "利率升到 4.00%～4.25% 對淨利差有利，但本週沒有銀行財報可驗證放款品質。"
+    },
+    {
+     "name": "工業",
+     "state": "持平",
+     "read": "本週沒有查到新的製造業或物流財報（FedEx 12 月財報未能查到），暫列持平。"
+    },
+    {
+     "name": "原物料",
+     "state": "持平",
+     "read": "本週沒有查到可靠的原物料價格或財報資料，暫列持平。"
+    },
+    {
+     "name": "能源",
+     "state": "轉弱",
+     "read": "布蘭特 12/15 收 83.17 美元，創四個月低點；12/16 反彈但仍低於 12/7 的 89.89 美元。"
+    },
+    {
+     "name": "醫療保健",
+     "state": "持平",
+     "read": "本週沒有查到醫藥政策或大型財報的新資料，暫列持平。"
+    },
+    {
+     "name": "公用事業",
+     "state": "持平",
+     "read": "利率中位數預測 2027 年底 4.6%，對高負債產業是壓力；甲骨文等 AI 機房擴建也推升用電需求，但本週沒有公用事業的新數據。"
+    },
+    {
+     "name": "不動產",
+     "state": "轉弱",
+     "read": "聯準會 12/9 升息並預告 2027 年還會再升，資金成本短期難降；本週沒有新的房市數據。"
+    },
+    {
+     "name": "半導體",
+     "state": "轉強",
+     "read": "美光營收創高、指引續增；甲骨文資本支出單季 308 億美元，帶動 AI 晶片與設備需求。"
+    },
+    {
+     "name": "記憶體",
+     "state": "分歧",
+     "read": "美光營收 636.1 億美元、下季毛利率指引約 87%；但 DDR5 現貨價週跌 5.28%、NAND 晶圓現貨價 12/9 單週跌 20.46%，現貨與合約出現落差。"
+    },
+    {
+     "name": "AI 伺服器",
+     "state": "轉強",
+     "read": "甲骨文資本支出 308 億美元、全年指引 900～950 億美元，是伺服器與機房設備的需求來源；本週沒有查到伺服器廠新財報。"
+    },
+    {
+     "name": "雲端與 GPU 雲端",
+     "state": "轉強",
+     "read": "甲骨文雲端基礎設施營收年增 146%，但下半年自由現金流預期約負 50 億美元，擴張靠外部資金。"
+    },
+    {
+     "name": "軟體",
+     "state": "持平",
+     "read": "本週沒有查到軟體公司新財報；上週 Adobe 財測低於預期的疑慮尚未被新資料更新。"
+    }
+   ],
+   "watch": [
+    "TrendForce 下週的記憶體現貨價更新（約 12/23 前後）：觀察 NAND、DDR5 現貨跌幅是持續擴大還是趨緩。",
+    "12/25 美股聖誕休市，週間成交量通常偏低，價格波動不一定反映基本面。",
+    "台積電 12 月營收（預計 2027 年 1/10 前後公布）：看第 4 季整體是否達到財測。",
+    "聯準會下次會議 2027 年 1/26～27：看升息路徑與點陣圖是否調整。"
+   ],
+   "sources": [
+    {
+     "name": "Micron 新聞稿（Fiscal Q1 2027，12/17）",
+     "url": "https://investors.micron.com/news/press-release/2026/Micron-Technology-Inc--Reports-Record-Results-for-the-First-Quarter-of-Fiscal-2027/default.aspx"
+    },
+    {
+     "name": "Stocktitan：Micron 營收摘要",
+     "url": "https://www.stocktitan.net/news/MU/micron-technology-inc-reports-record-results-for-the-first-quarter-qjlfmydl3gzl.html"
+    },
+    {
+     "name": "Oracle 新聞稿（Q2 FY2027，12/14）",
+     "url": "https://investor.oracle.com/investor-news/news-details/2026/Oracle-announces-Strong-Q2-Results-beating-revenue-guidance-by-nearly-1-billion"
+    },
+    {
+     "name": "TheNextWeb：Oracle 資本支出",
+     "url": "https://thenextweb.com/news/oracle-results-q2-cash-30-8bn-capex-abilene-microsoft-gpus"
+    },
+    {
+     "name": "TrendForce 記憶體現貨價更新（12/16）",
+     "url": "https://www.trendforce.com/news/2026/12/16/insights-memory-spot-price-update-ddr5-prices-fall-5-28-nand-price-declines-expected-to-moderate/"
+    },
+    {
+     "name": "TrendForce 記憶體現貨價更新（12/9）",
+     "url": "https://www.trendforce.com/news/2026/12/09/insights-memory-spot-price-update-512gb-tlc-nand-wafer-spot-prices-tumble-20-46-amid-inventory-sell-offs/"
+    },
+    {
+     "name": "Reuters 經 Nation Thailand：油價 12/15",
+     "url": "https://www.nationthailand.com/news/world/40074689"
+    },
+    {
+     "name": "Federal Reserve 聲明（12/9）",
+     "url": "https://federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
+    },
+    {
+     "name": "Central Banking：Fed 升息",
+     "url": "https://www.centralbanking.com/node/7978186"
+    }
+   ],
+   "data_gaps": [
+    "本站 growth_us.json、ustech.json 與 pages.dev 頁面（產業體檢、財報季統計、信用利差）本次無法連線，焦點產業改依公開來源挑選，未使用本站標籤與中位數。",
+    "TrendForce、聯準會官方頁面本次無法直接開啟，相關數字取自搜尋結果摘要與轉述，請以原文為準。",
+    "甲骨文剩餘履約義務（RPO）本季較上季的增減，各來源說法不一，本筆記未採用。",
+    "12/17 布蘭特收盤價、本週美股指數表現、Nike／FedEx／Accenture 12 月財報、台積電與 AI 伺服器廠本週新資料皆查不到。",
+    "通訊服務、必需消費、金融、原物料、醫療保健、軟體本週沒有查到新的可驗證資料，狀態暫列持平。"
+   ]
+  },
   {
    "month": "2026-W50",
    "date": "2026-12-12",
