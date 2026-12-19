@@ -128,8 +128,16 @@ def test_extended_gaps():
     import pandas as pd
     from wsb.data import extended as XT
     meta = {"regularMarketPrice": 100.0, "currentTradingPeriod": {"regular": {"start": 1000, "end": 2000}}}
-    e = XT.parse({"meta": meta, "timestamp": [500, 900], "indicators": {"quote": [{"close": [99.0, 94.0]}]}})
+    e = XT.parse({"meta": meta, "timestamp": [500, 900], "indicators": {"quote": [{"close": [96.5, 94.0]}]}})
     assert e["sess"] == "pre" and abs(e["chg"] + 6) < 1e-9
+    # 12-19 HII: one stray print (repeated as an extra tick of the same bar) is skipped; a second bar confirms a real move
+    hii = {"regularMarketPrice": 308.5, "currentTradingPeriod": {"regular": {"start": 3000, "end": 6000}}}
+
+    def at(ts, cl):
+        return XT.parse({"meta": hii, "timestamp": ts, "indicators": {"quote": [{"close": cl}]}})
+    assert at([6000, 6300, 8100, 8220], [308.5, 308.49, 272.54, 272.54])["px"] == 308.49
+    assert at([8100, 8220], [272.54, 272.54]) is None
+    assert at([6300, 8100, 8400], [308.5, 280.0, 272.54])["px"] == 272.54
     assert XT.parse({"meta": meta, "timestamp": [1500], "indicators": {"quote": [{"close": [99.0]}]}}) is None
     assert XT.us_ext_session(datetime(2026, 10, 27, 12, 0, tzinfo=timezone.utc)) == "pre"      # 08:00 New York
     assert XT.us_ext_session(datetime(2026, 10, 27, 16, 0, tzinfo=timezone.utc)) is None       # regular session

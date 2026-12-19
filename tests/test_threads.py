@@ -113,6 +113,12 @@ def test_false_heat_and_hearing():
         assert "nvda_probe" in T.match(h), h
 
 
+def test_company_capex_budget_is_not_politics():
+    got = T.match("南亞科（2408）：本公司董事會決議通過116年度資本支出預算案")
+    assert "us_politics" not in got and {"ai_capex", "memory"} <= set(got), got
+    assert "us_politics" in T.match("川普送出2027年度預算案，國防支出大增")
+
+
 def test_mops_same_filing_one_row():
     """12-09: one 南亞科 filing came back under 5 links (the `i=` list position shifts); keep one row."""
     def u(i, t="160701", subj="%A4%BD%A7%69"):

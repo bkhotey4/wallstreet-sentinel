@@ -10,6 +10,10 @@ from zoneinfo import ZoneInfo
 from . import http
 
 NY = ZoneInfo("America/New_York")
+# 12-19: HII showed −11.7% after hours from one stray print (308.50 → 272.54, no filing, no second trade).  A move of BIG %
+# or more needs another 5-minute bar of the same session at least half as far the same way; an unconfirmed print is
+# skipped.  functions/api/quote.js extFrom has the same rule: change both together.
+BIG, BAR = 5.0, 300
 
 
 def us_ext_session(now: Optional[datetime] = None) -> Optional[str]:
@@ -29,12 +33,23 @@ def parse(res: Dict) -> Optional[Dict]:
         return None
     ts = res.get("timestamp") or []
     cl = (((res.get("indicators") or {}).get("quote") or [{}])[0]).get("close") or []
-    for t, c in reversed(list(zip(ts, cl))):
-        if c is None or t is None:
-            continue
-        sess = "post" if t >= reg["end"] else "pre" if t < reg["start"] else None
+    def sess_of(t):
+        return "post" if t >= reg["end"] else "pre" if t < reg["start"] else None
+
+    rows = [(t, c) for t, c in zip(ts, cl) if c is not None and t is not None]
+
+    def confirmed(t, c):
+        g = (c / base - 1) * 100
+        sign = 1 if g > 0 else -1
+        return abs(g) < BIG or any(t2 // BAR != t // BAR and sess_of(t2) == sess_of(t)
+                                   and (c2 / base - 1) * 100 * sign >= abs(g) / 2 for t2, c2 in rows)
+
+    for t, c in reversed(rows):
+        sess = sess_of(t)
         if not sess:
             return None
+        if not confirmed(t, c):
+            continue
         return {"px": float(c), "chg": (float(c) / base - 1) * 100, "sess": sess, "t": int(t), "base": float(base)}
     return None
 

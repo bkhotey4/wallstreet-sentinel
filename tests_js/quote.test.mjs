@@ -67,6 +67,13 @@ console.log("quote tests ok");
   assert.equal(e.sess, "post"); assert.ok(Math.abs(e.chg - 4) < 1e-9);
   assert.equal(extFrom({ meta, timestamp: [500, 1500], indicators: { quote: [{ close: [97, 99] }] } }), null);
   assert.equal(extFrom({ meta, timestamp: [500], indicators: { quote: [{ close: [97] }] } }).sess, "pre");
+  // 12-19 HII: one stray print (repeated as an extra tick of the same bar) is skipped; a second bar confirms a real move
+  const at = (ts, cl) => extFrom({ meta: { regularMarketPrice: 308.5, currentTradingPeriod: { regular: { start: 3000, end: 6000 } } },
+    timestamp: ts, indicators: { quote: [{ close: cl }] } });
+  assert.equal(at([6000, 6300, 8100, 8220], [308.5, 308.49, 272.54, 272.54]).px, 308.49);
+  assert.equal(at([8100, 8220], [272.54, 272.54]), null);
+  assert.equal(at([6300, 8100, 8400], [308.5, 280, 272.54]).px, 272.54);
+  assert.equal(at([6300, 8100], [335, 272.54]), null);
   console.log("ok ext");
 }
 

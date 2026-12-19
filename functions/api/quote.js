@@ -271,14 +271,26 @@ export async function one(sym, fetchImpl = fetch, full = false, vol = false) {
 }
 
 // last extended-hours trade in a 1-day, 5-minute, includePrePost chart (null inside the regular session or without one)
+// 12-19: HII showed −11.7% after hours from one stray print (308.50 → 272.54, no filing, no second trade).  A move of
+// EXT_BIG % or more now needs another 5-minute bar of the same session at least half as far the same way; an unconfirmed
+// print is skipped and the trade before it is used.  wsb/data/extended.py has the same rule: change both together.
+export const EXT_BIG = 5, EXT_BAR = 300;
 export function extFrom(res) {
   const m = res?.meta, reg = m?.currentTradingPeriod?.regular;
   if (!m || typeof m.regularMarketPrice !== "number" || !reg) return null;
   const ts = res.timestamp || [], c = ((((res.indicators || {}).quote || [])[0]) || {}).close || [];
+  const sessOf = (t) => (t >= reg.end ? "post" : t < reg.start ? "pre" : null), move = (x) => (x / m.regularMarketPrice - 1) * 100;
+  const bar = (t) => Math.floor(t / EXT_BAR);                          // Yahoo repeats the last trade as an extra tick in the same bar
+  const confirmed = (i) => {
+    const g = move(c[i]);
+    return Math.abs(g) < EXT_BIG || ts.some((t, j) => t != null && typeof c[j] === "number" && bar(t) !== bar(ts[i])
+      && sessOf(t) === sessOf(ts[i]) && move(c[j]) * Math.sign(g) >= Math.abs(g) / 2);
+  };
   for (let i = ts.length - 1; i >= 0; i--) {
     if (typeof c[i] !== "number" || ts[i] == null) continue;
-    const sess = ts[i] >= reg.end ? "post" : ts[i] < reg.start ? "pre" : null;
+    const sess = sessOf(ts[i]);
     if (!sess) return null;                                           // latest trade is a regular-session one
+    if (!confirmed(i)) continue;
     return { px: c[i], chg: (c[i] / m.regularMarketPrice - 1) * 100, sess, t: ts[i], base: m.regularMarketPrice };
   }
   return null;

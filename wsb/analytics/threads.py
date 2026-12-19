@@ -182,8 +182,13 @@ def _rx(words: List[str]):
 _RX = [(tid, _rx(words)) for tid, _zh, words, _a, _w in THREADS]
 
 
+# 12-19: 南亞科's 「116年度資本支出預算案」 matched 預算案 and marked 美國政治 as 官方新文件; a company's capex budget is not a
+# government one, so the word is dropped before matching (資本支出 stays for the AI capex and memory threads)
+CORP_BUDGET = re.compile(r"資本支出\s*預算案?")
+
+
 def match(title: str) -> List[str]:
-    t = title or ""
+    t = CORP_BUDGET.sub("資本支出", title or "")
     return [tid for tid, (rx, zh) in _RX if (rx and rx.search(t)) or any(w in t for w in zh)]
 
 
