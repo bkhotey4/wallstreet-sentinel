@@ -28,7 +28,10 @@ from . import http
 log = logging.getLogger(__name__)
 FILE = DATA_DIR / "econ_polls.json"
 TTL = 12 * 3600
-POLLS_URL = "https://api.votehub.com/polls"
+# 12-20: api.votehub.com answers 410 「The polling API has been relocated to polling.votehub.com」 since 12-18.  The new address
+# returns {"items": [...], "total": N} in pages (limit ≤ 500, offset); the old one returned one plain list.
+POLLS_URL = "https://polling.votehub.com/polls"
+PAGE, MAX_PAGES = 500, 20
 POLLS_PAGE = "https://votehub.com/polls/"
 FB, NB, FB_U, NB_U = "LNU01073395", "LNU01073413", "LNU04073395", "LNU04073413"
 WAGES = (("CES2000000003", "營造業"), ("CES7000000003", "休閒餐旅"))
@@ -42,6 +45,26 @@ def load() -> Dict:
         return json.loads(FILE.read_text(encoding="utf-8")) if FILE.exists() else {}
     except Exception:  # noqa: BLE001
         return {}
+
+
+async def fetch_polls(get=None) -> List[Dict]:
+    """Every approval poll, page by page.  A short or repeated page raises: averages must not come from part of the list."""
+    get = get or http.get
+    out: Dict[str, Dict] = {}
+    total = None
+    for i in range(MAX_PAGES):
+        js = await get(POLLS_URL, params={"poll_type": "approval", "limit": PAGE, "offset": i * PAGE}, timeout=60, retries=1)
+        if not isinstance(js, dict) or not isinstance(js.get("items"), list):
+            raise ValueError("polls: unexpected answer shape")
+        total = int(js.get("total") or 0)
+        before = len(out)
+        for p in js["items"]:
+            out[str(p.get("id") or json.dumps(p, sort_keys=True))] = p
+        if len(out) >= total or len(out) == before:
+            break
+    if not total or len(out) < total * 0.98:              # a poll added between two pages may shift one row
+        raise ValueError(f"polls: {len(out)} of {total} rows")
+    return list(out.values())
 
 
 def clean_polls(js) -> List[Dict]:
@@ -87,7 +110,7 @@ async def refresh(force: bool = False) -> Dict:
     if due(d, ["approval"], TTL, now, force):
         d["try_each"]["approval"] = now
         try:
-            raw = await http.get(POLLS_URL, params={"poll_type": "approval"}, timeout=90, retries=1)
+            raw = await fetch_polls()
             who = pick_subject(raw)
             ps = clean_polls([p for p in raw if p.get("subject") == who] if who else [])
             if len(ps) < 50:

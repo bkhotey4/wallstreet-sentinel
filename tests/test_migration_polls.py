@@ -33,6 +33,29 @@ def test_polls():
     assert r["recent"][0]["end"] == "2026-10-25" and r["net"] < 0
 
 
+def test_fetch_pages():
+    # 12-20: the API moved and now answers in pages; a page that repeats must not pass for the whole list
+    import asyncio
+    rows = [dict(poll("2026-10-01", "A", 40, 55), id=str(i)) for i in range(1203)]
+
+    async def ok(url, params=None, **_k):
+        assert url.startswith("https://polling.votehub.com/") and params["limit"] <= 500
+        return {"items": rows[params["offset"]:params["offset"] + params["limit"]], "total": len(rows)}
+
+    async def stuck(url, params=None, **_k):
+        return {"items": rows[:500], "total": len(rows)}
+
+    async def old(url, params=None, **_k):
+        return rows
+    assert len(asyncio.run(MP.fetch_polls(ok))) == 1203
+    for bad in (stuck, old):
+        try:
+            asyncio.run(MP.fetch_polls(bad))
+        except ValueError:
+            continue
+        raise AssertionError(bad.__name__)
+
+
 def series(vals, start="2015-01-01"):
     return pd.Series(vals, index=pd.date_range(start, periods=len(vals), freq="MS"))
 
@@ -58,5 +81,6 @@ def test_migration():
 
 if __name__ == "__main__":
     test_polls()
+    test_fetch_pages()
     test_migration()
     print("MIGRATION POLLS TESTS PASSED [OK]")

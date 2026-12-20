@@ -146,6 +146,17 @@ def test_ai_credit():
         assert "ai_credit" not in T.match(h), h
 
 
+def test_physical_ai():
+    # 12-20: archive headlines of the 12-08 / 12-15 / 12-18 industrial-PC and robot moves; chatbots and vacuums must stay out
+    for h in ("邊緣運算商機爆發 工業電腦族群成台股新寵", "瑞昱整合型乙太網路交換器 搶攻實體 AI 商機",
+              "Micron Says One Humanoid Could Need Over 100GB of DRAM. Robot Fleets Would Compete With AI Servers for Its Wafers",
+              "研華揮軍德國 SPS 2026大展 聚焦邊緣 AI 與軟體定義自動化三大策略"):
+        assert "physical_ai" in T.match(h), h
+    for h in ("銀行推出 AI 聊天機器人客服", "掃地機器人雙 11 銷量創高", "Robinhood Wants AI Chatbots to Pick Up the Slack From Crypto",
+              "Battle of the bots: SpaceX's Grok Bot wins early AI agent ranking over Meta's Muse"):
+        assert "physical_ai" not in T.match(h), h
+
+
 def test_cross_strait_no_false_blockade():
     # 12-15: US chip-rule headlines with 「封鎖」 and a Canadian drill marked 兩岸與台海 升溫
     for h in ("華倫再提AI鐵腕管制！不只禁賣中國晶片 連設備也要封鎖",
@@ -183,6 +194,7 @@ if __name__ == "__main__":
     test_short_zh_keywords_reviewed()
     test_cross_strait_no_false_blockade()
     test_ai_credit()
+    test_physical_ai()
     test_false_heat_and_hearing()
     test_mops_same_filing_one_row()
     test_nvda_probe()

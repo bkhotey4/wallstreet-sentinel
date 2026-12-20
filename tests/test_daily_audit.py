@@ -305,3 +305,22 @@ def test_scan_budget_and_timing():
 if __name__ == "__main__":
     test_scan_budget_and_timing()
     print("ok test_scan_budget_and_timing")
+
+
+def test_moved_sources():
+    # 12-20: 410 Gone (the poll API moved) sat two days as a plain "stale" card
+    import time
+    f = pathlib.Path(tempfile.mkdtemp()) / "s.log"
+    now = time.strftime("%Y-%m-%d %H:%M:%S")
+    f.write_text(f"{now},001 WARNING wsb.data.migration_polls: polls: 410, message='Gone', url='https://api.x.org'\n"
+                 f"{now},002 WARNING wsb.data.migration_polls: polls: 410, message='Gone', url='https://api.x.org'\n"
+                 f"{now},003 WARNING wsb.data.eia: EIA failed: 403, message='Forbidden'\n"
+                 "2026-01-01 00:00:00,001 WARNING wsb.data.old: 410, message='Gone'\n", encoding="utf-8")
+    r = A.moved_sources(f, time.time() - 86400)
+    assert len(r) == 1 and r[0].startswith("wsb.data.migration_polls"), r
+    assert A.moved_sources(f.with_name("none.log"), 0) == []
+
+
+if __name__ == "__main__":
+    test_moved_sources()
+    print("ok moved sources")

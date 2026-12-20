@@ -168,6 +168,14 @@ THREADS = [
       "Brighthouse"],
      [("HYG", "高收益債 ETF"), ("MET", "大都會人壽"), ("CRWV", "CoreWeave")],
      "AI 機房大多靠借來的錢蓋：新雲端業者向私人信貸基金借，基金的錢又有一大塊來自壽險公司。借不到錢，機房就延後，台灣伺服器與零組件訂單跟著往後推；壽險股和高收益債先跌，常是這條線變緊的訊號。"),
+    # 12-20: 工業電腦／傳動／機器人 moved together on 12-08, 12-15 and 12-18 (12-18: five industrial-PC names limit-up) and no
+    # thread followed it.  Not bare 「機器人」 (聊天機器人, 掃地機器人, 「特斯拉自駕計程車與機器人計畫」) nor bare "robot".
+    ("physical_ai", "實體 AI 與機器人",
+     ["人形機器人", "工業機器人", "協作機器人", "機器人概念", "機器人族群", "機器人供應鏈", "機器人商機", "機器人題材", "實體AI", "實體 AI",
+      "邊緣AI", "邊緣 AI", "邊緣運算", "工業電腦", "減速機", "humanoid", "humanoids", "humanoid robot", "humanoid robots", "physical AI",
+      "edge AI", "industrial robots", "Tesla Optimus"],
+     [("2395.TW", "研華"), ("TSLA", "特斯拉"), ("^TWII", "台股加權")],
+     "AI 從機房走到工廠、機器人和車上，台灣的工業電腦、傳動元件和感測廠是第一批被點名的；題材常先漲，訂單和營收要過幾季才看得到。"),
 ]
 ASCII = re.compile(r"^[ -~’]+$")
 
