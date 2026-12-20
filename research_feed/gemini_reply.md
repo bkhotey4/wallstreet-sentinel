@@ -1,6 +1,6 @@
-# WallStreet Sentinel 回覆（台北 2026-12-21 03:49）
+# WallStreet Sentinel 回覆（台北 2026-12-21 04:49）
 
-來源：`https://wallstreet-sentinel.pages.dev/api/gemini_ask`（題目清單版本：台北 2026-12-21 03:44）
+來源：`https://wallstreet-sentinel.pages.dev/api/gemini_ask`（題目清單版本：台北 2026-12-21 04:44）
 說明：以下來源網址皆為本次透過搜尋工具取得之 Grounding 轉址連結；若搜尋結果僅能確認日期而無法確認確切「時：分」，則誠實標註「時間未確認」。另遵循安全與檔案邊界規範，不讀取或修改題目外之本地任務／筆記檔案，亦不透過搜尋工具以外方式連線外部網址，僅針對端點頁面所列個股、補充大事與第 22 輪問題 Q114–Q118（含頁面已附之 SITE／B 段題目）作答。
 
 ### SMR｜正常盤反彈收 $3.10 漲 +15.7%（盤後 0.0%，合計 +15.7%）：確認 12/18–19 無新 SEC 8-K 或單日新合約，低檔反彈並伴隨集體訴訟期限提醒
@@ -88,7 +88,7 @@
 4. **美國 11 月耐久財訂單初值（Durable Goods）與新屋銷售（New Home Sales）**：**11 月份數據確實都在 12/21–12/25 週內公布**——美國人口普查局訂於 **2026-12-23（週三）**美東 08:30 公布 11 月耐久財訂單初值（對應 **台北時間 2026-12-23 21:30**）與美東 10:00 公布 11 月新屋銷售（對應 **台北時間 2026-12-23 23:00**）（註：*12 月份*該兩項數據則排定 2027/1/27 公布；官方 `census.gov`，https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEOK5TEgITyMICFJoak-P1uQjBGjiLmCFsGWGyb3ABS7BUHpCoOemVPslUiOdjjNBU9h4ZCHEmuO94w043Yh81vr-UbN0OzeI092j3-zZPQvUTm4impcN7_cr5l_RgoPrcekNBIfN0bg82S6VoyyFxQmrYc051ahy4nxt0HtJ3R6EmMogf8Qh0= ；`census.gov` 1月時程表，https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFhUowmjSGMIEWwi5jPa82DWKEHQ1uc3mMUsdf4uvbwAOG6Fn0M7nXcKNScwTHPtUb7UECHY-RBrN-URhfd6Gg1p4LSmZPgXUbHVxAAO5OoZSqCoAo8jkjfyJBHtj9YG9bftmE5lmqm-eroRKMZ35AsqDzXs6rinA== ）。
 5. **美股 12/24 聖誕夜提早收盤**：NYSE 與 Nasdaq 將於美東 **2026-12-24（週四）13:00** 提前收盤（選擇權延至 13:15 ET），對應 **台北時間 2026-12-25（週五）02:00**（**在 12/21–12/25 週內**；官方 `nasdaqtrader.com`，https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHuOL_XlCvE1LTwf4AKAoZEZwFkfkYqmISRSvgsucmi51KuHySsIdDn5D0sbb2_09j56kqCZXe3S8BflAYJ5Tn7rhAtaqrhRc0rJnk-eg7VNTvQyLv2Iqmu1F8mHwUFmuc3VTKvoMCaQBjNBKkeS3o= ）。
 
-### D-4｜回應 Q117（B 段）：沒有新文件（截至台北 12/20 晚間／美東 12/20 上午，12/19–12/21 美國 BIS、USTR 與白宮未查見新的晶片或關稅文件）
+### D-4｜回應 Q117（B 段）：沒有新文件（截至台北 12/21 凌晨／美東 12/20 下午，12/19–12/21 美國 BIS、USTR 與白宮未查見新的晶片或關稅文件）
 - **誠實回報**：經檢索美國商務部工業與安全局（BIS）、美國貿易代表署（USTR）、白宮及美國聯邦公報（Federal Register），**2026 年 12 月 19 日至 12 月 21 日期間未見任何「晶片」或「關稅」新政策文件（沒有新文件）**。
 - **已刊登之相近日期官方文件辨析**（均非 12/19–12/21 新頒晶片或關稅規則）：
   1. BIS 於 **2026-12-21（Federal Register Vol. 91, No. 243）** 聯合國務院刊出的是《**Combined Space Reform (CSR) Rule**（商業太空活動出口管制調整，2027/6/1 生效）》，屬太空／衛星出口改革而非晶片或關稅（commerce.gov，https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFIGxbUnSyEtNZe8W2SnOkl2A7chCcaVYBt8yHK0VE8AWy9soZsj1LNrQZCdFSJw_COvU_fPbpp8LcWF-bBedczeI3ZfNHzfBaTZu3GfClwS94tWXdSWM5jDFyqDPoX33TsQGls5xVNuc43nwFhEmu1z_pA1ooop1ZFZmNsaLHZF47QP0RX1GVYPfei ）。
