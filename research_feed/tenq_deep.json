@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19 10:52 台北",
+ "updated": "2026-12-20 10:53 台北",
  "week": {
   "date": "2026-12-14",
   "one": "本週讀到的申報中，小型公司（VEEE）有繼續經營疑慮，大型公司多靠併購推高負債或稀釋股權。",
@@ -3694,6 +3694,186 @@
     {
      "name": "Core Scientific 10-Q（2026 Q3）",
      "url": "https://www.sec.gov/Archives/edgar/data/1839341/000183934126000030/core-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001662991-26-000171",
+   "kind": "10-Q",
+   "sym": "SEZL",
+   "name": "Sezzle（先買後付）",
+   "src": "market",
+   "cik": 1662991,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1662991/000166299126000171/szl-20260930.htm",
+   "analyzed": "2026-12-20",
+   "verdict": "留意",
+   "one": "內控重大缺失（現金流分類）已補救兩季但尚未結案；逾期放款 9/30 為 5,598 萬美元，高於去年底 3,668 萬。",
+   "changes": [
+    "營收 1.665 億美元，年增 42.6%；淨利 4,783 萬美元，前年同期 2,667 萬。",
+    "循環信貸餘額從 1.413 億降到 1.04 億美元，利率 7.64%（去年同期 11.99%），5 月換了新信貸合約。",
+    "風險因子新增：10 月 22 日向 OCC 申請設立全國性銀行、向 FDIC 申請存款保險，可能被延後、否決或附條件核准。"
+   ],
+   "findings": [
+    {
+     "area": "內控與會計師",
+     "text": "管理層結論是揭露控制「無效」，原因是之前找出的重大缺失：評估應收票據現金流分類的控制設計不足，造成 2024 年現金流量表重編。新控制 2026 年 Q2 上線，已運作兩季，預期下一季才能下結論補救完成。",
+     "quote": "cannot be considered remediated until the control has operated for a sufficient period of time",
+     "where": "Part I Item 4"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "營收年增 42.6% 至 1.665 億美元；消費者端收入隨交易量成長，並調漲手續費（九個月約貢獻 1,380 萬美元）。",
+     "quote": "driven by the increase in TTV, resulting in a higher number of consumer fees charged",
+     "where": "Item 2 營運結果"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "行銷費用 Q3 年增 81.1% 至 1,589 萬美元，九個月增 103%；公司說要測試不同行銷力道。",
+     "quote": "testing different levels of marketing effort",
+     "where": "Item 2 行銷"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "逾期應收（1 天以上）9/30 合計 5,598 萬美元，去年底 3,668 萬；其中 57–90 天由 984 萬升到 1,499 萬。總應收 3.555 億，逾期比例約 15.8%（去年底約 12.9%，為我們用表中數字算出）。備抵損失提列 Q3 3,767 萬美元，占營收 22.6%（去年同期 27.5%）。",
+     "quote": "Any amounts delinquent after 90 days are charged off",
+     "where": "Note 3 應收票據"
+    },
+    {
+     "area": "負債與條款",
+     "text": "信貸以符合條件的應收票據作擔保，已抵押 2.972 億美元，未動用額度 1.693 億；條款含抵押品損失率超標的違約事件，並有淨值、流動性、槓桿的財務限制。",
+     "quote": "events of default (including upon change of control or collateral loss rates exceeding pre-determined levels)",
+     "where": "Note 7"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "對原始放款夥伴有直接購買義務：9/30 尚待購買的訂單金額 3,610 萬美元；Q3 已買 12.35 億美元訂單，去年同期 9.42 億。",
+     "quote": "we have a direct obligation to purchase receivables extended to consumers by our originating partner",
+     "where": "Note 8"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：揭露控制無效，源於已揭露的現金流分類重大缺失（Part I Item 4）；不是新發現，且補救進行中。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：新增銀行執照申請風險因子（Part II Item 1A）。"
+    }
+   ],
+   "research": [
+    {
+     "text": "Sezzle 10 月 22 日宣布向 OCC 申請全國性銀行、向 FDIC 申請存款保險，預期核准需 12–18 個月（公司說法，經多家媒體轉述）。",
+     "src": "Payments Dive",
+     "url": "https://www.paymentsdive.com/news/sezzle-seeks-occ-bank-charter/833847/",
+     "date": "2026-10"
+    },
+    {
+     "text": "消費者權益團體 NCLC 向主管機關遞交意見書，主張否決申請，認為動機是規避手續費限制。",
+     "src": "NCLC 意見書",
+     "url": "https://www.nclc.org/wp-content/uploads/2026/11/Sezzle-OCC-Comment-Combined.pdf",
+     "date": "2026-11"
+    }
+   ],
+   "spill": "信貸出借人以應收票據為擔保，逾期惡化會先影響擔保池與可借額度；原始放款夥伴的購買義務也隨交易量增加。",
+   "watch": "下一季是否宣布重大缺失補救完成，以及 29 天以上逾期占比是否續升。",
+   "sources": [
+    {
+     "name": "Sezzle 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/1662991/000166299126000171/szl-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000793952-26-000070",
+   "kind": "10-Q",
+   "sym": "HOG",
+   "name": "哈雷戴維森",
+   "src": "market",
+   "cik": 793952,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/793952/000079395226000070/hog-20260930.htm",
+   "analyzed": "2026-12-20",
+   "verdict": "留意",
+   "one": "「繼續經營疑慮」其實是子公司 LiveWire 的；母公司本身流動性充足，但營業利益 Q3 年減 92% 至 3,730 萬美元。",
+   "changes": [
+    "Q3 營業利益 3,730 萬美元，去年同期 4.748 億；主因是金融部門 HDFS 去年有出售證券化權益的一次性利益與備抵損失回沖，今年沒有。",
+    "新增風險因子更新：執行「Back to the Bricks」策略的不確定性；並揭露 LiveWire 第四季發出繼續經營疑慮、撤回財測。",
+    "母公司表示不會再對 LiveWire 追加投資，僅限已貸出的 7,500 萬美元定期貸款。"
+   ],
+   "findings": [
+    {
+     "area": "其他",
+     "text": "繼續經營疑慮的主體是 LiveWire Group，不是哈雷母公司。LiveWire 第四季揭露實質疑慮並撤回營業損益財測。",
+     "quote": "substantial doubt about its ability to continue as a going concern",
+     "where": "MD&A 流動性（LiveWire 段）"
+    },
+    {
+     "area": "負債與條款",
+     "text": "哈雷對 LiveWire 有 7,500 萬美元定期貸款（2025-12-15 撥款，到期 2027-12-15），以 LiveWire 幾乎全部資產作擔保；母公司說不再追加投資。",
+     "quote": "does not plan to make additional investments to fund the operations of LiveWire",
+     "where": "MD&A 流動性"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "9/30 現金 20.76 億美元，另有資產擔保商業本票額度；公司稱流動性足以支應。",
+     "quote": "sufficient to meet its liquidity requirements",
+     "where": "MD&A 流動性與資金來源"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "摩托車本業 HDMC 營業利益 Q3 年減 18.1% 至 4,430 萬美元，九個月年減 41.5%；LiveWire 營業損失 1,775 萬美元，與去年同期相近。",
+     "quote": "Operating income - HDMC $44,298 $54,119",
+     "where": "MD&A 營運結果"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "金融部門 HDFS 營業利益從 4.388 億掉到 1,076 萬美元：去年同季有出售證券化權益利益及備抵回沖，今年備抵損失提列 2,032 萬美元，且預期情境偏悲觀（利率高、通膨、消費者信心弱）。",
+     "quote": "weighted toward more pessimistic scenarios",
+     "where": "MD&A HDFS"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "揭露控制有效，本季內控無變動。",
+     "quote": "disclosure controls and procedures were effective",
+     "where": "Part I Item 4"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到對繼續經營的重大疑慮",
+     "read": "誤報（對象錯誤）：疑慮屬於子公司 LiveWire，不是哈雷母公司（MD&A 流動性）。但母公司對 LiveWire 的 7,500 萬貸款與投資帳面是連帶風險。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：策略執行風險因子更新（Part II Item 1A）。"
+    }
+   ],
+   "research": [
+    {
+     "text": "LiveWire 10 月 29 日 Q3 報告揭露繼續經營疑慮，撤回 2026 年營業損失 7,000–8,000 萬美元財測，成立重整委員會並指派首席重整官；現金由 8,280 萬降到 3,990 萬美元。",
+     "src": "Electrek",
+     "url": "https://electrek.co/2026/10/30/harley-davidsons-electric-motorcycle-brand-livewire-warns-it-may-not-survive/",
+     "date": "2026-10-30"
+    },
+    {
+     "text": "另有媒體報導同一事件。",
+     "src": "Axios",
+     "url": "https://www.axios.com/2026/10/29/harley-davidson-livewire-electric-motorcycles",
+     "date": "2026-10-29"
+    }
+   ],
+   "spill": "LiveWire 若重整，哈雷的 7,500 萬美元擔保貸款會排在其他債權人之前，但金額相對母公司 20 億美元現金很小；對經銷商與電動車零件供應商則有訂單減少的風險。",
+   "watch": "LiveWire 重整委員會的結論，以及哈雷是否對該 7,500 萬貸款與持股提列減損。",
+   "sources": [
+    {
+     "name": "Harley-Davidson 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/793952/000079395226000070/hog-20260930.htm"
     }
    ]
   }
