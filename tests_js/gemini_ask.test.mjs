@@ -25,7 +25,7 @@ const qb = qBlock(md);
 assert.equal(qb.round, "18");
 assert.ok(qb.text.includes("Q97") && qb.text.includes("Q98") && !qb.text.includes("Q93"), qb.text);
 const sh2 = sheet(rows, 1797510000, qb);
-assert.ok(sh2.includes("第 18 輪") && sh2.includes("Q98") && sh2.includes("### D-1｜回應 Q86"), sh2);
+assert.ok(sh2.includes("第 18 輪") && sh2.includes("Q98") && sh2.includes("### D-1｜回應 Q97"), sh2);  // 12-20: the first listed question, not the Q86 named in the heading
 assert.ok(sh2.indexOf("Q97") > sh2.indexOf("個股題目到此結束") && sh2.trimEnd().endsWith(TASKS_NOTE));
 assert.equal(qBlock("## 第 18 輪\n沒有問題段\n## 第 17 輪\n### 想問你的\n- Q1"), null);  // never borrow an older round
 assert.equal(qBlock(""), null);

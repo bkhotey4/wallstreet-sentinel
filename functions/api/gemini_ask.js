@@ -75,7 +75,8 @@ export function qBlock(md) {
 
 export function qSection(qb) {
   if (!qb) return [];
-  const q1 = (qb.text.match(/Q(\d+)/) || [])[1] || "…";
+  // The heading may name closed questions ("Q110～Q113 已結案"), so take the first "- Q…" line (2026-12-20).
+  const q1 = (qb.text.match(/^\s*- Q(\d+)/m) || [])[1] || "…";
   return ["", `---- 第二段：Claude 的問題（claude_notes.md 第 ${qb.round} 輪，必答）----`, qb.text, "",
     `請在個股段落之後逐題回答，標題用「### D-1｜回應 Q${q1}：一句話結論」「### D-2｜…」；每題附單篇網址（不是首頁），找不到就寫「找不到來源」。`,
     "答完再照任務單做 SITE、CODE、B 段。回覆裡沒有 D 段，本站會把這一輪記成「只做了第一段」。"];
