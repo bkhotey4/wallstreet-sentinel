@@ -1,0 +1,37 @@
+name: 排程資料 PR 自動併入
+
+# 雲端排程偶爾把 research_feed/*.json 推到自己的分支、開 PR，而不是直接推 main（12-14、12-19 財報前瞻 PR 53、54 卡住，
+# 網站停在舊檔、系統健康報「3.0 天沒有更新」）。這裡只處理：本 repo 分支 graph/ 或 claude/ 開頭、作者是 repo 擁有者、
+# 只改 research_feed/*.json 的 PR。main 之後改過同一個檔就關閉（避免舊資料蓋新資料），否則併入並重建網站。
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+    paths: ["research_feed/**"]
+  schedule:
+    - cron: "50 * * * *"        # 保險：PR 事件沒觸發時，一小時內補做
+  workflow_dispatch:
+
+concurrency:
+  group: routine-pr
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write               # 併入後要叫 update.yml（GITHUB_TOKEN 的合併不會觸發 push）
+
+jobs:
+  fold:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: 抓 PR 分支
+        run: git fetch -q origin '+refs/pull/*/head:refs/remotes/pr/*' || true
+      - name: 處理排程資料 PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/routine_pr.py
