@@ -1,6 +1,30 @@
 {
-  "updated": "2026-12-14",
+  "updated": "2026-12-21",
   "items": [
+    {
+      "title": "The evolution of short-term wholesale funding used by U.S. GSIBs",
+      "authors": "Akos Horvath, Jay Im",
+      "source": "Federal Reserve Board, FEDS Notes",
+      "published": "2026-12-15",
+      "url": "https://www.federalreserve.gov/econres/notes/feds-notes/the-evolution-of-short-term-wholesale-funding-use-by-u-s-gsibs-20261215.html",
+      "added": "2026-12-21",
+      "summary": "檢視美國大型系統重要銀行（GSIB）2016 至 2025 年的短期批發融資如何變化，資料來自 FR Y-15、SEC N-MFP 等。最穩定來源的占比由約 25% 升到約 29%；對市場風險的敏感度由 0.32 降到 0.19。加權後的短期批發融資占總資產約 19% 至 21%，2019 年後大致持平。",
+      "implication": "大型銀行的短期融資結構比十年前穩一些，對市場壓力沒那麼敏感。但依賴程度沒有明顯下降，且 2023 年起隨緊縮又略升，仍值得持續觀察。",
+      "site_relevance": "與本站壓力指數 SSI 的銀行體系與資金市場成分有關，可考慮加入大型銀行短期批發融資占資產比重作為觀察項目。",
+      "topic": "風險預警"
+    },
+    {
+      "title": "A Novel Way to Recover the Equity Term Structure",
+      "authors": "Tomas Jankauskas",
+      "source": "Federal Reserve Bank of New York, Liberty Street Economics",
+      "published": "2026-12-15",
+      "url": "https://libertystreeteconomics.newyorkfed.org/2026/12/a-novel-way-to-recover-the-equity-term-structure/",
+      "added": "2026-12-21",
+      "summary": "研究股票的風險溢酬如何隨投資期限不同而變化，用 Compustat、CRSP 與 I/B/E/S 約 45 年資料，並以分析師預測推算現金流。隱含風險溢酬隨期限上升，15 年期約 8.3%，15 年與 5 年相差約 7.5 個百分點。衰退時曲線不會反轉，景氣變差時主要是短期溢酬大幅上升。",
+      "implication": "市場壓力來時，投資人對近期風險要求的補償上升最快，長期則相對穩定。短期風險溢酬的急升，可能是壓力升高的訊號。最短期限的估計較不精確，需保守看待。",
+      "site_relevance": "與本站壓力指數 SSI 及崩跌機率模型有關，可在說明中補充短期股票風險溢酬在壓力期上升的觀察。",
+      "topic": "風險預警"
+    },
     {
       "title": "Rising financing costs bite into markets",
       "authors": "BIS（Quarterly Review 總覽；專欄作者：Peter Hördahl, Előd Takáts；Puriya Abbassi, Iñaki Aldasoro, Kumar Rishabh）",
