@@ -7,6 +7,24 @@ from typing import Dict, List
 from tools.sitekit import T, card, cls, esc, num
 
 
+FROZEN_DAYS = 2   # 12-21: Nasdaq blocks programs since 12-17; data this many calendar days old must not read as 「最近 7 天」 of today
+
+
+def frozen_note(asof, today=None) -> str:
+    """One plain sentence when the newest data date is FROZEN_DAYS or more behind today (Taipei), else ""."""
+    from datetime import date, datetime, timedelta, timezone
+    try:
+        a = date.fromisoformat(str(asof))
+    except ValueError:
+        return ""
+    t = today or (datetime.now(timezone.utc) + timedelta(hours=8)).date()
+    age = (t - a).days
+    if age < FROZEN_DAYS:
+        return ""
+    return T(f"⚠ 資料停在 {a.month}/{a.day}（{age} 天前）：來源 Nasdaq 之後沒有回應程式抓取，本站不繞過；下面是那天的數字，不是今天的。",
+             f"⚠ Data stopped on {a.isoformat()} ({age} days ago): Nasdaq has not answered automated requests since, and we do not bypass it. Figures below are from that day. ")
+
+
 def _pct(x) -> str:
     return num(x, 0) + "%"
 
@@ -73,6 +91,7 @@ def sec_est_rev(eng) -> str:
            f'<li>{T(f"涵蓋：本站美股追蹤名單加上財報日曆上市值 100 億美元以上的公司。{cnt} 家有近期資料；超過 {stale} 天沒更新的公司不列入。", f"Coverage: our US list plus calendar names ≥ $10B. {cnt} have recent data.")}{cvt}</li>'
            f'<li>{hist}</li></ul></details>')
     stamp = (f'<p class="small muted">{T("資料到 " + str(v["asof"]) + "。", "Data as of " + str(v["asof"]) + ".")}</p>' if v.get("asof") else "")
-    body = (f'<p class="rimp big2"><b>{lead}</b></p>{tbl}{mv}{how}{stamp}'
+    fz = frozen_note(v.get("asof"))
+    body = ((f'<p class="warn"><b>{fz}</b></p>' if fz else "") + f'<p class="rimp big2"><b>{lead}</b></p>{tbl}{mv}{how}{stamp}'
             f'<p class="note">{T("資料：Nasdaq 公開的分析師預估（Zacks 提供）。預估會變，也可能全錯；只描述分析師怎麼改數字，不是投資建議。", "Source: Nasdaq public analyst data (Zacks). Estimates change and can be wrong; a description only, not advice.")}</p>')
     return card("分析師預期修正趨勢", "Analyst estimate revisions", body, "wide", sub=T("下一季獲利預估往哪邊修、修得多快", "Which way next-quarter EPS estimates are moving, and how fast"))

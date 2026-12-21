@@ -228,6 +228,8 @@ def timeline(sub: Dict) -> Dict:
     r = (sub.get("filings") or {}).get("recent") or {}
     rows = list(zip(r.get("form", []), r.get("filingDate", []), r.get("accessionNumber", []), r.get("primaryDocument", [])))
     rows.sort(key=lambda x: x[1])
+    # 12-20: EDGAR acceptance time of each filing, so an IPO alert's delay is measured from the filing, not from when we read it
+    at = dict(zip(r.get("accessionNumber", []), r.get("acceptanceDateTime", [])))
     reg = [x for x in rows if x[0].split("/")[0] in REG]
     out: Dict = {"name": sub.get("name"), "tickers": sub.get("tickers") or [], "exchanges": [e for e in (sub.get("exchanges") or []) if e],
                  "sic": str(sub.get("sic") or ""), "sicd": sub.get("sicDescription") or "", "state": sub.get("stateOfIncorporation") or "",
@@ -238,11 +240,11 @@ def timeline(sub: Dict) -> Dict:
         out["s1"] = reg[0][1]
         out["last"] = reg[-1][1]
         out["amends"] = sum(1 for x in reg if "/A" in x[0])
-        out["doc"] = {"acc": reg[-1][2], "file": reg[-1][3], "form": reg[-1][0], "date": reg[-1][1]}
+        out["doc"] = {"acc": reg[-1][2], "file": reg[-1][3], "form": reg[-1][0], "date": reg[-1][1], "at": at.get(reg[-1][2])}
     p = [x for x in rows if x[0] in ("424B4", "424B1") and (not reg or x[1] >= reg[0][1])]
     if p:
         out["priced"] = p[0][1]
-        out["p_doc"] = {"acc": p[0][2], "file": p[0][3]}
+        out["p_doc"] = {"acc": p[0][2], "file": p[0][3], "form": p[0][0], "at": at.get(p[0][2])}
         pre = [x[1] for x in reg if x[1] < p[0][1]]
         out["last_pre"] = pre[-1] if pre else None
     # 11-17: Form 8-A12B / 8-A12G registers the shares on the exchange and SEC posts EFFECT when the S-1 is declared
@@ -396,13 +398,15 @@ async def _head(url: str, limit: int = HEAD_BYTES) -> str:
     return buf.decode("utf-8", errors="ignore")
 
 
-async def refresh_us(d: Dict, docs: Dict, deadline: float) -> None:
+async def refresh_us(d: Dict, docs: Dict, deadline: float, only: Optional[set] = None) -> None:
+    """only = the CIKs the bot just saw in SEC's latest-filings feed (refresh_fast): no discovery back-fill, those filers'
+    submissions are read now whatever their schedule, and the whole-prospectus financials are left to the site build."""
     us = d.setdefault("us", {})
     filers = us.setdefault("filers", {})
     today = date.today()
     disc_to = us.get("disc_to")
     start = date.fromisoformat(disc_to) - timedelta(days=5) if disc_to else today - timedelta(days=BACK_DAYS)
-    while start <= today and time.time() < deadline - 20:              # discovery, resumable 30-day chunks
+    while only is None and start <= today and time.time() < deadline - 20:   # discovery, resumable 30-day chunks
         end = min(start + timedelta(days=30), today)
         try:
             hits = await _efts("S-1,F-1,424B4", start.isoformat(), end.isoformat(), deadline)
@@ -430,7 +434,8 @@ async def refresh_us(d: Dict, docs: Dict, deadline: float) -> None:
             return True
         return now - f.get("sts", 0) > ttl
 
-    todo = sorted((c for c, f in filers.items() if due(c, f)), key=lambda c: filers[c].get("seen", ""), reverse=True)
+    todo = sorted((c for c, f in filers.items() if ((c in only and not f.get("drop")) if only is not None else due(c, f))),
+                  key=lambda c: filers[c].get("seen", ""), reverse=True)
     sub_end = time.time() + max(10.0, (deadline - time.time()) * 0.55)   # leave the rest for the prospectus covers
     for c in todo:
         if time.time() > sub_end:
@@ -447,7 +452,8 @@ async def refresh_us(d: Dict, docs: Dict, deadline: float) -> None:
             log.info("ipo submissions %s: %s", c, e)
         await asyncio.sleep(0.12)
     # prospectus heads: newest registration of operating IPOs still in process (and the 424B4 cover for the offer price)
-    act = sorted(((int(c), f) for c, f in filers.items() if f.get("kind") == "ipo" and not f.get("rw") and f.get("doc")),
+    act = sorted(((int(c), f) for c, f in filers.items() if f.get("kind") == "ipo" and not f.get("rw") and f.get("doc")
+                  and (only is None or c in only)),
                  key=lambda x: x[1].get("last", ""), reverse=True)
     fin_n, offer_n = [0], [0]
     for cik, f in act:
@@ -482,7 +488,7 @@ async def refresh_us(d: Dict, docs: Dict, deadline: float) -> None:
         # the prospectus's own numbers (summary table + quarterly table, often deep in MD&A): read the whole document once
         # per amendment, the newest filers first, a few per build (S-1s run to 15 MB)
         if (not f.get("priced") and f.get("last", "") >= (today - timedelta(days=270)).isoformat() and f.get("cover", {}).get("exchange")
-                and f.get("fin_acc") != f["doc"]["acc"] and fin_n[0] < FIN_PER_RUN and time.time() < deadline - 30):
+                and f.get("fin_acc") != f["doc"]["acc"] and fin_n[0] < FIN_PER_RUN and time.time() < deadline - 30 and only is None):
             fin_n[0] += 1
             try:
                 from .ipo_fin import parse_fin, parse_quarters
@@ -519,6 +525,59 @@ async def refresh_us(d: Dict, docs: Dict, deadline: float) -> None:
             except Exception as e:  # noqa: BLE001
                 log.info("ipo 424B4 %s: %s", cik, e)
             await asyncio.sleep(0.15)
+
+
+# 12-20: 美股IPO速報 measured a 61-minute median, and that was only the hourly digest: earn_ipo.json was refreshed by the
+# site build once a day (on the home PC ~10:50), so a new S-1/A price range or a 424B4 pricing could sit up to a day before
+# the radar saw it.  The bot now reads SEC's latest-filings feed (minutes after filing) every few minutes and updates just
+# the companies in it; the site build keeps the back-fill, the schedule-based re-reads and the prospectus financials.
+FAST_TYPES = ("S-1", "F-1", "424B4")           # feed types are prefixes: S-1 also returns S-1/A and S-1MEF
+FAST_FORMS = {"S-1", "S-1/A", "F-1", "F-1/A", "424B4"}
+FAST_PAGES = 3
+
+
+async def refresh_fast(budget_s: float = 75.0) -> Dict:
+    """→ {"seen": filings read from the feed, "read": companies updated}.  The first run (no feed mark yet) only sets the
+    marks: what was filed before is the site build's to pick up, not a burst of late alerts."""
+    from .tenq import page_current
+    d = load(FILE)
+    if d.get("pv") != PV or not (d.get("us") or {}).get("filers"):
+        return {}                                     # not seeded yet: the site build does the two-year back-fill
+    docs = load(DOCS)
+    us = d["us"]
+    filers = us["filers"]
+    marks = us.setdefault("cur", {})
+    marks0 = dict(marks)
+    t0 = time.time()
+    deadline = t0 + budget_s
+    touched, seen = set(), 0
+    for t in FAST_TYPES:
+        last = int(marks.get(t) or 0)
+        rows, newest, complete = await page_current(t, last, FAST_PAGES, t0 + budget_s * 0.3, forms=FAST_FORMS)
+        if last and complete:
+            marks[t] = newest
+        elif not last:
+            marks[t] = newest
+            continue
+        for r in rows:
+            if r.get("role") in ("Subject", "Reporting", "Filed by"):
+                continue
+            seen += 1
+            c = str(r["cik"])
+            f = filers.setdefault(c, {"name": r["name"]})
+            f["seen"] = max(f.get("seen", ""), r["date"] or "")
+            if r["form"] == "424B4":
+                f["b4"] = True
+            touched.add(c)
+    try:
+        if touched:
+            await refresh_us(d, docs, deadline, only=touched)
+    finally:
+        if touched or marks != marks0:
+            _save(d, FILE)
+            if touched:
+                _save(docs, DOCS)
+    return {"seen": seen, "read": len(touched)}
 
 
 async def refresh_tw(d: Dict, deadline: float) -> None:

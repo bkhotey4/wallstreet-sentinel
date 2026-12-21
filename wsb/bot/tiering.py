@@ -6,6 +6,7 @@
      停牌、Fed 公告、SEC 申報這類時間敏感的類別（immediate_prefixes）不等摘要。
      （12-09：SEC 申報原本也進摘要，發生到通知的中位數從 3～10 分鐘變成 66 分鐘，系統健康亮紅燈；改回立即送。
       觀察清單一天只有一兩則，同一輪同一家公司照樣合併成一則。）
+     （12-20：美股IPO速報 同樣進了摘要，系統健康量到中位數 61 分鐘；IPO 定價、價格區間是幾天內就要用的消息，改成立即送。）
   3. 持股相關（私訊）不分級，照舊立即私訊。
 摘要盒存在 store 的 kv（alert_digest）：機器人重啟不會丟；送達才標記，送不出去下一輪再試；超過 24 小時還沒送出就丟掉並寫進日誌。
 只負責「怎麼排」，不改任何警報的門檻。"""
@@ -16,7 +17,7 @@ import time
 from dataclasses import replace
 from typing import Dict, List, Optional, Tuple
 
-DEFAULT_IMMEDIATE = ("halt:", "fed:", "sec:")
+DEFAULT_IMMEDIATE = ("halt:", "fed:", "sec:", "ipo:")
 SEV_RANK = {"🚨": 3, "⚠": 2, "ℹ": 1}
 _SEC_SYM = re.compile(r"^SEC：(\S+)")
 

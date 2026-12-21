@@ -318,6 +318,12 @@ def test_moved_sources():
                  "2026-01-01 00:00:00,001 WARNING wsb.data.old: 410, message='Gone'\n", encoding="utf-8")
     r = A.moved_sources(f, time.time() - 86400)
     assert len(r) == 1 and r[0].startswith("wsb.data.migration_polls"), r
+    assert "最後一次" in r[0] and "可能已修好" not in r[0], r
+    # 12-21: fixed at 12-20 13:00, still reported 12-21 morning: an error older than MOVED_QUIET_H is marked probably fixed
+    old = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(time.time() - (A.MOVED_QUIET_H + 2) * 3600))
+    g = f.with_name("o.log")
+    g.write_text(f"{old},001 WARNING wsb.data.migration_polls: polls: 410, message='Gone'\n", encoding="utf-8")
+    assert "可能已修好" in A.moved_sources(g, time.time() - 86400)[0]
     assert A.moved_sources(f.with_name("none.log"), 0) == []
 
 

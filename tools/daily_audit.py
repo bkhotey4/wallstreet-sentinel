@@ -679,6 +679,7 @@ def moved_sources(path: Path, since: float) -> List[str]:
     address, so name it on the first day: [module｜first message] from the bot's own log."""
     from datetime import datetime
     out: Dict[str, str] = {}
+    last: Dict[str, str] = {}
     try:
         lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()[-40000:]
     except OSError:
@@ -687,7 +688,18 @@ def moved_sources(path: Path, since: float) -> List[str]:
         m = re.match(r"(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d),\d+ (?:WARNING|ERROR) ([^:]+): (.*)", line)
         if m and MOVED_RX.search(m.group(3)) and datetime.strptime(m.group(1), "%Y-%m-%d %H:%M:%S").timestamp() >= since:
             out.setdefault(m.group(2).strip(), m.group(3)[:160])
-    return [f"{k}｜{v}" for k, v in out.items()]
+            last[m.group(2).strip()] = m.group(1)
+    # 12-21: the poll source was fixed at 12-20 ~13:00 but was still reported the next morning; say when it last happened, and
+    # mark a module whose last error is older than MOVED_QUIET_H hours as probably fixed (it would have errored again by now).
+    quiet = time.time() - MOVED_QUIET_H * 3600
+    def tag(k):
+        t = last[k]
+        old = datetime.strptime(t, "%Y-%m-%d %H:%M:%S").timestamp() < quiet
+        return f"（最後一次 {t[5:16]}" + ("，之後沒再出現，可能已修好）" if old else "）")
+    return [f"{k}｜{v}{tag(k)}" for k, v in out.items()]
+
+
+MOVED_QUIET_H = 6   # sources the bot polls run at least every few hours; 6 h of silence after a 410 means the new address works
 
 
 def _s_moved(rep, until):

@@ -2240,6 +2240,11 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
             (out / "upcoming.json").write_text(json.dumps(SEVT.upcoming(eng), ensure_ascii=False), encoding="utf-8")
         except Exception:  # noqa: BLE001
             log.exception("upcoming.json failed")
+        try:                                       # 美股財報日曆給雲端排程（Nasdaq 擋程式後改從本站讀，2026-12-21）
+            from tools import site_earn_cal as SEC_CAL
+            SEC_CAL.write(out, eng)
+        except Exception:  # noqa: BLE001
+            log.exception("earn_cal.json failed")
         try:                                       # 總經儀表數字（美國、美債、亞洲）給口播引用，2026-11-21
             from tools import site_macro_dash as SMD
             (out / "macro_dash.json").write_text(json.dumps(SMD.public(eng), ensure_ascii=False), encoding="utf-8")

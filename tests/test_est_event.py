@@ -210,6 +210,13 @@ def test_estimate_card():
 
 
 # ------------------------------------------------------------------ event study
+def test_frozen_note():
+    # 12-21: Nasdaq stopped answering 12-17; the lead still read 「最近 7 天…」 as if current
+    assert "資料停在 12/17（4 天前）" in SE.frozen_note("2026-12-17", date(2026, 12, 21))
+    assert SE.frozen_note("2026-12-20", date(2026, 12, 21)) == ""
+    assert SE.frozen_note(None, date(2026, 12, 21)) == ""
+
+
 def test_valid_dates_drop_revision_days():
     days = ["2023-01-12", "2023-02-10", "2023-02-14", "2023-03-14", "2024-02-09", "2024-02-13", "2026-11-10"]
     seen = {"2023-01-12": {"a": "0.3%"}, "2023-02-10": {"none": 1}, "2023-02-14": {"a": "0.4%"}}

@@ -420,9 +420,16 @@ class Sentinel(commands.Bot):
             HEALTH.ok("db_backup", 1, every=86400)
 
         async def ipo_radar_tick():
+            try:                                    # 12-20: read SEC's latest S-1／F-1／424B4 first (the site build alone was once a day)
+                from ..data import ipo_data as IPD
+                got = await asyncio.wait_for(IPD.refresh_fast(), 120)
+                if got.get("read"):
+                    log.info("ipo fast: %d filings, %d companies updated", got["seen"], got["read"])
+            except Exception as e:  # noqa: BLE001
+                log.info("ipo fast refresh: %s", e if str(e) else type(e).__name__)
             try:
                 from ..analytics import ipo_radar as IR
-                ipo_alerts = IR.check_new_alerts()
+                ipo_alerts = await asyncio.to_thread(IR.check_new_alerts)     # every 5 minutes now: keep the loop free
                 if ipo_alerts:
                     await self._run_alerts(ipo_alerts)
             except Exception:  # noqa: BLE001
@@ -530,7 +537,7 @@ class Sentinel(commands.Bot):
             ("holdings_iv", R.get("holdings_iv", 300), holdings_iv, 90),
             ("taiwan", SETTINGS.get("taiwan", {}).get("refresh_seconds", 7200), taiwan,
              SETTINGS.get("taiwan", {}).get("refresh_seconds", 7200)),
-            ("ipo_radar", 1800, ipo_radar_tick, 180),
+            ("ipo_radar", R.get("ipo_radar", 300), ipo_radar_tick, 180),
         ]
         # items that arrived while the bot was down / bootstrapping are handled once (freshness-filtered)
         try:

@@ -668,6 +668,7 @@ class EarningsData:
             ok = False
             log.warning("earnings calendar refresh failed: %s", e)
         if CAL_BLOCKED:
+            await self.finnhub(b * 0.15)
             await self.official(tech_syms, b * 0.25)
         rep = self.reported()
         fsyms = list(dict.fromkeys(tech_syms + self.verdict_syms()))     # 財報結論 needs quarterly revenue (成長加速／放慢)
@@ -681,6 +682,28 @@ class EarningsData:
                 setattr(self, nm, r)
         if ok:                         # a failed fetch must not make old rows look fresh on the card's stamp
             self.ts = time.time()
+
+    async def finnhub(self, budget_s: float = 40) -> int:
+        """Nasdaq unreachable: past AND future days from Finnhub's earnings calendar (needs FINNHUB_API_KEY; 12-21).  The SEC
+        fallback below only knows reports already filed, so without this the coming weeks froze at the last Nasdaq answer."""
+        from . import earn_finnhub as FH
+        if not FH.key():
+            return 0
+        try:
+            ok, err, n = await FH.fill(self.days, us_today(), int(cfg().get("cal_back", 10)), int(cfg().get("cal_ahead", 45)), budget_s)
+        except Exception as e:  # noqa: BLE001
+            HEALTH.fail("earnings_finnhub", e, every=3600)
+            log.warning("earnings Finnhub fallback failed: %s", e)
+            return 0
+        if n:
+            _save(F_DAYS, self.days)
+        if ok:
+            self.ts = time.time()
+            HEALTH.ok("earnings_finnhub", n, every=3600)
+            HEALTH.ok("earnings_calendar", n, every=3600)     # the site has a live calendar again, from the second source
+        elif err:
+            HEALTH.fail("earnings_finnhub", RuntimeError("Finnhub earnings calendar failed"), every=3600)
+        return n
 
     async def official(self, tech_syms: List[str], budget_s: float = 60) -> int:
         """Nasdaq unreachable: add the companies that filed an 8-K Item 2.02 (results) with the SEC to the past days."""

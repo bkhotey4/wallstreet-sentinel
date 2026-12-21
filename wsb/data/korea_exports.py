@@ -23,6 +23,7 @@ from . import http
 log = logging.getLogger(__name__)
 FILE = DATA_DIR / "econ_korea_exports.json"
 TTL = 3 * 3600
+MIN_STEP_S = 15        # one customs.go.kr page takes ~11 s (12-21); start no request with less than this left in the budget
 BASE = "https://www.customs.go.kr/kcs/na/ntt"
 PAGE = "https://www.customs.go.kr/kcs/na/ntt/selectNttList.do?mi=2891&bbsId=1362"
 HDR = {"User-Agent": "WallStreetSentinel research (public data reader)"}
@@ -137,9 +138,14 @@ def load() -> Dict:
         return {}
 
 
-async def refresh(force: bool = False, pages: int = 3, per_run: int = 10) -> Dict:
+async def refresh(force: bool = False, pages: int = 3, per_run: int = 10, budget_s: Optional[float] = None) -> Dict:
+    """budget_s (12-21): customs.go.kr answers in ~11 s a page; sec_push's 60 s wait_for cancelled the whole pass twice on
+    release day and threw away what it had read.  With a budget the pass stops between releases and saves what it has."""
     d = load()
     now = time.time()
+    deadline = now + budget_s if budget_s else None
+    def left() -> float:
+        return (deadline - time.time()) if deadline else 1e9
     if not force and now - float(d.get("ts_try", 0)) < TTL:
         return d
     d["ts_try"] = now
@@ -149,7 +155,8 @@ async def refresh(force: bool = False, pages: int = 3, per_run: int = 10) -> Dic
     for p in range(1, (pages if len(rel) < 20 else 1) + 1):          # three pages once (about three years), then page 1
         try:
             page = await http.get(f"{BASE}/selectNttList.do", params={"mi": "2891", "bbsId": "1362", "searchType": "sj",
-                                  "searchValue": "수출입", "listCo": "50", "currPage": str(p)}, kind="text", headers=HDR, timeout=40, retries=1)
+                                  "searchValue": "수출입", "listCo": "50", "currPage": str(p)}, kind="text", headers=HDR,
+                                  timeout=min(40, left()), retries=0 if deadline else 1)
             items += parse_list(page)
         except Exception as e:  # noqa: BLE001
             bad.append(f"list {p}: {e if str(e) else type(e).__name__}")
@@ -160,18 +167,21 @@ async def refresh(force: bool = False, pages: int = 3, per_run: int = 10) -> Dic
     todo = [x for x in known.values() if x.get("id") and (x["key"] not in rel or "att" not in rel[x["key"]])]
     todo = sorted(todo, key=lambda x: x["key"], reverse=True)[:per_run]
     for x in todo:
+        if left() < MIN_STEP_S:
+            log.info("korea exports: time budget used, %s left for the next pass", x["key"])
+            break
         try:
             page = await http.post(f"{BASE}/selectNttInfo.do", data={"mi": "2891", "bbsId": "1362", "nttSn": x["id"], "nttSnUrl": x["u"]},
-                                   kind="text", headers=HDR, timeout=40, retries=1)
+                                   kind="text", headers=HDR, timeout=min(40, left()), retries=0 if deadline else 1)
             v = parse_detail(page)
             if v.get("exp") is None:
                 continue
             att = {}
             m = ATT.search(page)
-            if m:
+            if m and left() >= MIN_STEP_S:          # no time for the attachment: the headline numbers still count; att stays False
                 try:
                     blob = await http.get(f"https://www.customs.go.kr/common/nttFileDownload.do?fileKey={m.group(1)}", kind="bytes",
-                                          headers=HDR, timeout=60, retries=1)
+                                          headers=HDR, timeout=min(60, left()), retries=0 if deadline else 1)
                     if len(blob) < 20_000_000:
                         att = parse_att(read_hwpx(blob))
                 except Exception as e:  # noqa: BLE001

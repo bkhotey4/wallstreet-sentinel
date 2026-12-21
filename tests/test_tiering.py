@@ -29,6 +29,13 @@ def main() -> None:
     # 12-09: SEC filings go now by default (in the digest the median delay was 66 minutes)
     assert T.split(sec, {"enabled": True}) == (sec, [])
     assert T.split(sec, {"enabled": True, "immediate_prefixes": ["halt:"]}) == ([], sec)
+    # 12-20: 美股IPO速報 (public ℹ️／⚠️) waited for the digest too, median 61 minutes → immediate like SEC
+    ipo = [Alert("ipo:2130357:STAGE_2_PRICED:2026-12-18", "⚠️ WARNING", "🔔 美股上市倒數 1 天：X (XX) 官方定價出爐！", "d"),
+           Alert("ipo:42:STAGE_0_DISCOVERY:2026-12-19", "ℹ️ INFO", "📄 美股新股申請追蹤：Y (TBD) 遞交 S-1/F-1", "d")]
+    assert T.split(ipo, {"enabled": True}) == (ipo, [])
+    from wsb.config import SETTINGS
+    tc = SETTINGS["alerts"]["tiering"]
+    assert T.split(ipo + mops, tc) == (ipo, mops), "settings.yaml immediate_prefixes must include ipo:"
 
     box = T.queue({}, later, now=100.0)
     box = T.queue(box, later[:2], now=500.0)                    # already waiting: keeps its first time

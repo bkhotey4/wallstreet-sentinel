@@ -2158,7 +2158,7 @@ async def run_once(now: Optional[float] = None) -> int:
             if tpe.tm_mday in (1, 2, 11, 12, 21, 22) and now - S["ko_ts"] >= KOREA_EVERY and now > 1.7e9 and left("korea"):
                 from wsb.data import korea_exports as KE
                 S["ko_ts"] = now
-                v = KE.view(await asyncio.wait_for(KE.refresh(force=True, per_run=6), 60))
+                v = KE.view(await asyncio.wait_for(KE.refresh(force=True, per_run=6, budget_s=45), 60))   # 12-21: budget keeps what was read
                 for a in KE.alerts(v, date(tpe.tm_year, tpe.tm_mon, tpe.tm_mday)):
                     if a["key"] in done:
                         continue

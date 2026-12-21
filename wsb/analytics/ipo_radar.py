@@ -401,11 +401,28 @@ def scan_all_ipos(d: Optional[Dict] = None) -> List[IpoImpactEvent]:
 # ----------------------------------------------------------------------
 # 警報產出與狀態維護 (Alert Dispatcher & Deduplication)
 # ----------------------------------------------------------------------
+def event_time(filer: Dict[str, Any], stage: str) -> Optional[float]:
+    """When the filing behind this stage became public on EDGAR (the 424B4 for 已定價, else the newest S-1／F-1), from the
+    acceptance time in the company's submissions ("2026-12-17T16:05:12.000Z"); None when it was read before 12-20."""
+    doc = (filer.get("p_doc") if stage == "STAGE_2_PRICED" else filer.get("doc")) or {}
+    at = doc.get("at")
+    if not at:
+        return None
+    try:
+        acc = datetime.fromisoformat(str(at).replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
+    from ..data.sec import public_ts
+    return public_ts(acc, doc.get("form") or "")
+
+
 def check_new_alerts(d: Optional[Dict] = None, force_all: bool = False, save: bool = True) -> List[Any]:
     """比對前次狀態，只針對新進入 Signal 1、Signal 2 或新發現重大關聯 IPO 產生警報"""
     from ..bot.app import Alert  # lazy import to avoid circular dependency
 
     st = _load_state()
+    d = d or IPD.load()
+    filers = ((d or {}).get("us") or {}).get("filers") or {}
     events = scan_all_ipos(d)
     alerts = []
     now_ts = datetime.now(timezone.utc).timestamp()
@@ -488,7 +505,8 @@ def check_new_alerts(d: Optional[Dict] = None, force_all: bool = False, save: bo
                 lines.append(f"  • **{h}**：{ev.holding_playbooks.get(h) or rule_line(h, _rules())}")
 
         detail_text = "\n".join(lines)
-        alerts.append(Alert(key, sev, title, detail_text, now_ts))
+        ev_ts = event_time(filers.get(cik_key) or {}, ev.stage)
+        alerts.append(Alert(key, sev, title, detail_text, ev_ts if ev_ts and ev_ts <= now_ts else now_ts))
 
         # 更新已通知狀態
         st[cik_key] = {
