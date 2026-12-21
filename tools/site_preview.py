@@ -47,6 +47,55 @@ def score(items: List[Dict]) -> Optional[Dict]:
     return {"n": len(done), "hits": hits, "brier": brier}
 
 
+# 12-21: the scorecard showed the AI picked 維持 113 times in 119 and was right 43% of the time (always-維持 39%): it put
+# 上修 at 28% on average while 54% of the reports raised guidance.  The site now re-weights each outcome by how often it
+# really happened versus how much the AI gave it, learned only from reports already scored (smoothed, ≥ CAL_MIN of them).
+# Tested in time order on the 119 scored reports: hit rate 43% → 63%, Brier 0.60 → 0.51.  The AI's own numbers stay shown.
+CAL_MIN = 20
+
+
+def calib(items: List[Dict], before: Optional[str] = None) -> Optional[Dict]:
+    """{outcome: weight, "n": scored reports used, "act": {outcome: % that happened}, "ai": {outcome: AI's average %}} from the
+    reports scored before `before` (a date; None = all), or None while fewer than CAL_MIN."""
+    done = [(it, _probs(it.get("probs"))) for it in items if it.get("outcome") in OUTS and (before is None or str(it.get("date") or "") < before)]
+    done = [(it, p) for it, p in done if p]
+    n = len(done)
+    if n < CAL_MIN:
+        return None
+    out: Dict = {"n": n, "act": {}, "ai": {}}
+    for k in OUTS:
+        a = (sum(it["outcome"] == k for it, _p in done) + 1) / (n + 3)            # Laplace: no outcome is ever impossible
+        m = (sum(p[k] / 100 for _it, p in done) + 1 / 3) / (n + 1)
+        out[k] = a / m
+        out["act"][k], out["ai"][k] = a * 100, m * 100
+    return out
+
+
+def calibrated(p: Optional[Dict[str, float]], w: Optional[Dict]) -> Optional[Dict[str, float]]:
+    if not p or not w:
+        return None
+    v = {k: p[k] * w[k] for k in OUTS}
+    s = sum(v.values())
+    return {k: x / s * 100 for k, x in v.items()} if s > 0 else None
+
+
+def score_calibrated(items: List[Dict]) -> Optional[Dict]:
+    """Out-of-sample record of the calibrated numbers: each report is re-weighted only with reports scored before its own date."""
+    done = sorted([it for it in items if it.get("outcome") in OUTS and _probs(it.get("probs"))], key=lambda it: str(it.get("date") or ""))
+    rows = []
+    for it in done:
+        q = calibrated(_probs(it.get("probs")), calib(done, before=str(it.get("date") or "")))
+        if q:
+            rows.append((it, q))
+    if not rows:
+        return None
+    hits = sum(1 for it, q in rows if max(q, key=q.get) == it["outcome"])
+    brier = sum(sum((q[k] / 100 - (1.0 if k == it["outcome"] else 0.0)) ** 2 for k in OUTS) for it, q in rows) / len(rows)
+    raw = score([it for it, _q in rows]) or {}
+    return {"n": len(rows), "hits": hits, "brier": brier, "raw_hits": raw.get("hits"), "raw_brier": raw.get("brier"),
+            "stay": sum(it["outcome"] == "維持" for it, _q in rows)}
+
+
 def _esc(x) -> str:
     return html.escape(guard_safe(str(x or "")))   # AI-written: banned words reworded
 
@@ -80,8 +129,9 @@ def _basis(bs: List) -> str:
     return out
 
 
-def _item(it: Dict, tw: Optional[List[Dict]] = None, compact: bool = False) -> str:
+def _item(it: Dict, tw: Optional[List[Dict]] = None, compact: bool = False, w: Optional[Dict] = None) -> str:
     p = _probs(it.get("probs"))
+    q = calibrated(p, w) if not it.get("outcome") else None
     call = str(it.get("call") or "")
     head = (f'<h3>{_esc(it.get("name") or it.get("sym"))} <span class="muted small">{_esc(it.get("sym"))}・{_esc(it.get("date"))}</span> '
             f'<b class="{CALLS.get(call, "")}">{_esc(call)}</b>'
@@ -92,6 +142,9 @@ def _item(it: Dict, tw: Optional[List[Dict]] = None, compact: bool = False) -> s
     if p:
         bar = ('<p>資本支出／財測：' + "、".join(f'{k} <b>{p[k]:.0f}%</b>' for k in OUTS)
                + (f'；選擇權預期財報後股價波動 ±{float(it["implied_move"]):.1f}%' if isinstance(it.get("implied_move"), (int, float)) else "") + "</p>")
+        if q:
+            bar += ('<p class="small">依成績單校正後：' + "、".join(f'{k} <b>{q[k]:.0f}%</b>' for k in OUTS)
+                    + f'（最可能：{max(q, key=q.get)}）</p>')
     # the scenario chance comes from the call's own probabilities (好=上修, 中間=維持, 壞=下修) so the two can never disagree
     # (11-17 fact check: NVDA header 45/43/12, scenarios still 50/40/10 after the routine revised only `probs`)
     sc_map = {"好": "上修", "中間": "維持", "壞": "下修"}
@@ -171,6 +224,8 @@ def sec_earn_preview(eng) -> str:
     waiting = [x for x in items if not x.get("outcome") and str(x["date"]) < today]
     past = sorted([x for x in items if x.get("outcome")], key=lambda x: str(x["date"]), reverse=True)
     sc = score(items)
+    w = calib(items)
+    sc2 = score_calibrated(items)
     lead_items = sorted(up, key=lambda x: -big.get(str(x["sym"]).upper(), 0.0))[:4]      # the biggest reports first
     lead = "一句話看懂：" + ("、".join(f'{x.get("name") or x["sym"]}（{str(x["date"])[5:].replace("-", "/")}）{x.get("call", "")}'
                                        for x in lead_items) + "（財報前的機率估計）。" if up else "最近沒有即將公布的重點財報。")
@@ -189,6 +244,11 @@ def sec_earn_preview(eng) -> str:
     gauges = "".join(f'<li><b>{_esc(g.get("name"))}</b>：{_esc(g.get("read"))}</li>' for g in (d.get("gauges") or []) if isinstance(g, dict))
     rec = (f'<p class="rimp">過去 {sc["n"]} 次預估：最可能的情境猜中 {sc["hits"]} 次（{sc["hits"] / sc["n"] * 100:.0f}%）；'
            f'Brier 分數 {sc["brier"]:.2f}（0 是完美、0.67 等於每次都猜三分之一，越低越準）。</p>') if sc else '<p class="small muted">還沒有已公布的結果可以對答案；每次財報公布後會自動記錄猜中與否。</p>'
+    if w and sc2:
+        rec += (f'<p class="small">校正：過去 {w["n"]} 次實際 上修 {w["act"]["上修"]:.0f}%／維持 {w["act"]["維持"]:.0f}%／下修 {w["act"]["下修"]:.0f}%，'
+                f'AI 平均給 {w["ai"]["上修"]:.0f}%／{w["ai"]["維持"]:.0f}%／{w["ai"]["下修"]:.0f}%，所以每家另列「依成績單校正後」的機率。'
+                f'只用當時已經對過答案的紀錄重算 {sc2["n"]} 次：校正後猜中 {sc2["hits"]} 次（{sc2["hits"] / sc2["n"] * 100:.0f}%），'
+                f'原始 {sc2["raw_hits"]} 次；Brier {sc2["brier"]:.2f}，原始 {sc2["raw_brier"]:.2f}。</p>')
     note = ("每天晚上 8 點（台北）由 AI 分析任務讀取公開資料（公司上次的財測與管理層說法、供應鏈數據、分析師共識的公開報導、選擇權隱含波動），"
             "替未來 3 天要公布的重點財報寫機率估計，並在公布後記錄實際結果。機率是估計，會猜錯，所以本站公開成績單；不是投資建議。")
     miss = missing_big(items, _earn_days(), today)
@@ -204,8 +264,8 @@ def sec_earn_preview(eng) -> str:
     shown.sort(key=lambda x: (str(x["date"]), -big.get(str(x["sym"]).upper(), 0.0)))
     # 11-17 (user): show ALL the data, not part of it — the rest are folded, never dropped
     rest = [x for x in up if id(x) not in {id(y) for y in shown}]
-    more_txt = (f'<details class="sgx"><summary>看其餘 {len(rest)} 家公司的前瞻</summary>' + "".join(_item(x, tw(x)) for x in rest) + '</details>') if rest else ""
-    body = (f'<p class="rimp big2"><b>{_esc(lead)}</b></p>' + miss_txt + "".join(_item(x, tw(x)) for x in shown) + more_txt + wait_txt
+    more_txt = (f'<details class="sgx"><summary>看其餘 {len(rest)} 家公司的前瞻</summary>' + "".join(_item(x, tw(x), w=w) for x in rest) + '</details>') if rest else ""
+    body = (f'<p class="rimp big2"><b>{_esc(lead)}</b></p>' + miss_txt + "".join(_item(x, tw(x), w=w) for x in shown) + more_txt + wait_txt
             + (f'<h3>前瞻指標</h3><ul>{gauges}</ul>' if gauges else "") + f'<h3>成績單</h3>{rec}'
             + ("".join(_item(x, compact=True) for x in past[:4]) if past else "")
             + ((f'<details class="sgx"><summary>看其餘 {len(past) - 4} 筆已對答案的紀錄</summary>' + "".join(_item(x, compact=True) for x in past[4:]) + '</details>') if len(past) > 4 else "")

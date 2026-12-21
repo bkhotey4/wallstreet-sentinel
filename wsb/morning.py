@@ -57,7 +57,9 @@ async def morning_call(engine, title: str, session: str, private: bool = True) -
              "sectors": sectors(engine)}
     extra = [f"美股交易日：{d.isoformat()}（紐約時間）"]
     extra += ["今日重要財報：" + "; ".join(
-        f"{r['symbol']} {r['name']}（{r['when']}，EPS 預估 {r['eps_fc']}，去年 {r['eps_ly']}，市值 {_mcap(r)}）"
+        f"{r['symbol']} {r['name']}（" + "，".join(x for x in (r['when'], f"EPS 預估 {r['eps_fc']}" if r.get('eps_fc') is not None else "",
+                                                               f"去年 {r['eps_ly']}" if r.get('eps_ly') is not None else "",
+                                                               f"市值 {_mcap(r)}") if x) + "）"
         for r in er) if er else "今日重要財報：資料缺或無"]
     extra += ["今日/明日總經事件：" + ("; ".join(f"{e['date']} {e['event']}" for e in today_macro) or "無（或需 FRED 金鑰）")]
     extra += ["最大異動（σ）：" + "; ".join(f"{m['name']}({m['ticker']}) {m['chg']:+.2f}% {m['sigma']:+.1f}σ" for m in mv[:8])]

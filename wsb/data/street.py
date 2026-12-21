@@ -44,14 +44,40 @@ def ny_trade_date(now: Optional[datetime] = None) -> date:
     return d
 
 
+_WHEN = {"pre": "盤前", "after": "盤後"}
+
+
+def from_calendar(key: str) -> Optional[List[Dict]]:
+    """12-21: the morning brief and the earnings board still asked Nasdaq only, so since Nasdaq blocked scripts (12-17) they
+    said 「今日重要財報：資料缺或無」.  The site's own calendar cache (data_cache/earn_days.json: Nasdaq while it answered,
+    Finnhub since PR 49, SEC 8-K back-fill) has the same rows; None when it has nothing for that day."""
+    from .earnings_data import F_DAYS, _load
+    day = (_load(F_DAYS) or {}).get(key) or {}
+    rows = day.get("rows") if isinstance(day, dict) else None
+    if not rows:
+        return None
+    return [{"date": key, "symbol": str(r.get("sym") or "").upper(), "name": r.get("name") or r.get("sym") or "",
+             "mcap": r.get("mcap"), "when": _WHEN.get(r.get("time") or "", "未定"), "eps_fc": r.get("eps_f"),
+             "eps_ly": r.get("eps_ly"), "n_est": r.get("n_est"), "quarter": r.get("fq") or r.get("fy_q") or "",
+             "src": r.get("src") or "cache"} for r in rows if r.get("sym")]
+
+
 async def earnings_on(d: date) -> List[Dict]:
     key = d.isoformat()
     hit = _cache.get(key)
     if hit and time.time() - hit[0] < 3 * 3600:
         return hit[1]
-    js = await http.get("https://api.nasdaq.com/api/calendar/earnings", params={"date": key},
-                        headers={"Accept": "application/json, text/plain, */*", "Origin": "https://www.nasdaq.com",
-                                 "Referer": "https://www.nasdaq.com/"}, timeout=20)
+    try:
+        js = await http.get("https://api.nasdaq.com/api/calendar/earnings", params={"date": key},
+                            headers={"Accept": "application/json, text/plain, */*", "Origin": "https://www.nasdaq.com",
+                                     "Referer": "https://www.nasdaq.com/"}, timeout=20)
+    except Exception:  # noqa: BLE001
+        alt = from_calendar(key)
+        if alt is None:
+            raise
+        log.info("nasdaq earnings %s unavailable: %d rows from the site's calendar cache", key, len(alt))
+        _cache[key] = (time.time(), alt)
+        return alt
     rows = ((js or {}).get("data") or {}).get("rows") or []
     out = []
     for r in rows:

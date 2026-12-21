@@ -2,11 +2,12 @@
 (全方位風險 page).  Data: Fed Board EBP CSV, Minneapolis Fed market-based probabilities, FRED — all free."""
 from __future__ import annotations
 
+from datetime import date
 from typing import List, Optional
 
 import pandas as pd
 
-from tools.sitekit import T, card, esc, num, spark
+from tools.sitekit import T, card, esc, num, spark, tpe_today
 
 
 def _fr():
@@ -45,6 +46,9 @@ def sec_ebp(eng) -> str:
     return card("超額債券溢酬（EBP）與聯準會衰退機率", "Excess bond premium and the Fed's recession probability", body + f'<p class="note">{note}</p>', "wide")
 
 
+STALE_MPD_DAYS = 14                                 # weekly data; two missed weeks = the source has stopped
+
+
 def sec_mpd(eng) -> str:
     mp = _fr().get("mpd") or {}
     s6, s12 = mp.get("sp6m") or [], mp.get("sp12m") or []
@@ -69,6 +73,12 @@ def sec_mpd(eng) -> str:
              "這是「風險中性」機率：投資人願意為崩盤保險多付錢，所以會高於真實的下跌機率；適合看變化與相對高低，不是真實發生率。"
              "偏態越負＝市場越擔心大跌勝過大漲。",
              "Minneapolis Fed option-implied probabilities (risk-neutral; overstates real-world odds).")
+    age = (tpe_today() - date.fromisoformat(l6[0])).days
+    if age > STALE_MPD_DAYS:                       # 12-21: the Fed's CSV stopped at 11-18 for every market; say so on the card
+        warn = T(f"⚠ 明尼亞波利斯聯準銀行 {l6[0]} 之後沒有新資料（已 {age} 天；官方檔案每一類都停在同一天，不是本站抓不到）。"
+                 "下面是當時的數字；即時的同類數字請看本站自己用 Cboe 選擇權算的「市場用錢押的機率」卡。",
+                 f"⚠ No new Minneapolis Fed data since {l6[0]} ({age} days).")
+        body = f'<p class="warn">{warn}</p>' + body       # (a multi-line call inside an f-string needs Python 3.12; the PC runs 3.10)
     return card("選擇權隱含的大跌機率（明尼亞波利斯聯準銀行）", "Option-implied odds of a 20% fall (Minneapolis Fed)", body + f'<p class="note">{note}</p>', "wide")
 
 

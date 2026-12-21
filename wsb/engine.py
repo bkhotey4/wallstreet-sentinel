@@ -425,7 +425,7 @@ class Engine:
             log.warning("extras refresh earnings failed: %s", e)
         try:                                                    # 分析師預期修正：每天一份下一季 EPS 共識快照
             from .data import est_revisions as erv
-            await erv.refresh(erv.symbols(self.earnings.days))
+            await erv.refresh(erv.symbols(self.earnings.days), days=self.earnings.days)
         except Exception as e:  # noqa: BLE001
             log.warning("estimate revisions failed: %s", e)
         try:                                                    # 數據公布後的市場反應：歷史公布值／預期值

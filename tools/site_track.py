@@ -55,6 +55,19 @@ def preview_row() -> Dict:
     return r
 
 
+def preview_cal_row() -> List[Dict]:
+    """12-21: the same reports with the scorecard's own calibration (out of sample: each one re-weighted only with earlier ones)."""
+    from tools import site_preview as SPV
+    items = [x for x in (SPV.load().get("items") or []) if isinstance(x, dict)]
+    sc = SPV.score_calibrated(items)
+    if not sc:
+        return []
+    r = _row("財報前瞻：依成績單校正後的最高機率", "Earnings preview: calibrated top option", sc["n"], sc["hits"], sc["stay"] / sc["n"] * 100,
+             "一律猜「維持」", "Always 維持", None, f"只用當時已對過答案的紀錄校正；原始猜中 {sc['raw_hits']} 次", sc["stay"])
+    r["brier"] = sc["brier"]
+    return [r]
+
+
 def implied_row() -> Dict:
     from wsb.analytics import implied_log as IL
     st = IL.stats(IL.load())
@@ -313,7 +326,7 @@ def _health_note(eng, rows: List[Dict]) -> None:
 
 def rows_all(eng) -> List[Dict]:
     out: List[Dict] = []
-    for f in (lambda: [preview_row()], lambda: [implied_row()], lambda: crash_rows(eng), lambda: [r for r in [rules_row(eng)] if r], lambda: alert_rows(eng),
+    for f in (lambda: [preview_row()], preview_cal_row, lambda: [implied_row()], lambda: crash_rows(eng), lambda: [r for r in [rules_row(eng)] if r], lambda: alert_rows(eng),
               lambda: [r for r in [forecast_row(eng)] if r], lambda: [dist_row(eng)], lambda: [scenario_row(eng)], lambda: [earn_odds_row()], lambda: [event_odds_row()], lambda: [vix_signal_row()], lambda: [txo_row(eng)],
               lambda: [r for r in [signal_row(eng)] if r]):        # 12-17: every model that makes a call, in one table (SK 選 C)
         try:

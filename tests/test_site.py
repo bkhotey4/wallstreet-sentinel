@@ -11,6 +11,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # reads the real data_cache to render; anything it writes (the AI-note cache) is redirected to a temp file below
+os.environ.setdefault("WSB_TEST_REAL_DATA", "1")          # wsb.config would otherwise give a test run an empty temp folder
 if _ROOT not in sys.path:
     sys.path.insert(0, _ROOT)
 

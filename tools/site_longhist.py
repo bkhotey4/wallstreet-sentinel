@@ -74,7 +74,10 @@ def sec_longhist(eng) -> str:
     notes = "".join(f"<li>{_e(n)}</li>" for n in d.get("notes") or [] if n)
     body = (f'<p class="rimp big2"><b>一句話看懂：{_e(d.get("one"))}</b></p>'
             + "".join(f"<p>{_e(p)}</p>" for p in d.get("intro") or [] if p)
-            + ("<h3>會重複出現的模式</h3>" + "".join(_pattern(x) for x in patterns) if patterns else "")
+            + ("<h3>會重複出現的模式</h3>"
+               + f'<p class="small muted">「今天像／不像的地方」每月由 AI 排程依最新數據改寫一次；上次改寫 {_e(d.get("today_updated") or d.get("updated"))}'
+               + (f'（來源：{_src(d.get("today_src"))}）' if d.get("today_src") else "") + "。歷史本身不變。</p>"
+               + "".join(_pattern(x) for x in patterns) if patterns else "")
             + f"<h3>從頭看起（{len(eras)} 個時期）</h3>" + "".join(_era(x) for x in eras)
             + (f'<details class="sgx"><summary>資料的限制</summary><ul class="small">{notes}</ul></details>' if notes else "")
             + f'<p class="note">歷史不會照抄，這裡的比較只幫助理解，不是股價預測。越早期的數字越粗略。整理日期 {_e(d.get("updated"))}。不構成投資建議。</p>')

@@ -914,7 +914,7 @@ SOURCES: Dict[str, Tuple[str, str, Callable[[object], Src], int]] = {
     "stockchk": ("SEC 季報＋每週股價（個股體檢）", "SEC filings + weekly prices", lambda e: (_ts(_sck("ts")), None), 0),
     "fundgl": ("財報（SEC／FinMind／Yahoo 年報）", "Filings (SEC / FinMind / Yahoo)", lambda e: (_ts(_fgl("ts")), None), 0),
     "ipo": ("IPO 申報（SEC／證交所／櫃買）", "IPO filings (SEC / TWSE / TPEx)", lambda e: (_ts(_ipo("ts")), _d((_ipo("us") or {}).get("disc_to"))), 3),
-    "estrev": ("Nasdaq 分析師獲利預估（Zacks）", "Nasdaq EPS estimates (Zacks)", lambda e: (_ts(_erv("ts")), _d(_erv("asof"))), 4),
+    "estrev": ("分析師獲利預估（Nasdaq／Alpha Vantage）", "Analyst EPS estimates (Nasdaq / Alpha Vantage)", lambda e: (_ts(_erv("ts")), _d(_erv("asof"))), 4),
     "evreact": ("Nasdaq 經濟日曆歷史", "Nasdaq calendar history", lambda e: (_ts(_evr("ts")), _d(_evr("asof"))), 45),
     "twfoi": ("外資台指期部位（FinMind）", "TAIFEX foreign OI", lambda e: (_ts(_twf("ts_check")), _twf_date()), 5),
     "observer": ("獨立 AI 觀察員", "AI observer", lambda e: (_ts(_stab_ts("ai_view")), _obs_date()), 4),
@@ -1055,6 +1055,17 @@ def _implied():
 
 
 SOURCES.update({"impdist": ("Cboe 選擇權延遲報價", "Cboe delayed option quotes", lambda e: _implied(), 4)})   # 12-17: Friday quotes read on a Taipei Monday + a holiday
+
+def _mpd_date() -> Optional[str]:
+    return ((_fedres().get("mpd") or {}).get("sp6m") or [[None]])[-1][0]
+
+
+# 12-21: the Minneapolis Fed card shared "fedres" (40-day lag, sized for the monthly EBP) and its own max(), so weekly MPD data
+# stuck at 11-18 (the Fed's whole CSV stopped there) showed no ⚠ after 33 days.  Its own source: weekly + holiday slack.
+SOURCES.update({"mpd": ("明尼亞波利斯聯準銀行選擇權機率", "Minneapolis Fed market-based probabilities",
+                        lambda e: (_ts(_fedres().get("ts")), _mpd_date()), 14)})
+CARD.update({"sec_mpd": ["mpd"]})
+
 MAX_AGE_H.update({"impdist": 6})
 CARD.update({"sec_implied": ["impdist", "px"], "sec_scenarios": ["px", "ssi", "impdist"], "sec_earn_odds": ["options", "px"],
              "sec_event_odds": ["impdist", "px"]})

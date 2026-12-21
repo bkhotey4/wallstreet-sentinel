@@ -2023,7 +2023,7 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
         log.warning("event reaction data failed: %s", e if str(e) else type(e).__name__)
     try:                                           # 分析師預期修正：每天一份下一季 EPS 共識快照（Nasdaq）
         from wsb.data import est_revisions as ERV
-        await asyncio.wait_for(ERV.refresh(ERV.symbols(eng.earnings.days), budget_s=120), 150)
+        await asyncio.wait_for(ERV.refresh(ERV.symbols(eng.earnings.days), budget_s=120, days=eng.earnings.days), 150)
     except Exception as e:  # noqa: BLE001
         log.warning("estimate revisions failed: %s", e if str(e) else type(e).__name__)
     try:                                           # AI 泡沫計時器：Ken French 49 產業（月）＋ CFTC 股指期貨部位

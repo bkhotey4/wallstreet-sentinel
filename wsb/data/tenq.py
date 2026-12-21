@@ -725,6 +725,28 @@ def aiproj_due(now: float, path: Optional[Path] = None) -> Optional[int]:
     return age if age >= AIPROJ_EVERY_D else None
 
 
+HIST_FILE = Path(__file__).resolve().parents[2] / "research_feed" / "history.json"
+HIST_EVERY_D = 30
+
+
+def histlike_due(now: float, path: Optional[Path] = None) -> Optional[int]:
+    """12-21 (SK 選 3): the 長歷史 card's 「今天像／不像的地方」 still said 11-07's market (費半 -38% to 11-05).  The same daily
+    routine rewrites only those two lines once a month: the age in days of the last rewrite (today_updated, else updated) when
+    it is ≥ 30 days, else None.  No file = nothing to refresh (the history itself is researched by hand)."""
+    try:
+        from tools.site_routines import parse_updated
+        d = json.loads(Path(path or HIST_FILE).read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return None
+    if not d.get("patterns"):
+        return None
+    ts = parse_updated(d.get("today_updated") or d.get("updated"))
+    if ts is None:
+        return 999
+    age = int((now - ts) // 86400)
+    return age if age >= HIST_EVERY_D else None
+
+
 def queue(d: Optional[Dict] = None, fd: Optional[Dict] = None, now: Optional[float] = None) -> Dict:
     d = load() if d is None else d
     fd = feed() if fd is None else fd
@@ -762,13 +784,15 @@ def queue(d: Optional[Dict] = None, fd: Optional[Dict] = None, now: Optional[flo
         log.info("tenq queue: radar candidates: %s", e)
         radar = []
     ai_age = aiproj_due(now)
+    hl_age = histlike_due(now)
     why = "；".join(x for x in (("有 %d 份 10-Q／10-K 還沒讀" % len(pend)) if pend else "",
                                  ("有 %d 份重大申報還沒讀" % len(radar)) if radar else "",
-                                 ("AI 資料中心專案清單 %d 天沒更新" % ai_age) if ai_age is not None else "") if x) or \
+                                 ("AI 資料中心專案清單 %d 天沒更新" % ai_age) if ai_age is not None else "",
+                                 ("長歷史的「今天像／不像」%d 天沒更新" % hl_age) if hl_age is not None else "") if x) or \
         ("週一彙整" if wk else "沒有新的 10-Q／10-K 或重大申報，也不是彙整日")
     return {"updated": datetime.fromtimestamp(float(d.get("ts") or now), timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-            "run": bool(pend) or bool(radar) or wk or ai_age is not None, "why": why, "week_due": wk,
-            "aiproj_due": ai_age is not None, "aiproj_age_d": ai_age, "per_run": PER_RUN, "urgent_at": URGENT,
+            "run": bool(pend) or bool(radar) or wk or ai_age is not None or hl_age is not None, "why": why, "week_due": wk,
+            "aiproj_due": ai_age is not None, "aiproj_age_d": ai_age, "histlike_due": hl_age is not None, "histlike_age_d": hl_age, "per_run": PER_RUN, "urgent_at": URGENT,
             "radar": radar, "n_radar": len(radar), "per_run_radar": PER_RUN_RADAR,
             "pending": pend, "n_pending": len(pend), "n_done": len(done), "pool": len(names),
             "scanned": sum(1 for v in scan.values() if v.get("cik")), "no_filing": sorted(s for s, v in scan.items() if v.get("cik") and not v.get("latest")),

@@ -25,6 +25,7 @@ tenq_market.json：追蹤池約 125 家逐份抽重點，全部美股約 7,000 �
 - radar（全市場重大申報，程式已排好順序）：另外最多取 per_run_radar 份，和 pending 分開算。
 - pending 和 radar 都是空的、但 week_due 是 true：只寫週彙整（見下面 week）。
 - aiproj_due 是 true（清單 aiproj_age_d 天沒更新，每 7 天一次）：做完申報後，照「AI 資料中心專案清單」那段更新。只有這件事要做也要做。
+- histlike_due 是 true（長歷史的「今天像／不像」histlike_age_d 天沒更新，每 30 天一次）：最後照「長歷史：今天像哪個年代」那段更新。只有這件事要做也要做。
 
 ## 每份怎麼讀（節錄只是起點，不可只看節錄）
 1. 讀 pending 那一筆的 dossier 網址（程式從原文切好的節錄：MD&A 與流動性、風險因子、內控、法律訴訟、其他資訊、附註裡的擔保、承諾、
@@ -82,6 +83,17 @@ items 寫法同下，另加 "kind": radar 的 kind；"period" 寫 ""；changes �
   12-18 起：清單 123 天只有 1 筆，卡片卻每週顯示「查過了」，看不出有沒有真的在找；這筆紀錄會顯示在卡片上。
 - 驗證：python3 -c "import json;d=json.load(open('research_feed/ai_projects.json',encoding='utf-8'));assert d['updated'] and d['checks'] and len(d['checks'][-1]['queries'])>=8 and all(x['name'] and x['date'] and any(s['url'].startswith('https://') for s in x['src']) for x in d['items'])"
 
+## 長歷史：今天像哪個年代（histlike_due 是 true 時；2026-12-21 起每月一次，SK 要求）
+讀 research_feed/history.json。它的 patterns 有 8 個「會重複出現的模式」，每個有 like（今天像的地方）和 unlike（今天不像的地方）。
+**只改這兩個欄位**，其他（eras、what、conf、one、intro、notes、updated）一律不動：歷史本身是人工研究過的，不要重寫。
+- 先讀現況，數字一定要實際讀到並標日期：https://wallstreet-sentinel.pages.dev/macro_dash.json （美國、美債、亞洲）、
+  research_feed/macro_voice.json 的 one 與 outlook、research_feed/deep.json、行情 https://wallstreet-sentinel.pages.dev/api/quote?s=%5EGSPC,%5ESOX,%5ETNX,%5EVIX,GC%3DF,DX-Y.NYB 。
+- 每個模式各寫 like、unlike 一段（各 60～150 字）：今天哪裡像、哪裡不像那幾個年代，附具體數字與日期（例如「費半距 6 月高點 -12%（12-18 收盤）」）。
+  舊文字裡已經過時的數字一定要換掉；這個模式現在根本不像，就在 like 直說「目前看不出來」並講原因。不說會漲會跌，不預測時間。
+- 檔案最上層加或更新 "today_updated"（TZ=Asia/Taipei date '+%Y-%m-%d %H:%M' 加「 台北」）與 "today_src"（[{name, url}]，實際讀過的來源）。
+- 驗證：python3 -c "import json;d=json.load(open('research_feed/history.json',encoding='utf-8'));assert d['today_updated'] and len(d['patterns'])==8 and all(p['like'] and p['unlike'] for p in d['patterns']) and d['eras']"
+- commit 時把 research_feed/history.json 一起 git add；只做這件事時 commit 訊息寫「長歷史今天像哪個年代：YYYY-MM-DD」。
+
 ## 格式
 檔案：{"updated": "YYYY-MM-DD HH:MM 台北", "week": {...}, "items": [...], "skipped": [...]}。新資料加在 items 後面，不要動舊資料。
 items 每筆：
@@ -108,10 +120,10 @@ items 最多保留 400 筆，超過時刪 analyzed 最舊的。
 - 禁止字眼：買進／賣出／目標價／上漲空間／低估／高估／買點／何時買／何時放棄／加碼參考區／進場參考區／精選池。不給任何操作建議，不說股價會漲或跌。
 - 每個 Bash 指令只做一件事，不要用 && 或 ; 串很多指令。
 - 寫完執行 python3 -c "import json;d=json.load(open('research_feed/tenq_deep.json',encoding='utf-8'));assert all(x['acc'] and x['verdict'] in ('警訊','留意','健康') and x['one'] and x['findings'] for x in d['items'])" 驗證，並 grep 確認沒有禁用字眼。
-- 沒有新增 items、skipped、week，也沒有更新 ai_projects.json 就不要 commit。
+- 沒有新增 items、skipped、week，也沒有更新 ai_projects.json 或 history.json 就不要 commit。
 
 ## 發布
-只 git add research_feed/tenq_deep.json（有更新 AI 專案清單就再 git add research_feed/ai_projects.json），commit「10-Q 深度體檢：YYYY-MM-DD（N 份）」（有 radar 就寫「10-Q 深度體檢＋重大申報：YYYY-MM-DD（N 份）」；有更新 AI 專案清單就在後面加「＋AI 專案清單」），先 git pull --rebase 再 push 到 main（網站會自動重建，
+只 git add research_feed/tenq_deep.json（有更新 AI 專案清單就再 git add research_feed/ai_projects.json；有更新長歷史就再 git add research_feed/history.json），commit「10-Q 深度體檢：YYYY-MM-DD（N 份）」（有 radar 就寫「10-Q 深度體檢＋重大申報：YYYY-MM-DD（N 份）」；有更新 AI 專案清單就在後面加「＋AI 專案清單」），先 git pull --rebase 再 push 到 main（網站會自動重建，
 讀過的申報下次就不會再排進來）。被拒就重試；仍失敗才 push 到分支 claude/tenq-YYYYMMDD 並開 PR。
 
 ## 回報

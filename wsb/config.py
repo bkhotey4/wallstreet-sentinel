@@ -10,6 +10,23 @@ from typing import Any, Dict, List
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def _test_run() -> bool:
+    """True when the process was started as a test (`python -m tests.x` or `python tests/x.py`)."""
+    import sys
+    main = sys.modules.get("__main__")
+    name = str(getattr(getattr(main, "__spec__", None), "name", "") or "")
+    path = os.path.abspath(str(getattr(main, "__file__", "") or ""))
+    return name.startswith("tests.") or os.path.dirname(path) == str(ROOT / "tests")
+
+
+# 12-21: ~150 test files never set WSB_DATA_DIR, so a synthetic engine (2026-10-07, ^GSPC 173.6) logged fake rows into the real
+# prediction ledgers on the home PC.  A test run now gets its own empty folder unless it sets WSB_DATA_DIR itself, or opts in
+# to the real cache with WSB_TEST_REAL_DATA=1 (test_site renders from it).  Child processes inherit the folder.
+if not os.environ.get("WSB_DATA_DIR") and not os.environ.get("WSB_TEST_REAL_DATA") and _test_run():
+    import tempfile
+    os.environ["WSB_DATA_DIR"] = tempfile.mkdtemp(prefix="wsb_test_")
 DATA_DIR = Path(os.environ.get("WSB_DATA_DIR") or ROOT / "data_cache")
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
