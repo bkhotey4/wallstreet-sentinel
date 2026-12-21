@@ -1,45 +1,44 @@
 {
- "updated": "2026-12-20 10:53 台北",
+ "updated": "2026-12-21 10:53 台北",
  "week": {
-  "date": "2026-12-14",
-  "one": "本週讀到的申報中，小型公司（VEEE）有繼續經營疑慮，大型公司多靠併購推高負債或稀釋股權。",
+  "date": "2026-12-21",
+  "one": "本週讀到的申報中，多家公司內控重大缺失拖過數季，另有 CORZ 單一客戶佔 84% 營收、IP 收到司法部傳票。",
   "themes": [
    {
-    "name": "併購改寫資產負債表",
-    "read": "CEG 併購 Calpine 後負債升至 190 億、現金降到 6 億；SOUN 併購 LivePerson 發行 4,190 萬股；CRWD 簽約全股票收購 Zscaler。看數字前先看有沒有併購。",
-    "who": [
-     "CEG",
-     "SOUN",
-     "CRWD",
-     "BRK-B"
-    ]
-   },
-   {
     "name": "內控缺失拖很久",
-    "read": "SOUN、VEEE 皆寫控制無效且仍在補救；先前 MPWR、BRZE、SMCI 也是。內控不影響當季數字，但代表出錯風險較高。",
+    "read": "JBTM（Marel 缺失滿 5 季）、RGEN（IT 與存貨評價）、TMDX、SEZL、CORZ、QUBT 都寫內控缺失未結案；多數公司說未造成重大錯報，但代表出錯風險較高。",
     "who": [
-     "SOUN",
-     "VEEE",
-     "MPWR",
-     "SMCI",
-     "BRZE"
+     "JBTM",
+     "RGEN",
+     "TMDX",
+     "SEZL",
+     "CORZ",
+     "QUBT"
     ]
    },
    {
-    "name": "AI 擴張推高承諾與營運資金",
-    "read": "GOOGL、META、DELL 本週前已揭露採購承諾、存貨與應收大幅增加；CEG 與資料中心客戶簽長約。",
+    "name": "AI 擴張推高負債與承諾",
+    "read": "ORCL 上半年資本支出 593 億、自由現金流負 298 億；AMZN 前九個月資本支出超過營運現金流；CORZ 84% 營收來自 CoreWeave 且背 33 億擔保票據。",
     "who": [
-     "GOOGL",
-     "META",
-     "DELL",
-     "CEG"
+     "ORCL",
+     "AMZN",
+     "CORZ"
+    ]
+   },
+   {
+    "name": "併購與再融資",
+    "read": "RGEN 併購 BioLife 並發行新可轉債、DJT 併購 TAE 發行約 2.46 億新股、IRDM 被 Rocket Lab 收購下市；看數字前先看有沒有併購。",
+    "who": [
+     "RGEN",
+     "DJT",
+     "IRDM"
     ]
    }
   ],
   "watch": [
-   "CRWD／Zscaler 併購的反壟斷審查進度。",
-   "VEEE 與 USFM 合併是否完成、現金是否撐得住。",
-   "SOUN 內控缺失何時補完。"
+   "JBTM、RGEN 年度 10-K 是否宣布缺失補救。",
+   "CORZ 對 CoreWeave 的客戶集中與擔保票據。",
+   "IP 司法部傳票後續與商譽減損影響。"
   ]
  },
  "items": [
@@ -3874,6 +3873,170 @@
     {
      "name": "Harley-Davidson 10-Q",
      "url": "https://www.sec.gov/Archives/edgar/data/793952/000079395226000070/hog-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001628280-26-069624",
+   "kind": "10-Q",
+   "sym": "JBTM",
+   "name": "JBT Marel（食品加工設備）",
+   "src": "market",
+   "cik": 1433660,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-03",
+   "url": "https://www.sec.gov/Archives/edgar/data/1433660/000162828026069624/jbt-20260930.htm",
+   "analyzed": "2026-12-21",
+   "verdict": "留意",
+   "one": "收購 Marel 的兩項內控重大缺失（IT 控制、傳票分錄）滿 5 季仍未補完；單季營收 9.94 億美元（年減 0.7%）。",
+   "changes": [
+    "內控：IT 一般控制與分錄覆核兩項缺失仍未解除，公司說「需要更多時間讓控制運作並測試」。",
+    "營收單季 9.94 億美元（年減 0.7%），毛利率 35.5%（去年 35.9%），公司說主因是把部分費用在成本與管銷費用間重新歸類，不影響營業利益。",
+    "負債：總負債 16.94 億美元（年初 18.82 億）；2026 年到期的可轉債 4.03 億美元已於第二季現金還清。",
+    "風險因子：公司寫「沒有重大變化」，與上一份一致。"
+   ],
+   "findings": [
+    {
+     "area": "內控與會計師",
+     "text": "兩項重大缺失（IT 一般控制、分錄無獨立覆核）是 Marel 被收購前就有的，至 9/30 仍未補完；公司說兩項缺失都沒造成重大錯報，但因此認定揭露控制「無效」。",
+     "quote": "disclosure controls and procedures were not effective as of September 30, 2026",
+     "where": "Item 4 控制與程序"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "單季營收 9.94 億（年減 0.7%）、營業利益 1.00 億（年減 2%）；利息費用減 38% 至 1,300 萬，淨利升至 7,000 萬（去年 6,600 萬）。",
+     "quote": "Net income margin increased to 7.0%",
+     "where": "Item 2 營運結果"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "前九個月營運現金流 3.2 億（去年 2.24 億）；現金只有 9,800 萬，但循環信貸還有 13 億額度，公司說符合所有財務條款。",
+     "quote": "we were in compliance with all covenants",
+     "where": "Item 2 流動性"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "備用信用狀、履約保證等擔保共 1.17 億美元，多數一年內到期；替客戶融資擔保金額「不重大」。",
+     "quote": "totaled $ 117 million at September 30, 2026",
+     "where": "Note 13"
+    },
+    {
+     "area": "法律與調查",
+     "text": "法律訴訟段寫沒有預期會有重大不利影響的案件，沒有看到政府調查或傳票。",
+     "quote": "not currently a party to or aware of any proceedings",
+     "where": "Part II Item 1"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：Item 4 寫重大缺失未補救、揭露控制無效；但公司說未造成重大錯報。"
+    },
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "誤報：原文只有一般性法律訴訟用語，未找到政府調查或傳票。"
+    }
+   ],
+   "research": [
+    {
+     "text": "第三季財報新聞稿：營收 9.94 億美元（年減 1%）、調整後 EBITDA 1.79 億，庫藏股授權增至 7 億美元；第三方整理指出重大缺失仍未補完。",
+     "src": "Finviz（轉載公司新聞稿）",
+     "url": "https://finviz.com/news/414007/jbt-marel-corporation-reports-third-quarter-2026-results-and-announces-increased-share-repurchase-authorization",
+     "date": "2026-11"
+    }
+   ],
+   "spill": "沒有明顯連帶影響；缺失集中在被收購的 Marel 子公司，主要影響財報可信度而非客戶或供應商。",
+   "watch": "年度 10-K 管理層是否宣布兩項重大缺失已補救，以及內控評估是否由會計師出具意見。",
+   "sources": [
+    {
+     "name": "JBT Marel 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/1433660/000162828026069624/jbt-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001628280-26-068562",
+   "kind": "10-Q",
+   "sym": "RGEN",
+   "name": "Repligen（生物製程耗材）",
+   "src": "market",
+   "cik": 730272,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-10-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/730272/000162828026068562/rgen-20260930.htm",
+   "analyzed": "2026-12-21",
+   "verdict": "留意",
+   "one": "內控兩項重大缺失（IT 控制、存貨評價與結帳）未補完；單季轉虧 3,843 萬美元，含 4,124 萬減損；10/6 併購 BioLife 約 19 億美元。",
+   "changes": [
+    "單季淨損 3,843 萬美元（去年同期獲利 1,491 萬），主因 4,124 萬美元無形資產減損（授權協議的技術不會產生未來現金流）與 1,162 萬美元所得稅費用。",
+    "10/6 完成 BioLife 併購，約 19 億美元（約 720 萬股加約 5.64 億美元現金）；風險因子新增整合與細胞治療市場假設風險。",
+    "10/29 簽約發行 10 億美元 0.25% 可轉債（2031 年到期），其中 5.41 億換回 2028 年到期可轉債，約 1.2 億用於買回庫藏股。",
+    "內控缺失與 10-K 所述相同，尚未補救。"
+   ],
+   "findings": [
+    {
+     "area": "內控與會計師",
+     "text": "兩項重大缺失：IT 一般控制（存取與變更管理），以及存貨評價與結帳的流程控制；9/30 仍未補救。存貨評價缺失與重大性有關，因為存貨影響毛利。",
+     "quote": "has not remediated these material weaknesses",
+     "where": "Item 4 控制與程序"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "單季營收 2.09 億（年增 10.9%），毛利率 53.0%（去年 53.2%）；前九個月營收 6.08 億（年增 12.5%），毛利率 54.2%。",
+     "quote": "Gross margin decreased to 53.0%",
+     "where": "Item 2 營運結果"
+    },
+    {
+     "area": "會計政策",
+     "text": "認列無形資產減損 4,124 萬美元：一項智財授權的技術資產被判定不會產生未來現金流。",
+     "quote": "would not generate future undiscounted cash flows",
+     "where": "Note 6（無形資產）"
+    },
+    {
+     "area": "負債與條款",
+     "text": "可轉債 2028 年到期（面額 6 億，帳面 5.56 億）；10/29 再發新債並以其中 5.41 億換舊債，債務到期日延到 2031 年。",
+     "quote": "expects to issue $ 1.0 billion aggregate principal amount of 0.25 % Convertible Senior Notes due 2031",
+     "where": "Note 期後事項"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "現金 7.27 億美元，但併購 BioLife 用掉約 5.64 億現金；公司說在不再併購的前提下，現金與營運現金流足夠至少一年。",
+     "quote": "adequate to meet our cash needs for at least one year",
+     "where": "Item 2 流動性"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：Item 4 列兩項重大缺失，未補救。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：新增 BioLife 整合與細胞治療市場假設兩項風險。"
+    }
+   ],
+   "research": [
+    {
+     "text": "Repligen 宣布 10 億美元可轉債交易（換券加現金認購）。",
+     "src": "Finviz（轉載公司新聞稿）",
+     "url": "https://finviz.com/news/412393/repligen-announces-1-billion-private-convertible-senior-notes-transaction",
+     "date": "2026-10-29"
+    },
+    {
+     "text": "Repligen 完成收購 BioLife Solutions。",
+     "src": "BioSpace（轉載公司新聞稿）",
+     "url": "https://www.biospace.com/press-releases/repligen-completes-acquisition-of-biolife-solutions",
+     "date": "2026-10-06"
+    }
+   ],
+   "spill": "沒有明顯連帶影響；Repligen 供應生物藥廠耗材，缺失與減損屬公司內部問題。",
+   "watch": "年度 10-K 的存貨評價缺失是否補救，以及可轉債交易是否如期完成、BioLife 併入後的負債與股數。",
+   "sources": [
+    {
+     "name": "Repligen 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/730272/000162828026068562/rgen-20260930.htm"
     }
    ]
   }
