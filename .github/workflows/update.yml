@@ -96,6 +96,7 @@ jobs:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+          ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}   # 12-21: 分析師預期修正的備援來源（一天 25 次）
         run: |
           if [ "${{ inputs.no_ai }}" = "true" ]; then FLAG="--no-ai"; fi
           FM="--fullmarket"; if [ "${{ inputs.fast }}" = "true" ]; then FM=""; fi
