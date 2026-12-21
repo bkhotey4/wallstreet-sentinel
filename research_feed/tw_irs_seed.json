@@ -1,5 +1,5 @@
 {
-"fetched": "2026-12-21 18:54",
+"fetched": "2026-12-21 21:57",
 "source": "公開資訊觀測站法人說明會一覽表",
 "rows": [
 {
@@ -7777,7 +7777,7 @@
 "summary": "說明本公司近期營運狀況及未來發展方向",
 "kind": "自辦法說",
 "board": "上櫃",
-"slides": false
+"slides": true
 },
 {
 "code": "7823",
@@ -8349,7 +8349,7 @@
 "summary": "本公司受邀參加證交所舉辦之創新板公司法人說明會，說明本公司營運概況及未來展望。",
 "kind": "券商論壇",
 "board": "上市",
-"slides": false
+"slides": true
 },
 {
 "code": "8043",
@@ -8921,6 +8921,17 @@
 "summary": "說明本公司營運概況及財務業務相關資訊。連結：https://reurl.cc/x3kqz4",
 "kind": "自辦法說",
 "board": "上市",
+"slides": false
+},
+{
+"code": "8171",
+"name": "天宇",
+"date": "2026-12-24",
+"time": "15:00",
+"place": "線上法說會連結: https://reurl.cc/R80jEg",
+"summary": "受邀參加福邦證券舉辦線上法人說明會，就本公司已公開之財務業務資訊作說明。",
+"kind": "券商論壇",
+"board": "上櫃",
 "slides": false
 },
 {
