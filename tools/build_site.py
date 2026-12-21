@@ -1744,6 +1744,18 @@ def ipo_fin_public(view) -> dict:
 
 
 async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[Path] = None, fullmarket: bool = False) -> Path:
+    from copy import copy
+    from wsb.data.earn_public import public_calendar, public_rows
+
+    with public_calendar():
+        if engine is not None:
+            engine = copy(engine)
+            engine.earnings = copy(engine.earnings)
+            engine.earnings.days = public_rows(engine.earnings.days)
+        return await _build(out, use_ai, engine, snapdir, fullmarket)
+
+
+async def _build(out: Path, use_ai: bool, engine, snapdir: Optional[Path], fullmarket: bool) -> Path:
     from wsb.engine import Engine
     t_start = time.time()
     SMI.LAST.clear()                         # per-build results of the macro-intel cards (the bot builds in one process)
@@ -2239,11 +2251,13 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
         try:                                       # 接下來 7 天的大公司財報與總經事件（給口播用，2026-11-16）
             (out / "upcoming.json").write_text(json.dumps(SEVT.upcoming(eng), ensure_ascii=False), encoding="utf-8")
         except Exception:  # noqa: BLE001
+            (out / "upcoming.json").unlink(missing_ok=True)
             log.exception("upcoming.json failed")
         try:                                       # 美股財報日曆給雲端排程（Nasdaq 擋程式後改從本站讀，2026-12-21）
             from tools import site_earn_cal as SEC_CAL
             SEC_CAL.write(out, eng)
         except Exception:  # noqa: BLE001
+            (out / "earn_cal.json").unlink(missing_ok=True)  # never re-upload a stale file from a reused output directory
             log.exception("earn_cal.json failed")
         try:                                       # 總經儀表數字（美國、美債、亞洲）給口播引用，2026-11-21
             from tools import site_macro_dash as SMD

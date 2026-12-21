@@ -17,7 +17,7 @@ from typing import Dict, List, Optional, Tuple
 
 from ..config import DATA_DIR, SEC_USER_AGENT, SETTINGS
 from ..health import HEALTH
-from . import http
+from . import earn_public as EP, http
 from .econcal import EMPTY_MAX, NQ_HDR, empty_wait, num, us_today
 
 log = logging.getLogger(__name__)
@@ -80,7 +80,7 @@ CAL_BLOCKED = False             # the last calendar refresh got no Nasdaq answer
 
 
 async def refresh_calendar(budget_s: float = 90, force_days: Optional[List[date]] = None) -> Dict[str, Dict]:
-    days = _load(F_DAYS)
+    days = EP.load_days(F_DAYS)
     today, now, t0 = us_today(), time.time(), time.time()
     back, ahead = int(cfg().get("cal_back", 10)), int(cfg().get("cal_ahead", 45))
     keep = max(back, int(cfg().get("cal_keep", back)))       # older days: fetched once (final), kept for the latest-EPS lookup
@@ -121,7 +121,7 @@ async def refresh_calendar(budget_s: float = 90, force_days: Optional[List[date]
     cut = (today - timedelta(days=keep + 5)).isoformat()
     days = {k: v for k, v in days.items() if k >= cut}
     if ok:
-        _save(F_DAYS, days)
+        _save(EP.cache_path(F_DAYS), days)
     global CAL_BLOCKED
     CAL_BLOCKED = bool(err and not ok)
     (HEALTH.fail("earnings_calendar", RuntimeError("Nasdaq earnings calendar failed"), every=3600) if err and not ok
@@ -622,7 +622,7 @@ async def refresh_nq_annual(syms: List[str], budget_s: float = 90) -> Dict[str, 
 # ============================================================ holder
 class EarningsData:
     def __init__(self) -> None:
-        self.days: Dict[str, Dict] = _load(F_DAYS)
+        self.days: Dict[str, Dict] = EP.load_days(F_DAYS)
         self.surprise: Dict[str, Dict] = _load(F_SURP)
         self.facts: Dict[str, Dict] = _load(F_FACTS)
         self.frames: Dict[str, Dict] = _load(F_FRAMES)
@@ -668,7 +668,8 @@ class EarningsData:
             ok = False
             log.warning("earnings calendar refresh failed: %s", e)
         if CAL_BLOCKED:
-            await self.finnhub(b * 0.15)
+            if not EP.is_public():
+                await self.finnhub(b * 0.15)
             await self.official(tech_syms, b * 0.25)
         rep = self.reported()
         fsyms = list(dict.fromkeys(tech_syms + self.verdict_syms()))     # 財報結論 needs quarterly revenue (成長加速／放慢)
@@ -686,6 +687,8 @@ class EarningsData:
     async def finnhub(self, budget_s: float = 40) -> int:
         """Nasdaq unreachable: past AND future days from Finnhub's earnings calendar (needs FINNHUB_API_KEY; 12-21).  The SEC
         fallback below only knows reports already filed, so without this the coming weeks froze at the last Nasdaq answer."""
+        if EP.is_public():
+            return 0
         from . import earn_finnhub as FH
         if not FH.key():
             return 0
@@ -696,7 +699,7 @@ class EarningsData:
             log.warning("earnings Finnhub fallback failed: %s", e)
             return 0
         if n:
-            _save(F_DAYS, self.days)
+            _save(EP.cache_path(F_DAYS), self.days)
         if ok:
             self.ts = time.time()
             HEALTH.ok("earnings_finnhub", n, every=3600)
@@ -713,7 +716,7 @@ class EarningsData:
             cur = list((universe().get("us") or {}).get("symbols", {}))
             n = await EO.fill(self.days, list(dict.fromkeys(tech_syms + cur)), us_today(), int(cfg().get("cal_back", 10)), budget_s)
             if n:
-                _save(F_DAYS, self.days)
+                _save(EP.cache_path(F_DAYS), self.days)
             self.ts = time.time()
             HEALTH.ok("earnings_official", n, every=3600)
             return n
@@ -731,5 +734,5 @@ class EarningsData:
         if not rows:                                 # an empty answer never wipes the rows we already have
             rows = (self.days.get(d.isoformat()) or {}).get("rows") or []
         self.days[d.isoformat()] = {"ts": time.time(), "rows": rows, "final": False}
-        _save(F_DAYS, self.days)
+        _save(EP.cache_path(F_DAYS), self.days)
         return rows

@@ -2,7 +2,7 @@
 
 雲端排程（財報前瞻、財報後白話解讀）原本直接打 api.nasdaq.com 的財報日曆；那裡從 12-17 起擋掉所有程式連線，排程的
 「未來 3 天誰要公布」核對只能改用網路搜尋。網站建置時已經有日曆快取（data_cache/earn_days.json：Nasdaq 能連時用 Nasdaq，
-連不到時用 Finnhub，過去的日子再用 SEC 8-K 補），這裡把它整理成一份小檔，排程從本站讀，不再自己連外。
+過去的日子可用 SEC 8-K 補），只將可公開的日曆資料整理成小檔。缺少某日不等於沒有財報，排程仍須以公司投資人關係頁或 SEC 申報核對。
 
 範圍：美東今天往前 2 天到往後 14 天；市值 ≥ 20 億美元（排程 D 層的門檻）或在本站追蹤清單的公司。市值與產業沿用本站清單，
 是排序與篩選用的約略值。fresh 是日曆最後一次更新的時間：超過 36 小時沒更新時 stale=true，排程要改用其他方法核對。"""
@@ -14,11 +14,13 @@ from datetime import date, datetime, timedelta
 from typing import Dict, Iterable, List, Optional
 from zoneinfo import ZoneInfo
 
+from wsb.data.earn_public import load_days, public_rows
+
 TPE = ZoneInfo("Asia/Taipei")
 FLOOR = 2e9
 BACK, AHEAD = 2, 14
 STALE_H = 36
-SRC_ZH = {"finnhub": "Finnhub", "sec": "SEC 8-K", "": "Nasdaq"}
+SRC_ZH = {"sec": "SEC 8-K", "nasdaq": "Nasdaq", "": "Nasdaq"}
 
 
 def build(days: Dict[str, Dict], today: date, info: Optional[Dict[str, Dict]] = None, curated: Iterable[str] = (),
@@ -29,7 +31,7 @@ def build(days: Dict[str, Dict], today: date, info: Optional[Dict[str, Dict]] = 
     lo, hi = (today - timedelta(days=BACK)).isoformat(), (today + timedelta(days=AHEAD)).isoformat()
     out: Dict[str, List[Dict]] = {}
     fresh, srcs = 0.0, set()
-    for d, rec in sorted(days.items()):
+    for d, rec in sorted(public_rows(days).items()):
         if not (lo <= d <= hi) or not isinstance(rec, dict):
             continue
         if d >= today.isoformat():
@@ -56,7 +58,7 @@ def build(days: Dict[str, Dict], today: date, info: Optional[Dict[str, Dict]] = 
             "stale": age_h is None or age_h > STALE_H,
             "sources": sorted(SRC_ZH.get(s, s) for s in srcs),
             "note": "美股財報日曆（日期為美東）。市值≥20 億美元或在本站追蹤清單。市值與產業是本站清單的約略值，只供排序篩選。"
-                    "stale=true 代表日曆超過 36 小時沒更新，請改用其他來源核對。",
+                    "stale=true 代表沒有近期已驗證的日曆更新，或已超過 36 小時。缺少某日不等於沒有財報，請以公司投資人關係頁或 SEC 申報核對。",
             "days": out}
 
 
@@ -64,10 +66,7 @@ def write(out_dir, eng=None) -> Dict:
     from wsb.config import DATA_DIR
     from wsb.data.earn_finnhub import _known, _lists_us, meta
     from wsb.data.econcal import us_today
-    try:
-        days = json.loads((DATA_DIR / "earn_days.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        days = {}
+    days = load_days(DATA_DIR / "earn_days.json", public=True)
     try:
         from wsb.data.stocks import universe
         cur = list((universe().get("us") or {}).get("symbols") or {})

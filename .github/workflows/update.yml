@@ -95,7 +95,6 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
-          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
         run: |
           if [ "${{ inputs.no_ai }}" = "true" ]; then FLAG="--no-ai"; fi
           FM="--fullmarket"; if [ "${{ inputs.fast }}" = "true" ]; then FM=""; fi
@@ -127,6 +126,7 @@ jobs:
             data_cache/fullmarket_*
             data_cache/econ_*
             data_cache/earn_*
+            !data_cache/earn_days.json # only the isolated public calendar is cached after migration
             data_cache/sinfo_*
             data_cache/growth_*
           key: data-${{ github.run_id }}-${{ github.run_attempt }}

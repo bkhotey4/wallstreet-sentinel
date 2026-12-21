@@ -22,6 +22,7 @@ import numpy as np
 import pandas as pd
 
 from ..config import DATA_DIR, SETTINGS
+from ..data.earn_public import is_public, load_days as load_earn_days
 from . import real_economy as RX
 
 log = logging.getLogger(__name__)
@@ -103,7 +104,7 @@ def price_block(s: pd.Series, spy: pd.Series) -> Optional[Dict]:
 # ------------------------------------------------------------------ earnings season
 def load_days() -> Dict:
     try:
-        return json.loads(DAYS.read_text(encoding="utf-8")) if DAYS.exists() else {}
+        return load_earn_days(DAYS)
     except Exception as e:  # noqa: BLE001
         log.warning("earn_days unreadable: %s", e)
         return {}
@@ -287,9 +288,14 @@ def overview(secs: List[Dict], mkt: Dict, prev: Dict, eng, rsp: Optional[float],
 
 
 # ------------------------------------------------------------------ daily snapshot
+def _hist_path():
+    return HIST.with_name("earn_sector_brief_public_hist.json") if is_public() else HIST
+
+
 def _hist_load() -> Dict:
     try:
-        return json.loads(HIST.read_text(encoding="utf-8")) if HIST.exists() else {}
+        hist = _hist_path()
+        return json.loads(hist.read_text(encoding="utf-8")) if hist.exists() else {}
     except Exception:  # noqa: BLE001
         return {}
 
@@ -299,9 +305,10 @@ def snapshot(secs: List[Dict], today: date, keep: int = 400) -> Dict:
     h[today.isoformat()] = {s["etf"]: s["score"]["total"] for s in secs}
     h = {k: h[k] for k in sorted(h)[-keep:]}
     try:
-        tmp = HIST.with_suffix(".tmp")
+        hist = _hist_path()
+        tmp = hist.with_suffix(".tmp")
         tmp.write_text(json.dumps(h), encoding="utf-8")
-        os.replace(tmp, HIST)
+        os.replace(tmp, hist)
     except Exception as e:  # noqa: BLE001
         log.warning("sector brief history not saved: %s", e)
     return h

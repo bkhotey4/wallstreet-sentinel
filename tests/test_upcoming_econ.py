@@ -41,7 +41,8 @@ def test_earn_unconfirmed_date():
     cal = {"2026-11-25": {"rows": [
         {"sym": "BHP", "name": "BHP Group", "mcap": 1.8e11, "time": "", "eps_f": None},
         {"sym": "CRM", "name": "Salesforce", "mcap": 2.5e11, "time": "after", "eps_f": "2.80"},
-        {"sym": "XYZ", "name": "XYZ", "mcap": 2.0e11, "time": "", "eps_f": "1.00"}]}}
+        {"sym": "XYZ", "name": "XYZ", "mcap": 2.0e11, "time": "", "eps_f": "1.00"},
+        {"sym": "FHONLY", "src": "finnhub", "mcap": 9e12, "time": "after", "eps_f": "999"}]}}
     (tmp_path / "earn_days.json").write_text(json.dumps(cal), encoding="utf-8")
     keep = (C.DATA_DIR, SE.ai_syms, SE.released_today)
     C.DATA_DIR, SE.ai_syms, SE.released_today = tmp_path, (lambda: set()), (lambda d: set())
@@ -49,6 +50,7 @@ def test_earn_unconfirmed_date():
         got = {r["sym"]: r for r in SE.earn_events(SimpleNamespace(sx={}), NOW, floor=1e11, days=7)}
     finally:
         C.DATA_DIR, SE.ai_syms, SE.released_today = keep
+    assert set(got) == {"BHP", "CRM", "XYZ"}
     assert got["BHP"]["unconf"] and "日期未確認" in got["BHP"]["zh"]
     assert not got["CRM"]["unconf"] and "日期未確認" not in got["CRM"]["zh"]
     assert not got["XYZ"]["unconf"] and "時間未定" in got["XYZ"]["zh"]          # has an estimate: date real, session unknown

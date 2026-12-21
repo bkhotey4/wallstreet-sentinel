@@ -6,6 +6,7 @@ import re
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
+from wsb.data.earn_public import load_days as load_earn_days
 from tools.sitekit import T, card
 
 TPE = ZoneInfo("Asia/Taipei")
@@ -101,7 +102,7 @@ def earn_events(eng, now: datetime, floor: float = EARN_FLOOR, days: int = EARN_
     from datetime import timedelta
     from wsb.config import DATA_DIR
     try:
-        cal = json.loads((DATA_DIR / "earn_days.json").read_text(encoding="utf-8"))
+        cal = load_earn_days(DATA_DIR / "earn_days.json", public=True)
     except (OSError, ValueError):
         return []
     et_now = now.astimezone(ET)
@@ -327,7 +328,7 @@ def released_list(eng, now: datetime, rel: set = None) -> list:
         import json
         import re
         from wsb.config import DATA_DIR
-        cal = json.loads((DATA_DIR / "earn_days.json").read_text(encoding="utf-8"))
+        cal = load_earn_days(DATA_DIR / "earn_days.json", public=True)
         en = {r.get("sym"): re.sub(r"\s*\(The\)$", "", str(r.get("name") or "")) for r in ((cal.get(day) or {}).get("rows") or [])}
     except Exception:  # noqa: BLE001
         en = {}

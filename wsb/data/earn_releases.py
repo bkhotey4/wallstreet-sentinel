@@ -21,6 +21,7 @@ from typing import Dict, List, Optional
 from ..config import DATA_DIR, SEC_USER_AGENT
 from ..health import HEALTH
 from . import http
+from .earn_public import load_days as load_earn_days
 
 log = logging.getLogger(__name__)
 FILE = DATA_DIR / "earn_releases.json"
@@ -125,7 +126,7 @@ async def refresh(force: bool = False, today: Optional[str] = None, extra: Optio
     d["ts_try"] = now
     today = today or (datetime.now(timezone.utc) - timedelta(hours=5)).date().isoformat()
     try:
-        days = json.loads((DATA_DIR / "earn_days.json").read_text(encoding="utf-8"))
+        days = load_earn_days(DATA_DIR / "earn_days.json")
     except (OSError, ValueError):
         days = {}
     from .edgar_holdings import ticker_map
@@ -185,9 +186,15 @@ async def refresh(force: bool = False, today: Optional[str] = None, extra: Optio
 
 def public(d: Optional[Dict] = None) -> Dict:
     d = load() if d is None else d
+    days = load_earn_days(DATA_DIR / "earn_days.json", public=True)
+    allowed_dates = {(sym, date) for date, record in days.items()
+                     for row in record["rows"] if (sym := row.get("sym"))}
     items = sorted((x for x in (d.get("rel") or {}).values()
                     if (x.get("form") != "6-K" or EX99.search(str(x.get("url") or ""))) and looks_like_release(x.get("text") or "", x.get("form") or "8-K")),
                    key=lambda x: (x.get("date", ""), x.get("chars", 0)), reverse=True)   # cached 6-K cover pages stay out
     return {"updated": datetime.fromtimestamp(float(d.get("ts") or 0), timezone.utc).strftime("%Y-%m-%d %H:%M UTC") if d.get("ts") else None,
             "note": "公司向美國證交會申報的財報新聞稿原文（8-K 項目 2.02 或 6-K 的附件 99.1），網站只去掉 HTML，前 30,000 字。",
-            "items": [{k: x.get(k) for k in ("sym", "name", "date", "cal_date", "form", "url", "chars", "text")} for x in items]}
+            "items": [{**{k: x.get(k) for k in ("sym", "name", "date", "form", "url", "chars", "text")},
+                       # Keep SEC reports, but do not publish a cached calendar date unless independently sourced.
+                       "cal_date": x.get("cal_date") if (x.get("sym"), x.get("cal_date")) in allowed_dates else None}
+                      for x in items]}

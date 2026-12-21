@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 from typing import Dict, List, Optional
 
+from wsb.data.earn_public import load_days as load_earn_days
 from tools.sitekit import card, guard_safe, tpe_today
 
 FILE = Path(__file__).resolve().parents[1] / "research_feed" / "earn_preview.json"   # public repo only
@@ -113,7 +114,7 @@ def _mcaps() -> Dict[str, float]:
     """Market caps from the earnings calendar cache, so the biggest report of a day leads the card."""
     try:
         from wsb.config import DATA_DIR
-        d = json.loads((DATA_DIR / "earn_days.json").read_text(encoding="utf-8"))
+        d = load_earn_days(DATA_DIR / "earn_days.json", public=True)
     except Exception:  # noqa: BLE001
         return {}
     out: Dict[str, float] = {}
@@ -147,7 +148,7 @@ def missing_big(items: List[Dict], earn_days: Dict, today: str, days: int = BIG_
 def _earn_days() -> Dict:
     try:
         from wsb.config import DATA_DIR
-        return json.loads((DATA_DIR / "earn_days.json").read_text(encoding="utf-8"))
+        return load_earn_days(DATA_DIR / "earn_days.json", public=True)
     except Exception:  # noqa: BLE001
         return {}
 

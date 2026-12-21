@@ -168,6 +168,7 @@ def clusters(evs: List[Dict], zh: Dict[str, str], min_kinds: int = 2) -> List[Di
 
 def build(now: Optional[float] = None) -> Dict:
     from wsb.config import DATA_DIR
+    from wsb.data.earn_public import load_days as load_earn_days
     from wsb.data import bis_news as BN
     from wsb.data import fed_register as FR
     from wsb.data import ipo_data as I
@@ -176,11 +177,11 @@ def build(now: Optional[float] = None) -> Dict:
     now = now or time.time()
     names = (universe().get("us") or {}).get("symbols") or {}
     try:
-        days = json.loads((DATA_DIR / "earn_days.json").read_text(encoding="utf-8"))
+        days = load_earn_days(DATA_DIR / "earn_days.json", public=True)
     except (OSError, ValueError):
         days = {}
     fr = FR.load()
-    evs = remember(events(now, names, SOF.load(), days, fr, BN.load(), I.load()), now, DATA_DIR / "econ_dots_events.json",
+    evs = remember(events(now, names, SOF.load(), days, fr, BN.load(), I.load()), now, DATA_DIR / "econ_dots_public_events.json",
                    fr_live=bool(fr.get("docs")))
     cl = clusters(evs, {s: v[0] for s, v in names.items()})
     out = {"ts": int(now), "n_events": len(evs), "clusters": cl[:12]}
