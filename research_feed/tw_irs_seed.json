@@ -1,5 +1,5 @@
 {
-"fetched": "2026-12-21 10:42",
+"fetched": "2026-12-21 13:45",
 "source": "公開資訊觀測站法人說明會一覽表",
 "rows": [
 {
@@ -7513,7 +7513,7 @@
 "summary": "本公司受邀參加由台新證券舉辦之線上法說會",
 "kind": "券商論壇",
 "board": "上櫃",
-"slides": true
+"slides": false
 },
 {
 "code": "3092",
@@ -7802,6 +7802,17 @@
 "slides": false
 },
 {
+"code": "2428",
+"name": "興勤",
+"date": "2026-12-22",
+"time": "14:00",
+"place": "線上法說會",
+"summary": "本公司受邀參加國票綜合證券舉辦之線上法說會，說明本公司115年第3季營運狀況及未來展望。",
+"kind": "券商論壇",
+"board": "上市",
+"slides": false
+},
+{
 "code": "2748",
 "name": "雲品",
 "date": "2026-12-22",
@@ -7912,6 +7923,17 @@
 "slides": false
 },
 {
+"code": "8942",
+"name": "森鉅",
+"date": "2026-12-22",
+"time": "14:00",
+"place": "線上會議",
+"summary": "受邀參加",
+"kind": "券商論壇",
+"board": "上櫃",
+"slides": true
+},
+{
 "code": "9929",
 "name": "秋雨",
 "date": "2026-12-22",
@@ -7984,6 +8006,17 @@
 "time": "14:30",
 "place": "臺北市中正區新生南路一段50號3樓",
 "summary": "本公司受邀參加德信綜合證券舉辦之法人說明會，說明本公司營運狀況及未來展望。",
+"kind": "券商論壇",
+"board": "上市",
+"slides": false
+},
+{
+"code": "4755",
+"name": "三福化",
+"date": "2026-12-22",
+"time": "14:30",
+"place": "線上法人說明會",
+"summary": "本公司受邀參加第一金證券舉辦之線上法人說明會 會議中說明本公司財務暨營運概況",
 "kind": "券商論壇",
 "board": "上市",
 "slides": false
@@ -8260,6 +8293,28 @@
 "place": "線上會議",
 "summary": "報告本公司營運現況與未來展望。 報名網址： https://docs.google.com/forms/d/e/1FAIpQLSfeEgWBSJHSzArMJWJY46eIED_wp-q4_FWN0Im89LhUx5lbVw/viewform",
 "kind": "自辦法說",
+"board": "上櫃",
+"slides": false
+},
+{
+"code": "5223",
+"name": "安力-KY",
+"date": "2026-12-23",
+"time": "14:30",
+"place": "線上法人說明會",
+"summary": "本公司受邀參加第一金證券舉辦支線上法人說明會,會議中說明本公司營運概況",
+"kind": "券商論壇",
+"board": "上櫃",
+"slides": false
+},
+{
+"code": "5251",
+"name": "天鉞電",
+"date": "2026-12-23",
+"time": "14:30",
+"place": "線上法人說明會",
+"summary": "本公司受邀參加兆豐證券舉辦之線上法人說明會，說明本公司營運概況。",
+"kind": "券商論壇",
 "board": "上櫃",
 "slides": false
 },
