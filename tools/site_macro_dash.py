@@ -151,7 +151,7 @@ def block(eng) -> str:
            '<th class="r">平常一天</th><th class="r">資料日</th></tr></thead><tbody>' + "".join(f'<tr><th colspan="6">{g}</th></tr>' + "".join(_fmt(r) for r in rs if r["grp"] == g)
                      for g in GROUPS if any(r["grp"] == g for r in rs)) + "</tbody></table></div>")
     up = ahead(eng)
-    kind_zh = {"earnings": "財報", "macro": "數據", "ipo": "上市", "index": "指數調整", "tw_macro": "台灣", "jp_macro": "日本", "tw_conf": "法說會"}
+    kind_zh = {"earnings": "財報", "macro": "數據", "ipo": "上市", "index": "指數調整", "tw_macro": "台灣", "jp_macro": "日本", "tw_conf": "法說會", "tw_stat": "台灣數據", "market": "休市"}
     when = lambda x: x["tpe"][5:10 if x.get("date_only") else 16].replace("-", "/")  # noqa: E731   (no time in the notice → date only)
     ul = "".join(f'<li><b>{html.escape(when(x))}</b>・{kind_zh.get(x["kind"], "")}・{html.escape(x["zh"])}</li>' for x in up)
     nxt = (f'<h3>接下來 72 小時（台北時間）</h3><ul class="small">{ul}</ul>' if ul else '<p class="small muted">接下來 72 小時沒有排定的大事。</p>')

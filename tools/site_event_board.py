@@ -133,7 +133,7 @@ def render(d: Dict, now: Optional[datetime] = None) -> str:
 
 AUTO_DAYS = 3                            # calendar events this close are always on the board
 AUTO_MCAP_T = 0.5                        # earnings of companies worth ≥ $500B (the daily task's 72-hour bar)
-AUTO_KINDS = ("macro", "index", "tw_macro", "jp_macro")
+AUTO_KINDS = ("macro", "index", "tw_macro", "jp_macro", "tw_stat", "market")   # 12-21: Taiwan releases and closures (Gemini Q116)
 
 
 def auto_events(items: List[Dict], have: List[Dict]) -> List[Dict]:
@@ -158,7 +158,7 @@ def auto_events(items: List[Dict], have: List[Dict]) -> List[Dict]:
         if not w or any(abs((w - t).total_seconds()) <= 3 * 3600 and (nm & tk) for t, tk in taken):
             continue
         ev = {"name": x.get("zh") or x.get("sym") or x.get("key"), "when_tpe": x["tpe"][:16], "status": "upcoming", "auto": True,
-              "one": f'{x.get("zh") or x.get("sym")}：台北 {x["tpe"][5:16].replace("-", "/")}' + ("（日期未經公司確認）" if x.get("unconfirmed") else "")
+              "one": f'{x.get("zh") or x.get("sym")}：台北 {x["tpe"][5:10 if x.get("date_only") else 16].replace("-", "/")}' + ("（日期未經公司確認）" if x.get("unconfirmed") else "")
                      + "。從本站日曆自動帶入，事前解讀看「財報前瞻」與每日口播。"}
         if x.get("kind") == "earnings" and x.get("sym"):
             ev["symbols"] = [{"s": x["sym"], "label": x.get("zh") or x["sym"], "note": "財報當天的股價反應"}]

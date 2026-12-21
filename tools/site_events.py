@@ -2,6 +2,7 @@
 標普 500 在這些日子的收盤對收盤平均漲跌幅（不分方向），和平常的日子比。"""
 from __future__ import annotations
 
+import re
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -427,6 +428,81 @@ def tw_items(now: datetime, days: int, irs: dict = None, cbc: dict = None, tw50:
     return out
 
 
+# 12-21 (Gemini Q116): the 12/21–12/25 list showed only BHP, PCE and GDP although the Taiwan official release calendar
+# (wsb/data/tw_relcal, 主計總處預告發布時間表) had 11 月外銷訂單 12/22 16:00 and the exchange calendar had the US 12/24 early
+# close and the 12/25 closures.  Market-moving Taiwan releases, matched by a phrase in the calendar's own item name.
+TW_STAT_KEYS = (("外銷訂單", "tw_orders", "台灣{m}外銷訂單（經濟部）"), ("海關進出口", "tw_trade", "台灣{m}進出口貿易（財政部）"),
+                ("進出口貿易", "tw_trade", "台灣{m}進出口貿易（財政部）"), ("工業生產統計", "tw_ip", "台灣{m}工業生產（經濟部）"),
+                ("景氣對策信號", "tw_signal", "台灣{m}景氣對策信號（國發會）"), ("消費者物價", "tw_cpi", "台灣{m}消費者物價（主計總處）"))
+
+
+def tw_stat_items(now: datetime, days: int, rel: dict = None) -> list:
+    from datetime import date as _date
+    try:
+        if rel is None:
+            from wsb.data import tw_relcal as R
+            rel = R.refresh()
+        items = (rel or {}).get("items") or {}
+    except Exception:  # noqa: BLE001
+        return []
+    lo, hi = now.astimezone(TPE), now.astimezone(TPE) + timedelta(days=days)
+    out, seen = [], set()
+    for name, v in sorted(items.items()):
+        hit = next((k for k in TW_STAT_KEYS if k[0] in name), None)
+        if not hit:
+            continue
+        for day, info in sorted((v.get("dates") or {}).items()):
+            hm = info.get("time") if re.fullmatch(r"\d{2}:\d{2}", str(info.get("time") or "")) else "16:00"
+            try:
+                tp = datetime.fromisoformat(f"{day} {hm}").replace(tzinfo=TPE)
+            except ValueError:
+                continue
+            if not (lo <= tp <= hi) or (hit[1], day) in seen:
+                continue
+            seen.add((hit[1], day))
+            per = info.get("period")
+            out.append({"kind": "tw_stat", "key": hit[1], "zh": hit[2].format(m=f" {int(per[5:])} 月" if per else ""),
+                        "et": tp.astimezone(ET).strftime("%Y-%m-%dT%H:%M"), "tpe": tp.strftime("%Y-%m-%d %H:%M"),
+                        **({"by": True} if info.get("by") else {}), "src": "https://www.stat.gov.tw/News_NoticeCalendar.aspx?n=3717"})
+    return out
+
+
+def market_items(now: datetime, days: int, tw_closed: dict = None) -> list:
+    """US full closures and 13:00 New York early closes (exchange rules), and Taiwan closures (TWSE's own holiday table)."""
+    from wsb.data import exchange_cal as X
+    t0 = now.astimezone(TPE)
+    d0, d1 = t0.date(), (t0 + timedelta(days=days)).date()
+    out = []
+    try:
+        hol = X.us_holidays(d0.year, d1.year)
+        for day, why in sorted(X.us_early(d0.year, d1.year, hol).items()):
+            if d0.isoformat() <= day <= d1.isoformat():
+                y, m, dd = map(int, day.split("-"))
+                t = datetime(y, m, dd, *X.US_EARLY, tzinfo=ET)
+                out.append({"kind": "market", "key": "us_early", "zh": f"美股提早收盤（{why}，紐約 13:00）",
+                            "et": t.strftime("%Y-%m-%dT%H:%M"), "tpe": t.astimezone(TPE).strftime("%Y-%m-%d %H:%M")})
+        for day, why in sorted(hol.items()):
+            if d0.isoformat() <= day <= d1.isoformat():
+                out.append({"kind": "market", "key": "us_closed", "zh": f"美股休市（{X.BOND_ZH.get(why.replace(' (observed)', ''), why)}）", "et": day + "T00:00",
+                            "tpe": day + " 21:30", "date_only": True})
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        twc = X.tw_closed() if tw_closed is None else tw_closed
+        for day, why in sorted((twc or {}).items()):
+            if d0.isoformat() <= day <= d1.isoformat() and _date_wd(day) < 5:
+                out.append({"kind": "market", "key": "tw_closed", "zh": f"台股休市（{why}）", "et": "", "tpe": day + " 09:00",
+                            "date_only": True})
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+def _date_wd(day: str) -> int:
+    from datetime import date as _date
+    return _date.fromisoformat(day).weekday()
+
+
 # 12-08: NVIDIA's NT 10-Q (12-04) promised the 10-Q "within the extension period", and the 72-hour list never showed when
 # that runs out.  SEC Rule 12b-25(b) (17 CFR 240.12b-25, checked 2026-12-08): the late report counts as on time if filed
 # within 5 calendar days (10-Q) / 15 calendar days (10-K) after its due date; the notice itself is due one business day after.
@@ -522,11 +598,14 @@ def upcoming(eng, now=None, days: int = 7) -> dict:
                     "volume_x": r.get("med")})
     out += tw_items(now, days)
     out += jp_items(now, days)
+    out += tw_stat_items(now, days)
+    out += market_items(now, days)
     out += deadline_items(now, days)
     out.sort(key=lambda x: x["tpe"])
     return {"asof": now.strftime("%Y-%m-%d %H:%M"), "days": days, "items": out, "released": released_list(eng, now),
             "note": "財報時間：盤後以美東 16:05、盤前以 08:00 估，實際以公司公告為準。unconfirmed＝日曆沒有時段也沒有分析師預估，日子可能是推估的，不要寫成確定日期。"
                     "released＝今天（紐約日期）已經公布的財報與總經數據：寫「已公布」，不要寫「今晚幾點公布」。"
                     "tw_macro＝台灣央行理監事會（央行公告的日期；date_only＝公告沒寫決議時間，不要寫幾點）；tw_conf＝台灣 50 成分股自辦法說會（公開資訊觀測站）。"
+                    "tw_stat＝台灣官方統計發布（主計總處預告發布時間表；by＝只公布「…以前」）；market＝休市與美股提早收盤（date_only＝整天，不要寫幾點）。"
                     "jp_macro＝日本央行利率決策（日銀官方會議表；date_only＝公布時間不固定，不要寫幾點）。"
                     "sec_deadline＝追蹤公司申請延期（NT 10-Q／NT 10-K）後，依 SEC 規則 12b-25 最晚要交財報的日子（從延期申請日起算，approx＝約，可能提早交；寫「最晚約」，不要寫成確定公布日）。"}
