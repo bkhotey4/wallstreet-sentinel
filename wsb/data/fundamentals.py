@@ -26,12 +26,18 @@ from .distress_data import SEC_HDR, _d, _facts, instants, ttm, ttm_ex
 
 log = logging.getLogger(__name__)
 CACHE = DATA_DIR / "earn_fund.json"
-PV = 2
+PV = 3                     # 12-21: + net income, gross profit, SG&A, D&A, buybacks, balance-sheet totals (財報品質分、S&P 納入)
 FLOW = {"rev": ("Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "SalesRevenueNet"),
         "ocf": ("NetCashProvidedByUsedInOperatingActivities",),
         "capex": ("PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets"),
         "ebit": ("OperatingIncomeLoss",),
-        "interest": ("InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt")}
+        "interest": ("InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt"),
+        "ni": ("NetIncomeLoss", "ProfitLoss", "NetIncomeLossAvailableToCommonStockholdersBasic"),
+        "gp": ("GrossProfit",),
+        "cogs": ("CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold"),
+        "sga": ("SellingGeneralAndAdministrativeExpense",),
+        "dep": ("DepreciationDepletionAndAmortization", "DepreciationAndAmortization", "DepreciationAmortizationAndAccretionNet", "Depreciation"),
+        "buyback": ("PaymentsForRepurchaseOfCommonStock",)}
 INST = {"inv": ("InventoryNet", "InventoryGross"),
         "ar": ("AccountsReceivableNetCurrent", "ReceivablesNetCurrent"),
         "cip": ("ConstructionInProgressGross",),
@@ -43,7 +49,9 @@ INST = {"inv": ("InventoryNet", "InventoryGross"),
         "debt_ltc": ("LongTermDebtCurrent", "DebtCurrent", "NotesPayableCurrent"),
         "debt_st": ("ShortTermBorrowings", "CommercialPaper"),
         "fin_lease": ("FinanceLeaseLiability",),
-        "cash": ("CashAndCashEquivalentsAtCarryingValue",)}
+        "cash": ("CashAndCashEquivalentsAtCarryingValue",),
+        "assets": ("Assets",), "cur_a": ("AssetsCurrent",), "cur_l": ("LiabilitiesCurrent",),
+        "ppe_net": ("PropertyPlantAndEquipmentNet",), "shares": ("CommonStockSharesOutstanding",)}
 
 
 def _ttm_pair(cf: Dict, tags) -> Dict:
@@ -90,8 +98,68 @@ def parse(cf: Dict) -> Optional[Dict]:
         out[k] = _inst_pair(cf, tags, at)
         if not out[k] and k.startswith("debt"):    # some filers tag total debt only in the annual report: accept one quarter back
             out[k] = _inst_pair(cf, tags, at, window=100)
+    if not out.get("shares") or out["shares"].get("prev") is None:   # most filers put shares outstanding on the cover page (dei) only
+        out["shares"] = _dei_shares(cf, at) or out.get("shares") or {}
+    if out["shares"].get("prev") is None:          # last resort: diluted weighted-average shares, this quarter vs a year ago
+        out["shares"] = _wavg_shares(cf, at) or out["shares"]
+    out["ni_q"] = last_quarter(cf, FLOW["ni"], out["ni"].get("end") if out.get("ni") else None)
     out["end"], out["pv"] = at, PV
     return out
+
+
+def _dei_shares(cf: Dict, at: str) -> Dict:
+    s = instants(_facts(cf, "EntityCommonStockSharesOutstanding", ns="dei"))
+    if not s:
+        return {}
+    e = max(s)
+    if abs((_d(e) - _d(at)).days) > 150:
+        return {}
+    prior = [x for x in s if abs((_d(e) - _d(x)).days - 365) <= 60]
+    return {"end": e, "v": s[e], "prev": s[max(prior)] if prior else None}
+
+
+def _wavg_shares(cf: Dict, at: str) -> Dict:
+    for t in ("WeightedAverageNumberOfDilutedSharesOutstanding", "WeightedAverageNumberOfSharesOutstandingBasic"):
+        per = {}
+        for f in _facts(cf, t):
+            if f.get("val") is not None and f.get("start") and f.get("end") and 80 <= (_d(f["end"]) - _d(f["start"])).days <= 100:
+                per[f["end"]] = float(f["val"])
+        near = [e for e in per if abs((_d(e) - _d(at)).days) <= 40]
+        if not near:
+            continue
+        e = max(near)
+        prior = [x for x in per if abs((_d(e) - _d(x)).days - 365) <= 20]
+        if prior:
+            return {"end": e, "v": per[e], "prev": per[max(prior)], "wavg": True}
+    return {}
+
+
+def last_quarter(cf: Dict, tags, end: Optional[str]) -> Optional[float]:
+    """The single quarter ending at `end` (S&P 500 asks for a profitable latest quarter AND trailing four quarters).
+    A 10-K year has no stand-alone Q4 fact: Q4 = fiscal year − the nine months to the third quarter."""
+    if not end:
+        return None
+    for t in tags:
+        per: Dict = {}
+        for f in _facts(cf, t):
+            if f.get("val") is None or not f.get("start") or "end" not in f:
+                continue
+            k = (f["start"], f["end"])
+            if f.get("filed", "") >= per.get(k, (None, ""))[1]:
+                per[k] = (float(f["val"]), f.get("filed", ""))
+        if not per:
+            continue
+        span = lambda k: (_d(k[1]) - _d(k[0])).days  # noqa: E731
+        q = [v for k, (v, _f) in per.items() if k[1] == end and 80 <= span(k) <= 100]
+        if q:
+            return q[0]
+        fy = [(k, v) for k, (v, _f) in per.items() if k[1] == end and 350 <= span(k) <= 380]
+        if fy:
+            (s0, _e), v = fy[0]
+            nine = [v2 for k2, (v2, _f) in per.items() if k2[0] == s0 and 260 <= span(k2) <= 285]
+            if nine:
+                return v - nine[0]
+    return None
 
 
 def _g(a, b) -> Optional[float]:

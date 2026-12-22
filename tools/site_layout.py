@@ -16,7 +16,7 @@ log = logging.getLogger(__name__)
 
 # group key, zh, en, the question it answers (zh, en), page keys in order
 GROUPS: List[Tuple[str, str, str, str, str, List[str]]] = [
-    ("home", "今日總覽", "Today", "今天市場怎樣、該注意什麼", "Where the market stands today", ["overview", "premarket"]),
+    ("home", "今日總覽", "Today", "今天市場怎樣、該注意什麼", "Where the market stands today", ["overview", "forecast", "premarket"]),
     ("risk", "市場風險", "Market risk", "會不會大跌、壓力在哪", "Crash risk and where the stress is",
      ["ai", "stability", "outlook", "risk", "mood", "flows", "forced", "valuation", "longhist", "crisis", "history", "research"]),
     ("macro", "總經與利率", "Macro & rates", "經濟、利率、通膨往哪走", "Economy, rates, inflation", ["econ", "human", "energy", "markets", "hkjp"]),
@@ -58,6 +58,8 @@ PICKS: Dict[str, List[Tuple[str, str, Callable]]] = {
              ("overview", r"21 日內跌 ≥ 5% ([\d.]+%) 基準 ([\d.]+%)", lambda m: f"21 日內跌 ≥5% 機率 {m[1]}（平常 {m[2]}）"),
              ("overview", r"63 日內跌 ≥ 10% ([\d.]+%) 基準 ([\d.]+%)", lambda m: f"63 日內跌 ≥10% 機率 {m[1]}（平常 {m[2]}）"),
              ("outlook", r"12 個月內美國衰退 ([\d.]+%)", lambda m: f"12 個月內美國衰退機率 {m[1]}"),
+             ("forecast", r"本站總預測——標普 500 3 個月：樂觀 (\S+?)、基本 (\S+?)、悲觀 (\S+?)；",          # 12-21 預測中心
+              lambda m: f"本站總預測 標普 3 個月：樂觀 {m[1]}・基本 {m[2]}・悲觀 {m[3]}"),
              ("mood", r"VIX ([\d.]+) [+-][\d.]+% 近一年百分位 (\d+)", lambda m: f"VIX {m[1]}（近一年第 {m[2]} 百分位）")],
     "risk": [("ai", r"AI 判斷：([^\s，。—]+)", lambda m: f"AI 判斷：{m[1]}"),
              ("ai", r"AI 風險分數 (\d+)／100：([^（，]+)", lambda m: f"AI 風險分數 {m[1]}／100：{m[2]}"),

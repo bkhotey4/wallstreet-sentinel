@@ -1083,6 +1083,8 @@ def _txo():
 SOURCES.update({"txo": ("期交所選擇權每日行情（家裡電腦接力）", "TAIFEX daily option report (PC relay)", lambda e: _txo(), 5)})  # Lunar New Year
 MAX_AGE_H.update({"txo": 12})
 CARD.update({"sec_txo": ["txo", "tw"], "sec_vix_signal": ["px", "impdist"]})       # 12-19
+CARD.update({"sec_fc_ensemble": ["px", "fred", "ssi", "impdist"], "sec_fc_analog": ["px", "fred"],     # 12-21 預測中心
+             "sec_fc_taylor": ["fred", "fedwatch"], "sec_fc_ust_fair": ["fred"]})
 
 
 def sources_for(fname: str, tab: str) -> List[str]:
@@ -1229,3 +1231,61 @@ SOURCES.update({"daytrade": ("四個市場 5 分鐘線（開盤區間突破掃�
                 "congress": ("眾議院財務揭露（PTR）", "House Clerk PTR filings", lambda e: _congress(), 0)})   # recess: no filings is not staleness
 MAX_AGE_H.update({"daytrade": 12, "congress": 24})
 CARD.update({"sec_dt_orb": ["daytrade"], "sec_dt_backtest": ["daytrade"], "sec_dt_congress": ["congress"]})   # sec_dt_private: login page
+
+
+def _fcx(key: str):
+    try:
+        from wsb.data import fc_extra as FX
+        d = FX.load()
+    except Exception:  # noqa: BLE001
+        return None, None
+    s = d.get(key) or {}
+    return _ts(d.get("ts_" + key)), (max(s) if s else None)
+
+
+# 12-21 預測中心第 2 批.  AAII's public file can lag by months, so the sentiment card marks that one row itself instead of
+# putting ⚠ on a card whose VIX/RSI rows are fresh.  ZORI is monthly, published mid-month for the month before.
+SOURCES.update({"zori": ("Zillow 新簽約租金指數 ZORI", "Zillow Observed Rent Index", lambda e: _fcx("zori"), 75)})
+CARD.update({"sec_fc_leadlag": ["px"], "sec_fc_sentiment": ["px"], "sec_fc_labour": ["fred"],
+             "sec_fc_inflation": ["fred", "zori"], "sec_fc_funding": ["fred"], "sec_fc_fallen": ["fred"]})
+
+
+def _deals():
+    try:
+        from wsb.analytics import merger_arb as MA
+        d = MA.load()
+    except Exception:  # noqa: BLE001
+        return None, None
+    days = [x.get("px_day") for x in (d.get("deals") or {}).values() if x.get("px_day")]
+    return _ts(d.get("ts")), (max(days) if days else None)
+
+
+SOURCES.update({"deals": ("SEC 併購申報＋雅虎股價", "SEC merger filings + Yahoo prices", lambda e: _deals(), 4)})
+def _fradar():
+    try:
+        from wsb.data import filings_radar as FR
+        d = FR.load()
+    except Exception:  # noqa: BLE001
+        return None, None
+    days = [x.get("date") for x in (d.get("ins") or {}).values() if x.get("date")]
+    return _ts(d.get("ts")), (max(days) if days else None)
+
+
+SOURCES.update({"fradar": ("SEC 全市場 Form 4", "SEC Form 4, all US filers", lambda e: _fradar(), 5)})
+CARD.update({"sec_fc_merger": ["deals"], "sec_fc_spx_add": ["fund"], "sec_fc_quality": ["fund"], "sec_fc_insider": ["fradar"],
+             "sec_fc_whatif": ["px"]})
+
+
+def _bis_cn(eng):
+    try:
+        d = str((eng.fred.latest("CRDQCNAPABIS") or {}).get("date") or "")[:10]
+    except Exception:  # noqa: BLE001
+        d = ""
+    return _ts(_g(eng, "fred", "ts")), (d or None)
+
+
+# 12-21 預測中心第 4 批. BIS publishes China credit ~5 months after the quarter; the FRED date is the quarter START,
+# so a healthy reading is up to ~3 + 5 + 3 months old.
+SOURCES.update({"bis_cn": ("BIS 中國信貸（季）", "BIS China credit (quarterly)", lambda e: _bis_cn(e), 340)})
+CARD.update({"sec_fc_china": ["bis_cn", "px"], "sec_fc_season": ["earnings", "stocks"], "sec_fc_disagree": ["px", "fred", "fedwatch", "impdist"],
+             "sec_fc_weekly": ["px", "fred"]})

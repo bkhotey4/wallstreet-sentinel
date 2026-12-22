@@ -111,6 +111,7 @@ from tools import site_hkjp as SHKJ            # 12-16: 港股・日股 page (�
 from tools import site_short_interest as SSHI   # 12-16: FINRA short interest
 from tools import site_implied as SIMP           # 12-17: option-implied odds (Cboe whole curve)
 from tools import site_scenarios as SSCN         # 12-17: bull / base / bear scenarios (SK 選 B)
+from tools import site_fchub as SFH              # 12-21: 預測中心 (ensemble, analogs, Taylor rules, 10-year fair value)
 from tools import site_earn_odds as SEO          # 12-17: pre-earnings odds (SK 選 D)
 from tools import site_event_odds as SEVO        # 12-18: event-day implied moves (FOMC / CPI / jobs)
 from tools import site_txo as STXO                # 12-19: TAIEX option-implied odds (TAIFEX TXO settlement prices)
@@ -1436,6 +1437,11 @@ def render(eng, ai_text: str = "", ai_engine: str = "") -> str:
     now = datetime.now(tz)
     tabs = [("overview", "總覽", "Overview", [SFC.sec_macro_voice, SEB.sec_event_board, SNL.sec_news_live, SLY.sec_today_slot, SSN.sec_sessions, SFC.sec_forecast, SMI.sec_forecast_trust, SLN.sec_learn, SDP.sec_deep, SLY.sec_more_slot, SDU.sec_dual, SCG.sec_changes, SEV.sec_event_clock, S2.sec_focus, SA.sec_vix_hot, sec_ssi, sec_radar, sec_odds, SO.sec_outlook_mini, None, S3.sec_econ_mini, S4.sec_fg_mini,
                                                S2.sec_scores_mini, sec_trends]),
+            ("forecast", "預測中心", "Forecast desk", [SFH.sec_fc_ensemble, SFH.sec_fc_analog, SFH.sec_fc_taylor, SFH.sec_fc_ust_fair,
+                                                    SFH.sec_fc_leadlag, SFH.sec_fc_sentiment, SFH.sec_fc_labour, SFH.sec_fc_inflation,
+                                                    SFH.sec_fc_funding, SFH.sec_fc_fallen,
+                                                    SFH.sec_fc_merger, SFH.sec_fc_spx_add, SFH.sec_fc_quality, SFH.sec_fc_insider, SFH.sec_fc_whatif,
+                                                    SFH.sec_fc_weekly, SFH.sec_fc_disagree, SFH.sec_fc_season, SFH.sec_fc_china]),
             ("premarket", "開盤前 30 秒與即時情勢", "Pre-open & live session", [SSN.sec_sessions, SQ.sec_premarket, SXG.sec_ext_gaps, SID.sec_intraday, SID.sec_why_days]),
             ("outlook", "全方位風險", "Risk outlook", [SMM.sec_macro_map, SIMP.sec_implied, SSCN.sec_scenarios, SO.sec_outlook_hero, SO.sec_outlook_dims, SSL.sec_vulnerability, SSL.sec_mpd, SO.sec_intel, SO.sec_exposure]),
             ("portfolio", "我的持股", "My holdings", [SP.sec_portfolio]),
@@ -1782,6 +1788,19 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
         log.info("sector health: %s companies", (eng.sector_health or {}).get("n"))
     except Exception as e:  # noqa: BLE001
         log.warning("fundamentals refresh failed: %s", e if str(e) else type(e).__name__)
+    try:                                           # 預測中心第 3 批：併購套利（SEC 併購委託書／公開收購＋目標公司股價）
+        from wsb.analytics import merger_arb as MRG
+        from wsb.data import filings_radar as FRD0
+        await asyncio.wait_for(MRG.refresh(FRD0.load(), budget_s=40), 60)
+    except Exception as e:  # noqa: BLE001
+        log.warning("merger arb failed: %s", e if str(e) else type(e).__name__)
+    try:                                           # 內部人集體買進：記帳＋到期對標普打分數
+        from wsb.analytics import insider_bb as INB
+        from wsb.data import filings_radar as FRD1
+        from tools.sitekit import tpe_today as _tpe
+        await asyncio.wait_for(INB.refresh(FRD1.load(), _tpe(), budget_s=20), 40)
+    except Exception as e:  # noqa: BLE001
+        log.warning("insider clusters failed: %s", e if str(e) else type(e).__name__)
     try:                                           # 產業簡報: SPDR sector holdings (daily) × earnings season × FRED drivers
         await asyncio.wait_for(eng.refresh_sector_brief(), 120)
         log.info("sector brief: %s sectors", len((eng.sector_brief or {}).get("sectors") or []))
@@ -1837,6 +1856,11 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
         await asyncio.wait_for(COTP.refresh(), 75)
     except Exception as e:  # noqa: BLE001
         log.warning("cftc positioning failed: %s", e if str(e) else type(e).__name__)
+    try:                                           # 預測中心第 2 批：Zillow 租金、AAII 散戶情緒（12-21，一天一次）
+        from wsb.data import fc_extra as FCX
+        await asyncio.wait_for(FCX.refresh(), 120)
+    except Exception as e:  # noqa: BLE001
+        log.warning("forecast extras failed: %s", e if str(e) else type(e).__name__)
     try:                                           # SCFI 貨櫃運價（11-26）
         from wsb.data import freight as FRT
         await asyncio.wait_for(FRT.refresh(), 45)

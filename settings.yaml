@@ -235,6 +235,10 @@ real_economy:
     DPSACBW027SBOG: {zh: 銀行存款總額, en: Bank deposits, good: up, kind: pct}
     DRALACBN: {zh: 全部貸款逾期率, en: All-loan delinquency, good: down, kind: diff}
 
+# ---------- 預測中心：泰勒法則（2026-12-21）----------
+# r_star = 中性實質利率（%）；卡片另列 ±0.5；pi_star = 通膨目標；okun = 失業率缺口換成產出缺口的倍數
+taylor: {r_star: 1.0, pi_star: 2.0, okun: 2.0}
+
 # ---------- FRED 總經 / 信用 / 流動性序列 ----------
 fred_series:
   # 11-28 總經缺口盤點：成長（領先）、通膨（預期與薪資）、流動性、家庭 —— 餵進「總經全貌」九個面向

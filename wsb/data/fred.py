@@ -116,6 +116,13 @@ class FredData:
         from .rate_pressure import FRED_IDS as RP_IDS
         from ..analytics.macro_events import FRED_IDS as ME_IDS
         from ..analytics.sloos import FRED_IDS as SL_IDS
+        from ..analytics.analog_fc import FRED_IDS as AF_IDS          # 12-21 預測中心
+        from ..analytics.taylor import FRED_IDS as TY_IDS
+        from ..analytics.ust_fair import FRED_IDS as UF_IDS
+        from ..analytics.macro_lead import FRED_IDS as ML_IDS         # 12-21 預測中心第 2 批
+        from ..analytics.funding_fc import FRED_IDS as FF_IDS
+        from ..analytics.fallen_fc import FRED_IDS as FA_IDS
+        from ..analytics.china_credit import FRED_IDS as CC_IDS       # 12-21 預測中心第 4 批
         every = SETTINGS["refresh"]["fred"]
         start = history_start().isoformat()
         val = SETTINGS.get("valuation", {}) or {}
@@ -124,10 +131,12 @@ class FredData:
         ids = list(dict.fromkeys(list(SETTINGS.get("fred_series", {}).keys()) + list((val.get("fred") or {}).keys())
                                  + list(trs.keys())
                                  + [sid for grp in (SETTINGS.get("real_economy") or {}).values() for sid in (grp or {})]
-                                 + list(RR_IDS) + list(EC_IDS) + list(RS_IDS) + list(VU_IDS) + list(ST_IDS) + list(BD_IDS) + list(MG_IDS) + list(FW_IDS) + list(RP_IDS) + list(ME_IDS) + list(SL_IDS)))
+                                 + list(RR_IDS) + list(EC_IDS) + list(RS_IDS) + list(VU_IDS) + list(ST_IDS) + list(BD_IDS) + list(MG_IDS) + list(FW_IDS) + list(RP_IDS) + list(ME_IDS) + list(SL_IDS)
+                                 + list(AF_IDS) + list(TY_IDS) + list(UF_IDS) + list(ML_IDS) + list(FF_IDS) + list(FA_IDS) + list(CC_IDS)))
         # full history only where a module needs it; DGS2 (an SSI input) and the energy-chain series keep the usual start
         starts = {sid: long_start for sid in list(val.get("fred") or {}) + list(RR_LONG) + list(RS_IDS) + list(VU_IDS) + list(FW_IDS) + list(SL_IDS)
-                  + [i for i in BD_IDS if i.startswith("IRLTLT")]}                      # government bonds: full history for percentiles   # 利率衝擊雷達 needs 1962+ (1987 check)
+                  + [i for i in BD_IDS if i.startswith("IRLTLT")]
+                  + ["USREC", "DAAA", "DBAA", "BAA10Y", "ICSA", "PAYEMS", "CUSR0000SEHA"] + list(CC_IDS)}                      # government bonds: full history for percentiles   # 利率衝擊雷達 needs 1962+ (1987 check)
         sem = asyncio.Semaphore(4)
         ok, fails, last_err = 0, 0, ""
         limited429: List[str] = []

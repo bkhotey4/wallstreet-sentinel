@@ -284,7 +284,8 @@ class Engine:
         top = [t for v in (smd.load().get("sectors") or {}).values()
                for t, *_ in sorted(v.get("members") or [], key=lambda x: -x[1])[:15]]
         from .data.stability import AI_GROUP
-        cache = await fu.refresh(list(dict.fromkeys(us + sh.AI_LEDGER + list(AI_GROUP) + mine + top)), budget_s=budget_s)
+        spx_c = await self._spx_candidates()                    # 12-21 預測中心：S&P 500 納入預測要讀的非成分股
+        cache = await fu.refresh(list(dict.fromkeys(us + sh.AI_LEDGER + list(AI_GROUP) + mine + top + spx_c)), budget_s=budget_s)
         self.sector_health = await asyncio.to_thread(sh.build, self, cache)
         if (self.rates_radar or {}).get("available"):            # 利率衝擊雷達 #7 needs the filings just loaded
             from .analytics import rates_radar as rr
@@ -292,6 +293,28 @@ class Engine:
                 self.rates_radar["ai"] = rr.ai_borrowing(self)
             except Exception:  # noqa: BLE001
                 log.exception("rates radar AI borrowing failed")
+
+    async def _spx_candidates(self) -> List[str]:
+        """Largest US non-members of the S&P 500: domicile checked once a month (SEC submissions), filings read weekly."""
+        try:
+            import json as _json
+            from .analytics import spx_add as spa
+            from .analytics.news_impact import SPY_FILE
+            from .data import fullmarket as fm
+            from .data import fundamentals as fu
+            from .data.edgar_holdings import ticker_map
+            us_list = ((fm._load_json(fm._LISTS).get("markets") or {}).get("us")) or []
+            spy = _json.loads(SPY_FILE.read_text(encoding="utf-8")) if SPY_FILE.exists() else {}
+            if not us_list or not spy.get("w"):
+                return []
+            cik = {k.replace(".", "-"): int(v["cik"]) for k, v in (await ticker_map()).items()}
+            fund = fu.load()
+            first = spa.fetch_list(us_list, spy, fund, cik, spa.load_meta())
+            meta = await spa.refresh_meta(first, cik, budget_s=15)
+            return spa.fetch_list(us_list, spy, fund, cik, meta)
+        except Exception:  # noqa: BLE001
+            log.exception("S&P 500 candidates failed")
+            return []
 
     async def refresh_street(self) -> None:
         from .data import street_views as sv
