@@ -1,5 +1,5 @@
 {
-"fetched": "2026-12-22 10:43",
+"fetched": "2026-12-22 13:45",
 "source": "公開資訊觀測站法人說明會一覽表",
 "rows": [
 {
@@ -8748,6 +8748,17 @@
 "slides": false
 },
 {
+"code": "4552",
+"name": "力達-KY",
+"date": "2026-12-23",
+"time": "15:00",
+"place": "線上法說會",
+"summary": "本公司受邀參加統一證券舉辦之線上法人說明會， 說明本公司財務業務狀況及經營績效。",
+"kind": "券商論壇",
+"board": "上市",
+"slides": false
+},
+{
 "code": "6122",
 "name": "擎邦",
 "date": "2026-12-23",
@@ -8770,6 +8781,28 @@
 "slides": true
 },
 {
+"code": "9925",
+"name": "新保",
+"date": "2026-12-23",
+"time": "15:00",
+"place": "新保智慧生活體驗館(台北市建國北路1段126號1樓)",
+"summary": "本公司近期營運概況說明",
+"kind": "自辦法說",
+"board": "上市",
+"slides": false
+},
+{
+"code": "1301",
+"name": "台塑",
+"date": "2026-12-23",
+"time": "15:30",
+"place": "線上法說會",
+"summary": "本公司受邀參加康和證券線上法說會，說明公司營運概況。",
+"kind": "券商論壇",
+"board": "上市",
+"slides": false
+},
+{
 "code": "4581",
 "name": "光隆精密-KY",
 "date": "2026-12-23",
@@ -8787,6 +8820,17 @@
 "time": "16:00",
 "place": "臺灣證交易所1樓資訊展示中心(台北市信義區信義路五段7號1樓)",
 "summary": "公司簡介及營運報告",
+"kind": "自辦法說",
+"board": "上市",
+"slides": false
+},
+{
+"code": "2614",
+"name": "東森",
+"date": "2026-12-24",
+"time": "14:00",
+"place": "台灣證券交易所1F(資訊展示中心)",
+"summary": "115年營運成果暨近期發展概況",
 "kind": "自辦法說",
 "board": "上市",
 "slides": false
@@ -9085,6 +9129,17 @@
 "place": "線上",
 "summary": "揭露本公司2026年第3季營運概況",
 "kind": "自辦法說",
+"board": "上市",
+"slides": true
+},
+{
+"code": "2356",
+"name": "英業達",
+"date": "2027-01-06",
+"time": "10:00",
+"place": "香港",
+"summary": "116/1/6 受邀參加 Morgan Stanely ELITE Asia Corporate Insights;116/1/15 受邀參加 GS Greater China Tech AI Forum",
+"kind": "券商論壇",
 "board": "上市",
 "slides": true
 },
