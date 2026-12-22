@@ -48,11 +48,24 @@ def sec_credit_health(eng) -> str:
              "「借款成本 +2%」假設全部負債都按高 2 個百分點重新借，是壓力測試，不是預測。",
              "Proxy grades from common credit conventions, not agency ratings. SEC filings, trailing 12 months. Stress test, not a forecast.")
     n_txt = f"{ch['n']} 家主要公司："
+    from tools import viz as VZ
+    kind = {"強": "up", "穩健": "up2", "普通": "mid", "偏弱": "warn", "危險": "dn"}
+
+    def mix(cnt, label) -> str:
+        return VZ.seg([(cnt[g], kind.get(g, "mid"), g, f"{cnt[g]}") for g in cnt], label)
+    weak = lambda cnt: sum(cnt.get(g, 0) for g in ("偏弱", "危險"))  # noqa: E731
+    secs = sorted(ch["by_sector"].items(), key=lambda kv: -weak(kv[1]))
+    chart = (VZ.rows([(f"<b>全部 {ch['n']} 家</b>", mix(c, "全部公司的信用等級"))]
+                     + [(esc(_SEC.get(etf, etf)) + (f' <span class="muted small">偏弱以下 {weak(cnt)}</span>' if weak(cnt) else ""),
+                         mix(cnt, _SEC.get(etf, etf))) for etf, cnt in secs], "v-nar")
+             + VZ.legend([(kind.get(g, "mid"), "box", g) for g in c]))
+    sec_tbl = (f'<div class="scroll"><table class="mini"><thead><tr><th>{T("產業", "Sector")}</th>' + "".join(f"<th class=r>{g}</th>" for g in c)
+               + f'</tr></thead><tbody>{secrows}</tbody></table></div>')
+    co_tbl = (f'<p><label>{T("只看產業", "Sector")} <select class="chsel"><option value="">{T("全部", "All")}</option>{opts}</select></label></p>'
+              f'<div class="scroll chbox"><table class="mini srt"><thead>{head}</thead><tbody>{rows}</tbody></table></div>')
     body = (f'<p>{T(n_txt, "Companies: ")}{summ}</p><p>{T(shock_txt, shock_txt)}</p>'
-            f'<div class="scroll"><table class="mini"><thead><tr><th>{T("產業", "Sector")}</th>' + "".join(f"<th class=r>{g}</th>" for g in c)
-            + f'</tr></thead><tbody>{secrows}</tbody></table></div>'
-            f'<p><label>{T("只看產業", "Sector")} <select class="chsel"><option value="">{T("全部", "All")}</option>{opts}</select></label></p>'
-            f'<div class="scroll chbox"><table class="mini srt"><thead>{head}</thead><tbody>{rows}</tbody></table></div><p class="note">{note}</p>')
+            + '<h3>各產業的信用等級分布（偏弱和危險多的排前面）</h3>' + chart + VZ.fold("看各產業的數字表", sec_tbl)
+            + VZ.fold(f"看每家公司的信用數字（{ch['n']} 家，可依產業篩選）", co_tbl) + f'<p class="note">{note}</p>')
     return card("美國主要公司信用體檢：誰扛得住債", "Credit check of the largest US companies", body, "wide")
 
 

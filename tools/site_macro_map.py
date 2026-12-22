@@ -170,6 +170,22 @@ def sec_macro_map(eng) -> str:
     table = ('<div class="scroll"><table class="mini"><thead><tr><th>面向</th><th>一個月方向</th><th>關鍵數字</th><th>對你的意思</th></tr></thead>'
              f'<tbody>{"".join(trs)}</tbody></table></div>')
     reg = (f'<p><b>現在的組合：{esc(m["regime"]["name"])}</b>。{esc(m["regime"]["why"])}</p>' if m.get("regime") else "")
+    # 12-22 (SK: 改成圖表、少一點文字): how many pillars lean each way as one bar, their names under it; the table with every
+    # pillar's numbers and meaning is unchanged in the fold right below.
+    from tools import viz as VZ
+    ps = m["pillars"]
+    mixed = [p for p in ps if p.get("mixed") and p["state"] == 0]
+    bad, good = [p for p in ps if p["state"] == 1], [p for p in ps if p["state"] == -1]      # LIGHT: 1 = 轉壞, −1 = 轉好
+    flat = [p for p in ps if p["state"] == 0 and p not in mixed]
+    nodata = [p for p in ps if p["state"] is None]
+    tipof = lambda p: f'{p["zh"]}|{_mean(p)}'  # noqa: E731
+    chip = lambda p: f'<span{VZ._tip(tipof(p), True)}>{esc(p["zh"])}</span>'  # noqa: E731
+    chart = (VZ.seg([(len(bad), "dn", "轉壞", f"▼ 轉壞 {len(bad)}"), (len(mixed) + len(flat), "mid", "分歧或持平", f"分歧或持平 {len(mixed) + len(flat)}"),
+                     (len(good), "up", "轉好", f"▲ 轉好 {len(good)}")], f"{len(ps)} 個面向的一個月方向")
+             + VZ.chips([(f"🔴 轉壞 {len(bad)}", [chip(p) for p in bad]), (f"🟠 分歧 {len(mixed)}", [chip(p) for p in mixed]),
+                         (f"🟡 持平 {len(flat)}", [chip(p) for p in flat]), (f"🟢 轉好 {len(good)}", [chip(p) for p in good]),
+                         (f"⚪ 資料不足 {len(nodata)}", [chip(p) for p in nodata])])) if ps else ""
+    table = chart + VZ.fold(f"看 {len(ps)} 個面向各自的關鍵數字與對你的意思", table)
     conf = ("<h3>互相打架的訊號</h3><ul>" + "".join(f"<li>{esc(c)}</li>" for c in m["conflicts"]) + "</ul>") if m.get("conflicts") else \
         '<p class="small muted">目前沒有明顯互相矛盾的面向。</p>'
     flips = m.get("flips")

@@ -96,9 +96,12 @@ def uncovered(feed_dir: Path, releases: Optional[List[Dict]] = None) -> Optional
         return None
     d = _load(feed_dir / "earn_after.json") or {}
     have = {(str(x.get("sym")), str(x.get("date"))) for x in d.get("items") or [] if isinstance(x, dict)}
-    # the routine keys on (sym, date); a read dated the calendar day instead of the filing day still counts
+    # the routine keys on (sym, date); a read dated the calendar day instead of the filing day still counts.
+    # 12-22: HEI-A (HEICO class A) shares HEI's one release; a share class counts as read when its base symbol is.
+    def _read(sym: str, r: Dict) -> bool:
+        return (sym, str(r.get("date"))) in have or (sym, str(r.get("cal_date"))) in have
     return [f"{r.get('sym')} {str(r.get('date'))[5:]}" for r in releases
-            if (str(r.get("sym")), str(r.get("date"))) not in have and (str(r.get("sym")), str(r.get("cal_date"))) not in have]
+            if not _read(str(r.get("sym")), r) and not ("-" in str(r.get("sym")) and _read(str(r.get("sym")).split("-")[0], r))]
 
 
 def caught_up(feed_dir: Path, releases: Optional[List[Dict]] = None) -> bool:

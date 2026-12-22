@@ -128,5 +128,15 @@ def test_calibration():
         assert w not in h, w
 
 
+def test_mops_names_keep_rare_characters():
+    """12-22: 宏碁、啟碁 showed as 「宏\ufffd\ufffd」 — 碁 is in cp950 but not in Python's plain big5 codec."""
+    raw = "2353 宏碁 6285 啟碁".encode("cp950")
+    assert "\ufffd" in raw.decode("big5", "replace") and D._big5(raw) == "2353 宏碁 6285 啟碁"
+    months = {"2026-10": {"2353": [1.0, 1.0, 0.0, "宏\ufffd\ufffd"], "2330": [1.0, 1.0, 0.0, "台積電"]}, "2026-11": {"2330": [1.0, 1.0, 0.0, "台積電"]}}
+    done = {"2026-10:sii", "2026-10:otc", "2026-11:sii"}
+    assert D._unmangle(done, months) == {"2026-11:sii"}                 # only the month with a broken name is fetched again
+    assert D._unmangle(done, {"2026-10": {"x": None, "y": [1.0]}}) == done
+
+
 if __name__ == "__main__":
-    test_roc_and_parsers(); test_rules(); test_card(); test_valuation(); test_revenue(); test_calibration(); print("ok")
+    test_roc_and_parsers(); test_rules(); test_card(); test_valuation(); test_revenue(); test_calibration(); test_mops_names_keep_rare_characters(); print("ok")

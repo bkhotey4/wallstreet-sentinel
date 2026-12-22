@@ -23,6 +23,21 @@ from wsb.health import HEALTH
 from tools import build_site as B
 
 
+def _run(coro):
+    """asyncio.run() that closes the shared HTTP session before the loop ends.  12-22: on the PC (Windows, Python 3.10) the
+    session left open made loop.close() wait forever on its sockets (py-spy: asyncio.run → IocpProactor.close → _poll), so
+    this test hung after the page was already built; that stopped the publish and the daily run on 12-21 and 12-22."""
+    from wsb.data import http as H
+
+    async def go():
+        try:
+            return await coro
+        finally:
+            await H.close()
+            await asyncio.sleep(0.3)                       # lets the closed TLS transports finish
+    return asyncio.run(go())
+
+
 def main():
     eng = Engine()
     eng.site_mode = True
@@ -41,7 +56,7 @@ def main():
                             "DRCCLACBS": pd.Series(3 + rng.normal(0, 0.4, len(q)), index=q),
                             "BAA10Y": pd.Series(2 + rng.normal(0, 0.3, 5000), index=pd.bdate_range("2006-01-02", periods=5000))})
     HEALTH.ok("yahoo_quotes", 90, every=300)
-    asyncio.run(eng.recompute(skip_quality=True))
+    _run(eng.recompute(skip_quality=True))
     assert not eng.holdings and eng.portfolio.get("error"), "holdings must be disabled in intel-station mode"
     out = Path(tempfile.gettempdir()) / "wsb_site_test"
     from unittest.mock import AsyncMock, patch
@@ -49,7 +64,7 @@ def main():
     # these two talk to Nasdaq and write the real cache, and the estimate card lists real tickers, so neither runs here;
     # tests/test_est_event.py covers them offline
     with patch("wsb.analytics.siteextra.refresh", AsyncMock(return_value={})),             patch("wsb.data.est_revisions.refresh", AsyncMock(return_value={})),             patch("wsb.data.est_revisions.load", return_value={}),             patch("wsb.analytics.event_react.refresh", AsyncMock(return_value={})):
-        p = asyncio.run(B.build(out, use_ai=False, engine=eng))
+        p = _run(B.build(out, use_ai=False, engine=eng))
     page = p.read_text(encoding="utf-8")
     # trading-desk layout: strip, hoverable charts, radar, bilingual labels, theme + language toggles
     assert 'class="strip"' in page and 'id="c_ssi"' in page and 'id="c_radar"' in page and 'id="c_t0"' in page

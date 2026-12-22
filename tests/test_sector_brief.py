@@ -141,7 +141,7 @@ def test_site(r):
     eng = types.SimpleNamespace(sector_brief=r)
     a, b = SIN.sec_sector_brief(eng), SIN.sec_sector_table(eng)
     assert "產業簡報" in a and "順風" in a and "State Street" in a
-    assert b.count("<details") == 11 and "一週前" in b and "能源" in b and "T0" in b and "未來發展" in b and "財務風險" in b
+    assert b.count('<details class="sgx">') == 11 and b.count("vz-bar") == 11 and "vz-fold" in b and "一週前" in b       # 12-22: one bar per sector, table folded and "能源" in b and "T0" in b and "未來發展" in b and "財務風險" in b
     assert SIN.sec_sector_brief(types.SimpleNamespace(sector_brief={})) == "" == SIN.sec_sector_table(types.SimpleNamespace())
     from tools import site_stamp as STP
     assert STP.sources_for("sec_sector_table", "industry") == ["px", "fred", "earnings"]

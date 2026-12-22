@@ -209,7 +209,8 @@ def sec_tw_valband(eng=None, v: Optional[Dict] = None) -> str:
             yrs[r["date"][:4]] = r
         rows = [f'<tr><td>{esc(k)}</td><td>{r["pe_med"]:.1f}</td><td>{r["ey"]:.2f}%</td><td>{r["y10"]:.2f}%</td><td>{r["erp"]:.2f}</td>'
                 f'<td>{_f1(r.get("tsmc_pe"))}</td></tr>' for k, r in sorted(yrs.items(), reverse=True)]
-        body += fold_rows(rows, 6, "<tr><th>年（年底；今年為最新）</th><th>本益比中位數</th><th>盈餘殖利率</th><th>10 年公債</th><th>差距（百分點）</th><th>台積電本益比</th></tr>", "年")
+        from tools import viz as VZ0
+        body += VZ0.fold(f"看每年的數字（{len(rows)} 年）", fold_rows(rows, len(rows), "<tr><th>年（年底；今年為最新）</th><th>本益比中位數</th><th>盈餘殖利率</th><th>10 年公債</th><th>差距（百分點）</th><th>台積電本益比</th></tr>", "年"))
         body += ('<p class="small muted">用「中位數公司」而不是加權指數，是因為證交所沒有公布加權指數的本益比；台積電另外列，因為它佔大盤四成。'
                  '來源：證交所 BWIBBU（每月最後一個交易日）、中央銀行 10 年期公債殖利率（月）。</p>')
     rel = v.get("rel")
@@ -219,10 +220,25 @@ def sec_tw_valband(eng=None, v: Optional[Dict] = None) -> str:
                  '費半成分股的合計本益比沒有免費來源，所以用股價相對強弱代替。來源：Yahoo Finance 日線。</p>')
     b = v.get("bands") or []
     if b:
-        rows = [f'<tr><td>{esc(r["code"])} {esc(r["name"])}</td><td>{esc(r["metric"])}</td><td>{r["now"]:.2f}</td><td>{r["pct"]:.0f}</td>'
+        # 12-22 (SK: 改成圖表、少一點文字): every stock as one dot on its own-history scale, then the two ends by name;
+        # the table (all stocks, with a position bar) is unchanged in content right below.
+        from tools import viz as VZ
+        rows = [f'<tr><td>{esc(r["code"])} {esc(r["name"])}</td><td>{esc(r["metric"])}</td><td>{r["now"]:.2f}</td>'
+                f'<td><div class="vz-pc">{VZ.pos(r["pct"])}<span>{r["pct"]:.0f}</span></div></td>'
                 f'<td class="small">{r["lo"]:.1f}～{r["med"]:.1f}～{r["hi"]:.1f}</td><td class="small">{esc(_bucket(r["pct"]))}</td></tr>' for r in b]
+        tipv = lambda r: f'{r["code"]} {r["name"]}|{r["metric"]} {r["now"]:.2f}|自己 5 年歷史的第 {r["pct"]:.0f} 百分位'  # noqa: E731
+        dots = VZ.strip([{"label": f"{len(b)} 檔的位置", "band": (20.0, 80.0), "tip": "中間（第 20～80 百分位）",
+                          "dots": [(float(r["pct"]), tipv(r)) for r in b]}], 0.0, 100.0,
+                        [(0.0, "自己歷史最低"), (20.0, "20"), (50.0, "中間"), (80.0, "80"), (100.0, "自己歷史最高")], zero=None)
+        top = sorted(b, key=lambda r: -r["pct"])[:6]
+        bot = sorted(b, key=lambda r: r["pct"])[:6]
+        hb = lambda rs: VZ.hbars([{"label": f'{esc(r["name"])} <span class="tk">{esc(r["code"])}</span>', "v": float(r["pct"]), "kind": "ac",  # noqa: E731
+                                   "text": f'{r["pct"]:.0f}', "tip": tipv(r)} for r in rs], mx=100.0)
         body += (f'<h3>每檔股票在自己 5 年歷史的位置（{len(b)} 檔）</h3>'
-                 + fold_rows(rows, 15, "<tr><th>股票</th><th>指標</th><th>現在</th><th>百分位</th><th>最低～中位～最高</th><th>位置</th></tr>", "檔"))
+                 + VZ.legend([("ac", "dot", "一個點＝一檔股票，越右邊＝離自己 5 年最高越近"), ("ac", "band", "中間（第 20～80 百分位）")]) + dots
+                 + '<div class="vz-two"><div><p class="small muted">最接近自己 5 年高點的 6 檔（百分位）</p>' + hb(top)
+                 + '</div><div><p class="small muted">最接近自己 5 年低點的 6 檔（百分位）</p>' + hb(bot) + '</div></div>'
+                 + VZ.fold(f"看全部 {len(b)} 檔的數字表", fold_rows(rows, len(rows), "<tr><th>股票</th><th>指標</th><th>現在</th><th>百分位</th><th>最低～中位～最高</th><th>位置</th></tr>", "檔")))
     body += (f'<p class="small muted">每檔股票和自己的歷史比，不和別的公司比；歷史是每月最後一個交易日的本益比（共 {v.get("months", 0)} 個月，最新 {esc(v.get("latest") or "—")}），'
              f'至少 24 個月才列。百分位只描述位置，不代表接下來會漲或跌。資料更新 {_ts(v.get("vh_ts"))}。</p>')
     if v.get("months", 0) < 60:
@@ -286,8 +302,19 @@ def sec_tw_revheat(eng=None, v: Optional[Dict] = None) -> str:
         rows.append(f'<tr><td>{esc(L["name"])}</td><td>{L["n"]}</td><td>{_pp(L["yoy3_med"], 0)}</td>'
                     f'<td>{_p0(L["acc_share"])}</td>'
                     f'<td class="small">{esc("、".join(t["name"] + " " + _pp(t["yoy3"], 0) for t in L["rows"][:3]))}</td></tr>')
-    body += "<h3>AI 供應鏈各層熱度（近 3 個月營收年增）</h3>" + fold_rows(
-        rows, 9, "<tr><th>層</th><th>公司數</th><th>年增中位數</th><th>加速中的比例</th><th>最熱的三家</th></tr>", "層")
+    from tools import viz as VZ
+    lay = []
+    for L in v["layers"]:
+        if L.get("yoy3_med") is None:
+            continue
+        hot3 = "、".join(t["name"] + " " + _pp(t["yoy3"], 0) for t in L["rows"][:3])
+        lay.append((esc(L["name"]), float(L["yoy3_med"]),
+                    f'{L["name"]}（{L["n"]} 家）|近 3 個月營收年增中位數 {_pp(L["yoy3_med"], 0)}|加速中的比例 {_p0(L["acc_share"])}|最熱：{hot3}',
+                    f'<b>{_pp(L["yoy3_med"], 0)}</b> <span class="muted">加速中 {_p0(L["acc_share"])}</span>'))
+    tbl = fold_rows(rows, 9, "<tr><th>層</th><th>公司數</th><th>年增中位數</th><th>加速中的比例</th><th>最熱的三家</th></tr>", "層")
+    ch = VZ.divbars(lay, unit="%", fmt="+.0f", cls_="v-wide")
+    body += "<h3>AI 供應鏈各層熱度（近 3 個月營收年增）</h3>" + (
+        ch + VZ.legend([("up", "box", "往右＝營收比去年多"), ("dn", "box", "往左＝比去年少")]) + VZ.fold("看各層的數字表和最熱的三家", tbl) if ch else tbl)
     det = []
     for L in v["layers"]:
         trs = []
@@ -306,8 +333,14 @@ def sec_tw_revheat(eng=None, v: Optional[Dict] = None) -> str:
     trs = sorted((t for t in v.get("trends") or [] if t["accel"] is not None), key=lambda t: -t["accel"])
     rows2 = [f'<tr><td>{esc(t["code"])} {esc(t["name"])}</td><td>{_pp(t["yoy"])}</td><td>{_pp(t["yoy3"])}</td><td>{_a1(t["accel"])}</td></tr>' for t in trs]
     if rows2:
-        body += (f'<h3>台灣 50＋中型 100：營收加速最多到最少（{len(rows2)} 家）</h3>'
-                 + fold_rows(rows2, 10, "<tr><th>公司</th><th>當月年增</th><th>近 3 月年增</th><th>加速（百分點）</th></tr>", "家"))
+        ends = trs[:6] + [t for t in trs[-6:] if t not in trs[:6]]
+        ch2 = VZ.divbars([(f'{esc(t["name"])} <span class="tk">{esc(t["code"])}</span>', float(t["accel"]),
+                           f'{t["name"]}（{t["code"]}）|加速 {_a1(t["accel"])} 個百分點|近 3 個月年增 {_pp(t["yoy3"])}|當月年增 {_pp(t["yoy"])}',
+                           f'<b>{_a1(t["accel"])}</b> 點') for t in ends], fmt="+.0f", cls_="v-wide")
+        tbl2 = fold_rows(rows2, 10, "<tr><th>公司</th><th>當月年增</th><th>近 3 月年增</th><th>加速（百分點）</th></tr>", "家")
+        body += (f'<h3>台灣 50＋中型 100：營收加速最多和減速最多的各 6 家（共 {len(rows2)} 家）</h3>'
+                 + (ch2 + VZ.legend([("up", "box", "往右＝年增率比前 3 個月更高（加速）"), ("dn", "box", "往左＝年增率變低（減速）")])
+                    + VZ.fold(f"看全部 {len(rows2)} 家的數字表", tbl2) if ch2 else tbl2))
     body += (f'<p class="small muted">來源：公開資訊觀測站每月營收彙總表（上市、上櫃，共 {v.get("n_months", 0)} 個月）與證交所／櫃買 OpenAPI；'
              f'美國雲端巨頭資本支出：SEC 財報（微軟、Alphabet、亞馬遜、Meta、甲骨文）。更新 {_ts(v.get("ts"))}'
              + (f'；雲端讀不到的月份用本站電腦端 {esc(v["seed_at"])} 抓的同一份資料補上' if v.get("seed_at") else "") + '。</p>')

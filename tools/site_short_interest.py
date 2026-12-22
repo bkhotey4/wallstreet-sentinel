@@ -62,9 +62,26 @@ def sec_short_interest(eng=None) -> str:
         return ""
     if not v:
         return ""
+    from tools import viz as VZ
+
+    def tip(r: Dict) -> str:
+        return (f'{r["sym"]} {str(r.get("name") or "")[:40]}|空單餘額 {_sh(r.get("cur"))}|比上期 {_f(r.get("chg"), "+.1f")}%'
+                f'|占流通股 {_f(r.get("pct"), ".1f")}%|回補天數 {_f(r.get("dtc"), ".1f")}')
+    sq = [r for r in v["sq"] if r.get("pct") is not None][:10]
+    c_sq = VZ.hbars([{"label": f'<b>{esc(r["sym"])}</b>', "v": float(r["pct"]), "kind": "ac",
+                      "text": f'<b>{r["pct"]:.0f}%</b> <span class="muted">回補 {_f(r.get("dtc"), ".0f")} 天</span>', "tip": tip(r)} for r in sq]) if sq else ""
+    up = [r for r in v["up"] if r.get("chg") is not None][:8]
+    c_up = VZ.divbars([(f'<b>{esc(r["sym"])}</b>', float(r["chg"]), tip(r)) for r in up], unit="%", fmt="+.0f", kp="a2", kn="ac") if up else ""
+    t_sq = fold_rows([_row(r) for r in v["sq"]], 10, HEAD, "檔") if v["sq"] else ""
+    t_up = fold_rows([_row(r) for r in v["up"]], 8, HEAD, "檔") if v["up"] else ""
+    n_sq, n_up = len(v["sq"]), len(v["up"])
     body = (f'<p class="rimp big2"><b>{esc(lead(v))}</b></p>'
-            + (f'<h3>軋空候選（{sq_rule()}）</h3>{fold_rows([_row(r) for r in v["sq"]], 10, HEAD, "檔")}' if v["sq"] else "")
-            + (f'<h3>大型公司空單增加最多（市值 100 億美元以上）</h3>{fold_rows([_row(r) for r in v["up"]], 8, HEAD, "檔")}' if v["up"] else "")
+            + (f'<h3>軋空候選（{sq_rule()}）</h3>'
+               + (f'<p class="small muted">橫條＝空單占流通股的比例，前 {len(sq)} 檔。</p>' + c_sq + VZ.fold(f"看全部 {n_sq} 檔的數字表", t_sq) if c_sq else t_sq)
+               if v["sq"] else "")
+            + ('<h3>大型公司空單增加最多（市值 100 億美元以上）</h3>'
+               + (f'<p class="small muted">橫條＝空單餘額比上一期增加的百分比，前 {len(up)} 檔。</p>' + c_up + VZ.fold(f"看全部 {n_up} 檔的數字表", t_up) if c_up else t_up)
+               if v["up"] else "")
             + (f'<details><summary>本站追蹤的美股（{len(v["watch"])} 檔，依占流通股排序）</summary>'
                f'{fold_rows([_row(r) for r in v["watch"]], 30, HEAD, "檔")}</details>' if v["watch"] else "")
             + f'<p class="note">{NOTE.format(sq_rule=sq_rule())}</p>')

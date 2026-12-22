@@ -7,6 +7,7 @@ back link.  Every reading is a fixed rule on official data (percentiles against 
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -434,6 +435,28 @@ def _sloos(eng) -> Dict:
     return c
 
 
+def _sloos_chart(rows) -> str:
+    """12-22 (SK: 改成圖表、少一點文字): each loan type's net tightening as a bar from zero, with a year ago and its own record."""
+    from tools import viz as VZ
+    vals = [x for r in rows for x in (r.get("std"), r.get("std_1y"), r.get("max")) if x is not None]
+    if not vals:
+        return ""
+    lo = min(-20.0, math.floor(min(vals) / 20.0) * 20.0)
+    hi = max(40.0, math.ceil(max(vals) / 20.0) * 20.0)
+    step = 20 if hi - lo <= 120 else 40
+    ticks = [(float(t), f"{t:+d}%" if t else "0") for t in range(int(lo), int(hi) + 1, step)]
+    items = []
+    for r in rows:
+        kind = "dn" if r["emoji"] == "🔴" else "warn" if r["emoji"] == "🟡" else "mid"
+        dots = [(float(r["std_1y"]), f'一年前|{r["std_1y"]:+.0f}%', "ho")] if r.get("std_1y") is not None else []
+        dem = "" if r.get("dem") is None else f'需求 <b>{r["dem"]:+.0f}%</b>'
+        items.append({"label": f'{r["emoji"]} {esc(r["zh"])}', "bar": (float(r["std"]), kind, f'{r["zh"]}|淨收緊 {r["std"]:+.0f}%|歷史百分位 {r["pct"]:.0f}'
+                                                                   + ("" if r.get("dem") is None else f'|借錢需求（淨）{r["dem"]:+.0f}%')),
+                      "dots": dots, "med": float(r["max"]), "mtip": f'歷史最緊|{r["max"]:+.0f}%（{r["max_date"]}）', "right": dem})
+    return (VZ.legend([("mid", "box", "現在的淨收緊比例（往右＝收緊，往左＝放寬；顏色跟左邊燈號一致）"), ("mid", "dot", "一年前（空心圓）"), ("mid", "tick", "自己歷史最緊的一次")])
+            + VZ.strip(items, lo, hi, ticks, cls_="v-wide"))
+
+
 @_anchor("st-sloos")
 def sec_st_sloos(eng) -> str:
     """銀行放款調查（SLOOS）：九類貸款的放款標準與需求，各自和自己的歷史比。"""
@@ -464,8 +487,8 @@ def sec_st_sloos(eng) -> str:
     body = (f'<p class="rimp big2"><b>{T("一句話看懂：" + SL.lead(v), "")}</b></p>'
             f'<p>{T("聯準會每季問美國各大銀行的放款主管：過去三個月，你們借錢給人的門檻變嚴還是變鬆？來借錢的人變多還是變少？銀行一收緊，公司和家庭就比較難借到錢，花錢和投資會慢下來。", "")}</p>'
             f'<p class="small muted">調查季 {esc(v["date"])}（每年 1、4、7、10 月調查，約一個月後公布）</p>'
-            + tbl
-            + f'<details class="sgx"><summary>{T("看怎麼讀、連帶影響與歷史走勢", "Details")}</summary>{story}'
+            + _sloos_chart(rows)
+            + f'<details class="sgx vz-fold"><summary>{T("看數字表、怎麼讀、連帶影響與歷史走勢", "Details")}</summary>{tbl}{story}'
             + (f'<div class="g3">{sp}</div>' if sp else "") + '</details>'
             + f'<p class="note">{T("燈號：每一條只和自己的歷史比——收緊程度落在自己歷史最高 10%、而且淨收緊至少 10% → 🔴；最高 25%（或比一年前多收緊 20 個百分點以上）、而且淨收緊至少 5% → 🟡；放寬、接近 0 或在正常範圍 → 🟢。不用網路上流傳的固定門檻（只建立在少數幾次衰退上）。", "")}'
               f'資料：<a href="{SL.SOURCE}" target="_blank" rel="noopener">聯準會 SLOOS</a>（經 FRED；企業與信用卡 1990 年代起，商用不動產與房貸 2013～2015 年起，車貸與消費貸 2011 年起）。描述現況，不是預測，也不是投資建議。</p>')

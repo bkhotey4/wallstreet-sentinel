@@ -146,6 +146,27 @@ def test_caught_up():
         # 12-07: the yellow light names the unread release, so nobody has to open the run log
         assert R.uncovered(p, rel + [{"sym": "CM", "date": "2026-12-03"}]) == ["CM 12-03"]
         assert R.uncovered(p, []) is None
+        # 12-22: a second share class (HEI-A) rides on its base symbol's read; an unread base still counts as missing
+        assert R.caught_up(p, rel + [{"sym": "KR-A", "date": "2026-12-03"}])
+        assert R.uncovered(p, rel + [{"sym": "BF-B", "date": "2026-12-03"}]) == ["BF-B 12-03"]
+    test_stamp_idle()
+
+
+def test_stamp_idle():
+    """12-22: 財報後解讀 ⚠ 偏舊 on a holiday Monday although the routine was caught up; idle is fine for up to 7 days only."""
+    import time as _tm
+    from tools import site_stamp as S
+    k = "after"
+    real_get, real_idle = S.SOURCES[k], S._idle_ok
+    try:
+        for age_h, idle, want_old in ((96, True, False), (96, False, True), (8 * 24, True, True), (10, False, False)):
+            ts = _tm.time() - age_h * 3600
+            S.SOURCES[k] = real_get[:2] + ((lambda e, ts=ts: (ts, None)),) + real_get[3:]
+            S._idle_ok = lambda _k, idle=idle: idle
+            html = S.stamp(None, "sec_earn_after", "")
+            assert ("⚠" in html) == want_old, (age_h, idle, html)
+    finally:
+        S.SOURCES[k], S._idle_ok = real_get, real_idle
 
 
 def test_condensed_schedule():

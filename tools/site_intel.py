@@ -84,10 +84,27 @@ def sec_analyst(eng) -> str:
     if not any(st.values()):
         return ""
     items = [(MK[mk][0] + f" {len(st.get(mk) or [])}", MK[mk][1], _analyst_table(st.get(mk) or [], mk)) for mk in ("us", "tw", "hk")]
+    from tools import viz as VZ
+    kinds = ["up", "up2", "mid", "warn", "dn"]
+    mix = []
+    for mk in ("us", "tw", "hk"):
+        rs = [r["rm"] for r in st.get(mk) or [] if r.get("rm") is not None]
+        if not rs:
+            continue
+        cnt = [0] * len(REC_T)
+        for rm in rs:
+            cnt[next((i for i, (lim, _z, _e2) in enumerate(REC_T) if rm < lim), len(REC_T) - 1)] += 1
+        mix.append((f"<b>{MK[mk][0]}</b> <span class=\"muted small\">{len(rs)} 檔</span>",
+                    VZ.seg([(c, kinds[i], REC_T[i][1], f"{c}") for i, c in enumerate(cnt)], MK[mk][0] + "的共識評級分布")))
+    chart = ""
+    if mix:
+        chart = ('<h3>共識評級的分布（幾檔落在哪一級）</h3>' + VZ.rows(mix, "v-nar")
+                 + VZ.legend([(kinds[i], "box", REC_T[i][1]) for i in range(len(REC_T))])
+                 + '<p class="small muted">券商評級普遍偏樂觀，所以大多數落在「看好」是常態；要看的是比例有沒有變，和哪幾檔落在中立以下。</p>')
     note = T("評級來自 Yahoo Finance 彙整的券商看法，通常落後股價、偏樂觀；分析師少於 3 位的樣本代表性低。"
              "評級分數 1＝強烈看好、3＝中立、5＝強烈看淡。這是市場共識的整理，不是本站的看法或建議；本站不列券商的價格預估。點欄位標題可排序。",
              "Consensus ratings compiled by Yahoo Finance. They lag the price and lean optimistic. Not our view or advice.")
-    return card("分析師共識評級（第三方券商彙整，非本站預測）", "Analyst consensus ratings (third-party, not our forecast)", f'<p class="small muted">{note}</p>' + _tabset("an", items), "wide")
+    return card("分析師共識評級（第三方券商彙整，非本站預測）", "Analyst consensus ratings (third-party, not our forecast)", f'<p class="small muted">{note}</p>' + chart + _tabset("an", items), "wide")
 
 
 def _div_table(rows: List[Dict], mk: str) -> str:

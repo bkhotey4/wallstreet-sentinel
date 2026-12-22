@@ -113,7 +113,9 @@ THREADS = [
       "cyberattacks", "hack", "hacked", "hackers", "data breach", "breach", "ransomware", "service outage", "system outage", "CrowdStrike",
       "Palo Alto Networks", "zero-day",
       # 12-04: ONCD/NSA/CISA 12/2 「AI 已影響部分現行加密」— the encryption angle said neither "hack" nor "breach"
-      "encryption", "cryptography", "post-quantum", "加密演算法", "密碼學", "後量子"],
+      "encryption", "cryptography", "post-quantum", "加密演算法", "密碼學", "後量子",
+      # 12-22: 台股網通股 12/21–22 連兩天漲停，媒體寫的是「PQC」「抗量子」、NSA 的 CNSA 2.0
+      "PQC", "抗量子", "量子密碼", "quantum-safe", "CNSA"],
      [("CRWD", "CrowdStrike"), ("PANW", "Palo Alto"), ("^TWII", "台股加權")],
      "駭客入侵銀行或大型系統當機，會讓金融監管加嚴、企業資安支出增加；台股資安股常在事件後幾天集體漲停，事件本身則可能讓被駭公司的股價與信用受傷。"),
     # 11-28 gap review: Democrats won the midterms (House 258+ seats and the Senate, BBC 11-22) and the site had no thread for what the

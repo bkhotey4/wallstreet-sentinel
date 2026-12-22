@@ -201,10 +201,16 @@ def sec_sector_table(eng) -> str:
     if not sb.get("available"):
         return ""
     mkt = sb.get("market") or {}
-    rows, det = "", ""
+    from tools import viz as VZ
+    rows, det, bars = "", "", []
     order = sorted(sb["sectors"], key=lambda s: (-s["score"]["total"], -((s["px"] or {}).get("rel3m") or -99)))
     for s in order:
         p, e, sc = s["px"] or {}, s["earn"] or {}, s["score"]
+        if p.get("rel3m") is not None:
+            bars.append((f'{T(s["zh"], s["en"])} <span class="muted small">{sc["total"]:+d}</span>', float(p["rel3m"]),
+                         f'{s["zh"]}（{s["etf"]}）|3 個月比標普 {p["rel3m"]:+.1f} 個百分點|規則總分 {sc["total"]:+d}|1 個月 {num(p.get("r1m"), 1, sign=True, pct=True)}'
+                         f'|今年以來 {num(p.get("ytd"), 1, sign=True, pct=True)}',
+                         f'<b>{p["rel3m"]:+.1f}</b> 點'))
         prev = s.get("prev_total")
         chg = ("" if prev is None else (f' <span class="small {cls(sc["total"] - prev)}">{T("一週前", "1w ago")} {prev:+d}</span>'))
         earn = (f'{e["n"]} {T("家", "")}・{num(e.get("beat"), 0)}%' + (f'<div class="small muted">{T("差距中位", "median surprise")} {num(e.get("surp"), 1, sign=True)}%</div>' if e.get("surp") is not None else "")
@@ -239,6 +245,11 @@ def sec_sector_table(eng) -> str:
     note = T(f"全市場本季已公布 {mkt.get('n', 0)} 家、{num(mkt.get('beat'), 0)}% 優於預估。財報家數少於 5 家的產業，財報面不計分。"
              "「一週前」是同一套規則在 7 天前的總分，用來看判讀有沒有在變。展開各產業可看規則寫出的分析、每項經濟數據和接下來要公布財報的大公司。",
              "Sectors with fewer than 5 reports are not scored on earnings. '1w ago' = the same rules' total a week earlier. Expand a sector for details.")
-    body = (f'<div class="scroll"><table class="mini srt"><thead>{head}</thead><tbody>{rows}</tbody></table></div>'
-            f'<div class="sbd">{det}</div><p class="note">{note}</p>')
+    tbl = f'<div class="scroll"><table class="mini srt"><thead>{head}</thead><tbody>{rows}</tbody></table></div>'
+    ch = VZ.divbars(bars, fmt="+.0f", cls_="v-wide")
+    if ch:
+        tbl = ('<h3>各產業近 3 個月比標普 500 多漲或少漲幾個百分點</h3><p class="small muted">由上到下依規則總分排序（名稱旁的小字），分數高的在上面。</p>'
+               + ch + VZ.legend([("up", "box", "往右＝贏過標普 500"), ("dn", "box", "往左＝輸給標普 500")])
+               + VZ.fold(f"看 {len(order)} 個產業的數字表（判讀、報酬、財報、經濟數據）", tbl))
+    body = (tbl + f'<div class="sbd">{det}</div><p class="note">{note}</p>')
     return card("產業逐一體檢：股價 × 財報 × 經濟數據", "Sector by sector: price × earnings × the economy", body, "wide")

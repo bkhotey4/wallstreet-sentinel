@@ -1,0 +1,379 @@
+"""Small charts for cards (2026-12-22, SK: 「有哪些可以做優化跟做成圖表？或許這樣不用那麼多文字」，選「三批全部做」).
+
+Every chart here is plain HTML rows with % widths: nothing to lay out in script, it follows the theme variables, and it
+fits a phone.  Rules the cards keep:
+  * the numbers stay readable as text (a label on the mark, or the tooltip in `data-vt`), never colour alone;
+  * the card's original table is not deleted, it moves into a fold right under the chart (11-17: 「希望能有全部的資料」);
+  * green / red follow the site's own `up` / `dn` meaning, grey is the neutral middle, blue is "this site's reading".
+`CSS` and `JS` are added to the page once by tools/build_site.py."""
+from __future__ import annotations
+
+import html
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+
+esc = html.escape
+
+KINDS = ("dn", "mid", "up", "ac", "a2", "a3", "warn")
+
+
+def _tip(t: str, focus: bool = False) -> str:
+    if not t:
+        return ""
+    return f' data-vt="{esc(t)}"' + (' tabindex="0"' if focus else "")
+
+
+def _x(v: float, lo: float, hi: float) -> float:
+    """Position of v on a lo..hi track in percent, held inside the track."""
+    if hi <= lo:
+        return 50.0
+    return max(0.0, min(100.0, (v - lo) / (hi - lo) * 100))
+
+
+def legend(items: Iterable[Tuple[str, str, str]]) -> str:
+    """[(kind, shape, text)] — shape: box | dot | tick | band."""
+    return ('<div class="vz-lg">' + "".join(f'<span><i class="vz-k v-{esc(s)} v-{esc(k)}"></i>{esc(t)}</span>' for k, s, t in items) + "</div>")
+
+
+# ---------------------------------------------------------------- one whole split into parts
+def seg(parts: Sequence[Tuple], label: str = "") -> str:
+    """Segmented bar.  parts = [(share, kind, name[, text])]; a part of zero draws nothing, a narrow one prints no number
+    (its value is still in the tooltip and in the folded table)."""
+    tot = sum(max(float(p[0] or 0), 0.0) for p in parts) or 1.0
+    out, said = "", []
+    for p in parts:
+        v = max(float(p[0] or 0), 0.0)
+        if v <= 0:
+            continue
+        txt = p[3] if len(p) > 3 else f"{v:.0f}%"
+        said.append(f"{p[2]} {txt}")
+        show = v / tot >= 0.07
+        out += (f'<span class="vz-s v-{esc(p[1])}{"" if show else " v-nl"}" style="flex:{v:.2f} 1 0"{_tip(f"{p[2]}|{txt}", True)}>'
+                f'{esc(txt) if show else ""}</span>')
+    return f'<div class="vz-seg" role="img" aria-label="{esc((label + "：" if label else "") + "、".join(said))}">{out}</div>'
+
+
+def rows(items: Sequence[Tuple[str, str]], cls_: str = "") -> str:
+    """[(label html, chart html)] laid out as label | chart; the label goes above the chart on a phone."""
+    return (f'<div class="vz-rows {cls_}">'
+            + "".join(f'<div class="vz-r"><div class="vz-l">{lab}</div><div class="vz-c">{body}</div></div>' for lab, body in items) + "</div>")
+
+
+# ---------------------------------------------------------------- simple bars
+def hbars(items: Sequence[Dict], mx: Optional[float] = None, cls_: str = "") -> str:
+    """[{label, v, text, kind?, base?, tip?, sub?, note?}] — one bar per row from a shared zero; `base` draws a reference tick.
+    A row with no number shows its `note` (plain words) where the bar would be, so a rule-based reading can sit in the same list."""
+    vals = [abs(float(i["v"])) for i in items if i.get("v") is not None] + [abs(float(i["base"])) for i in items if i.get("base") is not None]
+    mx = mx or (max(vals) if vals else 1.0) or 1.0
+    out = []
+    for i in items:
+        v = i.get("v")
+        bar = ""
+        if v is not None:
+            bar = f'<i class="vz-b v-{esc(i.get("kind") or "ac")}" style="width:{_x(abs(float(v)), 0, mx):.1f}%"></i>'
+        if i.get("base") is not None:
+            bar += f'<i class="vz-tick" style="left:{_x(abs(float(i["base"])), 0, mx):.1f}%"></i>'
+        sub = f'<div class="vz-sub">{i["sub"]}</div>' if i.get("sub") else ""
+        if v is None and i.get("note"):
+            out.append((f'{i["label"]}{sub}', f'<div class="vz-hb"{_tip(i.get("tip") or "", True)}><span class="vz-note">{i["note"]}</span>'
+                                              f'<span class="vz-v">{i.get("text") or ""}</span></div>'))
+            continue
+        out.append((f'{i["label"]}{sub}',
+                    f'<div class="vz-hb"{_tip(i.get("tip") or "", True)}><div class="vz-tr">{bar}</div><span class="vz-v">{i.get("text") or ""}</span></div>'))
+    return rows(out, "v-hb " + cls_)
+
+
+def zbars(items: Sequence[Dict], clip: float = 3.0, unit: str = "倍") -> str:
+    """Change against its own usual size.  [{label, z, text, kind, sub?, tip?}] — z is signed and counted in "usual moves";
+    the shaded middle is ±1 (inside it nothing unusual happened), bars past ±clip are cut and marked."""
+    out = []
+    for i in items:
+        z = i.get("z")
+        if z is None:
+            body = f'<div class="vz-zb"><div class="vz-ztr"><i class="vz-zone"></i><i class="vz-zero"></i></div><span class="vz-v">{i.get("text") or ""}</span></div>'
+        else:
+            z = float(z)
+            w = min(abs(z), clip) / clip * 50
+            left = 50 - w if z < 0 else 50
+            over = abs(z) > clip
+            body = (f'<div class="vz-zb"{_tip(i.get("tip") or "", True)}><div class="vz-ztr"><i class="vz-zone" style="left:{50 - 50 / clip:.2f}%;width:{100 / clip:.2f}%"></i>'
+                    f'<i class="vz-zero"></i><i class="vz-b v-{esc(i.get("kind") or "mid")}{" v-l" if z < 0 else ""}{" v-over" if over else ""}" '
+                    f'style="left:{left:.2f}%;width:{max(w, 0.6):.2f}%"></i></div><span class="vz-v">{i.get("text") or ""}</span></div>')
+        sub = f'<div class="vz-sub">{i["sub"]}</div>' if i.get("sub") else ""
+        out.append((f'{i["label"]}{sub}', body))
+    axis = (f'<div class="vz-r vz-ax"><div class="vz-l"></div><div class="vz-c"><div class="vz-zb"><div class="vz-ztr v-ax">'
+            f'<span style="left:0">−{clip:g} {unit}</span><span style="left:50%">0</span><span style="left:100%">+{clip:g} {unit}</span></div>'
+            f'<span class="vz-v"></span></div></div></div>')
+    return ('<div class="vz-rows v-zb">' + "".join(f'<div class="vz-r"><div class="vz-l">{a}</div><div class="vz-c">{b}</div></div>' for a, b in out)
+            + axis + "</div>")
+
+
+# ---------------------------------------------------------------- a spread of outcomes
+def strip(items: Sequence[Dict], lo: float, hi: float, ticks: Sequence[Tuple[float, str]], zero: Optional[float] = 0.0, cls_: str = "") -> str:
+    """Dot strip on one shared axis.  [{label, right?, band?: (a, b), med?, dots?: [(v, tip) | (v, tip, kind)], tip?, bar?: (v, kind, tip)}]
+    band = the middle 80% (or any range), med = the median tick, dots = single outcomes (kind "ho" = hollow, e.g. a year ago),
+    bar = one reading drawn from the zero line."""
+    grid = "".join(f'<i class="vz-g{" v-z" if zero is not None and abs(t - zero) < 1e-12 else ""}" style="left:{_x(t, lo, hi):.2f}%"></i>' for t, _l in ticks)
+    out = ""
+    for i in items:
+        tr = grid
+        if i.get("band"):
+            a, b = i["band"]
+            xa, xb = _x(a, lo, hi), _x(b, lo, hi)
+            tr += f'<i class="vz-band" style="left:{xa:.2f}%;width:{max(xb - xa, 0.5):.2f}%"{_tip(i.get("tip") or "")}></i>'
+        if i.get("bar") and i["bar"][0] is not None:
+            bv, bk, bt = (list(i["bar"]) + ["ac", ""])[:3]
+            x0, x1 = _x(zero or 0.0, lo, hi), _x(float(bv), lo, hi)
+            tr += (f'<i class="vz-b vz-bar v-{esc(bk)}{" v-l" if x1 < x0 else ""}" style="left:{min(x0, x1):.2f}%;width:{max(abs(x1 - x0), 0.6):.2f}%"'
+                   f'{_tip(bt, True)}></i>')
+        for d in i.get("dots") or []:
+            v, t, k = (list(d) + [""])[:3]
+            off = " v-off" if v < lo or v > hi else ""
+            tr += f'<i class="vz-d{off}{" v-" + esc(k) if k else ""}" style="left:{_x(v, lo, hi):.2f}%"{_tip(t)}></i>'
+        if i.get("med") is not None:
+            tr += f'<i class="vz-m" style="left:{_x(i["med"], lo, hi):.2f}%"{_tip(i.get("mtip") or "")}></i>'
+        out += (f'<div class="vz-r"><div class="vz-l">{i["label"]}</div><div class="vz-c"><div class="vz-st">{tr}</div></div>'
+                f'<div class="vz-rt">{i.get("right") or ""}</div></div>')
+    ax = "".join(f'<span style="left:{_x(t, lo, hi):.2f}%">{esc(l)}</span>' for t, l in ticks)
+    out += f'<div class="vz-r vz-ax"><div class="vz-l"></div><div class="vz-c"><div class="vz-st v-ax">{ax}</div></div><div class="vz-rt"></div></div>'
+    return f'<div class="vz-rows v-st {cls_}">{out}</div>'
+
+
+def divbars(items: Sequence[Tuple], unit: str = "", fmt: str = "+,.0f", kp: str = "up", kn: str = "dn",
+            mark: Optional[Tuple[float, str]] = None, cls_: str = "") -> str:
+    """Bars to the left and right of one zero line, all on the same symmetric scale.
+    items = [(label html, value | None, tip[, right html])]; rows with no value are left out.  mark = (value, name) draws one
+    extra axis tick (a benchmark)."""
+    its = [(list(i) + [None])[:4] for i in items if i[1] is not None]
+    vals = [abs(float(i[1])) for i in its] + ([abs(float(mark[0]))] if mark else [])
+    if not vals or not max(vals):
+        return ""
+    m = max(vals) * 1.08
+    au = unit.strip() if unit.strip() in ("%",) else ""
+    neg, posv = any(float(i[1]) < 0 for i in its), any(float(i[1]) > 0 for i in its)
+    lo, hi = (-m if neg or not posv else 0.0), (m if posv or not neg else 0.0)       # one-sided data keeps the whole width
+    ticks = sorted({(t, "0" if not t else format(t, fmt) + au) for t in (lo, 0.0, hi)})
+    if mark and lo < mark[0] < hi and abs(mark[0]) > m * 0.12:
+        ticks = [t for t in ticks if not t[0] or abs(t[0] - mark[0]) > m * 0.25]          # an end label would sit on the benchmark's own
+        ticks.append((float(mark[0]), mark[1]))
+    return strip([{"label": lab, "bar": (float(v), kp if v > 0 else kn, tip),
+                   "right": right if right is not None else f"<b>{format(v, fmt)}</b>{unit}"} for lab, v, tip, right in its], lo, hi, ticks, cls_=cls_)
+
+
+def dumbbell(items: Sequence[Dict]) -> str:
+    """Two (or more) readings of the same thing on its own scale.
+    [{label, lo, hi, lo_txt, hi_txt, pts: [(v, kind, tip)], band?: (a, b), sub?, right?}]"""
+    out = ""
+    for i in items:
+        lo, hi = float(i["lo"]), float(i["hi"])
+        xs = [_x(float(p[0]), lo, hi) for p in i["pts"]]
+        tr = ""
+        if i.get("band"):
+            xa, xb = _x(i["band"][0], lo, hi), _x(i["band"][1], lo, hi)
+            tr += f'<i class="vz-band" style="left:{xa:.2f}%;width:{max(xb - xa, 0.5):.2f}%"{_tip(i.get("btip") or "")}></i>'
+        if len(xs) >= 2:
+            tr += f'<i class="vz-link" style="left:{min(xs):.2f}%;width:{max(xs) - min(xs):.2f}%"></i>'
+        for (v, kind, t), x in zip(i["pts"], xs):
+            tr += f'<i class="vz-d v-lg v-{esc(kind)}" style="left:{x:.2f}%"{_tip(t, True)}></i>'
+        sub = f'<div class="vz-sub">{i["sub"]}</div>' if i.get("sub") else ""
+        out += (f'<div class="vz-r"><div class="vz-l">{i["label"]}{sub}</div><div class="vz-c"><div class="vz-db"><div class="vz-st">{tr}</div>'
+                f'<div class="vz-ends"><span>{esc(str(i.get("lo_txt") or ""))}</span><span>{esc(str(i.get("hi_txt") or ""))}</span></div></div></div>'
+                f'<div class="vz-rt">{i.get("right") or ""}</div></div>')
+    return f'<div class="vz-rows v-st v-db">{out}</div>'
+
+
+# ---------------------------------------------------------------- ranges against where it is now
+def ranges(groups: Sequence[Dict]) -> str:
+    """Small multiples, one per thing being forecast.
+    [{title, now?, now_txt?, lo_txt, hi_txt, lo, hi, rows: [(left label, a|None, b|None, strength 0..1, tip, flag)]}]
+    a None = open below (「以下」), b None = open above.  `now` draws one line through all the rows."""
+    out = ""
+    for g in groups:
+        lo, hi = float(g["lo"]), float(g["hi"])
+        body = ""
+        for lab, a, b, k, tip, flag in g["rows"]:
+            xa = 0.0 if a is None else _x(a, lo, hi)
+            xb = 100.0 if b is None else _x(b, lo, hi)
+            c = (" v-ol" if a is None else "") + (" v-or" if b is None else "") + (f" v-{flag}" if flag else "")
+            body += (f'<div class="vz-gr"><span class="vz-gl">{esc(lab)}</span><div class="vz-gt"><i class="vz-rb{c}" '
+                     f'style="left:{xa:.2f}%;width:{max(xb - xa, 1):.2f}%;opacity:{0.35 + 0.65 * max(0.0, min(1.0, k)):.2f}"{_tip(tip, True)}></i></div></div>')
+        now = ""
+        if g.get("now") is not None:
+            now = f'<i class="vz-now" style="--x:{_x(float(g["now"]), lo, hi) / 100:.4f}"{_tip(g.get("now_tip") or "")}></i>'
+        out += (f'<div class="vz-gp"><div class="vz-gh"><b>{esc(g["title"])}</b><span>{g.get("now_txt") or ""}</span></div>'
+                f'<div class="vz-gb">{body}{now}</div><div class="vz-gr vz-ga"><span class="vz-gl"></span><div class="vz-ends">'
+                f'<span>{esc(str(g.get("lo_txt") or ""))}</span><span>{esc(str(g.get("hi_txt") or ""))}</span></div></div></div>')
+    return f'<div class="vz-grp">{out}</div>'
+
+
+# ---------------------------------------------------------------- a grid read by colour
+def heat(head: Sequence[str], body: Sequence[Tuple[str, Sequence[Optional[Tuple]]]], cls_: str = "", first: str = "",
+         n: int = 0, what: str = "項") -> str:
+    """Table whose cells are tinted by a score.  body = [(row label html, [(text, score −1..1 | None, tip) | None, …])];
+    positive scores take the site's `up` colour, negative `dn`; the text itself stays in the normal ink."""
+    th = f"<th>{esc(first)}</th>" + "".join(f'<th class="r">{h}</th>' for h in head)
+    trs: List[str] = []
+    for lab, cells in body:
+        tds = ""
+        for c in cells:
+            if not c:
+                tds += '<td class="r muted">—</td>'
+                continue
+            txt, sc, tip = (list(c) + [None, ""])[:3]
+            if sc is None:
+                tds += f'<td class="r"{_tip(tip or "")}>{txt}</td>'
+            else:
+                s = max(-1.0, min(1.0, float(sc)))
+                tds += f'<td class="r vz-h {"v-up" if s > 0 else "v-dn" if s < 0 else ""}" style="--h:{abs(s) * 0.55 + (0.08 if s else 0):.2f}"{_tip(tip or "")}>{txt}</td>'
+        trs.append(f"<tr><td>{lab}</td>{tds}</tr>")
+    if n and len(trs) > n:                               # every row is kept: the first n shown, the rest in a fold (11-17 rule)
+        from tools.sitekit import fold_rows
+        return fold_rows(trs, n, f"<tr>{th}</tr>", what, f"mini vz-heat {cls_}")
+    return f'<div class="scroll"><table class="mini vz-heat {cls_}"><thead><tr>{th}</tr></thead><tbody>{"".join(trs)}</tbody></table></div>'
+
+
+# ---------------------------------------------------------------- many names × many checks
+SIG = ("alert", "watch", "ok")
+
+
+def sig(state: str, tip: str = "") -> str:
+    """One status mark; the shape differs as well as the colour (round = alert, diamond = watch, small dot = ok)."""
+    return f'<i class="vz-sg v-{state if state in SIG else "na"}"{_tip(tip)}></i>'
+
+
+def sig_legend(alert: str = "紅燈", watch: str = "黃燈", ok: str = "正常", none: str = "空白＝不適用或沒有資料") -> str:
+    return ('<div class="vz-lg">' + "".join(f'<span>{sig(k)} {esc(t)}</span>' for k, t in (("alert", alert), ("watch", watch), ("ok", ok)) if t)
+            + (f"<span>{esc(none)}</span>" if none else "") + "</div>")
+
+
+def matrix(cols: Sequence[Tuple[str, str]], body: Sequence[Dict], first: str = "", last: str = "", n: int = 0, what: str = "家") -> str:
+    """One row per name, one narrow column per check.  cols = [(key, header html)];
+    body = [{label: html, cells: {key: (state, tip)}, right?: html}].  A check a name does not have stays blank."""
+    th = f"<th>{esc(first)}</th>" + "".join(f"<th>{h}</th>" for _k, h in cols) + (f'<th class="r">{esc(last)}</th>' if last else "")
+    trs = []
+    for b in body:
+        tds = "".join(f"<td>{sig(*b['cells'][k]) if k in b['cells'] else ''}</td>" for k, _h in cols)
+        trs.append(f'<tr><td>{b["label"]}</td>{tds}' + (f'<td class="r">{b.get("right") or ""}</td>' if last else "") + "</tr>")
+    if n and len(trs) > n:
+        from tools.sitekit import fold_rows
+        return fold_rows(trs, n, f"<tr>{th}</tr>", what, "mini vz-mx")
+    return f'<div class="scroll"><table class="mini vz-mx"><thead><tr>{th}</tr></thead><tbody>{"".join(trs)}</tbody></table></div>'
+
+
+def chips(groups: Sequence[Tuple[str, Sequence[str]]]) -> str:
+    """Named groups of short labels: [(group title html, [chip html, …])]; an empty group is left out."""
+    return "".join(f'<div class="vz-cg"><span class="vz-ct">{t}</span><div class="vz-chips">{"".join(f"<span class=vz-chip>{c}</span>" for c in cs)}</div></div>'
+                   for t, cs in groups if cs)
+
+
+def pos(pct: Optional[float], tip: str = "", zones: bool = False) -> str:
+    """Where a reading sits in its own history, 0..100."""
+    if pct is None:
+        return '<span class="muted">—</span>'
+    return (f'<div class="vz-pos{" v-z" if zones else ""}"{_tip(tip)}><i style="left:{max(0.0, min(100.0, float(pct))):.1f}%"></i></div>')
+
+
+def tiles(items: Sequence[Dict]) -> str:
+    """Stat tiles: [{label, value, sub?, kind?, meter?: 0..100, base?: 0..100, pos?: 0..100}]."""
+    out = ""
+    for i in items:
+        m = ""
+        if i.get("meter") is not None:
+            base = f'<i class="vz-tick" style="left:{max(0.0, min(100.0, float(i["base"]))):.1f}%"></i>' if i.get("base") is not None else ""
+            m = f'<div class="vz-tr"><i class="vz-b v-{esc(i.get("kind") or "ac")}" style="width:{max(0.0, min(100.0, float(i["meter"]))):.1f}%"></i>{base}</div>'
+        elif i.get("pos") is not None:
+            m = pos(i["pos"], zones=True)
+        out += (f'<div class="vz-tile"><span class="vz-tl">{i["label"]}</span><b class="vz-tv">{i["value"]}</b>{m}'
+                + (f'<span class="vz-ts">{i["sub"]}</span>' if i.get("sub") else "") + "</div>")
+    return f'<div class="vz-tiles">{out}</div>'
+
+
+def fold(summary: str, body: str) -> str:
+    """The original table / notes, kept right under the chart."""
+    return f'<details class="sgx vz-fold"><summary>{esc(summary)}</summary>{body}</details>' if body else ""
+
+
+CSS = """
+:root{--vup:#1f8a53;--vdn:#c9383d;--vmid:#66655f;--va2:#e76624;--va3:#00a888}
+:root[data-theme="light"]{--vup:#127a3e;--vdn:#c9302c;--vmid:#77756e;--va2:#f47230;--va3:#00b894}
+.vz-lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--tx2);margin:8px 0}
+.vz-k{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--ac)}
+.vz-k.v-dot{border-radius:50%}.vz-k.v-tick{width:3px;height:13px;border-radius:1px;background:var(--tx)}.vz-k.v-band{opacity:.28}
+.vz-k.v-dn,.vz-s.v-dn,.vz-b.v-dn,.vz-d.v-dn{background:var(--vdn)}.vz-k.v-up,.vz-s.v-up,.vz-b.v-up,.vz-d.v-up{background:var(--vup)}
+.vz-k.v-mid,.vz-s.v-mid,.vz-b.v-mid,.vz-d.v-mid{background:var(--vmid)}.vz-k.v-ac,.vz-s.v-ac,.vz-b.v-ac,.vz-d.v-ac{background:var(--ac)}
+.vz-k.v-a2,.vz-s.v-a2,.vz-b.v-a2,.vz-d.v-a2{background:var(--va2)}.vz-k.v-a3,.vz-s.v-a3,.vz-b.v-a3,.vz-d.v-a3{background:var(--va3)}
+.vz-k.v-warn,.vz-b.v-warn,.vz-k.v-tick.v-warn{background:var(--warn)}
+.vz-rows{display:grid;gap:8px 0;margin:8px 0;--lw:168px;--rw:0px}.vz-r{display:grid;grid-template-columns:var(--lw) minmax(0,1fr);gap:2px 14px;align-items:center}
+.vz-rows.v-st{--lw:132px;--rw:150px}.vz-rows.v-db{--lw:270px;--rw:132px;gap:14px 0}.vz-rows.v-st .vz-r{grid-template-columns:var(--lw) minmax(0,1fr) var(--rw)}
+.vz-l{font-size:13px;font-weight:600;min-width:0}.vz-sub{font-size:12px;font-weight:400;color:var(--mu);line-height:1.45}.vz-rt{font-size:12px;color:var(--tx2);white-space:nowrap;text-align:right}
+.vz-seg{display:flex;gap:2px;height:26px}.vz-s{border-radius:4px;font-size:12.5px;font-weight:600;line-height:26px;padding-left:6px;white-space:nowrap;min-width:28px;overflow:hidden}
+.vz-k.v-na,.vz-s.v-na{background:var(--grid)}.vz-seg .vz-s.v-na{color:var(--mu)}.vz-seg .vz-s{color:#fff}.vz-seg .vz-s.v-warn{background:var(--warn);color:#1c1c1c}.vz-k.v-up2,.vz-s.v-up2{background:color-mix(in srgb,var(--vup) 62%,var(--vmid))}.vz-s.v-nl{min-width:3px;padding:0}
+.vz-hb,.vz-zb{display:flex;align-items:center;gap:8px}.vz-tr{position:relative;flex:1;height:12px;background:var(--card2);border-radius:0 4px 4px 0;min-width:0}
+.vz-b{display:block;height:100%;border-radius:0 4px 4px 0}.vz-tick{position:absolute;top:-3px;width:2px;height:18px;background:var(--tx);border-radius:1px;transform:translateX(-1px)}
+.vz-v{font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:56px;text-align:right;color:var(--tx)}
+.vz-rows.v-zb .vz-v{min-width:118px}
+.vz-ztr{position:relative;flex:1;height:14px;min-width:0}.vz-zone{position:absolute;top:0;bottom:0;left:33.33%;width:33.33%;background:var(--card2);border-radius:3px}
+.vz-zero{position:absolute;top:-2px;bottom:-2px;left:50%;width:1px;background:var(--axis)}
+.vz-ztr .vz-b{position:absolute;top:2px;height:10px}.vz-ztr .vz-b.v-l{border-radius:4px 0 0 4px}
+.vz-ztr .vz-b.v-over::after{content:"";position:absolute;right:-9px;top:1px;border:4px solid transparent;border-left-color:var(--tx2)}
+.vz-ztr .vz-b.v-l.v-over::after{right:auto;left:-9px;border-left-color:transparent;border-right-color:var(--tx2)}
+.vz-ztr.v-ax,.vz-st.v-ax{height:16px;background:none}.vz-ztr.v-ax span,.vz-st.v-ax span{position:absolute;top:0;transform:translateX(-50%);font-size:11.5px;color:var(--mu);white-space:nowrap}
+.vz-ztr.v-ax span:first-child,.vz-st.v-ax span:first-child{transform:none}.vz-ztr.v-ax span:last-child,.vz-st.v-ax span:last-child{transform:translateX(-100%)}
+.vz-st{position:relative;height:24px}.vz-g{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--grid)}.vz-g.v-z{background:var(--axis)}
+.vz-band{position:absolute;top:3px;bottom:3px;border-radius:4px;background:var(--ac);opacity:.24}
+.vz-d{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 1.5px var(--card)}
+.vz-d.v-off{opacity:.55}.vz-d.v-lg{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;box-shadow:0 0 0 2px var(--card)}
+.vz-m{position:absolute;top:-1px;bottom:-1px;width:3px;margin-left:-1.5px;border-radius:1px;background:var(--tx);box-shadow:0 0 0 1px var(--card)}
+.vz-link{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--axis)}
+.vz-db .vz-st{height:18px;background:linear-gradient(var(--grid),var(--grid)) center/100% 1px no-repeat}
+.vz-ends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mu);flex:1;min-width:0}
+.vz-grp{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px 26px;margin:10px 0}
+.vz-gh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:13px;margin-bottom:4px}.vz-gh span{color:var(--tx2);font-size:12.5px;white-space:nowrap}
+.vz-gb{position:relative}.vz-gr{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;height:20px}
+.vz-gl{font-size:11.5px;color:var(--mu);font-variant-numeric:tabular-nums}.vz-gt{position:relative;height:12px}
+.vz-rb{position:absolute;top:0;height:12px;border-radius:4px;background:var(--ac)}.vz-rb.v-weak{background:repeating-linear-gradient(135deg,var(--ac) 0 4px,transparent 4px 7px)}
+.vz-rb.v-ol{border-radius:0 4px 4px 0;-webkit-mask:linear-gradient(90deg,transparent,#000 40%);mask:linear-gradient(90deg,transparent,#000 40%)}
+.vz-rb.v-or{border-radius:4px 0 0 4px;-webkit-mask:linear-gradient(270deg,transparent,#000 40%);mask:linear-gradient(270deg,transparent,#000 40%)}
+.vz-now{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;border-radius:1px;background:var(--warn);left:calc(42px + (100% - 42px)*var(--x))}
+.vz-ga{height:16px}
+.vz-heat td.vz-h.v-up{background:color-mix(in srgb,var(--up) calc(var(--h)*100%),transparent)}.vz-heat td.vz-h.v-dn{background:color-mix(in srgb,var(--dn) calc(var(--h)*100%),transparent)}
+.vz-heat td,.vz-heat th{border-bottom:2px solid var(--card);border-right:2px solid var(--card)}.vz-heat td.vz-h{color:var(--tx);border-radius:4px}.vz-heat td:first-child{white-space:nowrap}
+.vz-pos{position:relative;height:6px;min-width:64px;background:var(--card2);border-radius:99px;margin:5px 0}
+.vz-pos.v-z{background:linear-gradient(90deg,var(--vup) 0 33%,var(--vmid) 33% 67%,var(--vdn) 67%)}
+.vz-pos i{position:absolute;top:-4px;width:3px;height:14px;background:var(--tx);border-radius:2px;transform:translateX(-1px);box-shadow:0 0 0 1.5px var(--card)}
+.vz-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:6px 0}
+.vz-tile{background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.vz-tl{font-size:12px;color:var(--mu)}.vz-tv{font-size:20px;line-height:1.25}.vz-tv small{font-size:13px;font-weight:600}.vz-ts{font-size:12px;color:var(--tx2)}
+.vz-tile .vz-tr{flex:none;margin:5px 0 3px;background:var(--card)}.vz-tile .vz-pos i{box-shadow:0 0 0 1.5px var(--card2)}
+.vz-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.vz-chip{border:1px solid var(--bd);border-radius:99px;padding:2px 10px;font-size:12.5px;white-space:nowrap}
+.vz-rows.v-nar{--lw:132px}.vz-pc{display:flex;align-items:center;gap:6px;justify-content:flex-end}.vz-pc .vz-pos{width:54px;min-width:54px;margin:0}
+.vz-pc span{min-width:20px;text-align:right}
+.vz-rows.v-st.v-wide{--lw:200px;--rw:118px}.vz-rows.v-hb.v-wide{--lw:280px}.vz-rows.v-st.v-rw2{--rw:176px}.vz-mx th{white-space:normal;max-width:76px;vertical-align:bottom}
+.vz-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:4px 28px}.vz-two .vz-rows{--lw:128px}
+.vz-note{flex:1;min-width:0;font-size:12.5px;color:var(--tx2);line-height:1.45}
+.vz-bar{position:absolute;top:6px;height:12px}.vz-bar.v-l{border-radius:4px 0 0 4px}.vz-b.v-warn{background:var(--warn)}
+.vz-d.v-ho{background:var(--card);box-shadow:inset 0 0 0 2px var(--tx2)}
+.vz-mx td,.vz-mx th{text-align:center;padding:5px 3px}.vz-mx th{font-size:11.5px;font-weight:500;line-height:1.25}
+.vz-mx td:first-child,.vz-mx th:first-child{text-align:left;padding-left:8px;white-space:nowrap}.vz-mx td.r,.vz-mx th.r{text-align:right;padding-right:8px;white-space:nowrap}
+.vz-sg{display:inline-block;width:12px;height:12px;vertical-align:-1px;border-radius:50%;background:var(--vdn)}
+.vz-sg.v-watch{background:var(--warn);border-radius:2px;transform:rotate(45deg) scale(.82)}
+.vz-sg.v-ok{width:6px;height:6px;background:var(--axis);vertical-align:2px}.vz-sg.v-na{width:6px;height:2px;border-radius:0;background:var(--grid);vertical-align:4px}
+.vz-cg{display:grid;grid-template-columns:92px minmax(0,1fr);gap:4px 10px;align-items:start;margin:6px 0}.vz-ct{font-size:12.5px;font-weight:600;padding-top:3px;white-space:nowrap}
+.vz-cg .vz-chips{margin:0;min-width:0}.vz-cg .vz-chip{white-space:normal;border-radius:12px;min-width:0}
+@media(min-width:900px){.vz-rows.v-2c{grid-template-columns:1fr 1fr;column-gap:32px}}
+[data-vt]{cursor:default}[data-vt]:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media(max-width:640px){.vz-r{grid-template-columns:minmax(0,1fr)}.vz-rows.v-st .vz-r{grid-template-columns:minmax(0,1fr) auto}
+.vz-rows.v-st .vz-l{grid-column:1}.vz-rows.v-st .vz-rt{grid-column:2;grid-row:1}.vz-rows.v-st .vz-c{grid-column:1/-1}.vz-rows{gap:10px 0}.vz-ax .vz-l,.vz-ax .vz-rt{display:none}
+.vz-grp{grid-template-columns:minmax(0,1fr)}.vz-rows.v-zb .vz-v{min-width:0}}
+"""
+
+# one delegated tooltip for every [data-vt] mark: "first line|second line"; pointer, tap and keyboard focus
+JS = r"""
+(function(){var tip=document.getElementById('tip'),on=false;if(!tip)return;
+function put(t,x,y){tip.textContent='';t.dataset.vt.split('|').forEach(function(r,i){var e=document.createElement(i?'span':'b');e.textContent=r;if(i)e.style.display='block';tip.appendChild(e);});
+ tip.style.display='block';var w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(window.innerWidth-w-8,x+14))+'px';tip.style.top=Math.max(8,y-h-12)+'px';on=true;}
+function off(){if(on){tip.style.display='none';on=false;}}
+function ptr(ev){var t=ev.target.closest&&ev.target.closest('[data-vt]');if(t)put(t,ev.clientX,ev.clientY);else off();}
+document.addEventListener('pointermove',ptr);document.addEventListener('pointerdown',ptr);
+document.addEventListener('focusin',function(ev){var t=ev.target.closest&&ev.target.closest('[data-vt]');if(!t)return;var r=t.getBoundingClientRect();put(t,r.left+r.width/2,r.top);});
+document.addEventListener('focusout',off);window.addEventListener('scroll',off,{passive:true});})();
+"""

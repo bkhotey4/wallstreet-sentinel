@@ -8,6 +8,7 @@ from typing import Dict, Optional
 
 import pandas as pd
 
+from tools import viz as VZ
 from tools.sitekit import card, esc, fold_rows, line_chart, tpe_today
 
 ZH3 = {"bear": "悲觀", "base": "基本", "bull": "樂觀"}
@@ -102,9 +103,20 @@ def sec_fc_ensemble(eng) -> str:
                            for k in LEG_ORDER if (p := t["legs"].get(k)) is not None)
             detail.append(f'<p class="small"><b>{esc(t["name"])} {t["hz"]}</b></p><div class="scroll"><table class="mini"><thead><tr><th>方</th>'
                           f'<th class="r">下降</th><th class="r">上升</th><th class="r">權重</th><th class="r">回測 Brier</th></tr></thead><tbody>{legs}</tbody></table></div>')
+    bars = []                                            # 12-22: the three scenarios as one split bar per target
+    for t in v["targets"]:
+        e = t["ens"]
+        if t["kind"] == "3":
+            parts = [(e["bear"] * 100, "dn", "悲觀", _p(e["bear"])), (e["base"] * 100, "mid", "基本", _p(e["base"])), (e["bull"] * 100, "up", "樂觀", _p(e["bull"]))]
+            sub = f'漲跌超過 ±{t["hi"] * 100:.0f}% 算樂觀／悲觀'
+        else:
+            parts = [((1 - e) * 100, "dn", "下降", _p(1 - e)), (e * 100, "up", "上升", _p(e))]
+            sub = f'現在 {t["ref"]:.2f}%（{t["ref_day"][5:].replace("-", "/")}）'
+        bars.append((f'{esc(t["name"])} {t["hz"]}<div class="vz-sub">{sub}</div>', VZ.seg(parts, f'{t["name"]} {t["hz"]}')))
     body = (f'<p class="rimp big2"><b>{esc(ens_lead(v))}</b></p>'
-            f'<div class="scroll"><table class="mini"><thead>{head}</thead><tbody>{"".join(rows)}</tbody></table></div>'
-            f'<details class="sgx"><summary>每一方各自怎麼說</summary>{"".join(detail)}</details>')
+            + VZ.legend([("dn", "box", "▼ 悲觀／下降"), ("mid", "box", "基本"), ("up", "box", "▲ 樂觀／上升")]) + VZ.rows(bars))
+    table = (f'<div class="scroll"><table class="mini"><thead>{head}</thead><tbody>{"".join(rows)}</tbody></table></div>'
+             f'<h3>每一方各自怎麼說</h3>{"".join(detail)}')
     sc = v.get("score") or {}
     live = [(k, o) for k, o in sc.items() if o["n"] >= 5]
     if live:
@@ -123,7 +135,7 @@ def sec_fc_ensemble(eng) -> str:
             "Brier 分數：三個情境的機率跟實際結果的差距平方和（10 年債兩個方向也換成同一個尺度），0 是全對，越低越準；"
             "「一律報平均」＝每次都報歷史上各情境的比例，是最基本的對照。三個月後的股市本來就很難預測，"
             "合起來只比平均準一點是正常的，比平均差的那一方會被自動降權。統計描述，不是買賣建議。")
-    body += f'<p class="note">{note}</p>'
+    body += VZ.fold("看各方權重、回測成績與算法", table + f'<p class="note">{note}</p>')
     return card("本站總預測：各模型合起來的一個機率，成績好的說話大聲", "House forecast (skill-weighted ensemble)", body, "wide",
                 sub="標普、台股 3 個月與 12 個月三種情境，加上 10 年期美債 3 個月方向；權重來自 2006 年以來逐月實測，每天記錄、到期對答案")
 
@@ -140,6 +152,43 @@ def _ret(x: Optional[float], bp: bool = False) -> str:
 def _fv(f: Dict) -> str:
     u = f["unit"]
     return f'{f["now"]:.2f}{"%" if u == "%" else ""}' if f["key"] not in ("vix",) else f'{f["now"]:.1f}'
+
+
+def _ticks(lo: float, hi: float, fmt) -> list:
+    """Round axis ticks that cover lo..hi (about five of them)."""
+    from tools.sitekit import nice_ticks
+    return [(t, fmt(t)) for t in nice_ticks(lo, hi, 5)]
+
+
+def _analog_chart(v: Dict, st: Dict) -> str:
+    """12-22: what happened after each similar month, one dot per month, on a shared axis (stocks in %, the yield in bp)."""
+    from wsb.analytics.analog_fc import ASSETS, HZ
+    out = ""
+    for bp, keys in ((False, ("spx", "twii")), (True, ("y10",))):
+        k = 1.0 if bp else 100.0
+        f = (lambda x: f"{x:+.0f}bp") if bp else (lambda x: f"{x:+.1f}%")
+        items, vals = [], []
+        for key, _sym, zh in ASSETS:
+            if key not in keys:
+                continue
+            for h, (_n, _m, lab) in HZ.items():
+                s = st.get(f"{key}:{h}")
+                if not s:
+                    continue
+                dots = [(a[f"{key}:{h}"] * k, f'{a["date"]} 之後 {lab}|{zh} {f(a[f"{key}:{h}"] * k)}') for a in v["analogs"] if a.get(f"{key}:{h}") is not None]
+                vals += [s["p10"] * k, s["p90"] * k] + [d[0] for d in dots]
+                word = "上升" if bp else "上漲"
+                items.append({"label": f'{esc(zh.replace("加權指數", ""))} {lab}', "band": (s["p10"] * k, s["p90"] * k), "med": s["med"] * k, "dots": dots,
+                              "tip": f'{zh} {lab}|10%～90% 範圍 {f(s["p10"] * k)}～{f(s["p90"] * k)}', "mtip": f'{zh} {lab}|中位數 {f(s["med"] * k)}',
+                              "right": f'{word} <b>{_p(s["up"])}</b>・平常 {_p(s["base_up"])}'})
+        if not items:
+            continue
+        lo, hi = min(vals + [0.0]), max(vals + [0.0])
+        ticks = _ticks(lo, hi, (lambda t: f"{t:+.0f}bp" if t else "0") if bp else (lambda t: f"{t:+.0f}%" if t else "0%"))
+        out += VZ.strip(items, min(lo, ticks[0][0]), max(hi, ticks[-1][0]), ticks)
+    if not out:
+        return ""
+    return (VZ.legend([("ac", "dot", "一個相似月份之後的實際結果"), ("", "tick", "中位數"), ("ac", "band", "10%～90% 範圍")]) + out)
 
 
 def sec_fc_analog(eng) -> str:
@@ -171,19 +220,21 @@ def sec_fc_analog(eng) -> str:
             f = (lambda x: f"{x:+.0f}bp") if bp else (lambda x: f"{x * 100:+.1f}%")
             rows += (f'<tr><td>{esc(zh)}</td><td>{lab}</td><td class="r"><b>{f(s["med"])}</b></td><td class="r"><b>{_p(s["up"])}</b></td>'
                      f'<td class="r muted">{_p(s["base_up"])}</td><td class="r">{f(s["p10"])}～{f(s["p90"])}</td></tr>')
-    body = (f'<p class="rimp big2"><b>{esc(lead)}</b></p><div class="scroll"><table class="mini"><thead>{head}</thead>'
-            f'<tbody>{rows}</tbody></table></div>')
+    body = f'<p class="rimp big2"><b>{esc(lead)}</b></p>' + _analog_chart(v, st)
+    more = f'<div class="scroll"><table class="mini"><thead>{head}</thead><tbody>{rows}</tbody></table></div>'
     fx = "".join(f'<tr><td>{esc(f["zh"])}</td><td class="r">{_fv(f)}</td><td class="r">'
                  + (f'{f["analog"]:.1f}' if f["key"] == "vix" else f'{f["analog"]:.2f}{"%" if f["unit"] == "%" else ""}')
                  + f'</td><td class="r">{f["z"]:+.1f}</td><td class="r">{f["z_an"]:+.1f}</td></tr>' for f in v["feats"])
-    body += ('<h3>今天跟這些月份像在哪裡</h3><div class="scroll"><table class="mini"><thead><tr><th>指標</th><th class="r">現在</th>'
+    more += ('<h3>今天跟這些月份像在哪裡</h3><div class="scroll"><table class="mini"><thead><tr><th>指標</th><th class="r">現在</th>'
              '<th class="r">相似月份平均</th><th class="r">現在的標準分數</th><th class="r">相似月份的標準分數</th></tr></thead>'
              f'<tbody>{fx}</tbody></table></div>')
     ah = ('<tr><th>月份</th><th class="r">相似度</th><th class="r">標普 3 個月</th><th class="r">標普 12 個月</th>'
           '<th class="r">台股 3 個月</th><th class="r">台股 12 個月</th><th class="r">10 年期 3 個月</th></tr>')
     ar = [f'<tr><td class="nw">{a["date"]}</td><td class="r">比 {a["sim"]:.1f}% 的月份像</td>' + _ret(a.get("spx:91")) + _ret(a.get("spx:365"))
           + _ret(a.get("twii:91")) + _ret(a.get("twii:365")) + _ret(a.get("y10:91"), bp=True) + "</tr>" for a in v["analogs"]]
-    body += "<h3>最像的月份，之後真的怎麼走</h3>" + fold_rows(ar, 10, ah, "個月份")
+    more += "<h3>最像的月份，之後真的怎麼走</h3>" + fold_rows(ar, 10, ah, "個月份")
+    body += VZ.fold(f'看數字表、{v["k"]} 個相似月份與相似在哪裡', more)
+    how = ""
     wf = v.get("wf") or {}
     if wf:
         lines = []
@@ -201,14 +252,14 @@ def sec_fc_analog(eng) -> str:
                     word = f"準 {d:.0f}%" if d >= 0.5 else "差不多" if d > -0.5 else f"差 {-d:.0f}%"
                     lines.append(f'{zh} {"3 個月" if h == 91 else "12 個月"} 方向：{o["brier"]:.3f} vs {o["brier_base"]:.3f}（{word}）')
         n = next(iter(wf.values()))
-        body += (f'<p class="small"><b>逐月實測（{n["since"]} 起每個月底，只用當時已知的資料重做，約 {n["n"]} 次；Brier 越低越準）</b></p>'
+        how += (f'<p class="small"><b>逐月實測（{n["since"]} 起每個月底，只用當時已知的資料重做，約 {n["n"]} 次；Brier 越低越準）</b></p>'
                  '<ul class="small">' + "".join(f"<li>{esc(x)}</li>" for x in lines) + "</ul>")
     note = ("11 個指標：10 年期殖利率、10 年－3 個月利差、聯邦基金利率、核心 CPI 年增、失業率 12 個月變化、Baa 公司債利差、VIX、"
             "標普 12 個月漲跌、標普距 200 日均線、美元指數 12 個月漲跌、芝加哥金融狀況指數。每個指標用「當時已公布」的數字（CPI、失業率晚 40 天），"
             "換成標準分數後算距離，同權重；挑出的月份彼此至少隔 3 個月，離今天不到 24 個月的不算。上漲機率加了 10 個「平常」的虛擬樣本，"
             "避免樣本少時出現 0% 或 100%。逐月實測裡比一律報平均差的項目，在「本站總預測」會自動降權。"
             "跟「歷史危機」頁的相似期不同：那張只比幾段有名的危機開始時，這張每個月份都比，並看之後的漲跌分布。統計描述，不是買賣建議。")
-    body += f'<p class="note">{note}</p>'
+    body += VZ.fold("看逐月實測與算法", how + f'<p class="note">{note}</p>')
     return card("歷史相似期：過去最像現在的月份，之後怎麼走", "Historical analogs", body, "wide",
                 sub="11 個利率、通膨、景氣、信用、波動與行情指標，1996 年以來每個月份都比；看之後 1、3、12 個月標普、台股、10 年債")
 
@@ -754,12 +805,36 @@ def sec_fc_quality(eng) -> str:
                 f'<td class="small">{esc(miss)}</td><td class="r">{m}</td><td class="small">{esc("、".join(zh_d.get(k, k) for k in r["drivers"]) if r["mflag"] else "")}</td>'
                 f'<td class="small">{esc(r["end"] or "")}</td></tr>')
     body = f'<p class="rimp big2"><b>{esc(lead)}</b></p>'
-    body += '<p class="small"><b>體質轉好（F ≥ 7）</b></p>' + fold_rows([tr(r) for r in hi], 8, head, "家")
-    body += '<p class="small"><b>體質轉差（F ≤ 3）</b></p>' + fold_rows([tr(r) for r in lo], 8, head, "家")
+    n_mid, n_na = len(scored) - len(hi) - len(lo), len(rows) - len(scored)
+    body += ('<h3>體質分數（F）的分布</h3>'
+             + VZ.seg([(len(hi), "up", "轉好（7 分以上）", f"{len(hi)} 家"), (n_mid, "mid", "中間（4～6 分）", f"{n_mid} 家"),
+                       (len(lo), "dn", "轉差（3 分以下）", f"{len(lo)} 家"), (n_na, "na", "資料不足沒給分", f"{n_na} 家")], "體質分數分布")
+             + VZ.legend([("up", "box", "轉好（7 分以上）"), ("mid", "box", "中間（4～6 分）"), ("dn", "box", "轉差（3 分以下）")]
+                         + ([("na", "box", "資料不足沒給分")] if n_na else [])))
+    fails: Dict[str, int] = {}
+    for r in scored:
+        for k, x in r["tests"].items():
+            if x is False:
+                fails[k] = fails.get(k, 0) + 1
+    if fails and scored:
+        body += ('<h3>九項檢查裡，最多公司沒過的是哪幾項</h3>'
+                 + VZ.hbars([{"label": esc(k), "v": float(n), "kind": "ac", "text": f'<b>{n}</b> 家 <span class="muted">{n / len(scored) * 100:.0f}%</span>',
+                              "tip": f'{k}|{n} 家沒過，占有分數的 {len(scored)} 家的 {n / len(scored) * 100:.0f}%'}
+                             for k, n in sorted(fails.items(), key=lambda kv: -kv[1])], mx=float(len(scored))))
     if mf:
-        body += '<p class="small"><b>財報美化篩檢超過警戒線（M > −1.78）</b></p>' + fold_rows([tr(r) for r in mf], 8, head, "家")
+        mfs = sorted(mf, key=lambda r: -(r["m"] if r["m"] is not None else -9))[:8]
+        body += ('<h3>財報美化篩檢（M）超過警戒線最多的公司</h3><p class="small muted">橫條＝比警戒線 −1.78 高出多少，最多列 8 家，全部在下面的表；高成長公司常被誤標，只是提醒去看細節。</p>'
+                 + VZ.hbars([{"label": f'<b>{esc(r["sym"])}</b>', "v": float(r["m"]) + 1.78, "kind": "warn", "text": f'<b>{r["m"]:.2f}</b>',
+                              "sub": esc("、".join(zh_d.get(k, k) for k in r["drivers"][:2])),
+                              "tip": f'{r["sym"]}|M 分數 {r["m"]:.2f}（警戒線 −1.78）|主要來自：{"、".join(zh_d.get(k, k) for k in r["drivers"])}'}
+                             for r in mfs if r["m"] is not None]))
+    tb = '<p class="small"><b>體質轉好（F ≥ 7）</b></p>' + fold_rows([tr(r) for r in hi], 8, head, "家")
+    tb += '<p class="small"><b>體質轉差（F ≤ 3）</b></p>' + fold_rows([tr(r) for r in lo], 8, head, "家")
+    if mf:
+        tb += '<p class="small"><b>財報美化篩檢超過警戒線（M > −1.78）</b></p>' + fold_rows([tr(r) for r in mf], 8, head, "家")
     rest = [r for r in rows if r not in hi and r not in lo and r not in mf]
-    body += '<p class="small"><b>其他</b></p>' + fold_rows([tr(r) for r in rest], 0, head, "家")
+    tb += '<p class="small"><b>其他</b></p>' + fold_rows([tr(r) for r in rest], 0, head, "家")
+    body += VZ.fold(f"看每家公司的分數表（{len(rows)} 家）", tb)
     if v["led"]:
         x = v["led"][-1]
         body += (f'<p class="small">本站成績：{x["month"]} 那一批，{x["age"]} 個月後 F ≥ 7 的平均 {_pct(x["hi"])}（{x["n_hi"]} 家）、'
@@ -867,11 +942,23 @@ def sec_fc_whatif(eng) -> str:
     if spx:
         c = spx["combo"]
         lead += (f'「衰退恐慌」標普 500 約 {pc(c["recess"]["mid"])}、「停滯性通膨」約 {pc(c["stag"]["mid"])}、「軟著陸」約 {pc(c["soft"]["mid"])}。')
+    def grid(kind: str, keys):                           # 12-22: the same cells read by colour; the 80% range is in the tooltip and the fold
+        rows_ = []
+        for r in v["rows"]:
+            cells = []
+            for k, z in keys:
+                x = r[kind].get(k)
+                cells.append((pc(x["mid"]), (math.exp(x["mid"]) - 1) / 0.10, f'{r["zh"]}・{z}|平均 {pc(x["mid"])}|八成區間 {pc(x["lo"])}～{pc(x["hi"])}') if x else None)
+            rows_.append((esc(r["zh"]), cells))
+        return VZ.heat([esc(z) for _k, z in keys], rows_, first="資產", n=9)
     body = f'<p class="rimp big2"><b>{esc(lead)}</b></p>'
-    body += '<p class="small"><b>組合情境（一個月內同時發生）</b>：停滯性通膨＝殖利率 +75bp、油 +30%、美元 +3%、VIX +10；衰退恐慌＝殖利率 −75bp、油 −25%、美元 +4%、VIX +15；軟著陸＝殖利率 −25bp、油 −5%、美元 −2%、VIX −3。</p>'
-    body += tbl("combo", v["combo"])
-    body += (f'<p class="small"><b>單一衝擊</b>（「VIX 升到 40」＝從現在的 {v["vix_now"]:.1f} 升上去；每格含「通常同時發生的其他事」，不要加總）</p>')
-    body += tbl("single", v["single"])
+    body += VZ.legend([("up", "box", "通常上漲"), ("dn", "box", "通常下跌"), ("mid", "band", "顏色越深，幅度越大（±10% 以上最深）")])
+    body += '<p class="small"><b>組合情境（一個月內同時發生）</b></p>' + grid("combo", v["combo"])
+    body += f'<p class="small"><b>單一衝擊</b>（「VIX 升到 40」＝從現在的 {v["vix_now"]:.1f} 升上去）</p>' + grid("single", v["single"])
+    more = ('<p class="small"><b>組合情境（一個月內同時發生）</b>：停滯性通膨＝殖利率 +75bp、油 +30%、美元 +3%、VIX +10；衰退恐慌＝殖利率 −75bp、油 −25%、美元 +4%、VIX +15；軟著陸＝殖利率 −25bp、油 −5%、美元 −2%、VIX −3。</p>'
+            + tbl("combo", v["combo"])
+            + f'<p class="small"><b>單一衝擊</b>（「VIX 升到 40」＝從現在的 {v["vix_now"]:.1f} 升上去；每格含「通常同時發生的其他事」，不要加總）</p>'
+            + tbl("single", v["single"]))
     eh = "<tr><th>資產</th>" + "".join(f'<th class="r">{esc(e["name"])}<br><span class="muted small">{e["a"][2:]}～{e["b"][2:]}</span></th>' for e in v["eps"]) + "</tr>"
     names = [("^TNX", "10 年期殖利率（百分點）"), ("CL=F", "原油"), ("DX-Y.NYB", "美元指數"), ("^VIX", "VIX（點）")] + [(r["sym"], r["zh"]) for r in v["rows"]]
     etr = []
@@ -879,10 +966,15 @@ def sec_fc_whatif(eng) -> str:
         cells = ""
         for e in v["eps"]:
             x = e["mv"].get(sym)
-            cells += "<td></td>" if x is None else (f'<td class="r">{x:+.2f}</td>' if sym in ("^TNX", "^VIX") else f'<td class="r">{x * 100:+.0f}%</td>')
+            if x is None:
+                cells += "<td></td>"
+            elif sym in ("^TNX", "^VIX"):
+                cells += f'<td class="r">{x:+.2f}</td>'
+            else:                                        # 12-22: tinted like the grids above (±30% deepest)
+                cells += f'<td class="r vz-h {"v-up" if x > 0 else "v-dn" if x < 0 else ""}" style="--h:{min(abs(x) / 0.30, 1) * 0.55 + 0.08:.2f}">{x * 100:+.0f}%</td>'
         etr.append(f"<tr><td>{esc(zh)}</td>{cells}</tr>")
-    body += '<p class="small"><b>歷史重播：那幾次真的發生時</b></p>' + fold_rows(etr, 10, eh, "項")
-    body += (f'<p class="note">做法：{v["since"]} 年以來每 21 個交易日取一段（不重疊，{v["n"]} 段），單一衝擊用簡單迴歸，組合情境用四個因子一起的多元迴歸；'
+    body += '<p class="small"><b>歷史重播：那幾次真的發生時</b></p>' + fold_rows(etr, 10, eh, "項", "mini vz-heat")
+    body += VZ.fold("看八成區間與算法", more + f'<p class="note">做法：{v["since"]} 年以來每 21 個交易日取一段（不重疊，{v["n"]} 段），單一衝擊用簡單迴歸，組合情境用四個因子一起的多元迴歸；'
              '中間是平均會動多少，下面是八成區間。2010 年以後殖利率上升多半發生在景氣變好的時候，所以單看「殖利率 +100bp」股市反而常漲；'
              '真正的利率衝擊（像 2022 年）要看組合情境和歷史重播。台股、台積電用台幣計價。極端情境樣本少、關係會變。統計描述，不是買賣建議。</p>')
     return card("情境壓力測試：利率、油價、美元、恐慌突然大動時", "What-if stress test", body, "wide",
@@ -1017,6 +1109,44 @@ def sec_fc_season(eng) -> str:
                 sub="標普 500 有多少公司超出預期、超出多少、股價怎麼反應，以及接下來哪幾週是重頭戲")
 
 
+def _disagree_chart(items, leg_zh: Dict, big: float) -> str:
+    """12-22: each disagreement as two marks on its own scale, widest gap first (the list is already sorted)."""
+    key = lambda k, t: f'<span class="nw"><i class="vz-k v-dot v-{k}"></i>{t}</span>'  # noqa: E731
+    rows = []
+    for it in items:
+        k = it["kind"]
+        if k == "legs":
+            what = "上升" if it["cls"] == "up" else f'{it["cls_zh"]}情境'
+            a, b = leg_zh.get(it["hi"], it["hi"]), leg_zh.get(it["lo"], it["lo"])
+            rows.append({"label": esc(it["name"]), "lo": 0, "hi": 100, "lo_txt": "0%", "hi_txt": f"{what}機率 100%",
+                         "pts": [(it["lo_p"] * 100, "a2", f'{b}|{what} {_p(it["lo_p"])}'), (it["hi_p"] * 100, "ac", f'{a}|{what} {_p(it["hi_p"])}')],
+                         "sub": key("ac", f'{esc(a)} {_p(it["hi_p"])}') + " " + key("a2", f'{esc(b)} {_p(it["lo_p"])}'),
+                         "right": f'差 <b>{it["spread"] * 100:.0f}</b> 點' + ("・分歧大" if it["spread"] >= big else "")})
+        elif k == "taylor":
+            xs = [it["mkt"], it["rule"], it["now"], it["lo"], it["hi"]]
+            lo, hi = min(xs) - 0.25, max(xs) + 0.25
+            rows.append({"label": "聯邦基金利率", "lo": lo, "hi": hi, "lo_txt": f"{lo:.2f}%", "hi_txt": f"{hi:.2f}%",
+                         "band": (it["lo"], it["hi"]), "btip": f'四條規則的範圍|{it["lo"]:.2f}%～{it["hi"]:.2f}%',
+                         "pts": [(it["now"], "mid", f'現在|{it["now"]:.2f}%'), (it["mkt"], "ac", f'期貨預期 {it["ym"]}|{it["mkt"]:.2f}%'),
+                                 (it["rule"], "a2", f'泰勒法則（平衡法）|{it["rule"]:.2f}%')],
+                         "sub": (key("ac", f'期貨預期 {it["mkt"]:.2f}%') + " " + key("a2", f'泰勒法則 {it["rule"]:.2f}%') + " "
+                                 + key("mid", f'現在 {it["now"]:.2f}%')),
+                         "right": f'差 <b>{it["mkt"] - it["rule"]:+.2f}</b> 個百分點'})
+        elif k == "ust":
+            lo, hi = min(it["y10"], it["fair"]) - 0.5, max(it["y10"], it["fair"]) + 0.5
+            rows.append({"label": "10 年期美債", "lo": lo, "hi": hi, "lo_txt": f"{lo:.2f}%", "hi_txt": f"{hi:.2f}%",
+                         "pts": [(it["fair"], "a2", f'合理殖利率模型|{it["fair"]:.2f}%'), (it["y10"], "ac", f'實際|{it["y10"]:.2f}%')],
+                         "sub": key("ac", f'實際 {it["y10"]:.2f}%') + " " + key("a2", f'模型合理值 {it["fair"]:.2f}%'),
+                         "right": f'偏離 <b>{it["gap"]:+.2f}</b> 個百分點'})
+        else:
+            rows.append({"label": "股市恐慌 vs 債市恐慌", "lo": 0, "hi": 100, "lo_txt": "歷史最低", "hi_txt": "歷史最高",
+                         "pts": [(it["pb"] * 100, "a2", f'Baa 公司債利差 {it["baa"]:.2f}|第 {it["pb"] * 100:.0f} 百分位'),
+                                 (it["pv"] * 100, "ac", f'VIX {it["vix"]:.1f}|第 {it["pv"] * 100:.0f} 百分位')],
+                         "sub": key("ac", f'VIX 第 {it["pv"] * 100:.0f} 百分位') + " " + key("a2", f'公司債利差第 {it["pb"] * 100:.0f} 百分位'),
+                         "right": f'差 <b>{abs(it["pv"] - it["pb"]) * 100:.0f}</b> 個百分位'})
+    return VZ.dumbbell(rows)
+
+
 def sec_fc_disagree(eng) -> str:
     def run():
         from wsb.analytics import analog_fc as AF
@@ -1060,10 +1190,11 @@ def sec_fc_disagree(eng) -> str:
         lines.append(f"<li>{t}</li>")
     top = v["items"][0]
     lead = f'現在分歧最大的是「{top["name"]}」。分歧不代表誰錯，但通常是之後波動的來源，到期後本站會自動記哪一方比較準。'
-    body = f'<p class="rimp big2"><b>{esc(lead)}</b></p><ul class="small">{"".join(lines)}</ul>'
-    body += ('<p class="note">排序用「差距 ÷ 平常會差多少」：機率差 15 個百分點、利率差 2 個百分點、殖利率差 1 個百分點、恐慌百分位差 30 點各算一個單位。'
+    body = (f'<p class="rimp big2"><b>{esc(lead)}</b></p>' + _disagree_chart(v["items"], LEG_ZH, BIG)
+            + VZ.fold("看每一項的說明與排序方法", f'<ul class="small">{"".join(lines)}</ul>'
+                      '<p class="note">排序用「差距 ÷ 平常會差多少」：機率差 15 個百分點、利率差 2 個百分點、殖利率差 1 個百分點、恐慌百分位差 30 點各算一個單位。'
              '各方機率來自本站總預測卡；泰勒法則與合理殖利率來自同名的卡。VIX 用月平均、Baa 用 FRED BAA10Y，百分位只用當時以前的資料算。'
-             '統計描述，不是買賣建議。</p>')
+             '統計描述，不是買賣建議。</p>'))
     return card("分歧榜：市場和模型意見差最多的地方", "Where markets and models disagree", body, "wide",
                 sub="選擇權 vs 歷史、利率期貨 vs 泰勒法則、10 年債 vs 合理值、股市恐慌 vs 債市恐慌")
 

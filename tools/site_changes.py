@@ -233,6 +233,14 @@ def _numeric(cur: Dict, prev: Dict, sig: Dict, gap: int, out: Dict) -> None:
         band = bool(k in ("ssi", "outlook") and cs.get(k) and ps.get(k) and cs[k] != ps[k])
         thr = None if s is None else s * math.sqrt(gap)
         out["table"].append((zh, en, _fmt(p, d, u), _fmt(x, d, u), f"{delta:+,.{d}f}", "—" if s is None else f"{s:,.{max(d, 2)}f}"))
+        hit = band or (thr is not None and delta != 0 and abs(delta) > thr)
+        mz_, me_ = (up if delta > 0 else dn) if hit else ("", "")
+        if band:
+            mz_, me_ = f"區間從「{ps[k]}」變成「{cs[k]}」。{mz_}", f"Band changed. {me_}"
+        # 12-22 chart row: the move counted in "usual days" (z), red when it leans to more risk, green to less, grey inside ±1
+        out.setdefault("bars", []).append({"key": k, "zh": zh, "en": en, "was": _fmt(p, d, u), "now": _fmt(x, d, u), "delta": f"{delta:+,.{d}f}",
+                                           "sigma": "—" if s is None else f"{s:,.{max(d, 2)}f}", "z": None if not thr else delta / thr,
+                                           "lean": (1 if delta > 0 else -1 if delta < 0 else 0) * risk, "hit": hit, "mz": mz_, "me": me_})
         if thr is None and not band:
             out["unknown"].append(zh)
         elif band or (delta != 0 and abs(delta) > thr):
@@ -318,15 +326,30 @@ def sec_changes(eng) -> str:
     else:
         lz = f"一句話看懂：今天沒有明顯變化（和 {pd_} 比），燈號都沒換，數字也都在各自平常一天的波動內。"
         le = f"In short: nothing notable since {pd_}."
+    from tools import viz as VZ
+    bars = sorted(c.get("bars") or [], key=lambda b: (not b["hit"], -(abs(b["z"]) if b["z"] is not None else -1.0)))
+    zrows = [{"label": T(guard_safe(b["zh"]), b["en"]), "z": b["z"], "text": f'{_e(b["was"])} → <b>{_e(b["now"])}</b>',
+              "kind": ("dn" if b["lean"] > 0 else "up" if b["lean"] < 0 else "ac") if b["hit"] else "mid",
+              "sub": T(guard_safe(b["mz"]), b["me"]) if b["hit"] and b["mz"] else "",
+              "tip": f'{guard_safe(b["zh"])}|變動 {b["delta"]}（平常一天 {b["sigma"]}）'
+                     + (f'|是平常的 {abs(b["z"]):.1f} 倍' if b["z"] is not None else "")} for b in bars]
+    # on the card: only what moved past its own usual size (the card's rule); every gauge, moved or not, is in the fold
+    hot = [z for z, b in zip(zrows, bars) if b["hit"]]
+    lg = [("dn", "box", "偏向風險升高"), ("up", "box", "偏向風險降低"), ("mid", "band", "灰底＝平常的波動範圍，條越長變動越大")]
+    chart = (VZ.legend(lg) + VZ.zbars(hot)) if hot else ""
+    allbars = ((f'<p class="small"><b>{T("全部指標：這次的變動是平常的幾倍", "Every gauge: the move against its usual size")}</b></p>'
+                + VZ.legend(lg[:2] + [("mid", "box", "在平常波動內")]) + VZ.zbars(zrows)) if len(zrows) > len(hot) else "")
+    charted = {b["key"] for b in bars if b["hit"]}
+    its = [i for i in its if i["key"] not in charted]      # numbers are in the chart; lights and stage changes stay as lines
     more = f'<ul class="lines">{"".join(_li(i) for i in its[MAX_SHOW:])}</ul>' if len(its) > MAX_SHOW else ""
     tr = "".join(f'<tr><td>{T(a, b)}</td><td class="r">{_e(x)}</td><td class="r">{_e(y)}</td><td class="r">{_e(d)}</td><td class="r">{_e(s)}</td></tr>'
                  for a, b, x, y, d, s in c["table"])
     same = guard_safe("、".join(dict.fromkeys(c["same"])))
     gapz = f"中間少了紀錄，相隔 {c['gap']} 個交易日，門檻已按天數放大。" if c["gap"] > 1 else ""
     body = (f'<p class="rimp big2"><b>{T(lz, le)}</b></p>'
-            + (f'<ul class="lines">{"".join(_li(i) for i in its[:MAX_SHOW])}</ul>' if its else "")
+            + (f'<ul class="lines">{"".join(_li(i) for i in its[:MAX_SHOW])}</ul>' if its else "") + chart
             + f'<details class="sgx"><summary>{T("細節：比較日期、門檻和沒變的項目", "Details")}</summary>{more}'
-            + f'<p class="small">{T(f"比較 {when}。{gapz}", f"Compared {when}.")}</p>'
+            + f'<p class="small">{T(f"比較 {when}。{gapz}", f"Compared {when}.")}</p>' + allbars
             + (f'<div class="scroll"><table class="mini"><thead><tr><th>{T("指標", "Gauge")}</th><th class="r">{T("前次", "Before")}</th><th class="r">{T("今天", "Now")}</th>'
                f'<th class="r">{T("變動", "Change")}</th><th class="r">{T("平常一天的波動（1σ）", "Usual day (1σ)")}</th></tr></thead><tbody>{tr}</tbody></table></div>' if tr else "")
             + (f'<p class="small">{T("沒變的項目：" + same, "Unchanged: " + same)}</p>' if same else "")

@@ -123,21 +123,51 @@ def sec_tw_chips(eng=None) -> str:
         ol3 = TOS.line(TOS.view(TOS.load()))
     except Exception:  # noqa: BLE001
         ol3 = ""
+    # 12-22 (SK: 改成圖表、少一點文字): net positions as bars from zero (right = net long, left = net short); tables stay below, folded
+    from tools import viz as VZ
+
+    def div(items, unit, kp="up", kn="dn"):
+        """[(label html, value, tip)] → bars from a zero line on one symmetric scale."""
+        vals = [abs(v) for _l, v, _t in items if v is not None]
+        if not vals or not max(vals):
+            return ""
+        m = max(vals) * 1.08
+        fm = lambda x: f"{x:+,.0f}"  # noqa: E731
+        return VZ.strip([{"label": lab, "bar": (float(v), kp if v > 0 else kn, tip), "right": f"<b>{fm(v)}</b> {unit}"} for lab, v, tip in items if v is not None],
+                        -m, m, [(-m, fm(-m)), (0.0, "0"), (m, fm(m))])
+    lg = VZ.legend([("up", "box", "往右＝淨多（買方多）"), ("dn", "box", "往左＝淨空（賣方多）")])
+    c_inst = [(esc(k), v.get("net_oi"), f"{k}|未平倉淨額 {(v.get('net_oi') or 0):+,.0f} 口|當天淨買賣 {(v.get('net_trade') or 0):+,.0f} 口") for k, v in inst.items()]
+    if len(inst) >= 3 and all(v.get("net_oi") is not None for v in inst.values()):
+        tot_ = sum(v["net_oi"] for v in inst.values())
+        c_inst.append(("<b>三大法人合計</b>", tot_, f"三大法人合計|未平倉淨額 {tot_:+,.0f} 口"))
+    c_large = [(("全部交易人" if k == "all" else "特定法人") + "・前十大", v.get("top10_net"),
+                f"{'全部交易人' if k == 'all' else '特定法人'}|前五大 {v['top5_net']:+,.0f} 口|前十大 {v['top10_net']:+,.0f} 口|全市場未平倉 {v['oi']:,.0f} 口") for k, v in large.items()]
+    movers = sorted((sbl.get("add") or []) + (sbl.get("cut") or []), key=lambda x: -abs(x["chg"]))[:10]
+    c_sbl = [(f'{esc(x["name"])} <span class="tk">{esc(x["code"])}</span>', x["chg"] / 1000, f'{x["name"]}|借券放空餘額 {x["bal"] / 1000:,.0f} 張|一天變化 {x["chg"] / 1000:+,.0f} 張') for x in movers]
+    qs = sorted(qfii, key=lambda x: -(x["pct"] or 0))
+    c_q = VZ.hbars([{"label": esc(x["cat"]), "v": float(x["pct"] or 0), "kind": "ac",
+                     "text": f'<b>{x["pct"]:.1f}%</b>' + (f' <span class="muted">{x["pct"] - q_prev[x["cat"]]:+.2f}</span>' if x["cat"] in q_prev else ""),
+                     "tip": f'{x["cat"]}|外資持股 {x["pct"]:.2f}%|{x["n"]} 家'} for x in qs[:10]]) if qs else ""
     body = (f'<p class="rimp"><b>一句話看懂：{esc("；".join(lead))}。</b></p>' + (f'<p>{esc(ol2)}</p>' if ol2 else "") +
             (f'<p>{esc(ol3)}</p>' if ol3 else "") +
             '<p class="small">這些是被迫或大型的部位：外資用期貨避險或放空、大額交易人集中在誰手上、借股票來放空的量、外資在各產業的持股比重。'
             '金管會 11/21 鼓勵出借人召回借券，借券放空餘額如果大減，代表放空的人被迫買回。</p>'
-            + (f'<h3>台指期三大法人（口；未平倉淨額、當天淨買賣）</h3><div class="scroll"><table class="mini"><thead><tr><th>法人</th><th class="r">未平倉淨額</th>'
-               f'<th class="r">當天淨買賣</th></tr></thead><tbody>{rows_inst}</tbody></table></div>' if rows_inst else "")
-            + (f'<h3>台指期大額交易人（全部月份；買方減賣方，口）</h3><div class="scroll"><table class="mini"><thead><tr><th></th><th class="r">前五大</th>'
-               f'<th class="r">前十大</th><th class="r">全市場未平倉</th></tr></thead><tbody>{rows_large}</tbody></table></div>' if rows_large else "")
+            + (f'<h3>台指期三大法人（口；未平倉淨額）</h3>' + lg + div(c_inst, "口")
+               + VZ.fold("看數字表（含當天淨買賣）", f'<div class="scroll"><table class="mini"><thead><tr><th>法人</th><th class="r">未平倉淨額</th>'
+                         f'<th class="r">當天淨買賣</th></tr></thead><tbody>{rows_inst}</tbody></table></div>') if rows_inst else "")
+            + (f'<h3>台指期大額交易人（全部月份；買方減賣方，口）</h3>' + div(c_large, "口")
+               + VZ.fold("看數字表（前五大、前十大、全市場未平倉）", f'<div class="scroll"><table class="mini"><thead><tr><th></th><th class="r">前五大</th>'
+                         f'<th class="r">前十大</th><th class="r">全市場未平倉</th></tr></thead><tbody>{rows_large}</tbody></table></div>') if rows_large else "")
             + (f'<h3>臺指選擇權大額交易人（前十大，買方減賣方，口）</h3><p class="small muted">買權淨賣出多＝大戶在收權利金、押注不會大漲；賣權淨買進多＝大戶在買跌的保險。</p>'
                f'<div class="scroll"><table class="mini"><thead><tr><th></th><th class="r">買權</th><th class="r">賣權</th></tr></thead><tbody>{rows_opt}</tbody></table></div>' if rows_opt else "")
-            + (f'<h3>借券放空：台灣 50＋中型 100 一天變化最大的</h3>' + fold_rows(s_rows, 10, th_s, "家") if s_rows else "")
+            + (f'<h3>借券放空：台灣 50＋中型 100 一天變化最大的</h3>'
+               + VZ.legend([("a2", "box", "往右＝借券放空增加（張）"), ("ac", "box", "往左＝減少（回補）")]) + div(c_sbl, "張", "a2", "ac")
+               + VZ.fold(f"看數字表（{len(s_rows)} 家的餘額與變化）", fold_rows(s_rows, len(s_rows), th_s, "家")) if s_rows else "")
             + (f'<h3>注意股（{len(warn)} 檔；連續漲跌或成交異常，再犯可能被處置）</h3>'
                + fold_rows([f'<tr><td><b>{esc(x["name"])}</b> <span class="tk">{esc(x["code"])}</span><div class="small muted">{esc(x["board"])}</div></td>'
                             f'<td class="small">{esc(x["why"][:90])}</td></tr>' for x in warn], 10, "<tr><th>股票</th><th>原因</th></tr>", "檔") if warn else "")
-            + (f'<h3>外資持股比率（上市，依產業）</h3>' + fold_rows(q_rows, 12, '<tr><th>產業</th><th class="r">家數</th><th class="r">外資持股</th><th class="r">一天變化（百分點）</th></tr>', "類") if q_rows else "")
+            + (f'<h3>外資持股比率（上市，依產業）</h3><p class="small muted">外資持股最高的 10 個產業；右邊小字是一天變化（百分點）。</p>' + c_q
+               + VZ.fold(f"看全部 {len(q_rows)} 類的數字表", fold_rows(q_rows, len(q_rows), '<tr><th>產業</th><th class="r">家數</th><th class="r">外資持股</th><th class="r">一天變化（百分點）</th></tr>', "類")) if q_rows else "")
             + f'<p class="note">期交所 OpenAPI（三大法人、大額交易人）、證交所信用額度總量管制餘額表與櫃買 OpenAPI（借券放空）、證交所與櫃買注意股、證交所外資持股比率表、證交所信用交易統計與收盤價（融資維持率＝融資股票市值÷融資金額，本站估算）、證交所當日沖銷交易統計；抓取 {esc(d.get("fetched") or "—")}，'
               '每天存一份，變化從第二天起顯示。描述資料，不是投資建議。</p>')
     return card("籌碼深度：期貨法人、大額交易人、借券與外資持股", "Positioning depth", body, "wide")
@@ -154,11 +184,20 @@ def sec_tw_pledge(eng=None) -> str:
     th = '<tr><th>公司</th><th class="r">董監持股（張）</th><th class="r">質押（張）</th><th class="r">質押比例</th></tr>'
     rows = [f'<tr><td><b>{esc(x["name"])}</b> <span class="tk">{esc(x["code"])}</span></td><td class="r">{x["held"] / 1000:,.0f}</td>'
             f'<td class="r">{x["pledged"] / 1000:,.0f}</td><td class="r"><b>{x["pct"]:.0f}%</b></td></tr>' for x in p if x["pct"] > 0]
+    from tools import viz as VZ
+    top12 = sorted((x for x in p if x["pct"] > 0), key=lambda x: -x["pct"])[:12]
     ym = p[0].get("ym") or ""
     np_ = sum(1 for x in p if x.get("partial"))       # 11-25 audit P3-20: rows without a holding figure were left out
     body = (f'<p class="rimp"><b>一句話看懂：{esc(lead)}</b></p>'
             '<p class="small">董監把股票質押給銀行借錢，股價大跌時可能被要求補擔保品或被斷頭，等於多一個被迫賣出的來源；質押比例高不一定有問題（有些是集團融資慣例），'
-            '但在大跌時要多看一眼。</p>' + fold_rows(rows, 15, th, "家")
+            '但在大跌時要多看一眼。</p>'
+            + '<h3>質押比例最高的 12 家</h3>'
+            + VZ.hbars([{"label": f'{esc(x["name"])} <span class="tk">{esc(x["code"])}</span>', "v": float(x["pct"]), "kind": "warn" if x["pct"] >= 30 else "ac",
+                         "text": f'<b>{x["pct"]:.0f}%</b>',
+                         "tip": f'{x["name"]}（{x["code"]}）|質押比例 {x["pct"]:.0f}%|董監持股 {x["held"] / 1000:,.0f} 張|質押 {x["pledged"] / 1000:,.0f} 張'}
+                        for x in top12], mx=100.0)
+            + VZ.legend([("warn", "box", "三成以上"), ("ac", "box", "三成以下")])
+            + VZ.fold(f"看全部 {len(rows)} 家的數字表", fold_rows(rows, 15, th, "家"))
             + f'<p class="note">證交所 OpenAPI 董監事持股餘額明細（資料年月 {esc(ym)}，每月更新）；比例＝董監本人持股中的設質股數 ÷ 目前持股。'
             + (f'有 {np_} 家公司部分董監的持股欄空白，那幾筆沒有算進比例。' if np_ else "") + '描述資料，不是投資建議。</p>')
     return card("董監質押：大跌時的另一個被迫賣方", "Insider share pledges", body, "wide")
@@ -264,6 +303,7 @@ def sec_tw_forecast(eng=None) -> str:
 
 def sec_tw_squeeze(eng=None) -> str:
     """借券放空集中度（11-22）：金管會鼓勵出借人召回借券時，哪些股票的「被迫買回」壓力最大。"""
+    from tools import viz as VZ
     from wsb.data import tw_chips as C
     try:
         d = C.squeeze()
@@ -287,7 +327,14 @@ def sec_tw_squeeze(eng=None) -> str:
             '<p class="small">借券放空是先借別人的股票來賣、之後買回來還。出借的人（多半是壽險、投信、外資）把股票召回時，放空的人就得在市場上買回——'
             '「回補天數」＝借券放空餘額 ÷ 最近一天的成交量，數字越大，代表要買回時越難不推高價格（軋空）。'
             '這不是說它一定會漲：召回要照契約分批發生，公司本身的消息與大盤還是比較重要。</p>'
-            + fold_rows(tr, 15, th, "檔")
+            + '<h3>回補天數最長的 12 檔</h3>'
+            + VZ.hbars([{"label": f'{esc(r["name"])} <span class="tk">{esc(r["code"])}</span>', "v": float(r["dtc"]),
+                         "kind": "warn" if r["pct"] >= 9.5 else "ac",
+                         "text": f'<b>{r["dtc"]:.0f} 天</b> <span class="muted">占 {r["pct"]:.1f}%</span>',
+                         "tip": f'{r["name"]}（{r["code"]}）|回補天數 {r["dtc"]:.1f} 天|借券放空餘額 {r["bal"] / 1000:,.0f} 張|占發行股數 {r["pct"]:.2f}%|市值 {r["value"]:,.1f} 億元'}
+                        for r in by_dtc[:12]])
+            + VZ.legend([("ac", "box", "回補天數"), ("warn", "box", "同時占發行股數 9.5% 以上（接近上限）")])
+            + VZ.fold(f"看全部 {len(tr)} 檔的數字表", fold_rows(tr, 15, th, "檔"))
             + f'<p class="note">來源：證交所 TWT93U（借券賣出餘額，股）、STOCK_DAY_ALL（成交量與收盤價）、OpenAPI t187ap03_L（已發行普通股數）。'
               f'資料日 {esc(str(d.get("date") or "—"))}，抓取 {esc(d.get("fetched") or "—")}。只列借券放空市值 3 億元以上；回補天數用最近一天的成交量，'
               '大量的日子會讓天數變小。⚠️＝占發行股數 9.5% 以上（資料裡很多檔剛好停在 10.0% 左右，看起來是借券賣出的額度上限；確切規定以證交所為準）。描述資料，不是建議。</p>')

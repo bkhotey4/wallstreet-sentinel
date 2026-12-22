@@ -55,8 +55,8 @@ def build(days: Dict[str, Dict], today: date, info: Optional[Dict[str, Dict]] = 
             "fresh": datetime.fromtimestamp(fresh, TPE).strftime("%Y-%m-%d %H:%M 台北") if fresh else None,
             "stale": age_h is None or age_h > STALE_H,
             "sources": sorted(SRC_ZH.get(s, s) for s in srcs),
-            "note": "美股財報日曆（日期為美東）。市值≥20 億美元或在本站追蹤清單。市值與產業是本站清單的約略值，只供排序篩選。"
-                    "stale=true 代表日曆超過 36 小時沒更新，請改用其他來源核對。",
+            "note": f"美股財報日曆（日期為美東）。市值≥{FLOOR / 1e8:.0f} 億美元或在本站追蹤清單。市值與產業是本站清單的約略值，只供排序篩選。"
+                    f"stale=true 代表日曆超過 {STALE_H} 小時沒更新，請改用其他來源核對。",
             "days": out}
 
 

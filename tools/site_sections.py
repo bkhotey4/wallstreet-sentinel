@@ -486,8 +486,21 @@ def sec_themes(eng) -> str:
     note = T("族群分數＝族群內個股綜合分數的平均（括號內為檔數），50 為中性；檔數少的族群（例如港股國防只有 2 檔）參考價值較低。"
              "同一個族群在美、台、港三地一起看，可以看出資金是全球同步追捧，還是只集中在某一個市場。",
              "Theme score = average composite score of its members (count in brackets), 50 = neutral; small themes are less reliable.")
+    # 12-22 (SK: 改成圖表、少一點文字): one sentence first, the colour grid stays, the per-market tables go into a fold
+    lead = ""
+    ranked = sorted([t for t in sc["themes"] if t.get("score") is not None], key=lambda t: -t["score"])
+    if len(ranked) >= 2:
+        allup = [t for t in ranked if len([k for k in mks if (t["per"].get(k) or {}).get("score") is not None]) >= 2
+                 and all((t["per"].get(k) or {}).get("score", 51) > 50 for k in mks if (t["per"].get(k) or {}).get("score") is not None)]
+        a, z = ranked[0], ranked[-1]
+        an, asc, zn, zsc = a["theme"], a["score"], z["theme"], z["score"]
+        txt = (f"現在最強的族群是「{an}」（{asc:.0f} 分），最弱的是「{zn}」（{zsc:.0f} 分）；"
+               f"{len(ranked)} 個族群裡有 {len(allup)} 個在每個市場都高於 50 分（各地資金同步偏多）。")
+        lead = (f'<p class="rimp"><b>{T(txt, "")}'
+                + f'</b></p><p class="small muted">{T("格子顏色：綠＝高於 50 分（偏強），紅＝低於 50 分（偏弱），越深離 50 越遠。", "Green = above 50 (strong), red = below 50 (weak).")}</p>')
     return card("族群強弱（跨美股／台股／港股）", "Theme strength across US / Taiwan / Hong Kong",
-                cross + f'<h3>{T("各市場族群明細", "By market")}</h3>' + _tabset("th", items) + f'<p class="note">{note}</p>', "wide")
+                lead + cross + f'<details class="sgx vz-fold"><summary>{T("看各市場的族群明細（1 月、3 月報酬、站上 200 日線比例、領頭個股）", "By market")}</summary>'
+                + _tabset("th", items) + f'</details><p class="note">{note}</p>', "wide")
 
 
 # ----------------------------------------------------------------- gurus (13F) & insiders (Form 4)
@@ -1069,12 +1082,40 @@ def sec_canary(eng) -> str:
     head = (f'<div class="kv"><div><span class="muted">{T("紅燈", "Alerts")}</span><b style="color:var(--dn)">{cv.get("n_alert", 0)}</b></div>'
             f'<div><span class="muted">{T("黃燈", "Watch")}</span><b style="color:var(--warn)">{cv.get("n_watch", 0)}</b></div>'
             f'<div><span class="muted">{T("燈號總數", "Lights")}</span><b>{len(cv["rows"])}</b></div></div>')
+    # 12-22 (SK: 改成圖表、少一點文字): the lit lights as one short list with their score bars, the calm ones as names only;
+    # every light's own card (why, rule, track record) is unchanged in the fold right below.
+    from tools import viz as VZ
+    lit = [r for r in cv["rows"] if r["state"] in ("alert", "watch")]
+    lit.sort(key=lambda r: (r["state"] != "alert", -(r.get("score") or 0)))
+    bars = []
+    for r in lit:
+        ico, zh, en, _c = _CN_STATE[r["state"]]
+        kind = "dn" if r["state"] == "alert" else "warn"
+        lab = f'{T(r["zh"], r["en"])}'
+        tip = f'{r["zh"]}|{r.get("why") or ""}'
+        if r.get("kind") == "score" and r.get("score") is not None:
+            bars.append({"label": lab, "sub": esc(r["group"]), "v": float(r["score"]), "base": 90.0, "kind": kind, "tip": tip,
+                         "text": f'{ico} <b>{num(r["score"], 0)}</b> {T("分", "")}'})
+        else:
+            bars.append({"label": lab, "sub": esc(r["group"]), "v": None, "note": esc(r.get("value_txt") or r.get("note") or "—"), "tip": tip,
+                         "text": f"{ico} {T(zh, en)}"})
+    calm = [r for r in cv["rows"] if r["state"] == "ok"]
+    other = [r for r in cv["rows"] if r["state"] not in ("alert", "watch", "ok")]
+    chart = ""
+    if bars:
+        chart += (VZ.legend([("dn", "box", "紅燈"), ("warn", "box", "黃燈"), ("mid", "tick", "直線＝90 分（黃燈門檻），滿分 100")])
+                  + VZ.hbars(bars, mx=100.0))
+    else:
+        chart += f'<p>{T("目前沒有燈號亮起。", "No light is on right now.")}</p>'
+    chart += VZ.chips([(f'🟢 {T("正常", "OK")} {len(calm)}', [T(r["zh"], r["en"]) for r in calm]),
+                       (f'⚪ {T("資料不足", "No reading")} {len(other)}', [T(r["zh"], r["en"]) for r in other])])
     note = T("資料：FRED（SOFR、IORB／IOER、貼現窗口、商業本票、國庫券、H.8 銀行存款、ICE BofA 利差、逆回購、準備金）、FINRA 融資餘額、"
              "SEC（發行人收購要約件數、BDC 每股淨值）、本站行情與美股全市場股價、Nasdaq 獲利預估快照。ICE 利差在 FRED 只開放近 3 年，CCC−BB 的歷史比較短。"
              "所有燈號都只用模型數據，新聞不會影響任何燈號。紅燈會推 Discord。這是預警，不是預測，也不是投資建議。",
              "FRED, FINRA, SEC tender offers and BDC NAVs, market prices, Nasdaq estimate snapshots. Model data only. Early warning, not a forecast.")
     return card("金絲雀：危機的早期警訊", "Canaries: early-warning lights",
-                head + f'<div class="cngrid">{"".join(cards)}</div><p class="note">{note}</p>', "wide",
+                head + chart + f'<details class="sgx vz-fold"><summary>{T(f"看全部 {len(cards)} 個燈號的說明、規則與歷史表現", "All lights in detail")}</summary>'
+                f'<div class="cngrid">{"".join(cards)}</div></details><p class="note">{note}</p>', "wide",
                 sub=T("資金市場、信用品質、銀行存款、槓桿、避險失效、市場內部、景氣類股、外部衝擊", "Funding, credit quality, deposits, leverage, hedges, breadth, cyclicals, external shocks"))
 
 
@@ -1128,6 +1169,14 @@ def sec_focus(eng) -> str:
 # ----------------------------------------------------------------- corporate distress radar
 _DZ_KIND = {"tech": ("科技", "Tech"), "corp": ("企業", "Corp"), "bank": ("銀行", "Bank"), "fin": ("金融", "Financial"),
             "credit": ("私募信貸", "Private credit")}
+
+
+# 12-22 chart columns for the flagged-company grid: (signal id, short zh, short en), in reading order
+_DZ_COLS = [("sec", "SEC 申報", "SEC filing"), ("bk_model", "破產模型", "Bankruptcy model"), ("merton", "違約機率", "Default odds"), ("altman", "Z 分數", "Altman Z"),
+            ("coverage", "利息保障", "Interest cover"), ("runway", "現金可撐", "Cash runway"), ("leverage", "負債倍數", "Leverage"), ("debt_growth", "負債年增", "Debt growth"),
+            ("aoci", "評價損失", "Unrealised loss"), ("eq_assets", "資本厚度", "Equity/assets"), ("deposits", "存款", "Deposits"), ("vs_kre", "對同業", "vs peers"),
+            ("bdc_lev", "BDC 槓桿", "BDC leverage"), ("drawdown", "股價跌幅", "Drawdown"), ("net_cash", "淨現金", "Net cash")]
+_DZ_SHORT = {k: (z, e) for k, z, e in _DZ_COLS}
 
 
 def _ago_zh(h) -> str:
@@ -1191,6 +1240,7 @@ def next_retrain(today: date) -> str:
 
 def _bk_table(dz) -> str:
     """Model ranking: highest 12-month bankruptcy probability, whatever the rule-based light says."""
+    from tools import viz as VZ
     m = dz.get("bk_model") or {}
     o = m.get("oos") or {}
     by = {r["sym"]: r for r in dz["rows"]}
@@ -1223,10 +1273,20 @@ def _bk_table(dz) -> str:
             "財報一季才更新。≥ 10% 紅、≥ 2% 黃（固定門檻；落在全體的第幾名會隨每季重新訓練而變）；機率顯示在每家公司的警訊裡，但不計入燈號點數（同一批財報比率，避免重複計算）。",
             f"Logistic bankruptcy model on SEC filings ({m.get('sample', '')}); out-of-sample AUC {_v(o, 'auc', '.2f')} vs Altman Z'' "
             f"{_v(o, 'auc_z', '.2f')}. Top 5% catches {_v(o, 'top5_recall', '.0f', 100)}% of bankruptcies; most high-probability firms do not fail.")
+    bars = []
+    for r in rows:
+        p = r["bk_prob"]
+        ico, zh, _en, _lc = _CN_STATE.get(r["state"], _CN_STATE["na"])
+        bars.append({"label": f'<b>{esc(r["sym"])}</b> <span class="small muted">{esc(str(r["zh"])[:22])}</span>', "v": p * 100,
+                     "kind": "dn" if p >= 0.10 else "warn" if p >= 0.02 else "mid", "text": f'<b>{p * 100:.1f}%</b> <span class="muted">{ico}</span>',
+                     "tip": f'{r["sym"]} {r["zh"]}|模型估的 12 個月破產機率 {p * 100:.1f}%|雷達燈號：{zh}|財報期 {r.get("bs_end") or "—"}'})
+    tbl = (f'<div class="scroll"><table class="mini"><thead><tr><th>{T("公司", "Company")}</th><th class="r">{T("破產機率", "Probability")}</th>'
+           f'<th>{T("雷達燈號", "Radar light")}</th><th>{T("財報期", "Balance sheet")}</th></tr></thead><tbody>{body}</tbody></table></div>')
+    chart = (VZ.hbars(bars, cls_="v-wide") + VZ.legend([("dn", "box", "10% 以上"), ("warn", "box", "2% 以上"), ("mid", "box", "2% 以下")])
+             + '<p class="small muted">數字右邊的圓點是同一家公司在上面規則雷達的燈號。多數高機率公司最後並沒有破產。</p>'
+             + VZ.fold(f"看 {len(rows)} 家的數字表（燈號、財報期）", tbl))
     return (f'<h3>{T("模型：12 個月內申報破產的機率最高", "Model: highest 12-month bankruptcy probability")}</h3>{old}'
-            f'<div class="scroll"><table class="mini"><thead><tr><th>{T("公司", "Company")}</th><th class="r">{T("破產機率", "Probability")}</th>'
-            f'<th>{T("雷達燈號", "Radar light")}</th><th>{T("財報期", "Balance sheet")}</th></tr></thead><tbody>{body}</tbody></table></div>'
-            f'<p class="small muted">{how}</p>')
+            + chart + VZ.fold("模型怎麼來的、準確度和限制", f'<p class="small muted">{how}</p>'))
 
 
 def sec_distress(eng) -> str:
@@ -1263,8 +1323,40 @@ def sec_distress(eng) -> str:
            f'<th>{T("警訊", "Flags")}</th><th>{T("財報期／資料時間", "Balance sheet / data age")}</th></tr></thead>')
     flagged = [r for r in dz["rows"] if r["state"] != "ok"]
     calm = [r for r in dz["rows"] if r["state"] == "ok"]
-    top = (f'<div class="scroll"><table class="mini">{hdr}<tbody>{"".join(row(r, True) for r in flagged)}</tbody></table></div>'
-           if flagged else f'<p>{T("目前沒有公司亮燈。", "No company is flagged right now.")}</p>')
+    # 12-22 (SK: 改成圖表、少一點文字): one line per flagged company, one narrow column per check, a mark in each;
+    # the table with every number, link and data time is unchanged in the fold right below.
+    if flagged:
+        from tools import viz as VZ
+        fam = lambda s: "sec" if str(s.get("id") or "").startswith("sec_") else str(s.get("id") or s["zh"])   # noqa: E731
+        seen: Dict[str, int] = {}
+        zh_of: Dict[str, str] = {}
+        for r in flagged:
+            for s_ in r["signals"]:
+                zh_of.setdefault(fam(s_), s_["zh"])
+            for k in {fam(s) for s in r["signals"] if s["state"] != "ok"}:
+                seen[k] = seen.get(k, 0) + 1
+        order = [k for k, _z, _e in _DZ_COLS if k in seen] + sorted((k for k in seen if k not in _DZ_SHORT), key=lambda k: -seen[k])
+        cols = [(k, T(*_DZ_SHORT[k]) if k in _DZ_SHORT else esc(zh_of.get(k, k))) for k in order]      # a check added later still gets a column
+        worst = {"alert": 0, "watch": 1, "ok": 2}
+        body = []
+        for r in flagged:
+            cells: Dict[str, tuple] = {}
+            for s_ in sorted(r["signals"], key=lambda x: worst.get(x["state"], 3)):
+                k = fam(s_)
+                if k not in cells:
+                    cells[k] = (s_["state"], f'{r["sym"]}・{s_["zh"]}|{s_["txt"]}')
+                elif k == "sec":
+                    cells[k] = (cells[k][0], cells[k][1] + f'|{s_["txt"]}')
+            ico, zh, en, col = _CN_STATE.get(r["state"], _CN_STATE["na"])
+            kz, ke = _DZ_KIND.get(r["kind"], ("", ""))
+            body.append({"label": f'<b>{esc(r["sym"])}</b> <span class="small muted">{T(kz, ke)}</span>', "cells": cells,
+                         "right": f'{ico} <b>{r["points"]}</b> {T("點", "pts")}'})
+        top = (f'<p class="small"><b>{T(f"亮燈的 {len(flagged)} 家：每一欄是一項檢查", f"{len(flagged)} flagged: one column per check")}</b></p>'
+               + VZ.sig_legend() + VZ.matrix(cols, body, first="公司", last="燈號與點數", n=12)
+               + f'<details class="sgx vz-fold"><summary>{T(f"看這 {len(flagged)} 家每一項的數字、申報連結與資料時間", "Every number, filing link and data time")}</summary>'
+               f'<div class="scroll"><table class="mini">{hdr}<tbody>{"".join(row(r, True) for r in flagged)}</tbody></table></div></details>')
+    else:
+        top = f'<p>{T("目前沒有公司亮燈。", "No company is flagged right now.")}</p>'
     rest = (f'<details><summary class="small">{T("其他公司（無燈號）", "Other companies (no light)")}（{len(calm)}）</summary>'
             f'<div class="scroll"><table class="mini">{hdr}<tbody>{"".join(row(r, False) for r in calm)}</tbody></table></div></details>') if calm else ""
     top += _bk_table(dz)
@@ -1308,8 +1400,9 @@ def sec_distress(eng) -> str:
              "股價與 8-K 申報每天更新。不用新聞，也不用分析師評等。公司進入紅燈會推 Discord。這是財務體質的警訊，不是破產預測，也不是投資建議。",
              "SEC XBRL, SEC filings, prices. No news. A financial-health warning, not a bankruptcy forecast or investment advice.")
     return card("企業危機雷達：破產與財務危機警訊", "Corporate distress radar",
-                head + top + rest + f'<p class="small muted">{T("規則", "Rule")}：{rule}</p><p class="small muted">{auto_rule}</p>'
-                f'<p class="small muted">{check}</p><p class="note">{note}</p>',
+                head + top + rest + f'<details class="sgx vz-fold"><summary>{T("看亮燈規則、名單怎麼維護與歷史驗證", "Rules, list upkeep and the historical check")}</summary>'
+                f'<p class="small muted">{T("規則", "Rule")}：{rule}</p><p class="small muted">{auto_rule}</p>'
+                f'<p class="small muted">{check}</p></details><p class="note">{note}</p>',
                 "wide", sub=T("科技（AI 基礎建設舉債）、銀行、私募信貸：財報、股價、SEC 申報", "Tech, banks, private credit: filings, prices, SEC"))
 
 

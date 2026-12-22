@@ -424,7 +424,22 @@ def sec_track_record(eng) -> str:
              "標「最近需要留意／明顯失準」的，是模型健康度發現最近的成績比它自己長期的紀錄差。過去成績不代表未來，也不構成投資建議。",
              f"A hit means it really happened. The baseline is what you get with no model; beating it needs the 90% interval above it. Under {MIN_N} cases only counts are shown. "
              "Crash windows do not overlap and are out-of-sample. Past record, not advice.")
-    body = (f'<p class="rimp big2"><b>{T(lz, le)}</b></p>'
+    from tools import viz as VZ
+    bars = []
+    for r in rows:
+        if r["v"] in ("small", "none") or not r["n"]:
+            continue
+        rate = r["hits"] / r["n"] * 100
+        base = float(r["base"]) if r.get("base") is not None else (r["base_n"] / r["n"] * 100 if r["base_n"] is not None else None)   # the verdict's own baseline, in percent
+        vz, _ve, _c = VERDICT[r["v"]]
+        bars.append({"label": T(guard_safe(r["zh"]), r["en"]), "v": rate, "base": base, "kind": {"win": "up", "lose": "dn"}.get(r["v"], "mid"),
+                     "text": f'<b>{rate:.0f}%</b> <span class="muted">{r["hits"]}/{r["n"]}</span>',
+                     "tip": f'{guard_safe(r["zh"])}|命中 {r["hits"]} / {r["n"]}＝{rate:.0f}%' + (f'|基準 {base:.0f}%' if base is not None else "") + f'|{vz}'})
+    chart = ""
+    if bars:
+        chart = ('<h3>樣本夠的預測：命中率和基準比</h3>' + VZ.hbars(bars, mx=100.0, cls_="v-wide")
+                 + VZ.legend([("up", "box", "贏過基準"), ("mid", "box", "和基準差不多"), ("dn", "box", "輸給基準"), ("", "tick", "直線＝不用模型的基準")]))
+    body = (f'<p class="rimp big2"><b>{T(lz, le)}</b></p>' + chart
             + (f'<div class="scroll"><table class="mini"><thead><tr><th>{T("預測", "Call")}</th><th class="r">{T("樣本", "n")}</th><th class="r">{T("命中", "Hits")}</th>'
                f'<th class="r">{T("命中率", "Rate")}</th><th>{T("對照基準", "Baseline")}</th><th class="r">{T("誤報", "False")}</th><th>{T("結論", "Verdict")}</th></tr></thead>'
                f'<tbody>{"".join(_tr(r) for r in rows)}</tbody></table></div>' if rows else "")

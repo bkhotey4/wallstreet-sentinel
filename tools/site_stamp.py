@@ -967,6 +967,21 @@ MAX_AGE_H = {"fund": 9 * 24, "capexq": 9 * 24, "stockchk": 9 * 24, "fundgl": 9 *
 
 MAX_AGE_H.update({k: 24 * (SOURCES[k][3] + 1) for k in ("after", "preview", "sessions", "forecast", "bondread", "voice", "afterall", "learn", "deep")})
 MAX_AGE_H["sessions"] = 72                 # run time still ages as before (2-day lag); only the data date moved to the US day
+# 12-22: 財報後解讀 showed ⚠ 偏舊 on Mon/Tue of a holiday week (last write Fri 07:11) while the routine ran daily and had
+# nothing new to read — site_routines already calls that 「已跟上」 (every SEC results release has a read).  Same rule here,
+# capped at IDLE_MAX_H so a routine that stopped AND a release feed that also stopped still turns ⚠ within a week.
+IDLE_MAX_H = 7 * 24
+IDLE_OK = {"after"}
+
+
+def _idle_ok(k: str) -> bool:
+    try:
+        from tools import site_routines as R
+        return bool(R.caught_up(R.FEED_DIR))
+    except Exception:  # noqa: BLE001
+        return False
+
+
 MAX_AGE_H["rel"] = 8 * 24            # refreshed weekly by design
 MAX_AGE_H["xcal"] = 8 * 24            # holiday calendars: wsb/data/exchange_cal.TTL is 7 days (11-17: flagged 偏舊 5 days a week)
 MAX_AGE_H["twfin"] = 10 * 24             # 11-29: quarterly results; the PC relay re-reads them when filings change, not daily
@@ -1145,7 +1160,7 @@ def stamp(eng, fname: str, tab: str, now: Optional[float] = None) -> str:
             dates.append(d)
             if lag and _as_day(d) < (today - timedelta(days=lag)).isoformat():
                 old = True
-        if ts and now - ts > MAX_AGE_H.get(k, 36) * 3600:
+        if ts and now - ts > MAX_AGE_H.get(k, 36) * 3600 and not (k in IDLE_OK and now - ts < IDLE_MAX_H * 3600 and _idle_ok(k)):
             old = True
         w = datetime.fromtimestamp(ts, TPE).strftime("%m-%d %H:%M") if ts else "—"
         tips.append(f"{zh} 檢查 {w}" + ((f"・資料月 {d}" if len(d) == 7 else f"・資料日 {d}") if d else ""))

@@ -15,7 +15,8 @@ def sec_factor_returns(eng) -> str:
     f = getattr(eng, "factors", None) or {}
     if not f.get("available"):
         return ""
-    rows = []
+    from tools import viz as VZ
+    rows, bars = [], []
     for k in f["keys"]:
         zh, en = ("利率（10 年期殖利率變動）", "Rates (10-year yield change)") if k == "rate" else f["labels"][k]
         d, w = f["today"].get(k), f["week"].get(k)
@@ -26,11 +27,17 @@ def sec_factor_returns(eng) -> str:
             dt, wt = num(d * 100 if d is not None else None, 2, sign=True, pct=True), num(w * 100 if w is not None else None, 2, sign=True, pct=True)
             dc, wc = cls(d), cls(w)
         rows.append(f'<tr><td>{T(zh, en)}</td><td class="r {dc}">{dt}</td><td class="r {wc}">{wt}</td></tr>')
+        if k != "rate" and w is not None:
+            bars.append((T(zh, en), w * 100, f'{zh}|近 5 日 {w * 100:+.2f}%|最近一日 ' + (f'{d * 100:+.2f}%' if d is not None else "—"),
+                         f'<b>{w * 100:+.1f}%</b> <span class="muted">一日 ' + (f'{d * 100:+.1f}%' if d is not None else "—") + '</span>'))
     note = T("因子＝用 ETF 組成的「多空組合」：小型股＝IWM−SPY、價值＝VTV−VUG、動能＝MTUM−SPY、品質＝QUAL−SPY、低波動＝USMV−SPY、"
              "半導體＝SMH−SPY；利率＝10 年期殖利率變動。正值代表這種風格今天贏過大盤。「我的持股」頁會用這些因子拆解你的組合曝險與今天的漲跌來源。",
              "Factors are ETF long/short pairs (size IWM−SPY, value VTV−VUG, momentum MTUM−SPY, quality QUAL−SPY, low vol USMV−SPY, "
              "semis SMH−SPY; rates = change in the 10-year yield). Positive = that style beat the market.")
-    body = (f'<table class="mini"><thead><tr><th>{T("因子", "Factor")}</th><th class="r">{T("最近一日", "Last day")}</th>'
+    ch = VZ.divbars(bars, unit="%", fmt="+.1f", cls_="v-wide")
+    if ch:
+        ch = ('<h3>近 5 日：哪種風格贏過大盤</h3>' + ch + VZ.legend([("up", "box", "往右＝贏過大盤"), ("dn", "box", "往左＝輸給大盤")]))
+    body = (ch + f'<table class="mini"><thead><tr><th>{T("因子", "Factor")}</th><th class="r">{T("最近一日", "Last day")}</th>'
             f'<th class="r">{T("近 5 日", "5 days")}</th></tr></thead><tbody>{"".join(rows)}</tbody></table>'
             f'<p class="note">{note}　{T("資料日", "As of")} {esc(f["asof"])}・{f["n_sym"]} {T("檔有因子曝險", "symbols with loadings")}</p>')
     return card("風格因子報酬：今天哪種股票贏", "Style factors: which kind of stock won", body, "wide")
@@ -43,10 +50,16 @@ def sec_rev_exposure(eng) -> str:
         return ""
     from wsb.data.stocks import universe
     names = ((universe().get("us") or {}).get("symbols") or {})
-    rows = []
+    from tools import viz as VZ
+    rows, mixes = [], []
     for s, r in sorted(seg.items(), key=lambda kv: -((kv[1].get("china") or 0) + (kv[1].get("taiwan") or 0))):
         if s not in names:
             continue                                             # public table: the curated universe only
+        if len(mixes) < 12 and ((r.get("china") or 0) + (r.get("taiwan") or 0)) > 0:
+            cn, tw, us = (max(float(r.get(k) or 0), 0.0) * 100 for k in ("china", "taiwan", "us"))
+            oth = max(100.0 - cn - tw - us, 0.0)
+            mixes.append((f'<b>{esc(names[s][0])}</b> <span class="tk">{esc(s)}</span>',
+                          VZ.seg([(cn, "a2", "中國"), (tw, "a3", "台灣"), (us, "ac", "美國"), (oth, "na", "其他地區或沒有單獨揭露")], names[s][0])))
         cust = r.get("cust") or []
         top = f'{esc(cust[0][1])} {cust[0][2] * 100:.0f}%' if cust else "—"
         rows.append(f'<tr><td class="nw"><b>{esc(names[s][0])}</b><span class="tk">{esc(s)}</span></td>'
@@ -58,9 +71,14 @@ def sec_rev_exposure(eng) -> str:
              "客戶名稱多半匿名（Customer A／Largest customer）。地區是「客戶所在地」，不是最終用途：賣給台積電的設備算台灣。"
              "中國比重高＝出口管制、地緣政治的直接曝險；單一客戶比重高＝那家客戶縮減支出時的集中風險。每次建置補抓幾家，約一天內補齊。",
              "From each company's latest 10-K / 20-F XBRL. '—' = not broken out (not 0 %). Regions are where customers are billed.")
-    body = (f'<div class="scroll"><table class="mini srt"><thead><tr><th>{T("公司", "Company")}</th><th class="r">{T("中國", "China")}</th>'
-            f'<th class="r">{T("台灣", "Taiwan")}</th><th class="r">{T("美國", "US")}</th><th class="r">{T("最大客戶", "Top customer")}</th>'
-            f'<th>{T("年報", "Report")}</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div><p class="note">{note}</p>')
+    tbl = (f'<div class="scroll"><table class="mini srt"><thead><tr><th>{T("公司", "Company")}</th><th class="r">{T("中國", "China")}</th>'
+           f'<th class="r">{T("台灣", "Taiwan")}</th><th class="r">{T("美國", "US")}</th><th class="r">{T("最大客戶", "Top customer")}</th>'
+           f'<th>{T("年報", "Report")}</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
+    chart = ""
+    if mixes:
+        chart = (f'<h3>中國加台灣營收比重最高的 {len(mixes)} 家：營收來自哪裡</h3>' + VZ.rows(mixes, "v-nar")
+                 + VZ.legend([("a2", "box", "中國"), ("a3", "box", "台灣"), ("ac", "box", "美國"), ("na", "box", "其他地區或沒有單獨揭露")]))
+    body = ((chart + VZ.fold(f"看全部 {len(rows)} 家的數字表和最大客戶", tbl) if chart else tbl) + f'<p class="note">{note}</p>')
     return card("營收曝險：錢從哪裡來", "Revenue exposure: where the money comes from", body, "wide")
 
 

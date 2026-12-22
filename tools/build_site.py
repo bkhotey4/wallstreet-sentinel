@@ -149,6 +149,7 @@ from wsb.data import fred as FR
 CFG_BY_ID = {c.get("id"): c for c in SETTINGS.get("stress_components", []) or []}
 from tools import site_outlook as SO
 from tools import site_portfolio as SP
+from tools import viz as VZ                          # 共用小圖表（12-22 卡片圖表化）
 from tools.sitekit import (WORD_EN, T, _CHARTS, card, cls, esc, line_chart, nice_ticks, num, spark,  # noqa: F401
                            tick_label)
 
@@ -418,7 +419,23 @@ def sec_odds(eng) -> str:
             if logit else
             T(f"SSI 落在「{bucket}」區間時標普 500 之後大跌的歷史頻率（樣本自 {since}），升溫狀態：{state}。倍數 > 1 代表比平常危險；這是歷史頻率，不是預測。",
               f"Historical frequency of S&P 500 drawdowns when SSI sat in the {bucket} zone (since {since}). Not a forecast."))
-    return card("崩跌機率", "Crash odds", legend + "".join(rows) + f'<p class="note">{note}</p>', "span3")
+    # 12-22: one sentence on top, so the bars are read as "against usual" at a glance
+    lf = [(h.get("lift_adj"), h) for h in hs if h.get("lift_adj") is not None and h.get("adjusted") is not None]
+    lead = ""
+    if lf:
+        hi_n, lo_n = sum(x > 1.15 for x, _h in lf), sum(x < 0.85 for x, _h in lf)
+        top = max(lf, key=lambda t: t[0])[1]
+        tz, te = f'{top["days"]} 日內跌 {top["drawdown_pct"]:.0f}% 以上', f'≥{top["drawdown_pct"]:.0f}% within {top["days"]}d'
+        if hi_n == len(lf):
+            lz, le = f'{len(lf)} 種跌幅的機率都比平常高，{tz}高得最多（{num(top["lift_adj"], 2)} 倍）。', f'All {len(lf)} odds are above usual; {te} the most ({num(top["lift_adj"], 2)}×).'
+        elif lo_n == len(lf):
+            lz, le = f'{len(lf)} 種跌幅的機率都比平常低。', f'All {len(lf)} odds are below usual.'
+        elif hi_n:
+            lz, le = f'{len(lf)} 種跌幅裡有 {hi_n} 種的機率明顯比平常高，{tz}是平常的 {num(top["lift_adj"], 2)} 倍。', f'{hi_n} of {len(lf)} odds are clearly above usual.'
+        else:
+            lz, le = '大跌機率和平常差不多。', 'Crash odds are close to usual.'
+        lead = f'<p class="small"><b>{T(lz, le)}</b></p>'
+    return card("崩跌機率", "Crash odds", lead + legend + "".join(rows) + f'<p class="note">{note}</p>', "span3")
 
 
 def sec_trends(eng) -> str:
@@ -509,32 +526,53 @@ def sec_markets(eng) -> str:
     def old(r):                                    # a ticker that failed for days keeps its last price — say so
         a = str(r.get("asof") or "")[:10]
         return f' <span class="small dn" title="{T("資料日期", "data date")}">⚠{esc(a[5:])}</span>' if a and a < cut else ""
+    def hc(v, full, dg):                           # 12-22: a return cell tinted by its size (full = the move that gets the deepest tint)
+        if v is None:
+            return '<td class="r muted">—</td>'
+        k = max(-1.0, min(1.0, float(v) / full))
+        return (f'<td class="r vz-h {"v-up" if k > 0 else "v-dn" if k < 0 else ""}" style="--h:{abs(k) * 0.5 + (0.06 if k else 0):.2f}">'
+                f'{num(v, dg, sign=True, pct=True)}</td>')
+    breadth = []
     for i, g in enumerate(SETTINGS.universe.keys()):
         rows = eng.market.returns_table(SETTINGS.group(g))
         if not rows:
             continue
+        d1s = [r["d1"] for r in rows if r.get("d1") is not None]
+        if d1s:
+            up_, dn_ = sum(1 for v in d1s if v > 0), sum(1 for v in d1s if v < 0)
+            best, worst = max(rows, key=lambda r: r.get("d1") if r.get("d1") is not None else -9e9), min(rows, key=lambda r: r.get("d1") if r.get("d1") is not None else 9e9)
+            gz, ge = GROUP_EN.get(g, (g, g))
+            nm = lambda r: names.get(r["ticker"], r["ticker"])  # noqa: E731
+            breadth.append((T(gz, ge), VZ.seg([(dn_ / len(d1s), "dn", "下跌", f"▼ {dn_}"), ((len(d1s) - up_ - dn_) / len(d1s), "mid", "持平", ""),
+                                                (up_ / len(d1s), "up", "上漲", f"▲ {up_}")],
+                                               f"{gz}：上漲 {up_} 檔、下跌 {dn_} 檔，最強 {nm(best)} {best['d1']:+.2f}%，最弱 {nm(worst)} {worst['d1']:+.2f}%")))
         body = "".join(
             f'<tr><td>{T(names.get(r["ticker"], r["ticker"]), ASSET_EN.get(r["ticker"], r["ticker"]))}<span class="tk">{esc(r["ticker"])}</span></td>'
-            f'<td class="r">{num(r["price"], 2)}{old(r)}</td><td class="r {cls(r["d1"])}">{num(r["d1"], 2, sign=True, pct=True)}</td>'
-            f'<td class="r {cls(r.get("w1"))}">{num(r.get("w1"), 1, sign=True, pct=True)}</td><td class="r {cls(r.get("m1"))}">{num(r.get("m1"), 1, sign=True, pct=True)}</td>'
-            f'<td class="r {cls(r.get("ytd"))}">{num(r.get("ytd"), 1, sign=True, pct=True)}</td>'
+            f'<td class="r">{num(r["price"], 2)}{old(r)}</td>{hc(r["d1"], 3.0, 2)}{hc(r.get("w1"), 6.0, 1)}{hc(r.get("m1"), 12.0, 1)}{hc(r.get("ytd"), 30.0, 1)}'
             + (f'<td class="r"><div class="pos" title="{num(r.get("pct_52w"), 0)}%"><i style="left:{min(max(r["pct_52w"], 0), 100):.0f}%"></i></div></td></tr>'
                if r.get("pct_52w") is not None else '<td class="r muted">—</td></tr>')
             for r in rows)
         zh, en = GROUP_EN.get(g, (g, g))
         tabs.append(f'<button class="tab{" on" if not tabs else ""}" data-t="g{i}" data-en="{esc(en)}" type="button">{esc(zh)}</button>')
-        panels.append(f'<div class="panel{" on" if not panels else ""}" id="g{i}"><div class="scroll"><table><thead><tr><th>{T("標的", "Asset")}</th>'
+        panels.append(f'<div class="panel{" on" if not panels else ""}" id="g{i}"><div class="scroll"><table class="vz-heat"><thead><tr><th>{T("標的", "Asset")}</th>'
                       f'<th class="r">{T("價格", "Price")}</th><th class="r">{T("今日", "1D")}</th><th class="r">{T("1週", "1W")}</th>'
                       f'<th class="r">{T("1月", "1M")}</th><th class="r">{T("年初至今", "YTD")}</th><th class="r">{T("52週區間位置", "52W range")}</th>'
                       f'</tr></thead><tbody>{body}</tbody></table></div></div>')
     note = T("Yahoo Finance 報價，可能延遲約 15 分鐘；最右欄是現價在一年高低區間的位置；⚠日期＝這檔已超過 4 天沒抓到新資料，顯示的是那天的價格。",
              "Yahoo Finance quotes, may be ~15 min delayed; the last column shows where price sits in its 52-week range; ⚠date = no fresh data for over 4 days.")
-    return card("全球跨資產行情", "Global cross-asset board", f'<div class="tabs">{"".join(tabs)}</div>{"".join(panels)}<p class="note">{note}</p>', "span8")
+    top = ""
+    if breadth:
+        top = (f'<p class="small"><b>{T("今天各類資產漲跌家數", "Today: how many rose and fell in each group")}</b></p>'
+               + VZ.legend([("dn", "box", "▼ 下跌"), ("mid", "box", "持平"), ("up", "box", "▲ 上漲")]) + VZ.rows(breadth, "v-nar v-2c")
+               + f'<p class="small muted">{T("下面表格的顏色越深，漲跌幅越大。", "In the table below, a deeper tint is a bigger move.")}</p>')
+    return card("全球跨資產行情", "Global cross-asset board", f'{top}<div class="tabs">{"".join(tabs)}</div>{"".join(panels)}<p class="note">{note}</p>', "span8")
 
 
 def sec_macro(eng) -> str:
     rg = eng.regime or {}
     rows = ""
+    ext = []                                 # 12-22 chart: (name, sid, 3-year percentile, 1-month direction)
+    pc = lambda v: (f'<div class="vz-pc">{VZ.pos(v)}<span>{num(v, 0)}</span></div>' if v is not None else num(v, 0))  # noqa: E731
     for sid, name in SETTINGS.get("fred_series", {}).items():
         x = eng.fred.latest(sid)
         if x and str(x.get("date") or "9999") < (pd.Timestamp.today() - pd.Timedelta(days=400)).strftime("%Y-%m-%d"):
@@ -542,11 +580,13 @@ def sec_macro(eng) -> str:
         if x and FR.restricted(sid):         # licensed index (ICE BofA / Moody's): no raw values on the public page
             rows += (f'<tr><td>{T(name, sid)} <span class="muted small">{T("（版權資料，只列方向與百分位）", "(licensed: direction & percentile only)")}</span></td>'
                      f'<td class="r muted">—</td><td class="r">{FR.direction(x.get("chg_1m"))}</td>'
-                     f'<td class="r muted">{num(x.get("pctile_3y"), 0)}</td><td class="r muted small">{esc(str(x.get("date") or "—"))}</td></tr>')
+                     f'<td class="r muted">{pc(x.get("pctile_3y"))}</td><td class="r muted small">{esc(str(x.get("date") or "—"))}</td></tr>')
+            ext.append((name, sid, x.get("pctile_3y"), x.get("chg_1m")))
         elif x:
             dg = 0 if abs(x["value"]) >= 1000 else 3
             rows += (f'<tr><td>{T(name, sid)}</td><td class="r">{num(x["value"], dg)}</td><td class="r {cls(x.get("chg_1m"))}">{num(x.get("chg_1m"), dg, sign=True)}</td>'
-                     f'<td class="r muted">{num(x.get("pctile_3y"), 0)}</td><td class="r muted small">{esc(str(x.get("date") or "—"))}</td></tr>')
+                     f'<td class="r muted">{pc(x.get("pctile_3y"))}</td><td class="r muted small">{esc(str(x.get("date") or "—"))}</td></tr>')
+            ext.append((name, sid, x.get("pctile_3y"), x.get("chg_1m")))
     reg = ""
     if rg:
         reg = (f'<div class="kv"><div><span class="muted">{T("總經象限", "Macro quadrant")}</span><b>{esc(str(rg.get("quadrant", "—")))}</b></div>'
@@ -556,7 +596,24 @@ def sec_macro(eng) -> str:
         return ""
     tbl = (f'<div class="scroll"><table><thead><tr><th>{T("指標", "Series")}</th><th class="r">{T("最新", "Last")}</th><th class="r">{T("1月", "1M")}</th>'
            f'<th class="r">{T("3年百分位", "3Y pct")}</th><th class="r">{T("資料日", "As of")}</th></tr></thead><tbody>{rows}</tbody></table></div>') if rows else ""
-    return card("總經與流動性", "Macro & liquidity", reg + tbl, "span4")
+    # 12-22 (SK: 改成圖表、少一點文字): what sits at the edge of its own 3-year range comes first; the whole table is in the fold
+    have = [e for e in ext if e[2] is not None]
+    chart = ""
+    if have and tbl:
+        hi = sorted([e for e in have if e[2] >= 90], key=lambda e: -e[2])
+        lo = sorted([e for e in have if e[2] <= 10], key=lambda e: e[2])
+        arrow = lambda c: "" if not c else (" ▲" if c > 0 else " ▼")  # noqa: E731
+
+        def bars(es):
+            return VZ.hbars([{"label": T(n_, sid_), "v": float(p_), "kind": "ac", "text": f"{p_:.0f}{arrow(c_)}",
+                              "tip": f"{n_}|近 3 年第 {p_:.0f} 百分位" + ("" if not c_ else "|一個月來" + ("上升" if c_ > 0 else "下降"))} for n_, sid_, p_, c_ in es[:6]],
+                            mx=100.0, cls_="v-nar")
+        chart = (f'<p class="small"><b>{T(f"{len(have)} 項指標裡，{len(hi)} 項在自己近 3 年最高的一成，{len(lo)} 項在最低的一成。", f"{len(hi)} of {len(have)} series sit in the top tenth of their own 3-year range, {len(lo)} in the bottom tenth.")}</b></p>'
+                 + (f'<p class="small muted">{T("接近 3 年高點（條越長越高；▲▼＝一個月來的方向）", "Near 3-year highs")}</p>' + bars(hi) if hi else "")
+                 + (f'<p class="small muted">{T("接近 3 年低點", "Near 3-year lows")}</p>' + bars(lo) if lo else ""))
+        more = len(hi[6:]) + len(lo[6:])
+        tbl = VZ.fold(f"看全部 {len(ext)} 項的數字" + (f"（另有 {more} 項也在高低點，列在表裡）" if more else ""), tbl)
+    return card("總經與流動性", "Macro & liquidity", reg + chart + tbl, "span4")
 
 
 SENTIMENT = [("cnn_fng", "CNN 恐懼與貪婪", "CNN Fear & Greed", "{:.0f}", "cnn_fng_label"),
@@ -1552,14 +1609,14 @@ def render(eng, ai_text: str = "", ai_engine: str = "") -> str:
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="情報站">
-<style>{CSS}{SA.CSS}{STP.CSS}{SLY.CSS}{SLY.KW_CSS}{SAI.CSS}{SST.CSS}{SEV.CSS}{SCA.CSS}{SW2.CSS}{SBT.CSS}{SCR.CSS}{SRS.CSS}{S2.SECTION_CSS}{S3.CSS}{S4.CSS}{SO.CSS}{SP.CSS}{SLV.CSS}{SPTK.CSS}{SEB.CSS}{SDU.CSS}{SNL.CSS}{SE.OIL_CSS}{SSN.CSS}{SGL.CSS}{SEN.CSS}{SCD.CSS}{SMK.CSS}{SCF.CSS}{COMPLY_CSS}</style></head><body>
+<style>{CSS}{SA.CSS}{STP.CSS}{SLY.CSS}{SLY.KW_CSS}{SAI.CSS}{SST.CSS}{SEV.CSS}{SCA.CSS}{SW2.CSS}{SBT.CSS}{SCR.CSS}{SRS.CSS}{S2.SECTION_CSS}{S3.CSS}{S4.CSS}{SO.CSS}{SP.CSS}{SLV.CSS}{SPTK.CSS}{SEB.CSS}{SDU.CSS}{SNL.CSS}{SE.OIL_CSS}{SSN.CSS}{SGL.CSS}{SEN.CSS}{SCD.CSS}{SMK.CSS}{SCF.CSS}{VZ.CSS}{COMPLY_CSS}</style></head><body>
 {comply_bar()}<header class="top"><div class="bar"><div class="brand">WALLSTREET SENTINEL<small>{T("全球金融風險情報站", "Global financial risk intelligence")}</small></div>
 <span id="liveb" data-b="{int(now.timestamp())}" class="live{" stale" if stale else ""}"><i></i>{T("行情資料日", "Market data")} {esc(asof or "—")} · {T("頁面產生", "Built")} {now:%m-%d %H:%M} {T("台北", "Taipei")}</span>
 <div class="tbtns">{SA.bell_html(eng.web_alerts)}<a class="btn deckbtn" href="deck" title="給朋友看的一週重點簡報（即時數字＋這週的故事）" data-en="📊 Weekly">📊 一週簡報</a><button class="btn omni-btn" id="omniBtn" type="button" aria-label="search" data-en="🔍 Search ⌘K">🔍 搜尋 (Ctrl+K)</button><button class="btn install" id="installBtn" type="button" data-en="Install app">加到主畫面</button><button class="btn" id="reloadBtn" type="button" aria-label="refresh page" title="重新載入最新資料" data-en="↻ Refresh">↻ 更新</button><button class="btn" id="langBtn" type="button" aria-label="language">EN</button><button class="btn" id="kwBtn" type="button" aria-label="highlight key words" data-en="Key">重點</button><button class="btn" id="themeBtn" type="button" aria-label="theme">☀</button><button class="btn tmore" id="tmoreBtn" type="button" aria-label="more buttons" aria-expanded="false">⋯</button><span class="fsg"><button class="btn fsb" id="fsDn" type="button" aria-label="smaller text" title="字體縮小">A−</button><button class="btn fsb" id="fsUp" type="button" aria-label="larger text" title="字體放大">A+</button></span></div></div>
 {SLY.topnav()}{SA.RIBBON_HTML}</header>
 <main class="wrap">{strip}<div class="layout">{SLY.sidebar(names, first, cards)}<div class="lmain">{"".join(panels)}</div></div><footer>{foot} <a class="golink" href="#about" data-p="about">{T("資料來源、使用條款與隱私權政策", "Sources, terms & privacy")}</a></footer></main>
 <div id="tip" role="status"></div>{SA.MODAL_HTML}
-<script type="application/json" id="chart-data">{data}</script><script>{JS}{S2.TM_JS}{S2.FM_JS}{S3.JS}{S4.JS}{SP.JS}{SA.JS}{STP.JS}{SLY.js(names)}{SGL.JS}{SLY.KW_JS}{SAI.JS}{SCR.JS}{SEV.JS}{SCA.JS}{SLV.JS}{SPTK.JS}{SEB.JS}{SID.JS}{STL.JS}{SXG.JS}{SMK.JS}{STE.JS}{SNL.JS}{SE.OIL_JS}{SSN.SPLIT_JS}{COMPLY_JS}{TOP_JS}</script></body></html>'''
+<script type="application/json" id="chart-data">{data}</script><script>{JS}{S2.TM_JS}{S2.FM_JS}{S3.JS}{S4.JS}{SP.JS}{SA.JS}{STP.JS}{SLY.js(names)}{SGL.JS}{SLY.KW_JS}{SAI.JS}{SCR.JS}{SEV.JS}{SCA.JS}{SLV.JS}{SPTK.JS}{SEB.JS}{SID.JS}{STL.JS}{SXG.JS}{SMK.JS}{STE.JS}{SNL.JS}{SE.OIL_JS}{SSN.SPLIT_JS}{COMPLY_JS}{TOP_JS}{VZ.JS}</script></body></html>'''
 
 
 def snapshot(eng) -> dict:

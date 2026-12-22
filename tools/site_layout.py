@@ -160,8 +160,40 @@ def today_card(pages: Dict[str, str]) -> str:
     rows = (pk.get("home") or [])[:4] + (pk.get("macro") or [])[:1]
     if not rows:
         return ""
-    return ('<section class="card wide"><h2>' + T("今天的風險燈號", "Today's risk lights") + '</h2><ul class="ol">'
-            + "".join(f"<li>{T(x, x)}</li>" for x in rows) + "</ul></section>")
+    return ('<section class="card wide"><h2>' + T("今天的風險燈號", "Today's risk lights") + "</h2>" + today_tiles(rows) + "</section>")
+
+
+# 12-22 (SK: 改成圖表、少一點文字): the same five lines as tiles, each with its own small gauge.  A line this does not
+# recognise is still shown as a plain tile, so nothing can drop out.
+_TILE = [
+    (r"^SSI (\d+(?:\.\d+)?) (\S+?)（歷史百分位 (\d+)%）$",
+     lambda m: {"label": T("系統性壓力指數 SSI", "Systemic stress (SSI)"), "value": f"{esc(m[1])} <small>{T(m[2])}</small>", "pos": float(m[3]),
+                "sub": T(f"比歷史上 {m[3]}% 的日子高", f"Higher than {m[3]}% of days")}),
+    (r"^風險階段 (.+)$", lambda m: {"label": T("風險階段", "Risk stage"), "value": esc(m[1])}),
+    (r"^(\d+) 日內跌 ≥(\d+)% 機率 ([\d.]+)%（平常 ([\d.]+)%）$",
+     lambda m: {"label": T(f"{m[1]} 日內跌 {m[2]}% 以上的機率", f"Fall ≥{m[2]}% within {m[1]}d"), "value": f"{esc(m[3])}%",
+                "meter": float(m[3]) / max(float(m[3]), float(m[4]), 1e-9) * 80, "base": float(m[4]) / max(float(m[3]), float(m[4]), 1e-9) * 80,
+                "kind": "dn" if float(m[3]) > float(m[4]) * 1.15 else "up" if float(m[3]) < float(m[4]) * 0.85 else "ac",
+                "sub": T(f"平常 {m[4]}%（直線），現在是 {float(m[3]) / max(float(m[4]), 1e-9):.2f} 倍", f"Usual {m[4]}% (the line)")}),
+    (r"^下次 FOMC (\S+)（還有 (\d+) 天）$", lambda m: {"label": T("下次 FOMC", "Next FOMC"), "value": esc(m[1]), "sub": T(f"還有 {m[2]} 天", f"in {m[2]} days")}),
+]
+
+
+def today_tiles(rows: List[str]) -> str:
+    from tools import viz as VZ
+    out = []
+    for x in rows:
+        t = None
+        for pat, fn in _TILE:
+            m = re.match(pat, x)
+            if m:
+                try:
+                    t = fn(m)
+                except Exception:  # noqa: BLE001
+                    t = None
+                break
+        out.append(t or {"label": "", "value": f'<small>{T(x, x)}</small>'})
+    return VZ.tiles(out)
 
 
 def more_wrap(html: str) -> str:
@@ -261,7 +293,7 @@ side.addEventListener('click',function(ev){var b=ev.target.closest('.pcar');
  var c=ev.target.closest('.pca');if(!c)return;ev.preventDefault();
  var t=side.querySelector('.ptab[data-p="'+c.dataset.p+'"]');if(t&&!t.classList.contains('on'))t.click();
  side.querySelectorAll('.pca.on').forEach(function(e){e.classList.remove('on');});c.classList.add('on');
- setTimeout(function(){var el=document.getElementById(c.dataset.c);if(!el)return;var d=el.querySelector('details');if(d&&!el.querySelector('details[open]'))d.open=true;
+ setTimeout(function(){var el=document.getElementById(c.dataset.c);if(!el)return;var d=el.querySelector('details:not(.vz-fold)');if(d&&!el.querySelector('details[open]'))d.open=true;
   el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('aiflash');setTimeout(function(){el.classList.remove('aiflash');},1600);},60);});
 window.addEventListener('hashchange',function(){setTimeout(sync,0);});
 document.addEventListener('click',function(ev){if(ev.target.closest('[data-p]')||ev.target.closest('#langBtn'))setTimeout(sync,0);

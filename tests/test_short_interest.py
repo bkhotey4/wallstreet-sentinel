@@ -84,7 +84,9 @@ def test_refresh_and_card():
         assert d["settle"] == "2026-11-30" and "NVDA" in d["rows"] and d["n_all"] > 500, (d.get("settle"), len(d.get("rows") or {}))
         d2 = S.refresh(force=True, today=date(2026, 12, 16), fetch=lambda day: None)     # nothing newer yet: keeps the period
         assert d2["settle"] == "2026-11-30" and d2["tried"] == 7
-        assert d2.get("checked") and d2["checked"] > d2["ts"]            # 12-18: a clean "not yet" still counts as checked
+        # 12-18: a clean "not yet" still counts as checked.  12-22: >= because the Windows clock ticks every ~15 ms, so the two
+        # time.time() calls can return the same value (this line failed one publish run out of three on the PC)
+        assert d2.get("checked") and d2["checked"] >= d2["ts"]
         from tools import site_stamp as ST
         assert ST._short_int()[0] == d2["checked"], ST._short_int()       # the card's check time follows it
         c0 = d2["checked"]

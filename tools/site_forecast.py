@@ -102,6 +102,21 @@ def _paras(x: Dict) -> str:
     return "".join(f"<p>{_e(p)}</p>" for p in str(x.get("script") or "").split("\n") if p.strip())
 
 
+def _one_split(text):
+    """12-22 (SK: 「或許這樣不用那麼多文字」): the first sentence stays on the card, the rest of the paragraph folds under one
+    line that names what is inside (the same bold 「標籤：」 heads as before)."""
+    sents = [x.strip() for x in re.split(r"(?<=。)", str(text or "")) if x.strip()]
+    if len(sents) < 4:
+        return _one_lines(text), "", []
+    rest, heads = [], []
+    for x in sents[1:]:
+        m = re.match(r"^([^。：，]{1,14})：(.+)$", x)
+        if m:
+            heads.append(m.group(1))
+        rest.append(f"<b>{_e(m.group(1))}：</b>{_e(m.group(2))}" if m else _e(x))
+    return f"<b>一句話看懂：{_e(sents[0])}</b>", "<br>".join(rest), heads
+
+
 def _one_lines(text) -> str:
     """一句話看懂 as one line per sentence (user 11-25: 「#01-06 的一句話看懂，是否能作換行?」): the first sentence stays bold,
     each later sentence starts on its own line, and a short 「標籤：」 at its start is bold so the eye can scan the paragraph."""
@@ -325,8 +340,71 @@ def _score(xs: List[Dict]) -> str:
     ps = [float(x["prob"]) for x in done if x.get("prob") is not None]
     avg = sum(ps) / len(ps) if ps else 0.0
     rows = "".join(f'<p class="small"><b>{_e(x["name"])}</b>（估 {_e(x.get("prob"))}%）<b class="{"up" if x["result"] == "對" else "dn"}">{_e(x["result"])}</b>：{_e(x.get("note"))}</p>' for x in done)
-    return (f'<p class="small"><b>過去成績</b>：{len(done)} 題對 {hit} 題（{hit / len(done) * 100:.0f}%），當時平均估 {avg:.0f}%，兩者越接近代表機率估得越準。</p>'
+    from tools import viz as VZ
+    bars = VZ.hbars([{"label": "實際命中", "v": hit / len(done) * 100, "text": f"<b>{hit / len(done) * 100:.0f}%</b>", "sub": f"{len(done)} 題對 {hit} 題"},
+                     {"label": "當時平均估的機率", "v": avg, "text": f"{avg:.0f}%", "kind": "mid"}], mx=100) if ps else ""
+    return (f'<p class="small"><b>過去成績</b>：{len(done)} 題對 {hit} 題（{hit / len(done) * 100:.0f}%），當時平均估 {avg:.0f}%，兩者越接近代表機率估得越準。</p>{bars}'
             f'<details class="sgx"><summary>看每一題結果</summary>{rows}{vrows}</details>')
+
+
+def _num(v: float, pct: bool) -> str:
+    return f"{v:.2f}%" if pct else (f"{v:,.0f}" if abs(v) >= 1000 else f"{v:,.2f}".rstrip("0").rstrip("."))
+
+
+def range_groups(live: List[Dict], eng) -> tuple:
+    """12-22: the level calls (「某資產在某天收在 A 到 B 之間」) as bands on one scale per asset, with where it trades now.
+    Returns (groups for viz.ranges, the calls that are not level calls, [(name, due, side, level, now)] already outside)."""
+    from wsb.analytics import forecast_score as FS
+    try:
+        from wsb.data import fred as FR
+        restricted = FR.restricted
+    except Exception:  # noqa: BLE001
+        restricted = lambda sid: False  # noqa: E731
+    by: Dict[str, Dict] = {}
+    rest: List[Dict] = []
+    for x in live:
+        spec = FS.parse(x)
+        if not spec or (spec["lo"] is None and spec["hi"] is None):
+            rest.append(x)
+            continue
+        by.setdefault(spec["id"], {"spec": spec, "rows": []})["rows"].append((x, spec))
+    groups, outside = [], []
+    for sid, g in by.items():
+        spec, pct = g["spec"], g["spec"]["unit"] == "bp"
+        now, day = None, ""
+        if getattr(eng, "market", None) is not None and not (spec["src"] == "fred" and restricted(sid)):   # licensed series: no raw value
+            s = FS._series(spec, eng.market, getattr(eng, "fred", None))
+            if len(s):
+                now, day = float(s.iloc[-1]), s.index[-1].strftime("%m/%d")
+        vals = [v for _x, sp in g["rows"] for v in (sp["lo"], sp["hi"]) if v is not None] + ([now] if now is not None else [])
+        lo, hi = min(vals), max(vals)
+        pad = (hi - lo) * 0.06 or abs(hi) * 0.05 or 1.0
+        lo, hi = lo - (pad * 6 if any(sp["lo"] is None for _x, sp in g["rows"]) else pad), hi + (pad * 6 if any(sp["hi"] is None for _x, sp in g["rows"]) else pad)
+        rows = []
+        for x, sp in sorted(g["rows"], key=lambda t: t[1]["date"]):
+            due = f'{sp["date"][5:7]}/{sp["date"][8:10]}'
+            a, b = sp["lo"], sp["hi"]
+            rng = (f"{_num(a, pct)}～{_num(b, pct)}" if a is not None and b is not None else f"{_num(b, pct)} 以下" if b is not None else f"{_num(a, pct)} 以上")
+            try:
+                k = (float(x.get("prob")) - 50) / 40
+            except (TypeError, ValueError):
+                k = 0.5
+            rows.append((due, a, b, k, f'{sp["zh"]}・{due} 到期|{rng}|估 {x.get("prob")}%' + ("|寫這題時沒有上一期的實際數字" if no_base(x) else ""),
+                         "weak" if no_base(x) else ""))
+            if now is not None and not FS.inside(sp, now):
+                low = a is not None and now < a
+                outside.append((sp["zh"], due, "下限" if low else "上限", _num(a if low else b, pct), _num(now, pct)))
+        title = spec["zh"]
+        if title == sid:                                   # a call filed under a ticker the name list above does not know (^TNX …)
+            try:
+                from wsb.config import SETTINGS
+                title = str(SETTINGS.names().get(sid) or sid).replace("^", "")
+            except Exception:  # noqa: BLE001
+                title = str(sid).replace("^", "")
+        groups.append({"title": title, "now": now, "now_txt": f"現在 <b>{_num(now, pct)}</b>" if now is not None else "",
+                       "now_tip": f'現在|{_num(now, pct)}（{day}）' if now is not None else "", "lo": lo, "hi": hi,
+                       "lo_txt": _num(lo, pct), "hi_txt": _num(hi, pct), "rows": rows})
+    return groups, rest, outside
 
 
 def sec_forecast(eng) -> str:
@@ -353,10 +431,41 @@ def sec_forecast(eng) -> str:
     more = ("".join(f'<p class="small"><b>{_e(p["name"])}</b>：{_e(p.get("what"))}</p>' for p in paths)
             + "".join(f'<p class="small"><b>{_e(g["name"])}</b>：{_e(g["read"])} {_e(g.get("evidence"))}</p>' for g in nq)
             + _why(live) + (f'<p class="small muted">來源：{_src(d.get("sources"))}</p>' if d.get("sources") else ""))
-    body = (f'<p class="rimp">{_one_lines(d.get("one"))}</p>'
-            + (f'<p class="small">三種走法：{pline}</p>' if pline else "") + _table(live)
+    from tools import viz as VZ
+    first, rest_txt, heads = _one_split(d.get("one"))
+    groups, others, outside = [], live, []
+    try:
+        groups, others, outside = range_groups(live, eng)
+    except Exception:  # noqa: BLE001
+        log.exception("forecast range chart failed")
+    chart = ""
+    if groups:
+        n = sum(len(g["rows"]) for g in groups)
+        if outside:
+            o = outside[0]
+            word = (f'{n} 題區間題裡，現在的價位有 {len(outside)} 題在區間外：{o[0]} 現在 {o[4]}，{"低" if o[2] == "下限" else "高"}於 {o[1]} 到期那題的{o[2]} {o[3]}'
+                    + (f"，另 {len(outside) - 1} 題" if len(outside) > 1 else "") + "。到期日的收盤才算答案。")
+        else:
+            word = f"{n} 題區間題，現在的價位都還在區間裡。到期日的收盤才算答案。"
+        chart = (f'<p class="small"><b>{_e(word)}</b></p>'
+                 + VZ.legend([("ac", "box", "預測區間（左邊是到期日，顏色越實估的機率越高）"), ("warn", "tick", "現在")]) + VZ.ranges(groups))
+    pbar = VZ.hbars([{"label": _e(p["name"]), "v": float(p.get("prob") or 0), "text": f'<b>{_e(p.get("prob"))}%</b>'} for p in paths], mx=100) if paths else ""
+    # the 下一季 paragraph: one sentence on the card (the 「主線…」 one when there is one), the whole paragraph one tap away
+    nq_txt = str((d.get("nextq") or {}).get("one") or "")
+    nq_s = [x.strip() for x in re.split(r"(?<=。)", nq_txt) if x.strip()]
+    nq_one, nq_more = _e(nq_txt), ""
+    if len(nq_s) >= 3:
+        nq_one = _e(next((x for x in nq_s if x.startswith("主線")), nq_s[0]))
+        nq_more = VZ.fold("看下一季的完整說明", f'<p class="small">{_e(nq_txt)}</p>')
+    chips = "".join(f'<span class="vz-chip">{_e(g["name"])} <b class="{TREND.get(g.get("trend"), "")}">'
+                    f'{"▲ " if g.get("trend") == "上修" else "▼ " if g.get("trend") == "下修" else ""}{_e(g.get("trend"))}</b></span>' for g in nq)
+    body = (f'<p class="rimp">{first}</p>'
+            + (VZ.fold("看完整解讀" + (f'：{"、".join(heads[:6])}' if heads else ""), f'<p class="small">{rest_txt}</p>') if rest_txt else "")
+            + (f'<p class="small"><b>三種走法</b></p>{pbar}' if pbar else "") + chart
+            + ((f'<p class="small"><b>其他題目</b>（經濟數據、聯準會等，沒有每天的報價可比）</p>' if groups else "") + _table(others) if others else "")
             + (f'<p class="small muted">另有 {len(overdue)} 題已到期、等對答案：{"、".join(_e(x["name"]) for x in overdue)}。</p>' if overdue else "")
-            + (f'<p class="small"><b>下一季</b>：{_e((d.get("nextq") or {}).get("one"))}</p><p class="small">{nline}</p>' if nq else "")
-            + _score(calls) + f'<details class="sgx"><summary>看依據</summary>{more}</details>'
+            + (f'<p class="small"><b>下一季</b>：{nq_one}</p><div class="vz-chips">{chips}</div>{nq_more}' if nq else "")
+            + _score(calls)
+            + f'<details class="sgx"><summary>看依據{f"與全部 {len(live)} 題的文字" if groups else ""}</summary>{_table(live) if groups else ""}{more}</details>'
             + f'<p class="note">機率是 AI 的主觀判斷，{_e(d.get("updated"))} 更新，每週兩次，到期公開對答案。不構成投資建議。</p>')
     return card("一個月後的總經，與財報裡的下一季", "One month ahead", body, "wide")

@@ -498,7 +498,18 @@ def months_back(today: date, n: int) -> List[str]:
 def _get_big5(url: str) -> Optional[str]:
     from .mops_rt import mops_session
     r = mops_session().get(url, headers=UA, timeout=30)
-    return r.content.decode("big5", "replace") if r.status_code == 200 else None
+    return _big5(r.content) if r.status_code == 200 else None
+
+
+def _big5(raw: bytes) -> str:
+    """MOPS pages are Big5 with the Windows extensions: Python's plain "big5" codec has no 碁 (宏碁, 啟碁), "cp950" does."""
+    return raw.decode("cp950", "replace")
+
+
+def _unmangle(done: set, months: Dict) -> set:
+    """12-22: months fetched with the old codec keep names like 「宏\ufffd\ufffd」; fetch those months once more."""
+    bad = {ym for ym, rows in months.items() if any("\ufffd" in str((r or [None] * 4)[3] or "") for r in rows.values() if isinstance(r, list) and len(r) > 3)}
+    return {k for k in done if k[:7] not in bad}
 
 
 async def refresh_rev(budget_s: float = REV_BUDGET, today: Optional[date] = None) -> Dict:
@@ -516,6 +527,8 @@ async def refresh_rev(budget_s: float = REV_BUDGET, today: Optional[date] = None
         log.info("tw desk rev openapi merge: %s", e)
     t0, got, bad = time.time(), 0, []
     done = set(d.get("done") or [])
+    if not d.get("cp950"):                                 # one-time repair; the flag below stops it from repeating
+        done = _unmangle(done, months)
     for ym in months_back(today, REV_MONTHS):
         for b in ("sii", "otc"):
             key = f"{ym}:{b}"
@@ -535,7 +548,7 @@ async def refresh_rev(budget_s: float = REV_BUDGET, today: Optional[date] = None
             await asyncio.sleep(2.0)
     keep = set(months_back(today, REV_MONTHS + 2))
     d = {"months": {k: v for k, v in months.items() if k in keep}, "done": sorted(k for k in done if k[:7] in keep),
-         "ts": time.time(), "got": got, "bad": bad[-6:]}
+         "ts": time.time(), "got": got, "bad": bad[-6:], "cp950": 1}
     _rev_save(d)
     return d
 

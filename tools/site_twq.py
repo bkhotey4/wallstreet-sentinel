@@ -14,7 +14,7 @@ from tools.sitekit import T, card, esc, fold_items, fold_rows
 
 log = logging.getLogger(__name__)
 VERDICT = {"警訊": ("🔴", 0), "留意": ("🟡", 1), "健康": ("🟢", 2)}
-SHOW = 12
+SHOW = 4            # 12-22 (SK: 少一點文字): 4 reads open, the rest one tap away in the fold (was 12; nothing is dropped)
 
 
 def _a(url: str, label: str) -> str:
@@ -76,6 +76,12 @@ def _week(w: Dict) -> str:
             + (f"<ul class='small'>{th}</ul>" if th else "") + (f"<p class='small'><b>接下來要看</b></p><ul class='small'>{wt}</ul>" if wt else "") + "</div>")
 
 
+# 12-22 column heads for the flag grid (the full wording is in each mark's tooltip and in the folded table)
+_FLAG_SHORT = {"going": "繼續經營疑慮", "adverse": "否定或無法表示", "qualified": "保留結論", "auditor": "換會計師", "loan_over": "貸與超限", "loan_out": "貸給非關係人",
+               "loan_bad": "貸與提呆帳", "unrev": "子公司未核閱", "emphasis": "強調事項", "guar_high": "保證過半淨值", "guar_out": "保證給非子公司", "guar_jump": "保證大增",
+               "guar_over": "保證超限", "ar_old": "應收帳齡久", "ar_fast": "應收增太快", "rel_sales": "關係人銷貨", "npl": "逾放偏高", "litig": "訴訟調查", "loss": "由盈轉虧"}
+
+
 def _board(b: Dict, names: Dict[str, str]) -> str:
     """Full-market tally of the program flags and the companies with the highest scores."""
     from wsb.data import twq as TQ
@@ -96,11 +102,34 @@ def _board(b: Dict, names: Dict[str, str]) -> str:
                     f'<td class="small nw">{esc((r.get("a") or "").replace("聯合會計師事務所", ""))}</td><td class="r">{int(r.get("s") or 0)}</td></tr>')
     head = "<tr><th>公司</th><th>程式警訊</th><th>會計師</th><th>分數</th></tr>"
     mk = b.get("market") or "—"
+    # 12-22 (SK: 改成圖表、少一點文字): how many companies trip each flag as bars, and the high-score companies as a grid of
+    # marks (one column per flag); both tables are unchanged in the folds.
+    from tools import viz as VZ
+    wt = lambda k: TQ.FLAG_ZH.get(k, (k, 0))[1]  # noqa: E731
+    zh = lambda k: TQ.FLAG_ZH.get(k, (k, 0))[0]  # noqa: E731
+    bars = VZ.hbars([{"label": esc(zh(k)), "v": float(n), "kind": "dn" if wt(k) >= 3 else "warn" if wt(k) >= 2 else "mid", "text": f"<b>{n}</b> 家",
+                      "tip": f"{zh(k)}|{n} 家|這一項算 {wt(k)} 分"} for k, n in cnt[:10]]) if cnt else ""
+    grid = ""
+    top = b.get("top") or []
+    if top:
+        seen: Dict[str, int] = {}
+        for _c, r in top:
+            for f in r.get("f") or []:
+                if f != "annual":
+                    seen[f] = seen.get(f, 0) + 1
+        cols_k = sorted(seen, key=lambda k: (-wt(k), -seen[k]))[:12]
+        cols = [(k, esc(_FLAG_SHORT.get(k) or zh(k))) for k in cols_k]
+        body_ = [{"label": f'<b>{esc(r.get("n") or names.get(c) or c)}</b> <span class="muted small">{esc(c)}</span>',
+                  "cells": {f: ("alert" if wt(f) >= 3 else "watch", f'{r.get("n") or c}|{zh(f)}|這一項算 {wt(f)} 分') for f in r.get("f") or [] if f in cols_k},
+                  "right": f'<b>{int(r.get("s") or 0)}</b>'} for c, r in top]
+        grid = (VZ.sig_legend("較重的警訊（3 分以上）", "一般警訊", "", "空白＝沒有這一項") + VZ.matrix(cols, body_, first="公司", last="分數", n=10)
+                + VZ.fold(f"看這 {len(rows)} 家的警訊文字、數字與會計師", fold_rows(rows, len(rows), head, "家")))
     return (f'<p class="small"><b>{T("全市場程式掃描", "Full-market scan")}</b>：{esc(b.get("period") or "")} 已掃 {b["n"]} 家（上市櫃普通股約 {mk} 家）。'
             '每家都看會計師報告、或有事項與期後事項、資金貸與、背書保證、應收帳款帳齡、關係人交易。</p>'
-            + (f'<details class="sgx"><summary>各項警訊有幾家</summary><div class="scroll"><table class="mini"><tbody>{tally}</tbody></table></div></details>' if tally else "")
+            + (f'<p class="small"><b>各項警訊有幾家</b>（最多的 10 項）</p>{bars}'
+               + VZ.fold(f"看全部 {len(cnt)} 項的家數", f'<div class="scroll"><table class="mini"><tbody>{tally}</tbody></table></div>') if tally else "")
             + (f'<p class="small"><b>分數 4 分以上的公司：{len(rows)} 家</b>（程式先標，還沒經過 AI 判讀；保留結論若只因為非重要子公司未核閱是例行寫法，不列警訊）</p>'
-               + fold_rows(rows, 10, head, "家") if rows else ""))
+               + grid if rows else ""))
 
 
 def _queue_rows(q: Dict) -> str:
@@ -135,7 +164,15 @@ def sec_twq(eng=None) -> str:
            + (f"AI 已讀完 {len(items)} 家" + (f"，{len(red)} 家有警訊：{'、'.join(str(x.get('name') or x.get('code')) for x in red[:5])}" if red else "，目前沒有讀到警訊")
               if items else "AI 深讀還沒開始")
            + (f"；還有 {q.get('n_pending')} 家排隊中。" if q.get("n_pending") else "。"))
-    body = (f'<p class="rimp big2"><b>{T("一句話看懂：" + one, "")}</b></p>'
+    mixbar = ""
+    if items:
+        from tools import viz as VZ
+        vc = {k: sum(1 for x in items if x.get("verdict") == k) for k in ("警訊", "留意", "健康")}
+        oth = len(items) - sum(vc.values())
+        mixbar = (f'<p class="small"><b>{T(f"AI 已讀完的 {len(items)} 家，結論分布", "")}</b></p>'
+                  + VZ.seg([(vc["警訊"], "dn", "警訊", f"🔴 警訊 {vc['警訊']}"), (vc["留意"], "warn", "留意", f"🟡 留意 {vc['留意']}"),
+                            (vc["健康"], "up", "健康", f"🟢 健康 {vc['健康']}"), (oth, "mid", "其他", f"其他 {oth}")], f"AI 已讀完 {len(items)} 家"))
+    body = (f'<p class="rimp big2"><b>{T("一句話看懂：" + one, "")}</b></p>' + mixbar
             + _week(fd.get("week") or {})
             + (fold_items([_item(x) for x in items], SHOW, "家") if items else "")
             + _board(b, {})

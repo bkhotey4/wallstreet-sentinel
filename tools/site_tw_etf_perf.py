@@ -34,6 +34,7 @@ def _ref(k) -> str:
 
 # ------------------------------------------------------------------ 1. 全部 ETF 含息報酬
 def sec_etf_rank(eng) -> str:
+    from tools import viz as VZ
     p = _p(eng)
     if not p.get("available"):
         return ""
@@ -74,7 +75,23 @@ def sec_etf_rank(eng) -> str:
            "上市不滿該期間的顯示「—」。年化波動＝過去一年每天漲跌的幅度換算成一年，越大代表越顛簸；3 年最大回落＝過去 3 年從高點到低點最多跌多少。"
            "比 0050＝近 1 年含息報酬減去 0050 的含息報酬（正數＝贏）。台股這一年大漲時，0050 本身就很難贏，債券和反向 ETF 輸給 0050 是正常的。"
            "價格與配息來自 Yahoo（每天更新一次），規模來自證交所。過去的報酬不代表未來，不是投資建議。")
-    body = _lead(lead) + summ + "".join(det) + _how(how)
+    bars = []
+    for name in KIND_ORDER:
+        g = k.get(name)
+        if not g or g.get("med1") is None:
+            continue
+        m1 = _pc(g.get("med1"), 0)
+        bars.append((T(name, KIND_EN[name]), float(g["med1"]),
+                     f'{name}|近 1 年含息報酬中位數 {m1}|共 {g["n"]} 檔，滿一年 {g["n1"]} 檔|贏過 0050 的有 {g["beat1"]} 檔',
+                     f'<b>{m1}</b> <span class="muted">贏 0050：{g["beat1"]}/{g["n1"]}</span>'))
+    chart = VZ.divbars(bars, unit="%", fmt="+.0f", mark=((float(b1), f"0050 {b1:+.0f}%") if b1 is not None else None), cls_="v-wide v-rw2")
+    if chart:
+        chart = ('<h3>各類型近 1 年含息報酬（中位數）</h3>' + chart
+                 + VZ.legend([("up", "box", "往右＝這一年賺"), ("dn", "box", "往左＝這一年賠")] + ([("mid", "tick", "直線＝0050 同期的含息報酬")] if b1 is not None else []))
+                 + VZ.fold("看各類型的數字表（檔數、中位數、贏 0050 檔數）", summ))
+    else:
+        chart = summ
+    body = _lead(lead) + chart + "".join(det) + _how(how)
     return card("全部台灣 ETF 含息報酬：依類型比較", "Every Taiwan ETF: total return by kind", body, "wide")
 
 
@@ -111,7 +128,39 @@ def sec_etf_payout(eng) -> str:
            "價格跌不一定是投信配太多，也可能是整個市場在跌，所以附上 0050 同期價格對照。"
            "另外配息要繳所得稅與二代健保補充保費，含息報酬還沒扣這些。列出：全部高股息類、配息率 6% 以上，以及其他非債券類中價格下跌的。"
            "這是歷史數據整理，不是投資建議。")
-    return card("配息是不是在吃老本？", "Is the payout coming out of capital?", _lead(lead) + tab + _how(how, "怎麼判斷"), "wide")
+    # 12-22 (SK: 改成圖表、少一點文字): how the ETFs split into the three cases, then each one's price move and what the
+    # payouts added back; the table with every number is unchanged in the fold.
+    from tools import viz as VZ
+    mix = VZ.seg([(n["short"], "dn", "連含息都賠", f"連含息都賠 {n['short']}"), (n["capital"], "a2", "價格跌、部分配息等於本金", f"部分配息等於本金 {n['capital']}"),
+                  (n["gain"], "up", "價格也漲", f"價格也漲 {n['gain']}")], f"近一年有配息的 {len(xs)} 檔")
+    order = {"short": 0, "capital": 1, "gain": 2}
+    ranked = sorted([x for x in show if x.get("price") is not None], key=lambda x: (order.get(x["cls"], 3), x["price"]))
+    chart = ""
+    if ranked:
+        import math
+
+        def axis(xs):
+            """Each group gets the scale its own rows need: one ETF that tripled must not flatten the twelve shown first."""
+            vals = [v for x in xs for v in (x.get("price"), x.get("tr")) if v is not None]
+            lo_, hi_ = min(min(vals), 0.0), max(max(vals), 0.0)
+            pad = (hi_ - lo_) * 0.06 or 1.0
+            lo_, hi_ = lo_ - pad, hi_ + pad
+            step = 5 if hi_ - lo_ <= 30 else 10 if hi_ - lo_ <= 60 else 25 if hi_ - lo_ <= 150 else 50
+            return lo_, hi_, [(float(t), f"{t:+d}%" if t else "0") for t in range(int(math.ceil(lo_ / step) * step), int(hi_) + 1, step)]
+
+        def one(x):
+            k = {"short": "dn", "capital": "a2", "gain": "up"}.get(x["cls"], "mid")
+            tip = (f'{x.get("name") or x["code"]}|近 {x["yrs"]} 年價格 {x["price"]:+.1f}%|領到配息 {num(x.get("paid"), 1)}%'
+                   + (f'|含息報酬 {x["tr"]:+.1f}%' if x.get("tr") is not None else "")
+                   + (f'|配息中約 {x["capital_share"]:.0f}% 等於本金' if x["cls"] != "gain" else ""))
+            return {"label": _nm(x), "bar": (float(x["price"]), k, tip), "dots": [(float(x["tr"]), tip, "ho")] if x.get("tr") is not None else [],
+                    "right": f'配息率 <b>{num(x["yld"], 1)}%</b>'}
+        lg = VZ.legend([("dn", "box", "連含息都賠"), ("a2", "box", "價格跌，部分配息等於本金"), ("up", "box", "價格也漲"), ("mid", "dot", "空心圓＝加回配息後的報酬")])
+        first, rest = ranked[:12], ranked[12:]
+        chart = (f'<p class="small"><b>{T("條＝這段期間的價格變化；空心圓＝加回配息後的報酬", "")}</b></p>' + lg + VZ.strip([one(x) for x in first], *axis(first), cls_="v-wide")
+                 + (VZ.fold(f"看其餘 {len(rest)} 檔的圖", VZ.strip([one(x) for x in rest], *axis(rest), cls_="v-wide")) if rest else ""))
+    return card("配息是不是在吃老本？", "Is the payout coming out of capital?",
+                _lead(lead) + mix + chart + VZ.fold(f"看 {len(show)} 檔的數字表（配息率、期間、0050 同期）", tab) + _how(how, "怎麼判斷"), "wide")
 
 
 # ------------------------------------------------------------------ 3. 債券 ETF 對利率的敏感度
@@ -229,7 +278,24 @@ def sec_etf_active(eng) -> str:
            "對照從 0050（台股）、SPY（標普 500）、QQQ（那斯達克 100）、SOXX（美國半導體）、TLT（美債）中，挑和這檔漲跌最一致的一個；美國 ETF 都含息並換算成台幣。"
            "上市以來含息＝從第一個收盤價算起（含配息再投入），對照用同一段時間。最大回落一起比，看它是不是用更大的波動換來報酬。"
            "上市未滿半年的結果參考價值很低。不是投資建議。")
-    return card("主動式 ETF 成績單：有沒有比指數好", "Active ETFs vs their benchmark", _lead(lead) + tab + _how(how, "怎麼算的"), "wide")
+    # 12-22 (SK: 改成圖表、少一點文字): each ETF's gap to its own benchmark as a bar from zero; the table is unchanged in the fold
+    from tools import viz as VZ
+    chart = ""
+    if with_ref:
+        ranked = sorted(with_ref, key=lambda x: -x["diff"])
+        m = max(abs(x["diff"]) for x in ranked) * 1.1 or 1.0
+
+        def one(x):
+            young_ = x["days"] < 250
+            tip = (f'{x.get("name") or x["code"]}|上市以來含息 {_pc(x.get("tr"))}|對照 {_ref(x["ref"]) if x.get("ref") else "—"} 同期 {_pc(x.get("ref_tr"))}|差距 {x["diff"]:+.1f} 個百分點'
+                   + (f'|上市 {x["days"]} 個交易日，不到一年' if young_ else ""))
+            return {"label": _nm(x, 10) + (f' <span class="small muted">{T("不到一年", "")}</span>' if young_ else ""),
+                    "bar": (float(x["diff"]), "mid" if young_ else ("up" if x["diff"] > 0 else "dn"), tip), "right": f'<b>{x["diff"]:+.1f}</b>'}
+        chart = (f'<p class="small"><b>{T("自上市以來，比自己的對照指數多賺或少賺幾個百分點", "")}</b></p>'
+                 + VZ.legend([("up", "box", "贏過對照"), ("dn", "box", "輸給對照"), ("mid", "box", "上市不到一年（時間太短）")])
+                 + VZ.strip([one(x) for x in ranked], -m, m, [(-m, f"{-m:+.0f}"), (0.0, "0"), (m, f"{m:+.0f}")], cls_="v-wide"))
+    return card("主動式 ETF 成績單：有沒有比指數好", "Active ETFs vs their benchmark",
+                _lead(lead) + chart + VZ.fold(f"看 {len(xs)} 檔的數字表（規模、對照、最大回落）", tab) + _how(how, "怎麼算的"), "wide")
 
 
 def perf_map(eng) -> dict:

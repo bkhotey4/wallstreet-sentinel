@@ -163,7 +163,16 @@ def sec_share_supply(eng) -> str:
     note = ("股數用最近一季的稀釋後加權平均股數，和同一份財報裡重新表達的去年同期比（股票分割會回溯調整，所以分割不會被算成稀釋）；買回與發行新股取自現金流量表（近 12 個月）。"
             "文件清單來自 SEC 申報索引：S-3／S-3ASR 是先登記、之後可分批發行（股票或債券），424B 是每次實際發行時的補充說明，"
             "不一定是賣股票，可能是發債；點連結看原文。併購用股票付款、上市未滿一年、或不同股票類別互相轉換（例如 B 股轉成 A 股）也會讓股數一次大增，請對照公司公告。")
-    body = (f'<p class="rimp big2"><b>一句話看懂：</b>{lead}</p><p>{chain}</p>{odd_txt}'
+    from tools import viz as VZ
+
+    def bar(r: Dict):
+        return (f'<b>{esc(r["sym"])}</b> <span class="muted small">{esc(r["zh"])}</span>', r["chg"] * 100,
+                f'{r["sym"]} {r["zh"]}|股數一年變化 {_pc(r["chg"], 1, True)}|近 12 個月買回 {_b(r.get("buyback"))}|發行新股 {_b(r.get("issue"))}')
+    ch = VZ.divbars([bar(r) for r in up[:8]] + [bar(r) for r in down[:8]], unit="%", fmt="+.1f", kp="a2", kn="ac", cls_="v-wide")
+    if ch:
+        ch = ('<h3>股數一年變化：增加最多和減少最多的各 8 家</h3>' + ch
+              + VZ.legend([("a2", "box", "往右＝股數變多（舊股東被稀釋）"), ("ac", "box", "往左＝股數變少（公司買回）")]))
+    body = (f'<p class="rimp big2"><b>一句話看懂：</b>{lead}</p>{ch}<p>{chain}</p>{odd_txt}'
             f'<details><summary>股數變化最大、最近有申報的公司</summary>{fold_rows([tr(r) for r in show + rest], len(show), head, "家公司", "mini srt")}'
             f'</details><p class="note">{note}</p>')
     return card("股票供給：誰在買回、誰在發新股", "Share supply: buybacks vs new shares", body, "wide",
