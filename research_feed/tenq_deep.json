@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21 10:53 台北",
+ "updated": "2026-12-22 10:54 台北",
  "week": {
   "date": "2026-12-21",
   "one": "本週讀到的申報中，多家公司內控重大缺失拖過數季，另有 CORZ 單一客戶佔 84% 營收、IP 收到司法部傳票。",
@@ -4037,6 +4037,588 @@
     {
      "name": "Repligen 10-Q",
      "url": "https://www.sec.gov/Archives/edgar/data/730272/000162828026068562/rgen-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001575965-26-000072",
+   "kind": "10-Q",
+   "sym": "GLPI",
+   "name": "博彩休閒地產（Gaming & Leisure Properties）",
+   "src": "market",
+   "cik": 1575965,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-10-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1575965/000157596526000072/glpi-20260930.htm",
+   "analyzed": "2026-12-22",
+   "verdict": "警訊",
+   "one": "第二大房客Bally's自承繼續經營有重大疑慮，占現金收入19.4%，另有3.0億美元芝加哥出資承諾未撥完。",
+   "changes": [
+    "風險因子新增專段：Bally's流動性惡化，並寫出8月其自承繼續經營有重大疑慮（Q2 10-Q已提過，本季補上最新數字）",
+    "Bally's占Q3現金收入19.4%；芝加哥已出資6.407億美元（上限9.4億），遞延租金收入由去年底2,870萬增至7,050萬美元",
+    "Q3信用損失提列3,622萬美元，去年同期為回沖3,736萬；主因商用不動產價格預測下修，非單一客戶違約",
+    "Q3營收4.354億美元（+9.5%），淨利2.138億美元（-14%）；前九個月營運現金流8.995億美元（+14.4%）"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "Bally's及關係企業占Q3現金收入19.4%，持有其16處設施的不動產；其繼續經營疑慮若成真，租金回收與重新出租都會受影響。",
+     "quote": "raise substantial doubt about its ability to continue as a going concern",
+     "where": "Part II Item 1A 風險因子"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "芝加哥開發出資上限9.4億美元，已撥6.407億美元，尚餘約3.0億美元；租金要到專案完工才認列。Bally's宣布調整部分非博弈項目的節奏，但賭場主體仍以2027年初開幕為目標。",
+     "quote": "initial opening of the permanent casino remains targeted for early 2027",
+     "where": "Note 1（Bally's Chicago）"
+    },
+    {
+     "area": "法律與調查",
+     "text": "風險因子明寫：若Bally's破產，可能拒絕履行租約，GLPI求償受破產法限制，且博弈設施需新營運商取得執照，難以及時轉租。",
+     "quote": "Bally’s Corporation could seek to reject one or more of its leases with us",
+     "where": "Part II Item 1A 風險因子"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "Q3信用損失提列3,622萬美元（去年同期回沖3,736萬），拖累淨利降14%至2.138億美元；AFFO仍增至3.117億美元（去年2.820億）。",
+     "quote": "lower projected commercial real estate price growth",
+     "where": "Item 2 營運結果"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "循環信貸額度20.9億美元，已動用3.291億，可用17.6億；淨債務80.8億美元，加權利率5.10%。前九個月籌資流入4.908億，含發債21.6億與發股3.5億。管理層認為未來12個月資金足夠。",
+     "quote": "will be adequate to meet our anticipated debt service requirements, funding commitments",
+     "where": "Item 2 流動性"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "Bally's租約有公司保證與交叉違約；Bally's主租約租金覆蓋率1.98（2026年6月30日），高於違約門檻1.35；Casino Queen租約1.70。",
+     "quote": "Coverage ratio at June 30, 2026",
+     "where": "Item 2 租約條款表"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "揭露控制有效，本季內控無重大變動。總裁Moore於9月15日訂立10b5-1計畫，擬於2027年1月售最多1.6萬股，金額小。",
+     "quote": "disclosure controls and procedures were effective",
+     "where": "Item 4；Item 5"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到對繼續經營的重大疑慮",
+     "read": "確認但對象是房客：文中的繼續經營疑慮指的是Bally's Corporation，不是GLPI本身；GLPI自己說資金足夠未來12個月。位置：Part II Item 1A。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：Part II Item 1A新增Bally's流動性惡化專段，並提到除Q2 10-Q已更新外無其他重大變動。"
+    }
+   ],
+   "research": [
+    {
+     "text": "Bally's自家Q2 2026 10-Q（官方申報）為其繼續經營疑慮的原始出處；GLPI此份申報稱其8月揭露此事。",
+     "src": "SEC EDGAR（Bally's 10-Q）",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001747079/000174707926000084/baly-20260630.htm",
+     "date": "2026-08"
+    },
+    {
+     "text": "Reuters、Bloomberg、CNBC、WSJ、FT、AP的相關報導：沒有找到（搜尋結果多為次級網站，不採用）。",
+     "src": "無",
+     "url": "https://wallstreet-sentinel.pages.dev/api/news",
+     "date": "2026-12-22"
+    }
+   ],
+   "spill": "GLPI租金約五分之一來自Bally's；Bally's若違約，影響GLPI租金與信用損失提列，並牽動其債券與信貸市場看法；對台灣供應鏈沒有明顯直接影響。",
+   "watch": "下一份財報看Bally's是否完成再融資、芝加哥出資餘額與開幕時程，以及信用損失準備是否擴大。",
+   "sources": [
+    {
+     "name": "GLPI 10-Q（2026年9月30日）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1575965/000157596526000072/glpi-20260930.htm"
+    },
+    {
+     "name": "本站dossier",
+     "url": "https://wallstreet-sentinel.pages.dev/tenq/0001575965-26-000072.json"
+    },
+    {
+     "name": "Bally's Q2 2026 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001747079/000174707926000084/baly-20260630.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000310522-26-000089",
+   "kind": "10-Q",
+   "sym": "FNMA",
+   "name": "房利美",
+   "src": "market",
+   "cik": 310522,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/310522/000031052226000089/fnm-20260930.htm",
+   "analyzed": "2026-12-22",
+   "verdict": "警訊",
+   "one": "內控重大缺失預期接管期間不補救；Q3 提列信用損失 $11.4 億，為去年 3.4 倍。",
+   "changes": [
+    "Q3 信用損失提列 $11.4 億，去年同期 $3.38 億；其中多戶型 $4.46 億（去年同期 $0.69 億），原因是 LTV 升高、淨營運收入下降、近期物業價值預測下調。",
+    "單戶型 60 天以上嚴重逾期率 0.62%，去年底 0.58%、去年同期 0.54%；信用損失準備 $94.3 億，去年底 $83.9 億。",
+    "留存抵押貸款組合增加 $478 億至 $1,802 億（FHFA 1 月提高 MBS 投資上限），風險加權資產升至 $1.467 兆（去年底 $1.411 兆）。",
+    "新增 2026-10-22 行政命令：要求 FHFA 在特定條件下指示房利美推動房貸保險取消試辦、擴大產權接受試辦並考慮降低再融資費用；影響時程與範圍尚不確定。"
+   ],
+   "findings": [
+    {
+     "area": "內控與會計師",
+     "text": "揭露控制與程序（disclosure controls）被評為無效，重大缺失延續：FHFA 同時是接管人與監管者，其掌握的資訊未必傳到公司；公司預期在接管期間不會補救。",
+     "quote": "we do not expect to remediate this material weakness while we are under conservatorship",
+     "where": "Item 4 Controls and Procedures"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "Q3 淨利 $41.8 億（去年同期 $38.6 億），前九個月 $118.8 億；淨收入 $76.5 億，增 $3.44 億，主因投資組合淨利息收入增 $2.49 億；公允價值利益增 $6.17 億撐住獲利。",
+     "quote": "Net income increased by $318 million in the third quarter of 2026",
+     "where": "Item 2 MD&A Financial Results Summary"
+    },
+    {
+     "area": "其他",
+     "text": "信用品質轉弱：Q3 提列 $11.4 億，是去年同期 3.4 倍；非應計放款 $322 億（去年底 $308 億）；多戶型準備佔非應計 89.4%（去年底 70.0%）；多戶型嚴重逾期率因修改與法拍降到 0.62%，但公司預期仍會有新增逾期。",
+     "quote": "ongoing market challenges are expected to result in additional delinquencies",
+     "where": "Item 2 Multifamily Problem Loan Management、Consolidated Credit Ratios"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "淨值 $1,196 億（去年底 $1,090 億），但依資本框架（含緩衝）調整後總資本缺口 $2,050 億、CET1 缺口 $1,730 億；財政部剩餘資金承諾 $1,139 億；總負債 UPB $1,717 億，上限 $2,700 億；流動性四項要求皆符合。",
+     "quote": "remaining amount of Treasury’s funding commitment to us was $113.9 billion",
+     "where": "Item 2 Liquidity and Capital Management"
+    },
+    {
+     "area": "法律與調查",
+     "text": "優先股購買協議訴訟：2026-07-24 DC 巡迴法院維持陪審團裁決（優先股股東 $2.994 億加利息 $1.997 億），10-16 駁回重審請求，被告可在 90 天內向最高法院上訴；密西根案原告已上訴。",
+     "quote": "the D.C. Circuit denied the petition",
+     "where": "Part II Item 1 Legal Proceedings；Note 14"
+    },
+    {
+     "area": "風險因子",
+     "text": "本季未新增或改寫風險因子，只引用 2025 年 10-K；Item 5 沒有高層新增或終止 10b5-1 計畫。",
+     "quote": "no Fannie Mae director or officer adopted or terminated a Rule 10b5-1 trading arrangement",
+     "where": "Part II Item 1A、Item 5"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：Item 4 明寫揭露控制無效、重大缺失持續，且預期接管期間不補救；屬接管架構造成，並非財報數字被更正。"
+    },
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "誤報：全文找不到傳票或司法部；Note 14 只有一般語句「受監管檢查、詢問與調查」。實際的政府相關事項是對 FHFA 與財政部的股東訴訟，不是對公司的調查。"
+    }
+   ],
+   "research": [
+    {
+     "text": "公司同日 8-K 新聞稿公布 Q3 淨利 $42 億，與 10-Q 數字一致；除官方文件外，沒有找到 Reuters、Bloomberg、CNBC、WSJ、FT、AP 的相關報導（查詢時未取得）。",
+     "src": "SEC 8-K 新聞稿",
+     "url": "https://www.sec.gov/Archives/edgar/data/0000310522/000031052226000090/fnma2026q3pressrelease.htm",
+     "date": "2026-10-28"
+    }
+   ],
+   "spill": "房利美的 MBS 擔保與債務是美國房貸與信用市場的基準，多戶型逾期若擴大會經由抵押貸款與商用不動產資金成本傳導；對台灣供應鏈沒有明顯連帶影響。",
+   "watch": "多戶型提列與嚴重逾期率是否續升，以及 FHFA 對行政命令與資本框架的後續指令。",
+   "sources": [
+    {
+     "name": "房利美 10-Q（2026-09-30）",
+     "url": "https://www.sec.gov/Archives/edgar/data/310522/000031052226000089/fnm-20260930.htm"
+    },
+    {
+     "name": "房利美 8-K Q3 新聞稿",
+     "url": "https://www.sec.gov/Archives/edgar/data/0000310522/000031052226000090/fnma2026q3pressrelease.htm"
+    },
+    {
+     "name": "本站 dossier",
+     "url": "https://wallstreet-sentinel.pages.dev/tenq/0000310522-26-000089.json"
+    }
+   ]
+  },
+  {
+   "acc": "0001628280-26-066775",
+   "kind": "10-Q",
+   "sym": "TSLA",
+   "name": "特斯拉",
+   "src": "pool",
+   "cik": 1318605,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-10-22",
+   "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/tsla-20260930.htm",
+   "analyzed": "2026-12-22",
+   "verdict": "留意",
+   "one": "營收持平$280.5億、淨利降至$7.87億；9個月資本支出$130億，新增$300億信貸額度。",
+   "changes": [
+    "第三季營收$280.46億，與去年同期幾乎持平（-$4,900萬）；汽車營收-3%、能源營收-16%，服務與其他+33%",
+    "9個月資本支出$130.1億，去年同期$61.3億；全年預期超過$200億（含算力與資料中心）",
+    "2026年9月簽三份信貸協議共$300億（含$100億循環額度，取代原$50億），總債務$92.8億，年底為$81.8億",
+    "新增Item 5披露：董事會成立特別委員會，探討與SpaceX深化關係，可能含企業合併"
+   ],
+   "findings": [
+    {
+     "area": "獲利與毛利",
+     "text": "第三季淨利$7.87億，比去年少$5.86億；研發費用$27.6億，年增69%。毛利率19.6%（去年18.0%），但含關稅退款：成本端減少約$7.86億，另有$3.39億退給儲能客戶而減少營收。",
+     "quote": "we recognized IEEPA tariff refunds of $526 million and $260 million",
+     "where": "Note 11 承諾與或有事項"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "儲能營收年減16%至$28.8億；SpaceX買Megapack，本季認列營收$2.21億，應收帳款$7.29億（其中$5.88億為未交貨的里程碑與產能預留款），遞延收入$6.48億。",
+     "quote": "accounts receivable from SpaceX was $729 million",
+     "where": "Note 13 關係人交易"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "現金與短期投資$454.5億；9個月營運現金流$149億，資本支出$130億，自由現金流約$19億。管理層寫明可能需要額外資金。",
+     "quote": "we maintain a strong balance sheet and sufficient liquidity, which may include additional funding",
+     "where": "Item 2 MD&A 概述"
+    },
+    {
+     "area": "負債與條款",
+     "text": "總債務$92.8億（年底$81.8億），其中一年內到期$13.1億；未動用承諾額度$300億，循環額度無已提領。另發行$7.09億汽車資產擔保票據、$3.48億儲能資產擔保票據。",
+     "quote": "we entered into three credit agreements providing aggregate commitments of $30 billion",
+     "where": "Item 2 流動性；Note 8"
+    },
+    {
+     "area": "法律與調查",
+     "text": "公司持續收到SEC、司法部、NHTSA、NTSB的資料請求與傳票，主題含輔助駕駛與Robotaxi；稱目前沒有機關認定有不法。",
+     "quote": "To our knowledge no government agency in any ongoing investigation has concluded that any wrongdoing occurred.",
+     "where": "Note 11 Certain Investigations"
+    },
+    {
+     "area": "其他",
+     "text": "董事會成立無利害關係董事組成的特別委員會，探討與SpaceX深化關係，可能含企業合併；公司另持有SpaceX股權（投資$20億，本季公允價值損失$1.42億，9個月利益$8.63億）。",
+     "quote": "explore deepening Tesla’s relationship with SpaceX, which could be through certain arrangements including without limitation a business combination",
+     "where": "Item 5 其他資訊"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "確認：Note 11 寫明持續收到SEC、司法部等的傳票與資料請求，但為常態揭露，稱無機關認定不法，沒有新增具體案件或罰款金額。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "誤報：Part II Item 1A只說明見2025年10-K風險因子，沒有新增或改寫。dossier的rf_changed應是程式誤判；新風險實際出現在Item 5的SpaceX特別委員會。"
+    },
+    {
+     "flag": "財務壓力：負債快速擴張",
+     "read": "確認但程度有限：總債務$92.8億，年增41.8%，但基期小，且現金$454.5億、未動用額度$300億、營運現金流$149億，債務遠小於現金。"
+    }
+   ],
+   "research": [
+    {
+     "text": "搜尋結果顯示特斯拉12月7日8-K稱特別委員會未能就估值等條件達成協議，已終止與SpaceX的合併討論並解散委員會（本人未能開啟該8-K原文，內容依搜尋摘要，請自行查證）。",
+     "src": "SEC EDGAR 8-K（搜尋結果）",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001318605/000162828026077532/tsla-20261207.htm",
+     "date": "2026-12-07"
+    }
+   ],
+   "spill": "特斯拉資本支出倍增（算力、電池、半導體設備）會帶動設備與材料供應商訂單；SpaceX既是Megapack客戶又是特斯拉持股對象，關係人帳款$7.29億若延後交貨會影響儲能營收認列時點。",
+   "watch": "第四季資本支出是否達年度超過$200億、是否動用$300億額度，以及SpaceX應收帳款與Megapack交貨進度。",
+   "sources": [
+    {
+     "name": "Tesla 10-Q (2026-09-30)",
+     "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026066775/tsla-20260930.htm"
+    },
+    {
+     "name": "申報 dossier",
+     "url": "https://wallstreet-sentinel.pages.dev/tenq/0001628280-26-066775.json"
+    }
+   ]
+  },
+  {
+   "acc": "0000883241-26-000027",
+   "kind": "10-K",
+   "sym": "SNPS",
+   "name": "新思科技",
+   "src": "pool",
+   "cik": 883241,
+   "form": "10-K",
+   "period": "2026-10-31",
+   "filed": "2026-12-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/883241/000088324126000027/snps-20261031.htm",
+   "analyzed": "2026-12-22",
+   "verdict": "留意",
+   "one": "Ansys 併購後負債仍100億美元、利息5.62億佔營業利益逾半，BIS 傳票與集體訴訟未了。",
+   "changes": [
+    "營收97.7億美元、成長39%，主因 Ansys 滿一年（貢獻30.3億）；營業利益10.27億，前一年9.15億，只增12%，因併購攤銷與重組費用墊高成本。",
+    "定期貸款（原43億）於本年度第一季還清，總負債降為100億美元優先票據；利息支出由4.47億增至5.62億（+26%），因票據計滿一整年。",
+    "2026 重組計畫費用預估由3.0至3.5億上調為4.25至5.0億，本年已認列3.856億，員工數減少約12%。",
+    "新增三起證券集體訴訟（2025年10月起），指 Design IP 業績說法不實，其中兩起另涉 Ansys 換股的 Securities Act 責任。"
+   ],
+   "findings": [
+    {
+     "area": "負債與條款",
+     "text": "優先票據本金100億美元（2027至2055年到期，利率4.55%至5.70%），公允價值96億；2027年4月到期10億、2028年10億。年度利息支出5.62億。",
+     "quote": "we had $10.0 billion aggregate principal amount of the Senior Notes outstanding",
+     "where": "Item 7 流動性；Note 10"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "營運現金流32.9億（前一年15.2億），現金與短投36億；還清35億定期貸款、回購13億股票，並自輝達取得20億美元股權投資。公司稱足以償還債務。",
+     "quote": "sufficient to satisfy our cash requirements, including repayment of outstanding debt",
+     "where": "Item 7 流動性"
+    },
+    {
+     "area": "法律與調查",
+     "text": "風險因子揭露曾收到美國商務部 BIS 的行政傳票，要求提供與部分中國實體交易的資料；文中未說明進度、金額或結果。",
+     "quote": "received administrative subpoenas from the BIS requesting production of information",
+     "where": "Item 1A 出口管制風險因子"
+    },
+    {
+     "area": "法律與調查",
+     "text": "三起股東集體訴訟與衍生訴訟，求償金額未載明，公司未估列損失。",
+     "quote": "seeking unspecified monetary damages",
+     "where": "Item 3"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "未有單一客戶佔營收超過10%（僅提及2024年一家客戶佔12.6%）；在手訂單140億美元（前一年114億），其中約42%（不含不可取消FSA）預計12個月內認列。中國業務仍受出口管制影響。",
+     "quote": "No customer accounted for over 10% of our accounts receivable",
+     "where": "Note 19；Note 5 在手訂單"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "管理層與 KPMG 皆認定財報內控有效，無會計師更換，無重大缺失。",
+     "quote": "our internal control over financial reporting was effective",
+     "where": "Item 9A"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "確認但屬舊事：風險因子寫有 BIS 行政傳票（與中國實體交易），未提司法部，且未揭露進度或金額；Item 3 只列股東訴訟。"
+    },
+    {
+     "flag": "年報（內容最完整）",
+     "read": "確認：這是 FY2026 年報，已讀 MD&A、Note 10、Note 19、Item 3、9A、9B。"
+    },
+    {
+     "flag": "財務壓力：利息壓力",
+     "read": "部分確認：利息支出5.62億佔營業利益10.27億約55%，確實偏重；但營運現金流32.9億約為利息6倍，且已還清35億浮動利率貸款，壓力屬可承受。"
+    }
+   ],
+   "research": [
+    {
+     "text": "公司 FY2026 第四季財報新聞稿：營收97.7億、在手訂單約140億、FY2027 營收指引111至112億。",
+     "src": "Synopsys 投資人關係新聞稿（經 WebSearch 搜尋結果取得）",
+     "url": "https://investor.synopsys.com/news/news-details/2026/Synopsys-Posts-Financial-Results-for-Fourth-Quarter-and-Fiscal-Year-2026/default.aspx",
+     "date": "2026-12"
+    },
+    {
+     "text": "BIS 傳票最早見於2021至2022年報導（涉及華為海思、中芯），搜尋未找到結案或裁罰公告；2025年5月 BIS 曾限制對中國銷售，後來撤銷。",
+     "src": "Export Compliance Daily",
+     "url": "https://exportcompliancedaily.com/news/2022/04/15/Commerce-Investigating-Synopsys-for-Export-Control-Violations-Report-Says-2204140057",
+     "date": "2022-04-15"
+    }
+   ],
+   "spill": "Cadence 等同業同受 BIS 對中國 EDA 管制影響；台灣晶片設計客戶使用其 EDA 與 IP，管制再收緊會延遲其設計起案。",
+   "watch": "BIS 傳票是否出現進度、和解或估列費用，以及 2027年4月到期10億美元票據的再融資或償還安排。",
+   "sources": [
+    {
+     "name": "Synopsys 10-K FY2026",
+     "url": "https://www.sec.gov/Archives/edgar/data/883241/000088324126000027/snps-20261031.htm"
+    },
+    {
+     "name": "本站 dossier",
+     "url": "https://wallstreet-sentinel.pages.dev/tenq/0000883241-26-000027.json"
+    }
+   ]
+  },
+  {
+   "acc": "0001730168-26-000094",
+   "kind": "10-K",
+   "sym": "AVGO",
+   "name": "博通",
+   "src": "pool",
+   "cik": 1730168,
+   "form": "10-K",
+   "period": "2026-11-01",
+   "filed": "2026-12-16",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000094/avgo-20261101.htm",
+   "analyzed": "2026-12-22",
+   "verdict": "警訊",
+   "one": "AI 機架殘值保證上限合計 720 億美元（430+290 億），另有 157 億放款承諾，遠超現金 286 億；單一客戶占營收 49%。",
+   "changes": [
+    "營收年增 67% 至 1,065 億美元，半導體占比由 58% 升至 70%；單一經銷商客戶占營收 49%（前年 32%），前五大終端客戶約 50%（前年 40%）。",
+    "新增表外風險：2026 年 6 月與 10 月簽殘值保證（RVG），上限分別 290 億與 430 億美元，另有 15.7 億美元以內之放款額度與 55 億美元利率交換保證；上年度未見此類安排（本份為依 dossier 與本文，未逐項比對上一份 10-K 全文）。",
+    "採購承諾總額 1,304.7 億美元，其中 2028 財年到期 965 億；應收帳款由 71 億增至 199 億，單一客戶占應收 68%（前年 44%）。",
+    "軟體新合約自 2026 年 8 月 2 日止季度起，多數已無「便利終止」條款，影響授權收入認列時點。"
+   ],
+   "findings": [
+    {
+     "area": "擔保與承諾",
+     "text": "與 SPE 簽 5 年期 AI 機架租賃安排，殘值保證上限 430 億美元，預估 2028 財年第二季達最高約 400 億；另一租賃實體的保證上限 290 億，截至期末最大潛在負債已有 15 億。",
+     "quote": "maximum potential liability under the RVGs is capped at $43 billion",
+     "where": "Note 14 Financial Guarantees"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "另對客戶提供最多 157 億美元的擔保式延遲提款定期貸款，期末尚未提款；承租人還可能向博通發行最多 420 億美元可轉換本票以支付租金。",
+     "quote": "aggregate commitments of up to $15.7 billion",
+     "where": "Note 14 Loan Commitment"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "一家經銷商占營收 49%、占應收 68%；AI 客戶資金受限，公司自述客戶要求租賃或遞延付款，信用風險上升。",
+     "quote": "One customer accounted for 68 % and 44 % of our net accounts receivable",
+     "where": "Note 營收與客戶集中；Item 1A"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "現金 286 億、營運現金流 472 億、循環信貸 75 億、債務 588 億；公司認為 12 個月流動性足夠，但保證與採購承諾遠大於現金。",
+     "quote": "sufficient liquidity to operate our business and fund our current obligations for at least the next 12 months",
+     "where": "Item 7 流動性"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "存貨由 23 億增至 57 億，應付帳款由 16 億增至 62 億，應收款增 127 億（部分為收款時點），採購承諾 1,305 億。",
+     "quote": "primarily to support higher expected shipments for AI-related semiconductor solutions",
+     "where": "Item 7 Working Capital"
+    },
+    {
+     "area": "風險因子",
+     "text": "新增或強化：客戶要求 RVG 與遞延付款，可能增加交易對手信用風險；RVG 可能導致信評被調降。",
+     "quote": "may increase our exposure to counterparty credit risk",
+     "where": "Item 1A"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "財務壓力：存貨堆積",
+     "read": "確認但原因為備貨：存貨 23 億增至 57 億（+153%）高於營收 +67%，原文稱為支應 AI 產品預期出貨（Item 7 Working Capital）。"
+    },
+    {
+     "flag": "財務壓力：收款變慢",
+     "read": "確認：DSO 約 40.8 增至 68.2；應收 71 億增至 199 億，原文稱為營收增加與收款時點，單一客戶占應收 68%（Note 營收與客戶集中）。"
+    },
+    {
+     "flag": "年報（內容最完整）",
+     "read": "確認：本份為 FY2026 10-K，內控有效（Item 9A）、PwC 無保留意見，未見更換會計師。"
+    }
+   ],
+   "research": [
+    {
+     "text": "申報本身即為官方文件：10-K 揭露兩筆 AI 機架殘值保證與 157 億放款承諾。其他媒體說法未能對照到 Reuters、Bloomberg、CNBC 等原始報導。",
+     "src": "SEC 10-K（博通）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000094/avgo-20261101.htm",
+     "date": "2026-12-16"
+    },
+    {
+     "text": "沒有找到可確認的 Reuters/Bloomberg/CNBC/WSJ/FT 相關報導；信評機構動作查無。",
+     "src": "WebSearch",
+     "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000094/avgo-20261101.htm",
+     "date": "2026-12-22"
+    }
+   ],
+   "spill": "AI 客戶靠租賃與保證取得晶片，若租戶違約，博通須承擔剩餘租約；台積電等代工與封測供應鏈的訂單依賴這批 AI 出貨，另有 1,305 億採購承諾傳到供應商端。",
+   "watch": "實際機架部署後 RVG 負債與預期信用損失認列金額，以及放款是否開始提款、應收帳款與 DSO 是否回落。",
+   "sources": [
+    {
+     "name": "Broadcom FY2026 Form 10-K",
+     "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000094/avgo-20261101.htm"
+    },
+    {
+     "name": "EDGAR 申報索引",
+     "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000094/0001730168-26-000094-index.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001645590-26-000100",
+   "kind": "10-K",
+   "sym": "HPE",
+   "name": "慧與",
+   "src": "pool",
+   "cik": 1645590,
+   "form": "10-K",
+   "period": "2026-10-31",
+   "filed": "2026-12-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559026000100/hpe-20261031.htm",
+   "analyzed": "2026-12-22",
+   "verdict": "留意",
+   "one": "營收增36%、現金流轉強，但存貨倍增至141億美元、採購承諾474億美元，營運資金壓力升高。",
+   "changes": [
+    "存貨由63.5億增至140.9億美元，存貨週轉天數由89天升到140天；應付帳款由77.3億增至173.6億美元。",
+    "營運現金流65.7億美元（前年29.2億），其中應付帳款增加貢獻94億美元，存貨增加吸收83億美元。",
+    "毛利率37.8%（前年30.3%），主因雲端與AI部門記憶體、SSD漲價帶動均價及併入Juniper；前年有16.2億美元減損，今年無。",
+    "與司法部的Juniper併購反壟斷案已結案：修正後最終判決於2026-09-30生效，上訴期限11月30日已過且無人上訴。"
+   ],
+   "findings": [
+    {
+     "area": "其他",
+     "text": "存貨140.9億美元，一年前63.5億；管理層說存貨週轉天數增51天，是為了滿足已規劃的出貨而提高採購。存貨成長85.6個百分點高於營收成長。",
+     "quote": "higher inventory purchases to fulfill planned future shipments",
+     "where": "Item 7 流動性 營運資金指標；資產負債表"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "無條件採購承諾約474億美元，其中138億在2027財年到期，其後各年約76億、75億、84億、100億；年內新簽固定數量、價格隨市價調整的長約以鎖定受限零組件。",
+     "quote": "unconditional purchase obligations totaled $47.4 billion, of which $13.8 billion is due within one year",
+     "where": "Item 7 Cash Requirements；Note 16"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "自由現金流44.9億美元（前年9.9億）；現金58.4億美元，總負債186.5億美元（前年223.7億），借款可用額度60.2億美元。現金流改善有一部分來自向供應商延後付款（應付帳款天數173天）。",
+     "quote": "increased cash provided by accounts payable as a result of the timing of vendor payments",
+     "where": "Item 7 營運活動"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "營收467.4億美元、年增36.3%，多由Cloud & AI伺服器漲價帶動（伺服器收入增40.5%）；管理層提醒先前低價簽訂的合約會在近期壓低毛利。",
+     "quote": "lower margins than expected, and we expect will continue to negatively impact our margins",
+     "where": "Item 7 Trends and Uncertainties"
+    },
+    {
+     "area": "法律與調查",
+     "text": "DOJ傳票類字眼來自Juniper併購反壟斷案，已和解並獲法院核准；另有印度海關案（HPE負擔HP India責任的43%，最終金額待2027年裁定）與Autonomy案（英國法院判Lynch遺產約12.4億美元，對方上訴2027年7月開庭）。",
+     "quote": "HPE is financially responsible for 43% of HP India’s liability",
+     "where": "Note 16"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "管理層評估揭露控制有效，本季內控無重大變動；會計師為EY，無更換。",
+     "quote": "disclosure controls and procedures were effective",
+     "where": "Item 9A"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "誤報（就公司存續而言）：指美國司法部Juniper併購反壟斷訴訟，已透過和解與Tunney Act程序了結，2026-09-30修正後最終判決生效，上訴期限已過（Note 16）；無新的傳票或調查。"
+    },
+    {
+     "flag": "年報（內容最完整）",
+     "read": "確認：這是10-K年報，已讀MD&A、Note 16、借款與內控。"
+    },
+    {
+     "flag": "財務壓力：存貨堆積",
+     "read": "確認：存貨140.9億美元對63.5億，週轉天數89到140天（Item 7 營運資金指標）；管理層稱為備貨與鎖定零組件供應，且伴隨應付帳款同步倍增。"
+    }
+   ],
+   "research": [
+    {
+     "text": "公司2026-11-23發布第四季財報新聞稿（8-K附件），可對照其營收、AI訂單與毛利展望；我未能逐字讀取該文件，細節請以原文為準。",
+     "src": "HPE 8-K 附件99.1（SEC）",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001645590/000164559026000097/ex-991x11232026x8k.htm",
+     "date": "2026-11-23"
+    }
+   ],
+   "spill": "HPE鎖定記憶體、SSD等受限零組件的長約，等於把需求傳給記憶體與儲存供應商，伺服器代工與台灣伺服器供應鏈也承接同批備貨；若AI基建延後，採購承諾與庫存將拉長供應鏈的去化時間。",
+   "watch": "存貨與應付帳款是否同步回落，以及474億美元採購承諾中2027財年到期的138億美元如何兌現。",
+   "sources": [
+    {
+     "name": "HPE 10-K FY2026",
+     "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559026000100/hpe-20261031.htm"
+    },
+    {
+     "name": "HPE 8-K 2026-11-23 新聞稿",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001645590/000164559026000097/ex-991x11232026x8k.htm"
     }
    ]
   }
