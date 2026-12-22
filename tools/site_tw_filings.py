@@ -128,7 +128,20 @@ def sec_tw_filings(eng=None, today: Optional[date] = None) -> str:
     except Exception:  # noqa: BLE001
         log.exception("tw_filings eq")
     names = {**{e["code"]: e.get("name") for e in evs if e.get("name")}, **TQ.pool()}
-    body = (f'<p class="rimp big2"><b>{T("一句話看懂：" + one, "")}</b></p>'
+    from tools import viz as VZ
+    chart = ""
+    try:
+        w7, w30 = TF.summary(sd, today, 7)["count"], TF.summary(sd, today, 30)["count"]
+        kinds = sorted((k for k in w30 if w30.get(k)), key=lambda k: -w30[k])[:12]
+        if len(kinds) >= 3:
+            chart = ('<h4>過去 30 天哪一種申報最多（則數）</h4>'
+                     + VZ.hbars([{"label": esc(TF.CAT_ZH.get(k, (k, "", 1))[0]), "v": w30[k], "kind": "warn" if TF.CAT_ZH.get(k, (k, "", 1))[2] >= 2 else "ac",
+                                  "text": f'{w30[k]:,} 則<span class="muted small">・近 7 天 {w7.get(k, 0):,}</span>',
+                                  "tip": f'{TF.CAT_ZH.get(k, (k, "", 1))[0]}|30 天 {w30[k]:,} 則|7 天 {w7.get(k, 0):,} 則'} for k in kinds], cls_="v-rw2")
+                     + VZ.legend([("warn", "box", "重要申報（會排給 AI 讀）"), ("ac", "box", "一般申報")]))
+    except Exception:  # noqa: BLE001
+        log.exception("tw_filings chart")
+    body = (f'<p class="rimp big2"><b>{T("一句話看懂：" + one, "")}</b></p>' + chart
             + (f'<p class="small"><b>{T("重要申報（14 天）", "Important filings (14 days)")}</b></p>' + fold_rows([_ev_row(e, rd, cat_zh) for e in imp], 12, head, "則") if imp else "")
             + (f'<details class="sgx"><summary>一般申報（7 天，{len(minor)} 則：現增私募可轉債、庫藏股、取得處分資產、股東會、澄清報導等）</summary>'
                + fold_rows([_ev_row(e, rd, cat_zh) for e in minor], 30, head, "則") + "</details>" if minor else "")

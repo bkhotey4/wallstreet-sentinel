@@ -198,16 +198,22 @@ def sec_predmkt(eng) -> str:
     pm = MI.predmkt(_intel(), tpe_today())
     if not pm["kalshi"] and not pm["poly"]:
         return ""
+    from tools import viz as VZ
     body = ""
     for g in pm["kalshi"]:
-        rows = "".join(f'<tr><td>{esc(r.get("sub") or r.get("title") or r.get("ticker"))}</td><td class="r"><b>{r["p"] * 100:.0f}%</b></td></tr>' for r in g["rows"])
+        bars = VZ.hbars([{"label": esc(str(r.get("sub") or r.get("title") or r.get("ticker"))), "v": r["p"] * 100, "kind": "ac", "text": f'{r["p"] * 100:.0f}%',
+                          "tip": f'{r.get("sub") or r.get("title") or r.get("ticker")}|機率 {r["p"] * 100:.0f}%'} for r in g["rows"]], mx=100)
         body += (f'<h3>{esc(g["label"])}<span class="muted small">（Kalshi，{esc(g.get("close") or "")} 結算）</span></h3>'
-                 f'<p class="small muted">{esc(g.get("title") or "")}</p><div class="scroll"><table class="mini"><tbody>{rows}</tbody></table></div>')
+                 f'<p class="small muted">{esc(g.get("title") or "")}</p>' + bars)
     if pm["poly"]:
         rows = "".join(f'<tr><td>{esc(m["q"])}</td><td class="r"><b>{m["p"] * 100:.0f}%</b></td><td class="r small">{esc(m.get("end") or "")}</td>'
                        f'<td class="r small">{m["vol"] / 1e6:,.1f}M</td></tr>' for m in pm["poly"])
-        body += ('<h3>Polymarket</h3><div class="scroll"><table class="mini"><thead><tr><th>問題</th><th class="r">「是」的機率</th><th class="r">結算</th>'
-                 f'<th class="r">成交額（美元）</th></tr></thead><tbody>{rows}</tbody></table></div>')
+        bars = VZ.hbars([{"label": esc(m["q"]), "v": m["p"] * 100, "kind": "a2", "text": f'{m["p"] * 100:.0f}%',
+                          "tip": f'{m["q"]}|「是」的機率 {m["p"] * 100:.0f}%|成交額 {m["vol"] / 1e6:,.1f}M 美元'} for m in pm["poly"][:12]], mx=100, cls_="v-wide")
+        body += ('<h3>Polymarket</h3>' + bars
+                 + VZ.fold(f'全部 {len(pm["poly"])} 題的結算日與成交額',
+                           '<div class="scroll"><table class="mini"><thead><tr><th>問題</th><th class="r">「是」的機率</th><th class="r">結算</th>'
+                           f'<th class="r">成交額（美元）</th></tr></thead><tbody>{rows}</tbody></table></div>'))
     fw = getattr(eng, "fedwatch_view", None) or {}
     if fw.get("available") and pm["kalshi"]:
         body += '<p class="small">同一場聯準會會議，聯邦基金期貨的機率在「財經日曆 → FOMC」卡，兩者差很多時代表其中一邊定價可能落後。</p>'

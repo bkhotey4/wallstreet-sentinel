@@ -519,6 +519,7 @@ def sec_gurus(eng) -> str:
     g = (getattr(eng, "gurus", None) and eng.gurus.result) or {}
     if not g.get("available"):
         return card("大師持倉（13F）", "Guru holdings (13F)", f'<p class="muted">{T("SEC 資料暫時取不到", "SEC data unavailable right now")}</p>', "wide")
+    from tools import viz as VZ
     cards = []
     for m in g["managers"]:
         age = m["age_days"]
@@ -528,6 +529,9 @@ def sec_gurus(eng) -> str:
             f'<tr><td>{esc(h["name"].title())}</td>'
             f'<td class="r">{_usd(h["value"])}</td><td class="r">{num(h.get("w"), 1, pct=True)}</td></tr>'
             for h in [x for x in m["top"] if not x["pc"]][:8])
+        longs = [x for x in m["top"] if not x["pc"] and x.get("w") is not None][:8]
+        bars = VZ.hbars([{"label": esc(h["name"].title()), "v": h["w"], "kind": "ac", "text": f'{h["w"]:.1f}%',
+                          "tip": f'{h["name"].title()}|市值 {_usd(h["value"])}|占 {h["w"]:.1f}%'} for h in longs], cls_="v-nar") if longs else ""
         ch = m["chg"]
         opts = (f'<h4>{T("選擇權部位（名目價值）", "Option positions (notional)")}</h4><ul class="lines">{_hold_rows(m["options"], 6)}</ul>'
                 if m["options"] else "")
@@ -536,8 +540,10 @@ def sec_gurus(eng) -> str:
             f'<div class="muted small">{T("持倉期末", "Period")} {esc(m["period"])} · {T("申報", "Filed")} {esc(m["filed"])} · '
             f'{T("美股多頭部位", "US long book")} {_usd(m["total"])}（{m["n"]} {T("檔", "names")}）'
             f' · <a href="{esc(m["url"] or "#")}" target="_blank" rel="noopener noreferrer">SEC</a></div>'
-            f'<table class="mini"><thead><tr><th>{T("前幾大持股", "Top holdings")}</th><th class="r">{T("市值", "Value")}</th>'
-            f'<th class="r">{T("占比", "Weight")}</th></tr></thead><tbody>{top}</tbody></table>'
+            + (f'<h4>{T("前幾大持股（占美股多頭部位的比重）", "Top holdings (share of US long book)")}</h4>{bars}' if bars else "")
+            + VZ.fold("持股的市值與占比",
+                      f'<table class="mini"><thead><tr><th>{T("前幾大持股", "Top holdings")}</th><th class="r">{T("市值", "Value")}</th>'
+                      f'<th class="r">{T("占比", "Weight")}</th></tr></thead><tbody>{top}</tbody></table>') +
             f'<div class="g2 small"><div><h4 class="up">{T("新建倉", "New")}</h4><ul class="lines">{_hold_rows(ch["new"], 5)}</ul>'
             f'<h4 class="up">{T("加碼（股數 +10% 以上）", "Added (>+10% shares)")}</h4><ul class="lines">{_hold_rows(ch["add"], 5, True)}</ul></div>'
             f'<div><h4 class="dn">{T("出清", "Exited")}</h4><ul class="lines">{_hold_rows(ch["exit"], 5)}</ul>'

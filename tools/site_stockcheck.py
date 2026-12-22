@@ -107,9 +107,31 @@ def sec_stock_check(eng) -> str:
           f'<tbody>{v_rows}</tbody></table></div>')
     skip = [ZH.get(s, s) for s in b.get("skipped") or []]
     sk = f'<p class="small muted">{T("沒列出：" + "、".join(skip) + "（外國公司用 IFRS 申報，SEC 沒有同格式資料；或財報資料暫缺）。", "")}</p>' if skip else ""
+    from tools import viz as VZ
+    pes = [r for r in rows if r.get("pe_pct") is not None][:20]
+    g_pe = ""
+    if len(pes) >= 3:
+        g_pe = (f'<h4>本益比在自己過去 5 年裡排在哪裡（0＝最低、100＝最高；前 {len(pes)} 家）</h4>'
+                + VZ.hbars([{"label": f'<b>{esc(_zh(r))}</b> <span class="muted small">{esc(r["sym"])}</span>', "v": r["pe_pct"], "base": 50,
+                             "kind": "warn" if r["pe_pct"] >= 80 else "ac",
+                             "text": f'第 {r["pe_pct"]:.0f} 百分位' + (f'<span class="muted small">・{r["pe"]:.0f} 倍</span>' if r.get("pe") is not None else ""),
+                             "tip": f'{_zh(r)}|本益比 {num(r.get("pe"), 1)} 倍|過去 5 年第 {r["pe_pct"]:.0f} 百分位'} for r in pes], mx=100, cls_="v-rw2")
+                + VZ.legend([("warn", "box", "比自己過去 5 年八成以上的時間都高"), ("ac", "box", "其他"), ("mid", "tick", "中間（第 50 百分位）")]))
+    gr = [r for r in rows if r.get("ig") is not None and r.get("cagr") is not None][:20]
+    g_ig = ""
+    if len(gr) >= 3:
+        lo_ = min([0.0] + [min(r["ig"], r["cagr"]) for r in gr])
+        hi_ = max([max(r["ig"], r["cagr"]) for r in gr]) * 1.08 or 1.0
+        g_ig = ('<h4>股價已經假設的成長，和過去實際的成長比（每年 %）</h4>'
+                + VZ.dumbbell([{"label": f'<b>{esc(_zh(r))}</b>', "lo": lo_, "hi": hi_, "lo_txt": f"{lo_:.0f}%", "hi_txt": f"{hi_:.0f}%",
+                                "pts": [(r["cagr"], "a2", f'過去 {r["cagr_yrs"]} 年營收年化成長|{r["cagr"]:.0f}%'), (r["ig"], "ac", f'股價隱含成長|{r["ig"]:.0f}%')],
+                                "right": f'過去 <b>{r["cagr"]:.0f}%</b>、隱含 <b>{r["ig"]:.0f}%</b>'} for r in gr])
+                + VZ.legend([("a2", "dot", "過去實際的營收年化成長"), ("ac", "dot", "現在股價反推出來的成長")]))
     body = (f'<p class="rimp big2"><b>{T(headline(b), "")}</b></p>'
-            f'<h3>{T("① 三面體檢：會不會賺、安不安全、還在不在長", "Health check")}</h3>{t1}'
-            f'<h3>{T("② ～ ④ 估值：本益比位置、股價反推成長、歷史倍數情境", "Valuation lenses")}</h3>{t2}{sk}'
+            + g_pe + g_ig
+            + f'<h3>{T("① 三面體檢：會不會賺、安不安全、還在不在長", "Health check")}</h3>{t1}'
+            + f'<h3>{T("② ～ ④ 估值：本益比位置、股價反推成長、歷史倍數情境", "Valuation lenses")}</h3>'
+            + (VZ.fold("每一家的估值數字（本益比、隱含成長、歷史倍數情境）", t2) if g_pe or g_ig else t2) + sk +
             f'<details class="sgx"><summary>{T("看每一欄怎麼算、有什麼限制", "Method and limits")}</summary>'
             f'<p class="note">{T(NOTE_FACES, "")}</p><p class="note">{T(NOTE_PE, "")}</p><p class="note">{T(NOTE_DCF, "")}</p><p class="note">{T(NOTE_SCEN, "")}</p></details>')
     return card("個股估值體檢（大型美股）", "Stock health & valuation check", body, "wide")
@@ -271,7 +293,18 @@ def sec_fund_trend(eng) -> str:
     tail = ("改善的公司比轉弱的多，" + "、".join(better) + "整體本業還在變好" if better else "")
     tail += ("；" if better and worse else "") + ("、".join(worse) + "轉弱的比改善的多，本業在變差" if worse else "")
     lead = "一句話看懂：只看各公司自己的財報，" + "；".join(parts) + "。" + (tail + "。" if tail else "")
-    body = (f'<p class="rimp big2"><b>{esc(lead)}</b></p>' + "".join(_market(mk, v) for mk, v in mks.items())
+    from tools import viz as VZ
+    mix = []
+    for mk, v in mks.items():
+        n = {k: sum(r["label"] == k for r in v["rows"]) for k in ("up", "flat", "down")}
+        none = len(v["rows"]) - sum(n.values())
+        if sum(n.values()):
+            mix.append((f'<b>{esc(F.MARKETS[mk][0])}</b> <span class="muted small">{len(v["rows"])} 家</span>',
+                        VZ.seg([(n["up"], "up", "改善中", str(n["up"])), (n["flat"], "mid", "持平／分歧", str(n["flat"])),
+                                (n["down"], "dn", "轉弱中", str(n["down"])), (none, "na", "訊號不足", str(none))], F.MARKETS[mk][0] + "的財報走向")))
+    chart = ('<h4>各市場有幾家在改善、幾家在轉弱</h4>' + VZ.rows(mix, "v-nar")
+             + VZ.legend([("up", "box", "改善中"), ("mid", "box", "持平／分歧"), ("dn", "box", "轉弱中"), ("na", "box", "訊號不足")])) if mix else ""
+    body = (f'<p class="rimp big2"><b>{esc(lead)}</b></p>' + chart + "".join(_market(mk, v) for mk, v in mks.items())
             + _watchlist((mks.get("us") or {}).get("rows") or []))
     sk, lim = b.get("skip") or {}, []
     if sk.get("us"):

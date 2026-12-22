@@ -99,6 +99,7 @@ def sec_signal_scorecard(eng) -> str:
     sg = getattr(eng, "signals", None) or {}
     if not sg.get("available"):
         return ""
+    from tools import viz as VZ
     parts = []
     for mk, m in sg["markets"].items():
         rp = m.get("replay") or {}
@@ -123,8 +124,29 @@ def sec_signal_scorecard(eng) -> str:
                              + "".join(_vcell((((lg.get("h") or {}).get(h) or {}).get(k)) or {}) for h in hs) + "</tr>" for k in SL.KINDS)
                 live += (f'<div class="scroll"><table class="mini"><thead><tr><th>{T("實盤訊號", "Live signal")}</th>{head}</tr></thead>'
                          f'<tbody>{lb}</tbody></table></div>')
-        parts.append(f'<h3>{T(*MKT.get(mk, (mk, mk)))}</h3>{live}<div class="scroll"><table class="mini"><thead><tr><th>{T("型態（歷史回放）", "Pattern (replay)")}</th>{head}</tr></thead>'
-                     f'<tbody>{body}</tbody></table></div>')
+        tbl = (f'<div class="scroll"><table class="mini"><thead><tr><th>{T("型態（歷史回放）", "Pattern (replay)")}</th>{head}</tr></thead>'
+               f'<tbody>{body}</tbody></table></div>')
+        hz = "20" if "20" in hs else hs[-1]
+        got = [(k, rp[hz].get(k) or {}) for k in list(PATTERNS) + ["_all"]]
+        got = [(k, v) for k, v in got if v.get("n") and v.get("lo") is not None and v.get("hi") is not None and v.get("mean") is not None]
+        chart = ""
+        if got:
+            lo_ = min([v["lo"] for _k, v in got] + [0.0])
+            hi_ = max([v["hi"] for _k, v in got] + [0.0])
+            pad = (hi_ - lo_) * 0.06 or 1.0
+            lo_, hi_ = lo_ - pad, hi_ + pad
+            its = []
+            for k, v in got:
+                zh, en, c = VERDICT.get(v["verdict"], VERDICT["insufficient"])
+                tip = (("全部訊號" if k == "_all" else PATTERNS[k][0]) + f'|平均 {v["mean"]:+.2f} 個百分點|90% 區間 {v["lo"]:+.1f}～{v["hi"]:+.1f}'
+                       + f'|{v["n"]} 次訊號，約 {v.get("n_eff", "—")} 個獨立期間')
+                its.append({"label": T("全部訊號", "All signals") if k == "_all" else T(*PATTERNS[k]), "band": (v["lo"], v["hi"]), "tip": tip,
+                            "dots": [(v["mean"], tip, {"up": "up", "dn": "dn"}.get(c, "mid"))],
+                            "right": f'<b>{v["mean"]:+.2f}</b> <span class="small">{T(zh, en)}</span>'})
+            chart = (f'<h4>{T(f"訊號出現後 {hz} 個交易日，比隨機挑一檔多賺或少賺幾個百分點", f"{hz}-day excess return")}</h4>'
+                     + VZ.strip(its, lo_, hi_, [(lo_, f"{lo_:+.1f}"), (0.0, "0"), (hi_, f"{hi_:+.1f}")], cls_="v-rw2")
+                     + VZ.legend([("ac", "band", "90% 區間（整段在 0 的右邊才算有效）"), ("mid", "dot", "平均")]))
+        parts.append(f'<h3>{T(*MKT.get(mk, (mk, mk)))}</h3>{live}' + (chart + VZ.fold("5、20、60 日的完整數字", tbl) if chart else tbl))
     if not parts:
         return ""
     note = T("數字＝訊號出現後 N 個交易日的報酬，減去「同一天在同一份名單隨機挑一檔」的平均報酬，再扣來回交易成本（美股 0.10%、台股 0.45%、港股 0.30%），單位：百分點。"
@@ -138,13 +160,14 @@ def sec_signal_scorecard(eng) -> str:
 
 
 # ------------------------------------------------------------------ 規則的歷史成績單（1 萬次模擬）
-def _rs_cell(x: Dict) -> str:
+def _rs_heat(x: Dict):
+    """One cell of the rule grid: the same three numbers, tinted by the average return (±4% = the deepest tint)."""
     if not x:
-        return '<td class="r muted">—</td>'
-    tip = f'平均 90% 區間 {x["lo"]:+.1f}～{x["hi"]:+.1f}%；上漲比例 {x["win"]:.0f}%；平均持有 {x["days"]:.0f} 天；連做 20 次的中位數 {x["seq_med"]:+.0f}%（最差 5% {x["seq_p5"]:+.0f}%）'
-    return (f'<td class="r" title="{esc(tip)}"><b class="{cls(x["avg"])}">{x["avg"]:+.1f}%</b>'
-            f'<div class="small muted">{T("最差 5%", "worst 5%")} {x["worst5"]:+.0f}%</div>'
-            f'<div class="small">{T("連做 20 次虧", "20-in-a-row loss")} {x["seq_loss"]:.0f}%</div></td>')
+        return None
+    tip = (f'平均 90% 區間 {x["lo"]:+.1f}～{x["hi"]:+.1f}%|上漲比例 {x["win"]:.0f}%|平均持有 {x["days"]:.0f} 天'
+           f'|連做 20 次的中位數 {x["seq_med"]:+.0f}%（最差 5% {x["seq_p5"]:+.0f}%）')
+    return (f'<b>{x["avg"]:+.1f}%</b><div class="small muted">{T("最差 5%", "worst 5%")} {x["worst5"]:+.0f}%</div>'
+            f'<div class="small">{T("連做 20 次虧", "20-in-a-row loss")} {x["seq_loss"]:.0f}%</div>', x["avg"] / 4.0, tip)
 
 
 def _rs_summary(alls):
@@ -185,30 +208,30 @@ def sec_rule_sim(eng) -> str:
     sg = getattr(eng, "signals", None) or {}
     if not sg.get("available"):
         return ""
+    from tools import viz as VZ
     parts, leads, alls = [], [], []
     for mk, m in sg["markets"].items():
         rs = (m.get("rulesim") or {}).get("patterns") or {}
         if not rs:
             continue
-        head = "".join(f'<th class="r">{T(*RS.RULES[r])}</th>' for r in RS.RULES)
-        body = ""
+        grid = []
         for k in list(PATTERNS) + ["_all"]:
             rec = rs.get(k) or {}
             lab = T("全部型態", "All patterns") if k == "_all" else T(*PATTERNS[k])
             rr = rec.get("rules")
             if not rr:
-                body += f'<tr><td>{lab}<div class="small muted">{rec.get("n", 0)} {T("次，樣本不足", "cases, too few")}</div></td>' + '<td class="r muted">—</td>' * len(RS.RULES) + "</tr>"
+                grid.append((f'{lab}<div class="small muted">{rec.get("n", 0)} {T("次，樣本不足", "cases, too few")}</div>', [None] * len(RS.RULES)))
                 continue
             b = rr.get("base") or {}
-            body += (f'<tr><td>{lab}<div class="small muted">{rec["n"]} {T("次", "cases")}・{T("隨機挑一檔", "random pick")} {b.get("avg", 0):+.1f}%</div></td>'
-                     + "".join(_rs_cell(rr.get(r)) for r in RS.RULES) + "</tr>")
+            grid.append((f'{lab}<div class="small muted">{rec["n"]} {T("次", "cases")}・{T("隨機挑一檔", "random pick")} {b.get("avg", 0):+.1f}%</div>',
+                         [_rs_heat(rr.get(r)) for r in RS.RULES]))
         al = rs.get("_all") or {}
         p = RS.plain(MKT.get(mk, (mk, mk))[0] + "全部型態", al) if al.get("rules") else None
         if p:
             leads.append(f"<li>{esc(p)}</li>")
             alls.append((MKT.get(mk, (mk, mk))[0], al))
         parts.append(f'<h3>{T(*MKT.get(mk, (mk, mk)))}<span class="muted small">（{esc(al.get("from") or "")}～{esc(al.get("to") or "")}）</span></h3>'
-                     f'<div class="scroll"><table class="mini"><thead><tr><th>{T("型態", "Pattern")}</th>{head}</tr></thead><tbody>{body}</tbody></table></div>')
+                     + VZ.heat([T(*RS.RULES[r]) for r in RS.RULES], grid, cls_="v-wrap", first="型態"))
     if not parts:
         return ""
     span, verdict, backdrop = _rs_summary(alls)
@@ -222,7 +245,8 @@ def sec_rule_sim(eng) -> str:
             "同一段時間的訊號會一起漲跌，所以以「月份」為單位重抽。這是規則的歷史統計，不是預測，也不是買賣建議。",
             "Cell = average net return; worst 5% = the 5th percentile trade; 20-in-a-row loss = share of 10,000 simulated 20-trade sequences that end negative. "
             f"In-sample ({span}), survivorship bias, close-only fills. Not advice.")
-    body = (f'<p><b>{lead}</b></p>' + (f'<ul class="takeaways">{"".join(leads)}</ul>' if leads else "") + "".join(parts)
+    body = (f'<p><b>{lead}</b></p>' + (f'<ul class="takeaways">{"".join(leads)}</ul>' if leads else "")
+            + '<p class="small muted">格子底色跟著每次平均報酬走：顏色和本站漲跌的顏色一致，越深代表離 0 越遠（±4% 以上最深）。</p>' + "".join(parts)
             + f'<details class="small"><summary>{T("怎麼看、限制", "How to read, limits")}</summary><p class="note">{how}</p></details>')
     return card("規則的歷史成績單：照規則做 1 萬次會怎樣", "Rule record: 10,000 simulated runs", body, "wide")
 

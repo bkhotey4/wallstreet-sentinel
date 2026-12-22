@@ -103,11 +103,15 @@ def _market(mp: Dict) -> str:
             f'<td class="r small">{("$" + _fmt_b(r["float"])) if r.get("float") else "—"}</td></tr>' for r in top]
     head = "<tr><th>公司</th><th>申報</th><th>程式標的警訊</th><th>公眾持股市值</th></tr>"
     c = "、".join(f"{esc(k)} {v} 家" for k, v in list(cnt.items())[:5])
+    from tools import viz as VZ
+    top_c = sorted(((k, v) for k, v in cnt.items() if v), key=lambda kv: -kv[1])[:10]
+    flags = ('<h4>全市場最常見的警訊（幾家公司的最新財報有這一項）</h4>'
+             + VZ.hbars([{"label": esc(str(k)), "v": v, "kind": "warn", "text": f"{v:,} 家", "tip": f"{k}|{v:,} 家"} for k, v in top_c])) if len(top_c) >= 3 else ""
     return (f'<h3>{T("全市場掃描（程式，每天）", "Whole-market scan")}</h3>'
             f'<p class="small">追蹤池以外、有股票代號的美國申報公司（含 OTC）：已讀 {mp.get("read"):,} 家最新一份 10-Q／10-K'
             + (f"，還有 {mp.get('waiting'):,} 份排隊下載" if mp.get("waiting") else "") + (f"。警訊統計：{c}" if c else "") + "。"
             '公眾持股市值 ≥ 20 億美元且有重大警訊的，會排進上面的 AI 深讀。</p>'
-            + (fold_rows(rows, 10, head, "家") if rows else '<p class="small muted">目前沒有重大警訊。</p>'))
+            + flags + (fold_rows(rows, 10, head, "家") if rows else '<p class="small muted">目前沒有重大警訊。</p>'))
 
 
 def sec_tenq(eng=None) -> str:
@@ -130,7 +134,16 @@ def sec_tenq(eng=None) -> str:
     one = (f"追蹤池 {q.get('pool') or '—'} 家，AI 已逐份讀完 {len(items)} 家最新一份 10-Q／10-K"
            + (f"，{len(red)} 家有警訊：{'、'.join(str(x.get('name') or x.get('sym')) for x in red[:5])}" if red else "，目前沒有讀到警訊")
            + (f"；還有 {q.get('n_pending')} 份排隊中。" if q.get("n_pending") else "。"))
-    body = (f'<p class="rimp big2"><b>{T("一句話看懂：" + one, "")}</b></p>'
+    from tools import viz as VZ
+    mixc = ""
+    if items:
+        nv = {k: sum(1 for x in items if x.get("verdict") == k) for k in VERDICT}
+        other = len(items) - sum(nv.values())
+        mixc = (f'<h4>追蹤池已讀的 {len(items)} 家：AI 讀完給的燈號</h4>'
+                + VZ.seg([(nv["警訊"], "dn", "警訊", str(nv["警訊"])), (nv["留意"], "warn", "留意", str(nv["留意"])),
+                          (nv["健康"], "up", "健康", str(nv["健康"])), (other, "na", "還沒有燈號", str(other))], "追蹤池財報體檢的燈號分布")
+                + VZ.legend([("dn", "box", "警訊"), ("warn", "box", "留意"), ("up", "box", "健康")] + ([("na", "box", "還沒有燈號")] if other else [])))
+    body = (f'<p class="rimp big2"><b>{T("一句話看懂：" + one, "")}</b></p>' + mixc
             + _week(fd.get("week") or {})
             + (fold_items([_item(x) for x in items], SHOW, "家") if items else "")
             + _queue_rows(q)

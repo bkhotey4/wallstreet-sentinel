@@ -79,6 +79,11 @@ def _list(rs: List[Dict], head: str, what_col: bool = True, n: int = 8) -> str:
     return fold_rows(rows, n, head, "份") if rows else ""
 
 
+# what each counted family is, in plain words (the keys are filings_radar's own)
+FAM_ZH = {"4": "內部人買賣（Form 4）", "8-K": "重大事件（8-K）", "6-K": "外國公司公告（6-K）", "13D": "大股東（13D）", "13G": "被動大股東（13G）",
+          "增資": "增資與發行", "委託書": "委託書", "NT": "延遲申報（NT）"}
+
+
 def sec_radar(eng=None) -> str:
     from wsb.data import filings_radar as FR
     from wsb.data import tenq as TQ
@@ -98,6 +103,14 @@ def sec_radar(eng=None) -> str:
     one = (f"過去 7 天，有股票代號的美國申報公司交了 {sum(c.values()):,} 份申報"
            + (f"；最嚴重的 8-K 有 {len(top_ev)} 則（{'、'.join(str(r.get('sym')) for r in top_ev[:5])}）" if top_ev else "")
            + (f"；內部人大額買進或多人同買 {sum(1 for r in ins if r.get('sev', 0) >= 3)} 家" if ins else "") + "。")
+    from tools import viz as VZ
+    week = ""
+    if c:
+        ordered = sorted(c.items(), key=lambda x: -x[1])
+        tot = sum(c.values()) or 1
+        week = (f'<h4>一週申報量：哪一種文件最多（共 {sum(c.values()):,} 份）</h4>'
+                + VZ.hbars([{"label": esc(FAM_ZH.get(str(k), str(k))), "v": v, "kind": "ac", "text": f"{v:,} 份",
+                             "tip": f"{k}|{v:,} 份，占 {v / tot * 100:.0f}%"} for k, v in ordered]))
     sec = []
     if reads:
         sec.append(f'<h3>{T("AI 讀完的重大申報", "AI reads")}</h3>' + fold_items([_ai(x) for x in reads], 6, "份"))
@@ -115,7 +128,7 @@ def sec_radar(eng=None) -> str:
         if html:
             sec.append(f"<h3>{esc(title)}</h3>{html}")
     body = (f'<p class="rimp big2"><b>{T("一句話看懂：" + one, "")}</b></p>'
-            + (f'<p class="small muted">一週申報量：{cnt}</p>' if cnt else "") + "".join(sec)
+            + week + "".join(sec)
             + f'<details class="sgx"><summary>{T("怎麼做的、限制", "Method & limits")}</summary>'
               '<p class="small"><b>程式（每小時，不花 AI 額度）</b>：讀 SEC「最新申報」清單，只留有股票代號的公司（含 OTC 與外國公司）。'
               '8-K 依項目編號分級；內部人申報（Form 4）逐份讀，只算公開市場買進與賣出，30 天內單人買進 ≥ 100 萬美元、3 位以上內部人同買、'

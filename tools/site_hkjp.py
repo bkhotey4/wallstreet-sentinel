@@ -45,10 +45,24 @@ def sec_hk_southbound(eng=None) -> str:
             for x in v["top"]]
     head = '<tr><th>代號</th><th>公司</th><th class="r">淨買入（百萬港元）</th><th class="r">成交額（百萬港元）</th></tr>'
     days = [f'<tr><td class="nw">{esc(k)}</td><td class="r">{x / 100:+,.1f}</td></tr>' for k, x in reversed(v["series"])]
+    from tools import viz as VZ
+    g_top = ""
+    if v["top"]:
+        g_top = ('<h4>成交最多的股票：大陸資金淨買還是淨賣（億港元）</h4>'
+                 + VZ.divbars([(f'<b>{esc(x["name"])}</b> <span class="muted small">{esc(x["code"])}</span>', x["net"] / 100,
+                                f'{x["name"]}|淨買入 {x["net"] / 100:+,.1f} 億港元|成交額 {x["turn"] / 100:,.1f} 億港元',
+                                f'<b>{x["net"] / 100:+,.1f}</b> 億・成交 {x["turn"] / 100:,.0f} 億') for x in v["top"][:12]],
+                              unit=" 億", fmt="+,.1f", cls_="v-rw2"))
+    g_days = ""
+    if len(v["series"]) >= 5:
+        g_days = (f'<h4>每天的南向淨買入（億港元，最近 {len(v["series"])} 個交易日）</h4>'
+                  + VZ.cols([(k[5:].replace("-", "/"), x / 100, f'{k}|淨買入 {x / 100:+,.1f} 億港元') for k, x in v["series"]], unit=" 億", fmt="+,.0f"))
     body = (f'<p class="rimp big2"><b>{esc(hk_lead(v))}</b></p>'
             f'<p class="small">當天南向總成交 {v["turn"] / 100:,.0f} 億港元，其中 ETF {(v.get("etf") or 0) / 100:,.0f} 億港元。'
             '下表是滬、深兩邊南向成交最多的股票（同一檔兩邊相加），淨買入為負代表大陸資金在賣這檔。</p>'
-            + fold_rows(rows, 10, head, "檔")
+            + g_top
+            + VZ.fold(f'這 {len(rows)} 檔的完整數字', fold_rows(rows, 10, head, "檔"))
+            + g_days
             + '<details><summary>每天的南向淨買入（億港元）</summary>'
             + fold_rows(days, 20, '<tr><th>日期</th><th class="r">淨買入</th></tr>', "天") + '</details>'
             + f'<p class="note">{NOTE_HK}</p>')

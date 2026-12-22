@@ -134,6 +134,20 @@ def sec_event_react(eng) -> str:
            f'<li>{T(f"預期值來自 Nasdaq 經濟日曆的歷史紀錄（{cs}），更早的公布只算進總表、不分組。CPI 用核心 CPI 月增對預期；非農用新增就業對預期；FOMC 的決議幾乎都符合預期，所以改分升息／不變／降息（對前一次利率）。降息常發生在危機中，分組差距不等於利率本身的效果。", f"Consensus history is from the Nasdaq calendar ({cs}); earlier releases count only in the totals. CPI uses core m/m; FOMC splits by hike/hold/cut.")}</li>'
            f'<li>{T("CPI 與非農的日期來自 FRED 發布日；FRED 名單裡的修正日（例如每年 2 月的季節因子修正）已排除，分不清的月份不列入。CPI 或非農剛好和 FOMC 同一天時，兩邊都會算到。", "Dates are FRED release days without revision-only days; months that cannot be resolved are left out. Same-day overlaps count for both events.")}</li>'
            f'<li>{T("只用收盤資料，看不到公布當下幾分鐘的反應，當天其他新聞也混在裡面。", "Closes only: minute-by-minute reactions are invisible and other news is mixed in.")}</li></ul></details>')
-    body = (f'<p class="rimp big2"><b>{T("一句話看懂：" + r["lead"]["zh"], "In one line: " + r["lead"]["en"])}</b></p>{up}{blocks}{how}'
+    from tools import viz as VZ
+    its = []
+    for ev in r["events"]:
+        for a in ev["assets"]:
+            x = (a.get("all") or {}).get("ratio")
+            if x is None:
+                continue
+            its.append({"label": f'{esc(ev["zh"])}<span class="muted small">・{esc(a["zh"])}</span>', "v": x, "base": 1.0, "kind": "warn" if x >= 1.5 else "ac",
+                        "text": f"{x:.1f} 倍", "tip": f'{ev["zh"]}公布後的{a["zh"]}|波動是平常一天的 {x:.1f} 倍|{a["all"].get("n", "—")} 次'})
+    size = ""
+    if len(its) >= 3:
+        size = (f'<h4>{T("公布後第一個收盤，波動是平常一天的幾倍", "Move size after the release, against an ordinary day")}</h4>'
+                + VZ.hbars(its, mx=max(2.0, max(i["v"] for i in its) * 1.08), cls_="v-wide")
+                + VZ.legend([("warn", "box", "1.5 倍以上"), ("ac", "box", "1.5 倍以下"), ("mid", "tick", "1 倍＝和平常一樣")]))
+    body = (f'<p class="rimp big2"><b>{T("一句話看懂：" + r["lead"]["zh"], "In one line: " + r["lead"]["en"])}</b></p>{size}{up}{blocks}{how}'
             f'<p class="note">{T("歷史統計，只描述過去，不是預測，也不是投資建議。", "Historical statistics, not a forecast or advice.")}</p>')
     return card("重大數據公布後的市場反應統計", "Market reaction after major data", body, "wide", sub=T("CPI、非農、FOMC 公布後，跟平常的一天差多少", "CPI, jobs and FOMC against an ordinary day"))

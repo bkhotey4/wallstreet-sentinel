@@ -118,9 +118,22 @@ def _div_table(rows: List[Dict], mk: str) -> str:
         + _td(r.get("ex") or "", (f'<b class="up">{esc(r["ex"])}</b>' if r.get("ex_soon") else esc(r.get("ex") or "—")), "nw")
         + _td(r.get("paid"), num(r.get("paid"), 0)) + _td(r.get("grow"), num(r.get("grow"), 0))
         + _td(r.get("payout"), num(r.get("payout"), 0, pct=True)) + "</tr>" for r in rows)
-    return (f'<div class="scroll"><table class="mini srt"><thead><tr>{_th("個股", "Stock", False)}{_th("殖利率", "Yield")}<th class="r sk">{net_h}</th>'
-            f'{_th("年配息", "Annual div.")}{_th("除息日", "Ex-date")}{_th("連續配息年數", "Years paid")}{_th("連續增配年數", "Years raised")}'
-            f'{_th("配息率", "Payout")}</tr></thead><tbody>{tr}</tbody></table></div>')
+    tbl = (f'<div class="scroll"><table class="mini srt"><thead><tr>{_th("個股", "Stock", False)}{_th("殖利率", "Yield")}<th class="r sk">{net_h}</th>'
+           f'{_th("年配息", "Annual div.")}{_th("除息日", "Ex-date")}{_th("連續配息年數", "Years paid")}{_th("連續增配年數", "Years raised")}'
+           f'{_th("配息率", "Payout")}</tr></thead><tbody>{tr}</tbody></table></div>')
+    from tools import viz as VZ
+    best = sorted([r for r in rows if r.get("yld") is not None], key=lambda r: -r["yld"])[:10]
+    if len(best) < 3:
+        return tbl
+    its = []
+    for r in best:
+        po = r.get("payout")
+        tip = (f'{_name(r)}|殖利率 {r["yld"]:.2f}%' + (f'|配息率 {po:.0f}%' if po is not None else "")
+               + (f'|連續配息 {r["paid"]:.0f} 年' if r.get("paid") is not None else "") + (f'|除息日 {r["ex"]}' if r.get("ex") else ""))
+        its.append({"label": _nm(r), "v": r["yld"], "kind": "ac", "tip": tip,
+                    "text": f'{r["yld"]:.2f}%' + (f'<span class="muted small">・配息率 {po:.0f}%</span>' if po is not None else "")})
+    return ('<h4>殖利率最高的 10 檔（右邊的配息率超過 100% 代表配出去的比賺的多）</h4>' + VZ.hbars(its, cls_="v-rw2")
+            + VZ.fold(f"看全部 {len(rows)} 檔的完整數字（點欄位標題可排序）", tbl))
 
 
 def sec_dividends(eng) -> str:

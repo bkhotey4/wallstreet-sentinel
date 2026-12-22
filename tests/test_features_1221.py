@@ -10,7 +10,7 @@ import os
 import sys
 import tempfile
 import time
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 os.environ.setdefault("WSB_DATA_DIR", tempfile.mkdtemp(prefix="wsb_f1221_"))
@@ -161,12 +161,15 @@ def test_refresh_switches_to_av():
 
 
 def test_view_and_card_av():
+    # 12-23: the card compares the data date with the real Taipei date, so the sample data must be dated from the real
+    # today, not the fixed TODAY (with TODAY = 12-21 this test started failing on 12-23, two days later, and blocked a publish)
+    t0 = (datetime.now(timezone.utc) + timedelta(hours=8)).date()
     syms, hist = {}, {}
     for i in range(14):
-        dd = (TODAY - timedelta(days=i % 9)).isoformat()                       # AV records up to 8 days old
+        dd = (t0 - timedelta(days=i % 9)).isoformat()                          # AV records up to 8 days old
         syms[f"A{i}"] = {"eps": 2.0 + i / 10, "wk": 2.0 + i / 10, "mo": 1.8 + i / 10, "fq": "Dec 2026", "d": dd, "n": 6, "src": "av", "up": 3, "dn": 1}
-    syms["NQ"] = {"eps": 1.0, "wk": 1.0, "mo": 1.0, "fq": "Dec 2026", "d": "2026-12-17", "n": 6}   # Nasdaq-era, 4 days: dropped
-    d = {"syms": syms, "hist": hist, "asof": TODAY.isoformat(), "first": "2026-11-20", "ts": time.time(), "cov": [14, 400], "src": "av"}
+    syms["NQ"] = {"eps": 1.0, "wk": 1.0, "mo": 1.0, "fq": "Dec 2026", "d": (t0 - timedelta(days=4)).isoformat(), "n": 6}   # Nasdaq-era, 4 days: dropped
+    d = {"syms": syms, "hist": hist, "asof": t0.isoformat(), "first": (t0 - timedelta(days=31)).isoformat(), "ts": time.time(), "cov": [14, 400], "src": "av"}
     v = ER.view(d)
     assert v["available"] and v["n"] == 14 and v["n_av"] == 14 and v["src"] == "av", v
     assert v["h"][30]["up"] == 14

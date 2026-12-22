@@ -959,7 +959,15 @@ def sec_indicators(eng) -> str:
              f"「未納入」代表資料缺或過期，不會被當成 50 分。",
              f"{len(st.components)} indicators, {live} live. z = standard deviations from the indicator's own 3-year norm (signed so higher = riskier); "
              f"score 0–100 with 50 = normal. Excluded inputs are never treated as 50.")
-    return card("壓力指數的全部指標", "Every indicator behind the SSI", f'<div class="g2">{"".join(cells)}</div><p class="note">{note}</p>', "wide")
+    from tools import viz as VZ
+    scored = [(b_, st.blocks.get(b_)) for b_ in order if st.blocks.get(b_) is not None]
+    over = ""
+    if len(scored) >= 2:
+        over = (f'<h4>{T("哪一類壓力最高（每一類的分數，50 是平常）", "Which block is under the most stress (50 = normal)")}</h4>'
+                + VZ.hbars([{"label": T(b_, BLOCK_EN.get(b_)), "v": v, "base": 50, "kind": "dn" if v >= 70 else "warn" if v >= 60 else "ac",
+                             "text": f"{v:.0f} 分", "tip": f"{b_}|{v:.0f} 分（50 是平常，越高壓力越大）"} for b_, v in scored], mx=100, cls_="v-nar")
+                + VZ.legend([("ac", "box", "60 分以下"), ("warn", "box", "60 到 70 分"), ("dn", "box", "70 分以上"), ("mid", "tick", "50 分＝平常")]))
+    return card("壓力指數的全部指標", "Every indicator behind the SSI", over + f'<div class="g2">{"".join(cells)}</div><p class="note">{note}</p>', "wide")
 
 
 CRISIS_ASSETS = [("^GSPC", "標普", "S&P", "pct"), ("^TNX", "美債10年", "US 10Y", "bp"), ("DX-Y.NYB", "美元", "USD", "pct"),

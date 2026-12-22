@@ -396,24 +396,37 @@ def sec_calib(eng=None, v: Optional[Dict] = None) -> str:
     lead = calib_lead(v or {})
     if not lead:
         return ""
+    from tools import viz as VZ
     body = f'<p class="rimp big2"><b>{T(esc(lead), "")}</b></p>'
     e = v.get("earn") or {}
     if e.get("n"):
         rows = [f'<tr><td>{esc(b["k"])}</td><td>{_pc0(b["said"])}</td><td>{_pc0(b["real"])}</td>'
                 f'<td>{"我們給得太低" if b["real"] - b["said"] > 0.1 else "我們給得太高" if b["said"] - b["real"] > 0.1 else "差不多"}</td></tr>' for b in e["bias"]]
-        body += ("<h3>財報預覽：說的機率 vs 實際發生的比例</h3>"
-                 + fold_rows(rows, 3, "<tr><th>結果</th><th>我們給的平均機率</th><th>實際比例</th><th>判讀</th></tr>", "項"))
+        lg = VZ.legend([("a2", "dot", "我們說的"), ("ac", "dot", "實際發生的")])
+        g = VZ.dumbbell([{"label": esc(b["k"]), "lo": 0, "hi": 100, "lo_txt": "0%", "hi_txt": "100%",
+                          "pts": [(b["said"] * 100, "a2", f'我們給的平均機率|{_pc0(b["said"])}'), (b["real"] * 100, "ac", f'實際比例|{_pc0(b["real"])}')],
+                          "right": f'說 <b>{_pc0(b["said"])}</b>、實際 <b>{_pc0(b["real"])}</b>'} for b in e["bias"]])
+        body += ("<h3>財報預覽：說的機率 vs 實際發生的比例</h3>" + g + lg
+                 + VZ.fold("數字和判讀", fold_rows(rows, 3, "<tr><th>結果</th><th>我們給的平均機率</th><th>實際比例</th><th>判讀</th></tr>", "項")))
         rows = [f'<tr><td>{b["lo"] * 100:.0f}%～{b["hi"] * 100:.0f}%</td><td>{b["n"]}</td><td>{_pc0(b["said"])}</td><td>{_pc0(b["hit"])}</td></tr>' for b in e["buckets"]]
-        body += ("<h3>越有把握的時候越準嗎？（看我們押的最可能結果）</h3>"
-                 + fold_rows(rows, 4, "<tr><th>把握程度</th><th>筆數</th><th>平均說的把握</th><th>實際命中</th></tr>", "組"))
+        g = VZ.dumbbell([{"label": f'把握 {b["lo"] * 100:.0f}%～{b["hi"] * 100:.0f}%', "sub": f'{b["n"]} 筆', "lo": 0, "hi": 100, "lo_txt": "0%", "hi_txt": "100%",
+                          "pts": [(b["said"] * 100, "a2", f'平均說的把握|{_pc0(b["said"])}'), (b["hit"] * 100, "ac", f'實際命中|{_pc0(b["hit"])}')],
+                          "right": f'說 <b>{_pc0(b["said"])}</b>、命中 <b>{_pc0(b["hit"])}</b>'} for b in e["buckets"] if b.get("n")])
+        body += ("<h3>越有把握的時候越準嗎？（看我們押的最可能結果）</h3>" + g + lg
+                 + VZ.fold("每一組的數字", fold_rows(rows, 4, "<tr><th>把握程度</th><th>筆數</th><th>平均說的把握</th><th>實際命中</th></tr>", "組")))
         body += (f'<p class="small muted">Brier 分數 {e["brier"]:.3f}（三種結果，0 最好、2 最差）；如果每次都照實際的平均比例猜，分數是 {e["brier_ref"]:.3f}。'
                  '照這個結果，財報預覽給「上修」的機率偏低、「下修」偏高，只有一半把握時命中率最差；這是財報預覽最需要修正的地方。</p>')
     bt = v.get("by_topic") or {}
     if bt:
         rows = [f'<tr><td>{esc(k)}</td><td>{t["n"]}</td><td>{t["hit"]}</td><td>{_pc0(t["hit"] / t["n"])}</td>'
                 f'<td>{_pc0(t["said"] / t["np"]) if t["np"] else "沒標機率"}</td><td>{_b3(t)}</td></tr>' for k, t in bt.items()]
-        body += ("<h3>有日期的判斷（到期才算）</h3>"
-                 + fold_rows(rows, 6, "<tr><th>來源</th><th>已到期</th><th>對</th><th>命中率</th><th>平均說的把握</th><th>Brier</th></tr>", "項"))
+        g = VZ.hbars([{"label": esc(k), "v": t["hit"] / t["n"] * 100, "kind": "ac", "text": f'{t["hit"]}/{t["n"]} 題（{_pc0(t["hit"] / t["n"])}）',
+                       "base": (t["said"] / t["np"] * 100 if t["np"] else None),
+                       "tip": f'{k}|已到期 {t["n"]} 題、對 {t["hit"]} 題' + (f'|平均說的把握 {_pc0(t["said"] / t["np"])}' if t["np"] else "")}
+                      for k, t in bt.items() if t["n"]], mx=100, cls_="v-nar")
+        body += ("<h3>有日期的判斷（到期才算）：命中率</h3>" + g
+                 + VZ.legend([("ac", "box", "命中率"), ("mid", "tick", "當時平均說的把握")])
+                 + VZ.fold("每個來源的數字", fold_rows(rows, 6, "<tr><th>來源</th><th>已到期</th><th>對</th><th>命中率</th><th>平均說的把握</th><th>Brier</th></tr>", "項")))
         calls = sorted(v.get("binary") or [], key=lambda c: str(c.get("by") or ""), reverse=True)
         crow = [f'<tr><td>{esc(str(c.get("by") or ""))}</td><td class="small">{esc(c["claim"])}</td><td>{"對" if c["hit"] else "錯"}</td>'
                 f'<td>{_pc0(c["p"])}</td></tr>' for c in calls]

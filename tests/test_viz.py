@@ -340,6 +340,238 @@ def test_batch5_cards_keep_their_tables():
         assert w_ not in re.sub(r"<[^>]+>", "", h)
 
 
+def test_stack_and_columns():
+    # 堆疊橫條：整條長度＝合計，同一張圖的列可以互相比
+    h = VZ.stack([{"label": "A", "parts": [(9, "ac", "買入"), (3, "a2", "賣掉")], "text": "6 位"},
+                  {"label": "B", "parts": [(0, "ac", "買入"), (6, "a2", "賣掉")], "text": "2 位"}])
+    assert 'style="width:100.0%"' in h and 'style="width:50.0%"' in h and h.count("vz-b v-ac") == 1 and h.count("vz-b v-a2") == 2
+    assert "width:75.00%" in h and "買入 9、賣掉 3" in h
+    # 直條：零線的位置跟著資料走；沒有資料的那一期留空，不當成 0
+    c = VZ.cols([("1 月", 30.0), ("2 月", None), ("3 月", -10.0)], unit="%", fmt="+,.0f")
+    assert 'class="vz-cz" style="top:75.00%"' in c and c.count('class="vz-col"') == 3 and c.count("vz-b v-") == 2 and "沒有資料" in c
+    assert "top:0.00%;height:75.00%" in c and "v-neg" in c and "+30%" in c and "-10%" in c
+    assert VZ.cols([("x", None)]) == ""
+    assert "&lt;b&gt;" in VZ.stack([{"label": "A", "parts": [(1, "ac", "<b>")]}])
+
+
+def test_batch7_cards_keep_their_tables():
+    import datetime
+    import types
+
+    # 台股現金流：產業圖＋公司圖，產業表和公司表都還在
+    from tools import site_tw_cashflow as CF
+    rows = []
+    for i in range(240):
+        ni = 2e6 if i % 3 else -1e5
+        ocf = -3e6 - i * 1e3 if i % 4 == 0 else 1e6
+        rows.append({"code": str(1100 + i), "name": "公司" + str(i), "ind": ("半導體業", "航運業", "建材營造")[i % 3], "rev": 1e7, "ni": ni, "ocf": ocf,
+                     "icf": 0, "fin": 5e5, "cash": 5e6, "ocf_ly": ocf + (2e6 if i % 3 == 0 else -1e5), "ni_ly": ni, "rev_ly": 9e6})
+    k1, k2 = CF._load, CF.rows_of
+    CF._load = lambda: ({"snaps": {}, "fetched": "x"}, {})
+    CF.rows_of = lambda snaps, ind: {"q": "115Q3", "ly": "114Q3", "rows": rows}
+    try:
+        h = CF.sec_tw_cashflow()
+    finally:
+        CF._load, CF.rows_of = k1, k2
+    assert h.count('vz-hb"') == 3 and "vz-bar" in h and h.count("vz-fold") == 1 and "<table" in h and "現金流出最多的 12 家" in h
+    for w_ in BANNED:
+        assert w_ not in re.sub(r"<[^>]+>", "", h), w_
+
+    # 眾議員交易：買入、賣掉各一段；每一筆申報還在表裡
+    from tools import site_daytrade as DT
+    k = DT._congress
+    DT._congress = lambda: {"rows": [{"filed": "2026-12-18", "name": "Rep. A", "district": "CA-11", "ticker": "NVDA", "asset": "NVIDIA", "type": "買進",
+                                      "date": "2026-12-01", "amount": "$1,001 - $15,000", "owner": "配偶", "days": 17, "url": "https://x"}],
+                            "top": [{"ticker": "NVDA", "buy": 9, "sell": 3, "who": 6}, {"ticker": "AAPL", "buy": 0, "sell": 4, "who": 2}], "days": 30, "n": 13, "ts": 1798000000}
+    try:
+        h = DT.sec_dt_congress()
+    finally:
+        DT._congress = k
+    assert h.count("vz-stk") == 2 and "6 位議員" in h and "Rep. A" in h and "買入" in h
+    for w_ in BANNED:
+        assert w_ not in re.sub(r"<[^>]+>", "", h), w_
+
+    # 港股南向：每天一根直條、成交最多的股票左右分開；兩張表都還在
+    from tools import site_hkjp as HK
+    from wsb.data import hkjp as H
+    ser = [("2026-12-%02d" % (i + 1), (-1) ** i * 1000.0 * (i + 1)) for i in range(8)]
+    k1, k2 = H.load, H.hk_view
+    H.load = lambda: {}
+    H.hk_view = lambda st: {"day": ser[-1][0], "net": ser[-1][1], "sse": 2100.0, "szse": -340.0, "streak": 1, "n5": 5, "s5": 1.0, "n20": 8, "s20": 2.0,
+                            "first": ser[0][0], "n_hist": 8, "turn": 1.2e5, "etf": 9e3, "series": ser,
+                            "top": [{"code": "00700", "name": "騰訊控股", "net": 1500.0, "turn": 9000.0}, {"code": "09988", "name": "阿里巴巴-W", "net": -800.0, "turn": 7000.0}]}
+    try:
+        h = HK.sec_hk_southbound()
+    finally:
+        H.load, H.hk_view = k1, k2
+    assert h.count('class="vz-col"') == 8 and h.count("vz-bar") == 2 and h.count("<table") == 2 and "+15.0" in h and "-8.0" in h
+
+    # 韓國出口：全月那幾期沒有晶片數字，圖上留空；每一期的表還在
+    from tools import site_korea as KO
+    from wsb.data import korea_exports as KE
+    rs = [{"key": "2026-%02d-%s" % (12 - i // 2, "20" if i % 2 == 0 else "M"), "exp": 400.0, "yoy": 5.0 - i, "day_yoy": 4.0 - i,
+           "chip": None if i % 2 else 90.0, "chip_yoy": None if i % 2 else 20.0 + i, "ctry": {"台灣": 40.0}} for i in range(8)]
+    k = KE.view
+    KE.view = lambda: {"rows": rs}
+    try:
+        h = KO.sec_korea_exports(None)
+    finally:
+        KE.view = k
+    assert h.count("vz-cols") == 2 and h.count("沒有資料") == 4 and "<table" in h and "vz-fold" in h
+
+    # 我們的判斷準不準：說的和實際的各一個點；三張表都還在
+    from tools import site_twdesk as TD
+    v = {"earn": {"n": 94, "skill": -0.05, "top_hit": 0.52, "brier": 0.61, "brier_ref": 0.58,
+                  "bias": [{"k": "上修", "said": 0.28, "real": 0.47}, {"k": "下修", "said": 0.28, "real": 0.15}],
+                  "buckets": [{"lo": 0.4, "hi": 0.5, "n": 31, "said": 0.46, "hit": 0.35}, {"lo": 0.5, "hi": 0.6, "n": 0, "said": 0.0, "hit": 0.0}]},
+         "by_topic": {"總經預測": {"n": 14, "hit": 9, "said": 8.4, "np": 13, "brier": 2.9}, "深度研判": {"n": 5, "hit": 4, "said": 0, "np": 0, "brier": 0}},
+         "binary": [{"by": "2026-12-10", "claim": "聯準會 12 月降息 1 碼", "hit": True, "p": 0.8}], "pending": 11, "updated": "2026-12-22"}
+    h = TD.sec_calib(None, v)
+    assert h.count("vz-d v-lg") == 6 and h.count('vz-hb"') == 2 and h.count("vz-tick") == 1 and h.count("vz-fold") == 3 and "聯準會 12 月降息 1 碼" in h
+
+    # MSCI：集中度一條、前 10 大各一條；全部成分股還在表裡
+    from tools import site_tw_msci as MS
+    from wsb.data import tw_msci as M
+    stk = {"2330": ("台積電", 56.3), "2317": ("鴻海", 4.1), "2454": ("聯發科", 3.9), "2308": ("台達電", 2.8), "2382": ("廣達", 1.9)}
+    for i in range(20):
+        stk[str(3000 + i)] = ("公司" + str(i), 1.55)
+    k1, k2 = M.refresh, M.changes
+    M.refresh = lambda: {"snaps": {"2026-12-19": {"stocks": stk}}, "fetched": "x"}
+    M.changes = lambda snaps, around=None: {}
+    try:
+        h = MS.sec_tw_msci(None, datetime.date(2026, 12, 22))
+    finally:
+        M.refresh, M.changes = k1, k2
+    assert h.count("vz-seg") == 1 and h.count('vz-hb"') == 10 and "公司19" in h and "其他 20 檔" in h
+
+    # 股息雷達：每個市場殖利率最高的 10 檔；不到 3 檔的市場只留表
+    from tools import site_intel as SI2
+    def dv(n):
+        return [{"code": "D" + str(i), "name": "公司" + str(i), "zh": "公司" + str(i), "theme": "", "yld": (None if i == 0 else 1.0 + i), "net": 2.1, "tax": 30, "rate": 2.4,
+                 "ex": "2026-12-28", "ex_soon": False, "paid": 12, "grow": 3, "payout": 40.0 + i} for i in range(n)]
+    k = SI2._sx
+    SI2._sx = lambda eng: {"stocks": {"div": {"us": dv(15), "tw": dv(2), "hk": []}}}
+    try:
+        h = SI2.sec_dividends(None)
+    finally:
+        SI2._sx = k
+    assert h.count('vz-hb"') == 10 and h.count("vz-fold") == 1 and h.count("<table") == 2 and "15.00%" in h
+
+    # 13F：每位經理人前幾大持股一條一檔；選擇權（pc）不畫
+    from tools import site_sections as SS
+    tops = [{"name": "HOLDING %d INC" % i, "value": 9e9 / (i + 1), "w": 38 / (i + 1), "pc": ("Put" if i == 1 else None)} for i in range(6)]
+    m = {"name": "波克夏", "name_en": "Berkshire", "style": "價值", "age_days": 40, "stale": False, "top": tops, "options": [], "period": "2026-09-30", "filed": "2026-11-14",
+         "total": 2.6e11, "n": 41, "url": "https://x", "chg": {"new": [], "add": [], "exit": [], "cut": []}}
+    h = SS.sec_gurus(types.SimpleNamespace(gurus=types.SimpleNamespace(result={"available": True, "managers": [m]})))
+    assert h.count('vz-hb"') == 5 and "<table" in h and "持股的市值與占比" in h and "&lt;span" not in h
+
+    # 訊號成績單：區間和平均畫在同一條軸上，表還在
+    from tools import site_quant as Q
+    from wsb.analytics.signals import PATTERNS
+    ks = list(PATTERNS) + ["_all"]
+    rp = {hh: {kk: {"n": 140, "n_eff": 22, "mean": 1.2, "lo": 0.3, "hi": 2.1, "verdict": "works"} for kk in ks} for hh in ("5", "20", "60")}
+    rp["20"][ks[0]] = {"n": 0}
+    h = Q.sec_signal_scorecard(types.SimpleNamespace(signals={"available": True, "markets": {"us": {"replay": rp, "ledger": {}}}}))
+    assert h.count('class="vz-band"') == len(ks) - 1 and h.count("vz-fold") == 1 and "<table" in h and "訊號出現後 20 個交易日" in h
+
+
+def test_batch7_valuation_and_prediction_markets():
+    import types
+
+    # 個股估值體檢：本益比位置一條一家、隱含成長對過去成長兩個點；沒有隱含成長的（銀行）不畫點，表都還在
+    from tools import site_stockcheck as SC
+
+    def row(i, s):
+        return {"sym": s, "g_grade": "", "s_grade": "", "p_grade": "", "rev_yoy": 20.0, "fcf": 5e10, "roe": 30.0, "gm": 60.0, "end": "2026Q3", "bank": s == "JPM",
+                "pe": 20 + i * 3.0, "pe_pct": 96 - i * 20, "ig": None if s == "JPM" else 8 + i * 1.5, "ig8": 7.0, "ig10": 12.0, "cagr": 30 - i * 2.2, "cagr_yrs": 5,
+                "scen": None, "price": 160.0, "fcf_thin": False}
+    k = SC._b
+    SC._b = lambda: {"rows": [row(i, s) for i, s in enumerate(["NVDA", "MSFT", "JPM", "COST"])], "skipped": []}
+    try:
+        h = SC.sec_stock_check(None)
+    finally:
+        SC._b = k
+    assert h.count('vz-hb"') == 4 and h.count("v-warn") >= 2 and h.count("vz-d v-lg") == 6 and h.count("<table") == 2 and "vz-fold" in h
+    for w_ in BANNED:
+        assert w_ not in re.sub(r"<[^>]+>", "", h), w_
+
+    # 預測市場：每個選項一條，機率照 0 到 100 畫；Polymarket 的結算日與成交額還在表裡
+    from tools import site_macro_intel as MI2
+    from wsb.analytics import macro_intel as MI
+    k1, k2 = MI.predmkt, MI2._intel
+    MI.predmkt = lambda intel, today: {"kalshi": [{"label": "聯準會 1 月會議", "close": "2027-01-27", "title": "Fed decision?",
+                                                     "rows": [{"sub": "維持不變", "p": 0.71}, {"sub": "降 1 碼", "p": 0.26}]}],
+                                          "poly": [{"q": "US recession in 2027?", "p": 0.22, "end": "2027-03-31", "vol": 4.1e6}]}
+    MI2._intel = lambda: {}
+    try:
+        h = MI2.sec_predmkt(types.SimpleNamespace(fedwatch_view={}))
+    finally:
+        MI.predmkt, MI2._intel = k1, k2
+    assert h.count('vz-hb"') == 3 and "width:71.0%" in h and "width:22.0%" in h and "2027-03-31" in h and "4.1M" in h
+
+
+def test_batch7_rule_grid_mpd_and_quarter():
+    import json
+    import types
+
+    # 規則的歷史成績單：每格三個數字都還在，底色跟著平均報酬；樣本不足的型態整列留空
+    from tools import site_quant as Q
+    from wsb.analytics import rule_sim as RS
+    from wsb.analytics.signals import PATTERNS
+
+    def one(a):
+        return {"avg": a, "lo": a - 1.5, "hi": a + 1.5, "win": 54.0, "days": 14.0, "seq_med": 10.0, "seq_p5": -20.0, "worst5": -9.0, "seq_mdd": -12.0, "seq_loss": 30.0}
+    pats = {k: {"n": 120, "from": "2025-01-02", "to": "2026-12-19", "rules": {"base": {"avg": 1.1}, **{r: one(2.0 if i % 2 else -2.0) for i, r in enumerate(RS.RULES)}}}
+            for k in list(PATTERNS) + ["_all"]}
+    pats[list(PATTERNS)[0]] = {"n": 4}
+    h = Q.sec_rule_sim(types.SimpleNamespace(signals={"available": True, "markets": {"us": {"rulesim": {"patterns": pats}}}}))
+    live = len(PATTERNS)                                   # every pattern but the thin one, plus 全部型態
+    assert h.count("vz-h v-up") == live * (len(RS.RULES) // 2) and h.count("vz-h v-dn") == live * (len(RS.RULES) - len(RS.RULES) // 2)
+    assert "樣本不足" in h and "連做 20 次虧" in h and "--h:0.36" in h and "vz-heat v-wrap" in h
+
+    # 明尼亞波利斯大跌機率：報酬範圍一條色帶加中位數，漲跌機率各一條；原表還在
+    from tools import site_slow as SL
+    s6 = [["2026-%02d-%02d" % (1 + i // 4, 1 + 7 * (i % 4)), 10.0 + i * 0.1, 6.0, -0.19, 0.03, 0.17, -1.2] for i in range(24)]
+    k = SL._fr
+    SL._fr = lambda: {"mpd": {"sp6m": s6, "sp12m": [[r[0], 16.0, 11.0, -0.27, 0.05, 0.26, -1.0] for r in s6]}}
+    try:
+        h = SL.sec_mpd(None)
+    finally:
+        SL._fr = k
+    assert h.count('class="vz-band"') == 2 and h.count('class="vz-m"') == 2 and h.count('vz-hb"') == 4 and "<table" in h and "-27%" in h
+
+    # 台股單季財報：成長／衰退的家數、增加與減少最多的公司各自一條軸；全部公司還在表裡
+    from tools import site_tw_chips as TC
+    from wsb.data import tw_chips as C
+    tmp = Path(tempfile.mkdtemp()) / "fin.json"
+    tmp.write_text(json.dumps({"snaps": {"x": 1}, "fetched": "2026-12-20"}), encoding="utf-8")
+    rows = [{"name": "公司" + str(i), "code": str(2300 + i), "rev": 5e7, "rev_qoq": (None if i == 0 else 300.0 if i == 1 else (i - 12) * 3.0),
+             "gm": None if i % 6 == 0 else 31.0, "gm_prev": 30.0, "om": 12.0, "eps": 2.1, "eps_prev": 1.9} for i in range(24)]
+    k1, k2 = C.FIN_SEED, C.fin_view
+    C.FIN_SEED, C.fin_view = tmp, (lambda snaps, codes: {"q": "115Q3", "rows": rows})
+    try:
+        h = TC.sec_tw_quarter()
+    finally:
+        C.FIN_SEED, C.fin_view = k1, k2
+    assert h.count("vz-seg") == 2 and h.count("vz-bar") == 16 and "公司23" in h and h.count("vz-fold") == 1 and "+300%" in h
+    two = h.split("減少最多")[1].split("vz-fold")[0]
+    assert "-30%" in two and "+300%" not in two               # the falls have their own axis, not the one a +300% company stretches
+
+
+def test_batch7_orb_backtest_bars():
+    from tools import site_daytrade as DT
+
+    def a(n, w, r):
+        return {"n": n, "win": w, "avg_r": r, "avg_win": 0.9, "avg_loss": -1.0, "total_r": n * r}
+    b = {"days": 60, "from": "2026-09-25", "to": "2026-12-19", "syms": 30,
+         "sides": {"buy": {"t1": a(820, 0.49, -0.08), "t2": a(820, 0.33, 0.04), "cost_r": 0.11, "best": [], "worst": [], "exits": [],
+                           "by_time": [{"k": "09:15", "n": 300, "win": 0.52, "avg_r": 0.06}, {"k": "10:00", "n": 0}, {"k": "11:00", "n": 100, "win": 0.44, "avg_r": -0.21}]},
+                   "sell": {"t1": a(610, 0.47, -0.12), "t2": {"n": 0}}}}
+    h = DT._bt_pane(b)
+    assert h.count("vz-bar") == 5 and "-0.21R" in h and h.count("<table") == 2 and "-65.6R" in h      # 3 rules + 2 time slots with trades
+    assert DT._bt_pane({}).count("vz-") == 0
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

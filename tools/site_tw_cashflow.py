@@ -129,14 +129,29 @@ def sec_tw_cashflow(eng=None) -> str:
     head = ('<tr><th>公司</th><th class="r">淨利</th><th class="r">營業現金流</th><th class="r">去年同期</th>'
             '<th class="r">籌資現金流</th><th class="r">期末現金</th></tr>')
     y, n = _yq(q)
+    from tools import viz as VZ
+    mark = lambda x: esc(x["ind"]) + (" ⚡" if x["ind"] in ELEC else "")   # noqa: E731
+    share = sorted(it, key=lambda x: -x["gap_pct"])[:10]
+    g_share = VZ.hbars([{"label": mark(x), "v": x["gap_pct"], "kind": "warn", "text": f'{x["gap"]} 家（{x["gap_pct"]:.0f}%）',
+                         "tip": f'{x["ind"]}|{x["n"]} 家裡有 {x["gap"]} 家賺錢但現金流出'} for x in share], mx=100, cls_="v-nar")
+    worst = [x for x in it if x["chg"] < 0][:10]
+    g_chg = VZ.divbars([(mark(x), x["chg"] / 1e5, f'{x["ind"]}|營業現金流 {_yi(x["ocf"])} 億元|去年同期 {_yi(x["ocf_ly"])} 億元') for x in worst],
+                       unit=" 億", cls_="v-rn") if worst else ""
+    g_big = VZ.divbars([(f'<b>{esc(r["name"] or r["code"])}</b> <span class="muted small">{esc(r["code"])}</span>', r["ocf"] / 1e5,
+                         f'{r["name"] or r["code"]}|淨利 {_yi(r["ni"])} 億元|營業現金流 {_yi(r["ocf"])} 億元|籌資現金流 {_yi(r.get("fin"))} 億元',
+                         f'<b>{r["ocf"] / 1e5:+,.0f}</b> 億・淨利 {_yi(r["ni"])} 億') for r in big[:12]], unit=" 億", cls_="v-rw2") if big else ""
+    charts = ('<div class="vz-two"><div><h4>哪些產業最多公司「賺錢但現金流出」（占該產業家數）</h4>' + g_share + '</div>'
+              + ('<div><h4>營業現金流比去年同期少最多的產業（億元）</h4>' + g_chg + '</div>' if g_chg else "") + '</div>'
+              + (f'<h4>現金流出最多的 {min(len(big), 12)} 家（累計營業現金流，億元；右邊是同期淨利）</h4>' + g_big if g_big else ""))
     body = (f'<p class="rimp big2"><b>{T("一句話看懂：" + lead(m, mx, it, q), "")}</b></p>'
             + '<p class="small"><b>這代表什麼</b>：營業現金流是負的，不等於虧錢；通常是出貨快速增加時，錢先卡在存貨、應收帳款或預付款，'
               '公司再靠借錢或增資補上（看「籌資現金流」是不是大額流入）。風險在下一步：如果客戶延後拉貨或付款變慢，'
               '卡住的存貨與應收就收不回來，借來的錢還是要還。所以要一起看：現金流變差的是哪些產業、補洞的錢是不是借來的、期末現金還有多少。'
               '第 4 季常有大額收款（例如鴻海 2025 年第 4 季營業現金流入兩千多億），所以這裡只和去年同期累計比，不和 0 比。</p>'
-            + f'<h4>各產業（{y + 1911} 年前 {n} 季累計，億元；⚡＝電子相關）</h4>'
-            + fold_rows(irows, 12, '<tr><th>產業</th><th class="r">家數</th><th class="r">賺錢但現金流出</th>'
-                        '<th class="r">營業現金流</th><th class="r">去年同期</th><th class="r">變化</th></tr>', "個產業")
+            + charts
+            + VZ.fold(f'各產業的完整數字（{y + 1911} 年前 {n} 季累計，億元；⚡＝電子相關）',
+                      fold_rows(irows, 12, '<tr><th>產業</th><th class="r">家數</th><th class="r">賺錢但現金流出</th>'
+                                '<th class="r">營業現金流</th><th class="r">去年同期</th><th class="r">變化</th></tr>', "個產業"))
             + f'<details class="sgx"><summary>{T(f"看全部 {len(big)} 家：累計淨利 {BIG_NI / 1e5:g} 億元以上、營業現金卻流出的公司", "Details")}</summary>'
             + fold_rows(crow, 25, head, "家") + '</details>'
             + f'<p class="note">資料：公開資訊觀測站綜合損益表與現金流量表彙總表（全部上市櫃，年初至今累計，千元換算億元；電腦端接力，'

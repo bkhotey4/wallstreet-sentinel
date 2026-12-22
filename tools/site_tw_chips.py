@@ -241,10 +241,30 @@ def sec_tw_quarter(eng=None) -> str:
                  f'<td class="r">{_f(r.get("om"), "{:.1f}%")}</td>'
                  f'<td class="r"><b>{_f(r.get("eps"), "{:.2f}")}</b>{pts(r.get("eps"), r.get("eps_prev"))}</td></tr>'
                  for r in rows]
-    body = (f'<p class="rimp"><b>一句話看懂：{esc(lead)}</b></p>'
+    from tools import viz as VZ
+    qq = [r for r in rows if r.get("rev_qoq") is not None]
+    gg = [r for r in rows if r.get("gm") is not None and r.get("gm_prev") is not None]
+    dn_n, gm_dn = sum(1 for r in qq if r["rev_qoq"] < 0), sum(1 for r in gg if r["gm"] < r["gm_prev"])
+    mix = [("單季營收比上一季", VZ.seg([(len(up), "up", "成長", str(len(up))), (len(qq) - len(up) - dn_n, "mid", "持平", str(len(qq) - len(up) - dn_n)),
+                                        (dn_n, "dn", "衰退", str(dn_n)), (len(rows) - len(qq), "na", "沒有上一季可比", str(len(rows) - len(qq)))], "單季營收比上一季")),
+           ("毛利率比上一季", VZ.seg([(len(gm_up), "up", "提高", str(len(gm_up))), (len(gg) - len(gm_up) - gm_dn, "mid", "持平", str(len(gg) - len(gm_up) - gm_dn)),
+                                      (gm_dn, "dn", "降低", str(gm_dn)), (len(rows) - len(gg), "na", "沒有毛利率（金融股）或沒有上一季", str(len(rows) - len(gg)))], "毛利率比上一季"))]
+    by = sorted(qq, key=lambda r: -r["rev_qoq"])
+    charts = ('<h4>幾家變好、幾家變差（家數）</h4>' + VZ.rows(mix, "v-nar")
+              + VZ.legend([("up", "box", "成長／提高"), ("mid", "box", "持平"), ("dn", "box", "衰退／降低"), ("na", "box", "沒有資料可比")]))
+
+    def _qb(rs):
+        return VZ.divbars([(f'<b>{esc(r["name"])}</b> <span class="muted small">{esc(r["code"])}</span>', r["rev_qoq"],
+                            f'{r["name"]}（{r["code"]}）|單季營收 {r["rev"] / 1e5:,.0f} 億元|比上一季 {r["rev_qoq"]:+.0f}%') for r in rs], unit="%", cls_="v-rn")
+    ups, dns = [r for r in by[:8] if r["rev_qoq"] > 0], [r for r in by[::-1][:8] if r["rev_qoq"] < 0]
+    if ups or dns:                                       # two axes: one company that tripled must not flatten the others
+        charts += ('<div class="vz-two">' + (f'<div><h4>單季營收比上一季增加最多（%）</h4>{_qb(ups)}</div>' if ups else "")
+                   + (f'<div><h4>單季營收比上一季減少最多（%）</h4>{_qb(dns)}</div>' if dns else "") + '</div>')
+    body = (f'<p class="rimp"><b>一句話看懂：{esc(lead)}</b></p>' + 
             '<p class="small">季報公布的是「今年到這季為止的累計數」，這裡用前後兩季的累計相減，算出這一季自己的數字（第 1 季就是本身）。'
             '毛利率、EPS 下面的小字是比上一季多或少幾個百分點／幾元。金融股沒有毛利率。依營收由大到小排列。</p>'
-            + fold_rows(body_rows, 20, th, "家")
+            + charts
+            + VZ.fold(f"看全部 {len(rows)} 家的單季數字", fold_rows(body_rows, 20, th, "家"))
             + f'<p class="note">公開資訊觀測站綜合損益表彙總表（上市＋上櫃，累計數，千元；電腦端抓取 {esc(seed.get("fetched") or "—")}）。'
               '單季數字由兩季累計相減，公司若重編前期數字可能有小差異。描述資料，不是投資建議。</p>')
     return card(f"台股單季財報：{y} 年第 {q} 季", "Taiwan quarterly results", body, "wide")

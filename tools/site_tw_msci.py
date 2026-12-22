@@ -60,7 +60,15 @@ def sec_tw_msci(eng=None, today: Optional[date] = None) -> str:
         body.append(f'<p class="small muted">上一次審查（{esc(ls["tw_date"])}）前後的持股快照本站還沒存到，下一次審查生效後會自動列出加入／刪除的公司。</p>')
     th = '<tr><th>#</th><th>公司</th><th class="r">權重</th></tr>'
     rows = [f'<tr><td>{i}</td><td>{esc(n)}（{esc(c)}）</td><td class="r">{w:.2f}%</td></tr>' for i, (c, (n, w)) in enumerate(top, 1)]
-    body.append(f'<h3>成分股與權重（{esc(day)}）</h3>' + fold_rows(rows, 10, th, "檔"))
+    from tools import viz as VZ
+    rest = max(100.0 - top5, 0.0)
+    conc = VZ.seg([(top[0][1][1], "ac", top[0][1][0], f"{top[0][1][1]:.0f}%"), (top5 - top[0][1][1], "a2", "第 2 到第 5 大", f"{top5 - top[0][1][1]:.0f}%"),
+                   (rest, "na", f"其他 {max(len(cur) - 5, 0)} 檔", f"{rest:.0f}%")], "MSCI 台灣指數的權重集中度")
+    bars = VZ.hbars([{"label": f'{esc(n)} <span class="muted small">{esc(c)}</span>', "v": w, "kind": "ac", "text": f"{w:.2f}%", "tip": f"{n}（{c}）|權重 {w:.2f}%"}
+                     for c, (n, w) in top[:10]], cls_="v-nar")
+    body.append(f'<h3>成分股與權重（{esc(day)}）</h3><h4>權重有多集中</h4>' + conc
+                + VZ.legend([("ac", "box", top[0][1][0]), ("a2", "box", "第 2 到第 5 大"), ("na", "box", "其他成分股")])
+                + '<h4>前 10 大成分股</h4>' + bars + VZ.fold(f"看全部 {len(rows)} 檔的權重", fold_rows(rows, 10, th, "檔")))
     body.append(f'<p class="note">來源：<a href="{SRC}" target="_blank" rel="noopener noreferrer">元大 MSCI台灣 ETF（006203）每日持股</a>（發行投信公開；'
                 'ETF 持股因申贖、現金與期貨部位和指數權重有小差異）。生效日依 MSCI 規則：2、5、8、11 月最後一個交易日收盤（美國感恩節隔天半天時改那週週一）。'
                 f'MSCI 官網的審查公告有機器人驗證，本站不繞過。抓取 {esc(d.get("fetched") or "—")}。描述資料，不是建議。</p>')

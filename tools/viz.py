@@ -287,6 +287,46 @@ def tiles(items: Sequence[Dict]) -> str:
     return f'<div class="vz-tiles">{out}</div>'
 
 
+def stack(items: Sequence[Dict], mx: Optional[float] = None, cls_: str = "") -> str:
+    """Stacked horizontal bars on one shared scale: [{label, parts: [(value, kind, name)], text?, tip?}].
+    The whole bar's length is the row's total, so rows compare; the parts say what the total is made of."""
+    tots = [sum(max(float(v or 0), 0.0) for v, _k, _n in i["parts"]) for i in items]
+    mx = mx or (max(tots) if tots else 1.0) or 1.0
+    out = []
+    for i, tot in zip(items, tots):
+        segs = "".join(f'<i class="vz-b v-{esc(k)}" style="width:{max(float(v), 0.0) / tot * 100:.2f}%"{_tip(f"{n}|{float(v):g}", True)}></i>'
+                       for v, k, n in i["parts"] if v and float(v) > 0) if tot else ""
+        said = "、".join(f"{n} {float(v):g}" for v, _k, n in i["parts"] if v)
+        out.append((i["label"], f'<div class="vz-hb"{_tip(i.get("tip") or "")}><div class="vz-tr"><div class="vz-stk" role="img" aria-label="{esc(said)}" '
+                                f'style="width:{_x(tot, 0, mx):.1f}%">{segs}</div></div><span class="vz-v">{i.get("text") or ""}</span></div>'))
+    return rows(out, "v-hb " + cls_)
+
+
+def cols(series: Sequence[Tuple], unit: str = "", fmt: str = "+,.1f", kp: str = "up", kn: str = "dn", height: int = 132) -> str:
+    """Columns over time, up and down from one zero line.  series = [(label, value | None, tip?)], oldest first.
+    The first, middle and last labels are printed under the plot; every column carries its own value in the tooltip."""
+    pts = [(str(p[0]), (None if p[1] is None else float(p[1])), (p[2] if len(p) > 2 else "")) for p in series]
+    vals = [v for _l, v, _t in pts if v is not None]
+    if not vals:
+        return ""
+    hi, lo = max(max(vals), 0.0), min(min(vals), 0.0)
+    span = (hi - lo) or 1.0
+    z = hi / span * 100                                           # the zero line, in percent from the top
+    out = ""
+    for lab, v, tip in pts:
+        if v is None:
+            out += f'<span class="vz-col"{_tip(f"{lab}|沒有資料", True)}></span>'
+            continue
+        h = abs(v) / span * 100
+        top = z - h if v >= 0 else z
+        out += (f'<span class="vz-col"{_tip(tip or f"{lab}|{format(v, fmt)}{unit}", True)}>'
+                f'<i class="vz-b v-{esc(kp if v >= 0 else kn)}{"" if v >= 0 else " v-neg"}" style="top:{top:.2f}%;height:{max(h, 0.8):.2f}%"></i></span>')
+    labs = [pts[0][0]] + ([pts[len(pts) // 2][0]] if len(pts) >= 9 else []) + ([pts[-1][0]] if len(pts) > 1 else [])
+    ax = "".join(f"<span>{esc(x)}</span>" for x in labs)
+    return (f'<div class="vz-cols"><div class="vz-cy"><span>{esc(format(hi, fmt))}{esc(unit)}</span><span>{esc(format(lo, fmt)) + esc(unit) if lo < 0 else "0"}</span></div>'
+            f'<div class="vz-cp" style="height:{int(height)}px"><i class="vz-cz" style="top:{z:.2f}%"></i>{out}</div><div class="vz-cx">{ax}</div></div>')
+
+
 def fold(summary: str, body: str) -> str:
     """The original table / notes, kept right under the chart."""
     return f'<details class="sgx vz-fold"><summary>{esc(summary)}</summary>{body}</details>' if body else ""
@@ -336,7 +376,7 @@ CSS = """
 .vz-now{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;border-radius:1px;background:var(--warn);left:calc(42px + (100% - 42px)*var(--x))}
 .vz-ga{height:16px}
 .vz-heat td.vz-h.v-up{background:color-mix(in srgb,var(--up) calc(var(--h)*100%),transparent)}.vz-heat td.vz-h.v-dn{background:color-mix(in srgb,var(--dn) calc(var(--h)*100%),transparent)}
-.vz-heat td,.vz-heat th{border-bottom:2px solid var(--card);border-right:2px solid var(--card)}.vz-heat td.vz-h{color:var(--tx);border-radius:4px}.vz-heat td:first-child{white-space:nowrap}
+.vz-heat td,.vz-heat th{border-bottom:2px solid var(--card);border-right:2px solid var(--card)}.vz-heat td.vz-h{color:var(--tx);border-radius:4px}.vz-heat td:first-child{white-space:nowrap}.vz-heat.v-wrap{width:100%;min-width:640px;table-layout:fixed}.vz-heat.v-wrap th,.vz-heat.v-wrap td,.vz-heat.v-wrap td:first-child{white-space:normal}.vz-heat.v-wrap th:first-child{width:21%}.vz-heat.v-wrap th{vertical-align:bottom}
 .vz-pos{position:relative;height:6px;min-width:64px;background:var(--card2);border-radius:99px;margin:5px 0}
 .vz-pos.v-z{background:linear-gradient(90deg,var(--vup) 0 33%,var(--vmid) 33% 67%,var(--vdn) 67%)}
 .vz-pos i{position:absolute;top:-4px;width:3px;height:14px;background:var(--tx);border-radius:2px;transform:translateX(-1px);box-shadow:0 0 0 1.5px var(--card)}
@@ -347,7 +387,11 @@ CSS = """
 .vz-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.vz-chip{border:1px solid var(--bd);border-radius:99px;padding:2px 10px;font-size:12.5px;white-space:nowrap}
 .vz-rows.v-nar{--lw:132px}.vz-pc{display:flex;align-items:center;gap:6px;justify-content:flex-end}.vz-pc .vz-pos{width:54px;min-width:54px;margin:0}
 .vz-pc span{min-width:20px;text-align:right}
-.vz-rows.v-st.v-wide{--lw:200px;--rw:118px}.vz-rows.v-hb.v-wide{--lw:280px}.vz-rows.v-st.v-rw2{--rw:176px}.vz-mx th{white-space:normal;max-width:76px;vertical-align:bottom}
+.vz-rows.v-st.v-wide{--lw:200px;--rw:118px}.vz-rows.v-hb.v-wide{--lw:280px}.vz-rows.v-hb.v-rw2 .vz-v{min-width:168px}.guru .vz-tr{background:var(--card)}.vz-stk{display:flex;gap:2px;height:100%}.vz-stk .vz-b{min-width:2px;border-radius:0}.vz-stk .vz-b:last-child{border-radius:0 4px 4px 0}
+.vz-cols{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;margin:8px 0}.vz-cy{display:flex;flex-direction:column;justify-content:space-between;font-size:11.5px;color:var(--mu);text-align:right;font-variant-numeric:tabular-nums}
+.vz-cp{position:relative;display:flex;gap:2px;align-items:stretch;border-left:1px solid var(--grid)}.vz-cz{position:absolute;left:0;right:0;height:1px;background:var(--axis)}
+.vz-col{position:relative;flex:1 1 0;min-width:2px}.vz-col .vz-b{position:absolute;left:0;right:0;margin:0 auto;max-width:26px;border-radius:3px 3px 0 0}.vz-col .vz-b.v-neg{border-radius:0 0 3px 3px}
+.vz-col:hover{background:var(--card2)}.vz-cx{grid-column:2;display:flex;justify-content:space-between;font-size:11.5px;color:var(--mu)}.vz-rows.v-st.v-rw2{--rw:176px}.vz-rows.v-st.v-rn{--rw:76px}.vz-mx th{white-space:normal;max-width:76px;vertical-align:bottom}
 .vz-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:4px 28px}.vz-two .vz-rows{--lw:128px}
 .vz-note{flex:1;min-width:0;font-size:12.5px;color:var(--tx2);line-height:1.45}
 .vz-bar{position:absolute;top:6px;height:12px}.vz-bar.v-l{border-radius:4px 0 0 4px}.vz-b.v-warn{background:var(--warn)}

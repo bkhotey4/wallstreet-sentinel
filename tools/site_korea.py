@@ -69,7 +69,16 @@ def sec_korea_exports(eng) -> str:
             "晶片年增率、晶片占出口比重、各國的出口年增率讀自新聞稿附件（HWPX 檔，只讀文字）；晶片金額＝出口 × 占比。"
             "全月的新聞稿沒有附件，所以那幾列沒有晶片數字；*＝和去年同期那篇比算出的年增率。「到台灣」大增常是晶片送到台灣封測、組裝伺服器。"
             f'<a href="{esc("https://www.customs.go.kr/kcs/na/ntt/selectNttList.do?mi=2891&bbsId=1362")}" target="_blank" rel="noopener">韓國關稅廳報導資料</a>。')
+    from tools import viz as VZ
+    old = list(reversed(rows[:24]))                                     # oldest first, the way a time axis reads
+
+    def _col(key: str, name: str) -> str:
+        pts = [(period_zh(r["key"]), r.get(key), f'{period_zh(r["key"])}|{name} {_pc(r.get(key))}') for r in old]
+        return VZ.cols(pts, unit="%", fmt="+,.0f") if sum(1 for p in pts if p[1] is not None) >= 3 else ""
+    g1, g2 = _col("day_yoy", "日均出口年增"), _col("chip_yoy", "晶片出口年增")
+    charts = ('<div class="vz-two">' + (f'<div><h4>每個工作天的出口，比去年同期（最近 {len(old)} 期）</h4>{g1}</div>' if g1 else "")
+              + (f'<div><h4>晶片出口，比去年同期</h4>{g2}</div>' if g2 else "") + '</div>') if g1 or g2 else ""
     body = (f'<p class="rimp big2"><b>一句話看懂：</b>{lead_of(r0)}</p>' + (f"<p>{trend}</p>" if trend else "") + f"<p>{chain}</p>"
-            f'{fold_rows(trs, 12, head, "期")}<p class="note">{note}</p>')
+            + charts + VZ.fold(f"每一期的完整數字（共 {len(trs)} 期）", fold_rows(trs, 12, head, "期")) + f'<p class="note">{note}</p>')
     return card("韓國出口快報：最早的晶片需求數字", "Korea's 10-day exports", body, "wide",
                 sub="韓國每 10 天公布一次出口，比台灣早兩到三週")

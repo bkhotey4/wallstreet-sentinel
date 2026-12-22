@@ -65,8 +65,20 @@ def sec_mpd(eng) -> str:
         rows += (f'<tr><td>{T(lab, lab)}</td><td class="r"><b>{r[1]:.1f}%</b></td><td class="r">{ago[1]:.1f}%</td><td class="r">{r[2]:.1f}%</td>'
                  f'<td class="r">{r[3] * 100:+.0f}% ／ {r[4] * 100:+.0f}% ／ {r[5] * 100:+.0f}%</td><td class="r">{r[6]:.2f}</td></tr>')
     s = pd.Series(d6[-160:], index=pd.to_datetime([r[0] for r in s6[-160:]]))
+    from tools import viz as VZ
+    dist = [(lab, ser[-1]) for lab, ser in (("6 個月內", s6), ("12 個月內", s12)) if ser]
+    lo_ = min([r[3] * 100 for _l, r in dist] + [-20.0]) - 3
+    hi_ = max([r[5] * 100 for _l, r in dist] + [20.0]) + 3
+    g_dist = ('<h4>選擇權定價的標普 500 報酬範圍（色帶＝第 10 到第 90 百分位，直線＝中位數）</h4>'
+              + VZ.strip([{"label": lab, "band": (r[3] * 100, r[5] * 100), "med": r[4] * 100,
+                           "tip": f'{lab}|第 10 百分位 {r[3] * 100:+.0f}%|中位數 {r[4] * 100:+.0f}%|第 90 百分位 {r[5] * 100:+.0f}%',
+                           "right": f'{r[3] * 100:+.0f}% ～ <b>{r[4] * 100:+.0f}%</b> ～ {r[5] * 100:+.0f}%'} for lab, r in dist],
+                         lo_, hi_, [(-20.0, "-20%"), (0.0, "0"), (20.0, "+20%")], cls_="v-rw2")
+              + VZ.hbars([{"label": f"{lab}跌 20% 以上", "v": r[1], "kind": "dn", "text": f"{r[1]:.1f}%", "tip": f"{lab}跌 20% 以上的機率|{r[1]:.1f}%"} for lab, r in dist]
+                         + [{"label": f"{lab}漲 20% 以上", "v": r[2], "kind": "up", "text": f"{r[2]:.1f}%", "tip": f"{lab}漲 20% 以上的機率|{r[2]:.1f}%"} for lab, r in dist],
+                         mx=max([40.0] + [r[1] * 1.1 for _l, r in dist] + [r[2] * 1.1 for _l, r in dist]), cls_="v-nar"))
     body = (f'<p>{T(f"選擇權市場目前定價：標普 500 在 6 個月內跌 20% 以上的機率 {l6[1]:.1f}%，在 {s6[0][0][:4]} 年以來的歷史第 {p:.0f} 百分位。", "")}</p>'
-            f'{spark(s)}<div class="scroll"><table class="mini"><thead><tr><th>{T("期間", "Horizon")}</th><th class="r">{T("跌 ≥20% 機率", "P(fall ≥20%)")}</th>'
+            f'{spark(s)}{g_dist}<div class="scroll"><table class="mini"><thead><tr><th>{T("期間", "Horizon")}</th><th class="r">{T("跌 ≥20% 機率", "P(fall ≥20%)")}</th>'
             f'<th class="r">{T("一個月前", "1m ago")}</th><th class="r">{T("漲 ≥20% 機率", "P(rise ≥20%)")}</th>'
             f'<th class="r">{T("10 ／ 50 ／ 90 百分位報酬", "10/50/90th pct")}</th><th class="r">{T("偏態", "Skew")}</th></tr></thead><tbody>{rows}</tbody></table></div>')
     note = T(f"資料：明尼亞波利斯聯準銀行 Market-Based Probabilities，用 S&P 500 選擇權價格推算出的報酬分布，每週更新（最新 {l6[0]}）。"

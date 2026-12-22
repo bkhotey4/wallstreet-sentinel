@@ -131,7 +131,24 @@ def _bt_pane(b: Dict) -> str:
                f'向上突破做多、賺 1R 出場，扣完成本平均每筆 {a1["avg_r"]:+.2f}R，勝率 {_pct(a1["win"])}'
                + ("，扣完成本是賺的。" if a1["avg_r"] > 0.02 else "，扣完成本是賠的。" if a1["avg_r"] < -0.02 else "，扣完成本差不多打平。")
                + (f'成本平均吃掉 {sd["cost_r"]:.2f}R。' if sd.get("cost_r") is not None else "") + "</b></p>")
-    return (one + f'<table class="mini">{head}{"".join(rows)}</table>'
+    from tools import viz as VZ
+
+    def _bar(lab, x):
+        return (esc(lab), x["avg_r"], f'{lab}|{x["n"]:,} 筆|勝率 {_pct(x.get("win"))}|扣成本平均 {x["avg_r"]:+.2f}R',
+                f'<b>{x["avg_r"]:+.2f}R</b><span class="muted small">・勝率 {_pct(x.get("win"))}</span>')
+    rules = []
+    for side, z in (("buy", "向上突破做多"), ("sell", "向下跌破放空")):
+        for t, tz in (("t1", "賺 1R 出場"), ("t2", "賺 2R 出場")):
+            x = (((b.get("sides") or {}).get(side) or {}).get(t)) or {}
+            if x.get("n") and x.get("avg_r") is not None:
+                rules.append(_bar(f"{z}・{tz}", x))
+    times = [_bar(str(x["k"]), x) for x in sd.get("by_time") or [] if x.get("n") and x.get("avg_r") is not None]
+    charts = ""
+    if rules:
+        charts += '<h4>四種做法，扣完成本平均每筆賺或賠多少（R＝一開始承擔的風險）</h4>' + VZ.divbars(rules, unit="R", fmt="+.2f", cls_="v-wide v-rw2")
+    if len(times) >= 2:
+        charts += '<h4>幾點突破的結果比較好（做多、賺 1R 出場）</h4>' + VZ.divbars(times, unit="R", fmt="+.2f", cls_="v-rw2")
+    return (one + charts + f'<div class="scroll"><table class="mini">{head}{"".join(rows)}</table></div>'
             + _exits(sd) + _lab(sd.get("lab") or {}, "做多") + _lab(((b.get("sides") or {}).get("sell") or {}).get("lab") or {}, "放空")
             + (f'<p class="small"><b>依突破時間（做多・1R）</b></p><table class="mini"><tr><th>時間</th><th>筆數</th><th>勝率</th><th>平均</th></tr>{"".join(bt)}</table>' if bt else "")
             + (f'<p class="small">做多・1R 平均最好的：{best}</p>' if best else "")
@@ -211,9 +228,18 @@ def sec_dt_congress(eng=None) -> str:
                     f'<td class="r small{" warn" if (late or 0) > 45 else ""}">{"—" if late is None else str(late) + " 天"}</td></tr>')
     head = "<tr><th>申報日</th><th>議員</th><th>股票</th><th>交易</th><th>交易日</th><th>金額區間</th><th>誰的帳戶</th><th>隔多久申報</th></tr>"
     top = "、".join(f'{esc(t["ticker"])}（買入 {t["buy"]}、賣掉 {t["sell"]}，{t["who"]} 位）' for t in cg.get("top") or [])
+    from tools import viz as VZ
+    tops = cg.get("top") or []
+    chart = ""
+    if tops:
+        chart = ('<h4>最常出現的股票：幾筆買入、幾筆賣掉</h4>' + VZ.legend([("ac", "box", "買入（筆）"), ("a2", "box", "賣掉（筆）")])
+                 + VZ.stack([{"label": f'<b>{esc(t["ticker"])}</b>', "parts": [(t["buy"], "ac", "買入"), (t["sell"], "a2", "賣掉")],
+                              "text": f'{t["who"]} 位議員', "tip": f'{t["ticker"]}|買入 {t["buy"]} 筆、賣掉 {t["sell"]} 筆|{t["who"]} 位議員'}
+                             for t in tops], cls_="v-nar"))
     body = (f'<p class="rimp"><b>一句話：最近 {cg["days"]} 天眾議員申報了 {cg["n"]} 筆有股票代號的交易'
             + (f"；最常出現：{top}" if top else "") + "。</b></p>"
-            + fold_rows(rows, 15, head, "筆")
+            + chart
+            + VZ.fold(f'每一筆申報（共 {len(rows)} 筆）', fold_rows(rows, 15, head, "筆"))
             + (f'<p class="small muted">還有 {cg["pending"]} 份申報還沒讀完（每次建站讀 25 份）。</p>' if cg.get("pending") else "")
             + f'<details class="sgx"><summary>{T("資料怎麼來、限制", "Source & limits")}</summary>'
               '<p class="small">來源：美國眾議院書記處公開的定期交易報告（STOCK Act 規定 45 天內申報），程式下載每份 PDF 讀出交易列。'
