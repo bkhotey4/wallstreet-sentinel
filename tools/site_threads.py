@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Dict
 
 from tools.sitekit import card, esc, guard_safe
+from tools import viz as VZ
 from wsb.analytics import threads as TH
 
 VIEW: Dict = {}            # set by the build (build_site fetches /api/news, archives it, computes the view)
@@ -30,7 +31,7 @@ def _read_html(r: Dict) -> str:
     src = "、".join(f'<a href="{esc(s["url"])}" target="_blank" rel="noopener noreferrer">{esc(s.get("name") or "原文")}</a>'
                    for s in r.get("sources") or [] if isinstance(s, dict) and str(s.get("url", "")).startswith("https://"))
     return (f'<div class="rpt"><p class="small"><b>📝 讀過原文的判斷（假設，不是事實）</b>：{esc(guard_safe(r.get("hypothesis", "")))}</p>'
-            + (f'<p class="small"><b>事情的先後</b></p><ol class="small">{li(r.get("chain"))}</ol>' if r.get("chain") else "")
+            + (f'<p class="small"><b>事情的先後</b></p><ol class="small" data-dz="tail">{li(r.get("chain"))}</ol>' if r.get("chain") else "")
             + "".join(f'<p class="small"><b>{lab}</b></p><ul class="small">{li(r.get(k))}</ul>'
                       for k, lab in (("for", "支持的證據"), ("against", "反對或還不確定的地方"), ("confirm", "接下來什麼消息能證實或推翻")) if r.get(k))
             + (f'<p class="small muted">原文：{src}</p>' if src else "") + "</div>")
@@ -47,6 +48,32 @@ def _move(eng, sym: str) -> str:
         return f"{c:+.1f}%" if isinstance(c, (int, float)) and c == c else ""     # 11-29: NaN showed as 「布蘭特原油 +nan%」
     except Exception:  # noqa: BLE001
         return ""
+
+
+KIND = {"升溫": "warn", "官方新文件": "a2", "有消息": "ac", "安靜": "na"}
+
+
+def _heat_chart(th) -> str:
+    """12-23 picture first: how many headlines each thread got in 48 hours against its own usual count (the tick)."""
+    order = sorted(th, key=lambda t: ({"升溫": 0, "官方新文件": 1, "有消息": 2, "安靜": 3}[t["state"]], -t["n48"]))
+    if len(order) < 2:
+        return ""
+
+    def row(t):
+        base = float(t.get("base") or 0)
+        return {"label": esc(t["zh"]), "v": float(t["n48"]), "base": base, "kind": KIND.get(t["state"], "ac"),
+                "text": f'{t["n48"]} 則', "sub": esc(t["state"]),
+                "tip": f'{t["zh"]}|48 小時 {t["n48"]} 則，平常約 {t["base"]} 則（{t["state"]}）'}
+    mx = max([float(t["n48"]) for t in order] + [float(t.get("base") or 0) for t in order] + [1.0])
+    live = [t for t in order if t["n48"] > 0][:10] or order[:5]
+    rest = [t for t in order if t not in live]
+    out = ('<h4>哪幾條主線這 48 小時新聞變多（長條＝48 小時則數，直線＝平常的則數）</h4>'
+           + VZ.hbars([row(t) for t in live], mx=mx)
+           + VZ.legend([("warn", "box", "升溫"), ("a2", "box", "官方新文件"), ("ac", "box", "有消息"), ("na", "box", "安靜"), ("mid", "tick", "平常的則數")]))
+    if rest:
+        quiet = all(t["n48"] == 0 for t in rest)
+        out += VZ.fold(f"其餘 {len(rest)} 條主線" + ("（這 48 小時沒有新聞）" if quiet else "（則數比較少）"), VZ.hbars([row(t) for t in rest], mx=mx))
+    return out
 
 
 def sec_threads(eng) -> str:
@@ -71,7 +98,7 @@ def sec_threads(eng) -> str:
                       + (f'<p class="small"><b>最近的新聞（標題）</b></p><ul class="small">{heads}</ul>' if heads else '<p class="small muted">最近 30 天沒有相關新聞。</p>') + "</details>")
     body = (f'<p class="rimp"><b>一句話看懂：{esc(lead)}</b></p>'
             '<p class="small">每天的新聞各看各的，很容易漏掉「一則接一則、每則都不大」的事。這裡把新聞歸到 ' + str(len(TH.THREADS)) + ' 條長期主線，'
-            '比較最近 48 小時和平常的則數；📄＝官方來源（央行、國會委員會等）。</p>' + "".join(blocks)
+            '比較最近 48 小時和平常的則數；📄＝官方來源（央行、國會委員會等）。</p>' + _heat_chart(th) + "".join(blocks)
             + f'<p class="note">{esc(young)}依標題關鍵字歸類，只代表「相關新聞變多」，不是讀過內文的判斷，也不代表市場一定會動；'
             '📝＝每日排程讀過原始文件後寫的判斷（假設，附反對理由）；讀過全文的新聞也在每日總經「這班讀過的原文」。升溫＝48 小時 3 則以上而且是平常的 2 倍以上。Discord 在主線升溫或有官方新文件時提醒（每條主線一天最多一次）。</p>')
     return card("主線追蹤：把新聞串成一條線", "Story threads", body, "wide")

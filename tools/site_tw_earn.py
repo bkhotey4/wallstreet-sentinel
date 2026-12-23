@@ -247,6 +247,30 @@ def _us_links_html(rows: List[Dict]) -> str:
             + fold_rows(tr, 8, "<tr><th>台北時間</th><th>美股公司</th><th>過去隔天跟著動的台股</th></tr>", "家"))
 
 
+def _accel_chart(one: List[Dict]) -> str:
+    """12-23 chart: the companies about to hold a meeting, by whether monthly revenue growth is speeding up or slowing down
+    (近 3 個月年增率比再之前快或慢幾個百分點).  Financials are left out, as in the sentence above it."""
+    from tools import viz as VZ
+    rs = [r for r in one if (r.get("prog") or {}).get("accel") is not None and not r["code"].startswith(FIN) and abs(r["prog"]["accel"]) <= 200]
+    if len(rs) < 3:
+        return ""
+    rs = sorted(rs, key=lambda r: -r["prog"]["accel"])
+    show = rs if len(rs) <= 14 else rs[:7] + rs[-7:]
+    bars = []
+    for r in show:
+        pg = r["prog"]
+        d = r["date"][5:].replace("-", "/")
+        bars.append((f'{"⭐ " if r.get("tw50") else ""}<b>{esc(r["name"])}</b> <span class="muted small">{esc(r["code"])}</span>', pg["accel"],
+                     f'{r["name"]} {r["code"]}|法說會 {d}（{r["kind"]}）|最新月營收年增 {_pct(pg.get("yoy"))}|近 3 個月比之前 {pg["accel"]:+.0f} 個百分點',
+                     f'<b>{pg["accel"]:+.0f}</b> 百分點<span class="muted small">・{d} 法說</span>'))
+    g = VZ.divbars(bars, unit="", fmt="+.0f", cls_="v-rw2")
+    if not g:
+        return ""
+    more = f"（共 {len(rs)} 家，這裡列加速最多和放緩最多的各 7 家）" if len(rs) > len(show) else ""
+    return ('<h4>要開法說會的公司：月營收成長在加速還是放緩' + more + '</h4>' + g
+            + '<p class="small muted">數字＝近 3 個月營收年增率，比再之前的 3 個月快或慢幾個百分點。往右是加速、往左是放緩；不含金融股。</p>')
+
+
 def sec_tw_earn_preview(eng=None) -> str:
     try:
         v = view()
@@ -277,6 +301,7 @@ def sec_tw_earn_preview(eng=None) -> str:
     body = (f'<p class="rimp big2"><b>一句話看懂：{esc(lead)}</b></p>' + (f'<p class="small">{esc(sub)}</p>' if sub else "")
             + '<p class="small">台股的優勢：每月 10 日前就公布上個月營收，所以季報出來前，已經知道這一季的一兩個月。下面每場法說會都配上'
               '「這一季營收已經走到哪」；⭐＝台灣 50 成分股。「券商論壇」是券商邀請的投資論壇，通常不公布新的財務數字；「自辦法說」才是公司自己的財報說明。</p>'
+            + _accel_chart(one)
             + (fold_items(items, 12, "場") if items else '<p class="small muted">接下來 3 週沒有大公司的法說會。</p>')
             + (f'<details class="sgx"><summary>其他公司的法說會（{len(rest)} 場，不在追蹤範圍）</summary>{fold_rows(rest, 30, HEAD, "場")}</details>' if rest else "")
             + _us_links_html(links)

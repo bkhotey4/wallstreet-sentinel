@@ -408,6 +408,28 @@ CSS = """
 @media(max-width:640px){.vz-r{grid-template-columns:minmax(0,1fr)}.vz-rows.v-st .vz-r{grid-template-columns:minmax(0,1fr) auto}
 .vz-rows.v-st .vz-l{grid-column:1}.vz-rows.v-st .vz-rt{grid-column:2;grid-row:1}.vz-rows.v-st .vz-c{grid-column:1/-1}.vz-rows{gap:10px 0}.vz-ax .vz-l,.vz-ax .vz-rt{display:none}
 .vz-grp{grid-template-columns:minmax(0,1fr)}.vz-rows.v-zb .vz-v{min-width:0}}
+/* 12-23 text diet (SK: 「現在網站上很多文字..看了好累」): long paragraphs, lists and tables start short and open on a tap.
+   Nothing is removed from the page; html.dz-off (the 完整 button) shows everything as before. */
+.dz-c{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;cursor:pointer;position:relative}
+.dz-c.dz-n{-webkit-line-clamp:1}
+.dz-c::after{content:"展開 ▾";position:absolute;right:0;bottom:0;padding:0 8px;border-radius:9px;font-size:11.5px;line-height:1.55;font-weight:600;color:var(--ac);background:var(--card2);border:1px solid var(--bd)}
+html[lang="en"] .dz-c::after{content:"More ▾"}
+.dz-c:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.dz-c.dz-o{display:block;overflow:visible;cursor:auto}.dz-c.dz-o::after{content:none}
+.dz-h{display:none!important}
+.dz-t{max-height:420px;overflow-y:hidden;position:relative}
+.dz-t::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;pointer-events:none;background:linear-gradient(180deg,transparent,var(--card))}
+.dz-btn{display:inline-block;margin:6px 0 10px;padding:4px 12px;border-radius:999px;border:1px solid var(--bd);background:var(--card2);color:var(--ac);font:600 12.5px/1.5 inherit;cursor:pointer}
+.dz-btn:hover{border-color:var(--ac)}li.dz-li{list-style:none;margin-left:-1.2em}.dz-blk{grid-column:1/-1;justify-self:start}
+.dz-s{display:none!important}
+h3.dz-sh{cursor:pointer;padding:9px 12px;margin:8px 0 0;border:1px solid var(--bd);border-radius:10px;background:var(--card2)}
+h3.dz-sh::before{content:"▸ ";color:var(--ac)}h3.dz-sh.dz-so::before{content:"▾ "}h3.dz-sh:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+h3.dz-sh.dz-so{margin-bottom:8px}
+.dz-off .dz-s{display:revert!important}.dz-off h3.dz-sh{cursor:auto;padding:0;border:0;background:none;margin:revert}.dz-off h3.dz-sh::before{content:none}
+li.dz-li{counter-increment:list-item 0}
+.dz-off .dz-c{display:block;overflow:visible;cursor:auto}.dz-off .dz-c::after{content:none}.dz-off .dz-h{display:revert!important}
+.dz-off .dz-t{max-height:none;overflow-y:visible}.dz-off .dz-t::after{content:none}.dz-off .dz-btn{display:none}
+@media print{.dz-s{display:revert!important}h3.dz-sh::before{content:none}.dz-c{display:block;overflow:visible}.dz-c::after{content:none}.dz-h{display:revert!important}.dz-t{max-height:none;overflow-y:visible}.dz-t::after,.dz-btn{display:none}}
 """
 
 # one delegated tooltip for every [data-vt] mark: "first line|second line"; pointer, tap and keyboard focus
@@ -420,4 +442,71 @@ function ptr(ev){var t=ev.target.closest&&ev.target.closest('[data-vt]');if(t)pu
 document.addEventListener('pointermove',ptr);document.addEventListener('pointerdown',ptr);
 document.addEventListener('focusin',function(ev){var t=ev.target.closest&&ev.target.closest('[data-vt]');if(!t)return;var r=t.getBoundingClientRect();put(t,r.left+r.width/2,r.top);});
 document.addEventListener('focusout',off);window.addEventListener('scroll',off,{passive:true});})();
+/* text diet: see the CSS note.  Works card by card when a card first comes into view, so hidden tabs cost nothing. */
+(function(){var D=document,R=D.documentElement,KEY='wss_diet';
+function get(){try{return localStorage.getItem(KEY);}catch(e){return null;}}
+function set(v){try{localStorage.setItem(KEY,v);}catch(e){}}
+function txt(off){var b=D.getElementById('dietBtn');if(b){var en=R.lang==='en';b.textContent=off?(en?'Full':'完整'):(en?'Brief':'精簡');b.setAttribute('aria-pressed',off?'false':'true');
+ b.title=off?'現在顯示全部文字；按一下改成精簡（長段落、長表格先收起來）':'現在是精簡顯示；按一下改成顯示全部文字';}}
+function mode(off){R.classList.toggle('dz-off',!!off);txt(off);}
+mode(get()==='off');
+var SKIP='details:not([open]),.rimp,.big2,.upd,.sub,.takeaways,.vz-lg,.fmctl,.sbox,[data-dz="off"]',BLK={rpt:3,ecard:6,guru:4};
+function inSkip(e,card){var p=e.closest(SKIP);return !!(p&&card.contains(p));}
+function btn(label,en){var b=D.createElement('button');b.type='button';b.className='dz-btn';b.textContent=(R.lang==='en'&&en)?en:label;return b;}
+function para(e){if((e.textContent||'').replace(/\s+/g,'').length<110)return;
+ e.classList.add('dz-c');if(e.classList.contains('note'))e.classList.add('dz-n');
+ if(e.offsetParent!==null&&e.scrollHeight<=e.clientHeight+3){e.classList.remove('dz-c','dz-n');return;}
+ e.tabIndex=0;e.setAttribute('role','button');e.setAttribute('aria-expanded','false');}
+function list(l){var li=[].filter.call(l.children,function(c){return c.tagName==='LI';});if(li.length<=6)return;
+ var tail=l.getAttribute('data-dz')==='tail',keep=5,hid=tail?li.slice(0,li.length-keep):li.slice(keep);
+ hid.forEach(function(x){x.classList.add('dz-h');});
+ var w=D.createElement('li');w.className='dz-li';var b=btn((tail?'看更早的 ':'看其餘 ')+hid.length+' 則',(tail?'Show ':'Show ')+hid.length+(tail?' earlier':' more'));w.appendChild(b);
+ if(tail)l.insertBefore(w,l.firstChild);else l.appendChild(w);
+ b.addEventListener('click',function(){hid.forEach(function(x){x.classList.remove('dz-h');});w.remove();});}
+function table(t){var n=t.tBodies.length?t.tBodies[0].rows.length:t.rows.length;if(n<=14&&!(t.offsetParent!==null&&t.offsetHeight>620))return;
+ var box=t.parentElement;if(!box.classList.contains('scroll')){box=D.createElement('div');t.parentNode.insertBefore(box,t);box.appendChild(t);}
+ if(box.dataset.dzDone)return;box.dataset.dzDone='1';box.classList.add('dz-t');
+ var b=btn('顯示完整表格（'+n+' 列）','Show the whole table ('+n+' rows)');box.parentNode.insertBefore(b,box.nextSibling);
+ b.addEventListener('click',function(){box.classList.remove('dz-t');b.remove();});}
+function blocks(c){Object.keys(BLK).forEach(function(k){var seen=[];c.querySelectorAll('.'+k).forEach(function(e){var par=e.parentElement;if(seen.indexOf(par)>=0)return;seen.push(par);
+  if(inSkip(e,c))return;var runs=[],cur=null;[].forEach.call(par.children,function(x){if(x.classList.contains(k)){if(!cur){cur=[];runs.push(cur);}cur.push(x);}else cur=null;});
+  runs.forEach(function(kids){if(kids.length<=BLK[k]+1)return;
+   var hid=kids.slice(BLK[k]);hid.forEach(function(x){x.classList.add('dz-h');});var b=btn('看其餘 '+hid.length+' 則','Show '+hid.length+' more');b.classList.add('dz-blk');par.insertBefore(b,hid[0]);
+   b.addEventListener('click',function(){hid.forEach(function(x){x.classList.remove('dz-h');});b.remove();});});});});}
+function dets(c){var d=[].filter.call(c.querySelectorAll('details[open]'),function(x){var up=x.parentElement.closest('details');return !(up&&c.contains(up));});
+ if(d.length<3)return;d.slice(1).forEach(function(x){x.dataset.dzd='1';if(!R.classList.contains('dz-off'))x.open=false;});}
+function secs(c){if(c.offsetParent===null||c.offsetHeight<1500)return;var ks=[].slice.call(c.children),hs=ks.filter(function(k){return k.tagName==='H3';});if(hs.length<3)return;
+ var top=c.getBoundingClientRect().top;hs.forEach(function(h,i){if(i===0||h.getBoundingClientRect().top-top<700)return;
+  var body=[],e=h.nextElementSibling;while(e&&e.tagName!=='H3'){if(!(e.tagName==='P'&&e.classList.contains('note')))body.push(e);e=e.nextElementSibling;}
+  if(!body.length)return;h.classList.add('dz-sh');h.tabIndex=0;h.setAttribute('role','button');h.setAttribute('aria-expanded','false');body.forEach(function(x){x.classList.add('dz-s');});
+  h._dz=body;});}
+function sopen(h,on){if(!h._dz)return;var o=on===undefined?!h.classList.contains('dz-so'):on;h.classList.toggle('dz-so',o);h.setAttribute('aria-expanded',o?'true':'false');h._dz.forEach(function(x){x.classList.toggle('dz-s',!o);});}
+function undiet(c){c.querySelectorAll('.dz-btn').forEach(function(b){b.click();});c.querySelectorAll('.dz-c:not(.dz-o)').forEach(open);c.querySelectorAll('.dz-sh').forEach(function(h){sopen(h,true);});
+ c.querySelectorAll('details[data-dzd]').forEach(function(x){x.open=true;});}
+function card(c){if(c.dataset.dz)return;c.dataset.dz='1';dets(c);blocks(c);
+ c.querySelectorAll('ul,ol').forEach(function(l){if(!inSkip(l,c))list(l);});
+ c.querySelectorAll('table').forEach(function(t){if(!inSkip(t,c)&&!t.classList.contains('vz-heat'))table(t);});
+ c.querySelectorAll('p').forEach(function(e){if(!inSkip(e,c)&&!e.closest('table')&&!e.querySelector('input,select,button,textarea'))para(e);});secs(c);}
+function open(e){e.classList.add('dz-o');e.setAttribute('aria-expanded','true');e.removeAttribute('role');e.removeAttribute('tabindex');}
+D.addEventListener('click',function(ev){var t=ev.target;if(t.id==='dietBtn'){var off=!R.classList.contains('dz-off');set(off?'off':'on');mode(off);D.querySelectorAll('details[data-dzd]').forEach(function(x){x.open=off;});return;}
+ var sh=t.closest&&t.closest('.dz-sh');if(sh&&!R.classList.contains('dz-off')&&!t.closest('a,button,input,select')){sopen(sh);return;}
+ if(t.closest&&t.closest('a,button,input,select,summary,label'))return;var e=t.closest&&t.closest('.dz-c:not(.dz-o)');
+ if(e&&!R.classList.contains('dz-off')){var sel=window.getSelection&&String(window.getSelection());if(!sel)open(e);}});
+function used(ev){var t=ev.target;if(!t.matches||!t.matches('input[type=search],input[type=text],select'))return;var c=t.closest('section.card');if(c){card(c);undiet(c);}}
+D.addEventListener('input',used,true);D.addEventListener('change',used,true);
+D.addEventListener('keydown',function(ev){if((ev.key==='Enter'||ev.key===' ')&&ev.target.classList&&ev.target.classList.contains('dz-sh')&&!R.classList.contains('dz-off')){ev.preventDefault();sopen(ev.target);return;}
+ if((ev.key==='Enter'||ev.key===' ')&&ev.target.classList&&ev.target.classList.contains('dz-c')&&!ev.target.classList.contains('dz-o')){ev.preventDefault();open(ev.target);}});
+function reveal(el){for(var e=el;e&&e!==D.body;e=e.parentElement){if(e.classList.contains('dz-h')){var l=e.parentElement,b=l&&l.querySelector(':scope>.dz-li .dz-btn');if(!b){b=e.previousElementSibling;while(b&&!b.classList.contains('dz-blk'))b=b.previousElementSibling;}if(b)b.click();else e.classList.remove('dz-h');}
+  if(e.classList.contains('dz-t')){var nb=e.nextElementSibling;if(nb&&nb.classList.contains('dz-btn'))nb.click();else e.classList.remove('dz-t');}
+  if(e.classList.contains('dz-c'))open(e);
+  if(e.classList.contains('dz-s')){var h=e.previousElementSibling;while(h&&!h.classList.contains('dz-sh'))h=h.previousElementSibling;if(h)sopen(h,true);}
+  if(e.tagName==='DETAILS'&&e.dataset.dzd)e.open=true;}}
+function hash(){var id=decodeURIComponent((location.hash||'').slice(1));if(!id)return;var el=D.getElementById(id);if(!el)return;var c=el.closest('section.card');if(c)card(c);reveal(el);}
+window.addEventListener('hashchange',hash);
+function start(){var cs=D.querySelectorAll('section.card');
+ if(!('IntersectionObserver' in window)){cs.forEach(card);hash();return;}
+ var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){io.unobserve(x.target);card(x.target);}});},{rootMargin:'600px 0px'});
+ cs.forEach(function(c){io.observe(c);});hash();
+ new MutationObserver(function(){txt(R.classList.contains('dz-off'));}).observe(R,{attributes:true,attributeFilter:['lang']});}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',start);else start();})();
 """

@@ -72,7 +72,28 @@ def _scan_pane(r: Dict) -> str:
            f'其中量能 1.5 倍以上的 {sum(1 for h in hits if (h.get("rvol") or 0) >= 1.5)} 檔（依量能排序）。'
            f'時光機只跑量能最大的前 5 檔。</p>'
            + _rule_line(r))
-    return top + (fold_rows(rows, 12, head, "檔") if rows else '<p class="muted small">這一盤沒有股票突破開盤區間。</p>')
+    return top + _scan_chart(hits) + (fold_rows(rows, 12, head, "檔") if rows else '<p class="muted small">這一盤沒有股票突破開盤區間。</p>')
+
+
+def _scan_chart(hits: List[Dict]) -> str:
+    """12-23 chart: the breakouts of this session, right = closed above the opening range, left = closed below it, by how far
+    (percent past the range edge); the volume multiple sits beside each bar.  Same order as the table (largest volume first)."""
+    from tools import viz as VZ
+    bars = []
+    for h in hits[:12]:
+        v = h.get("edge_pct")
+        if v is None:
+            continue
+        v = v if h["side"] == "buy" else -v
+        vol = f'量能 {h["rvol"]} 倍' if h.get("rvol") else "量能 —"
+        bars.append((f'<b>{esc(h.get("name") or h["sym"])}</b>{" ✅" if h.get("rule_ok") else ""} <span class="muted small">{esc(h["sym"])}</span>', v,
+                     f'{h.get("name") or h["sym"]} {h["sym"]}|{"向上突破" if h["side"] == "buy" else "向下跌破"}・{h.get("time") or ""}|超出開盤區間 {v:+.2f}%|{vol}',
+                     f'<b>{v:+.2f}%</b><span class="muted small">・{vol}</span>'))
+    g = VZ.divbars(bars, unit="", fmt="+.1f", cls_="v-rw2") if len(bars) >= 2 else ""
+    if not g:
+        return ""
+    return ('<h4>突破了多少：往右＝向上突破、往左＝向下跌破（超出開盤區間的百分比'
+            + (f"，量能最大的 {len(bars)} 檔" if len(hits) > len(bars) else "") + '）</h4>' + g)
 
 
 def _rule_line(r: Dict) -> str:
@@ -183,8 +204,8 @@ def _lab(lb: Dict, zh: str) -> str:
                '代表目前看到的優勢多半是運氣，照著做不代表會賺。')
     return (f'<p class="small"><b>規則實驗室（{zh}）</b>：試了 {lb["tested"]} 組條件×出場，用前 {lb["is_days"]} 天（到 {esc(lb["split"])} 前）挑最好的 3 組，'
             f'再看它們在後 {lb["oos_days"]} 天的表現。{verdict}</p>'
-            '<table class="mini"><tr><th>條件；出場</th><th>前段筆數</th><th>前段平均</th><th>後段筆數</th><th>後段平均</th><th>後段勝率</th></tr>'
-            f'{base}{rows}</table>')
+            '<div class="scroll"><table class="mini"><tr><th>條件；出場</th><th>前段筆數</th><th>前段平均</th><th>後段筆數</th><th>後段平均</th><th>後段勝率</th></tr>'
+            f'{base}{rows}</table></div>')            # 12-23: six columns ran ~28 px past a 390 px phone screen
 
 
 def sec_dt_backtest(eng=None) -> str:

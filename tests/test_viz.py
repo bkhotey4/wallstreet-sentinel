@@ -572,6 +572,88 @@ def test_batch7_orb_backtest_bars():
     assert DT._bt_pane({}).count("vz-") == 0
 
 
+def _batch8_pieces():
+    """Stand-in data for the 12-23 batch (also used to look at the charts by eye)."""
+    from datetime import date, timedelta
+    from tools import site_twbubble as TB, site_sections as SS, site_tw_earn as TE, site_ipo as IP, site_daytrade as DT, site_econ as EC, site_threads as TH
+    out = {}
+    inds = [{"name": n, "light": l, "now": v, "dg": dg, "unit": u, "z": z, "pct": p, "date": "2026-12-22"} for n, l, v, dg, u, z, p in (
+        ("融資餘額占市值", "🔴", 1.42, 2, "%", 2.4, 97), ("當沖占成交比重", "🟡", 41.5, 1, "%", 1.3, 88), ("加權指數本益比", "🟢", 21.3, 1, "倍", 0.4, 61),
+        ("成交值周轉率", "🟢", 0.52, 2, "%", -0.6, 30), ("新開戶數", "⚪", 91500, 0, "戶", None, None), ("外資期貨淨部位", "🟡", -3.9, 1, "萬口", 3.6, 99))]
+    out["bubble"] = TB.heat_bars(inds)
+    rows = [{"name": "公司" + str(i), "code": str(2300 + i), "score": 88 - i * 2.4, "tech": 70.0, "intel": 55.0, "r6": 12.0, "r1d": 0.8 - i * 0.1,
+             "patterns": ([{"pattern": "breakout"}] if i % 3 == 0 else []) + ([{"pattern": "pullback"}] if i % 4 == 0 else [])} for i in range(24)]
+    m = {"rows": rows, "breadth": {"above200": 62.0, "above50": 41.0, "new_high": 9, "new_low": 3, "n": 234},
+         "backtest": {"breakout": {"n": 180, "win": 58.0, "base_win": 52.0, "avg": 2.1}, "pullback": {"n": 420, "win": 49.0, "base_win": 52.0, "avg": 0.4},
+                      "vcp": {"n": 6, "win": 80.0, "base_win": 52.0, "avg": 5.0}, "macd": {"n": 90, "win": None, "base_win": 52.0}}}
+    out["score"] = SS._score_charts(m)
+    out["signal"] = SS._signal_charts(m)
+    one = [{"name": "法說" + str(i), "code": ("2881" if i == 3 else str(3000 + i)), "date": "2026-12-%02d" % (23 + i % 7), "kind": "法說會", "tw50": i % 5 == 0,
+            "prog": {"accel": (None if i == 1 else 900.0 if i == 2 else (i - 9) * 4.0), "yoy": 12.0}} for i in range(20)]
+    out["accel"] = TE._accel_chart(one)
+
+    def st(med, pos, n):
+        return {"med": med, "pos": pos, "n": n}
+    su = {"big": {"day1": st(14.2, 71, 48), "x60": st(-6.5, 38, 44), "x120": st(-11.0, 33, 40), "vs_offer": st(3.1, 54, 48), "lockx": st(-2.2, 41, 30)},
+          "small": {"day1": st(-1.0, 44, 120), "x60": st(-22.4, 21, 110), "x120": None, "vs_offer": st(-48.0, 15, 120)}}
+    out["ipo"] = IP._hist_chart(su, {"day1": st(38.0, 86, 61), "d20": st(21.5, 74, 58), "x60": st(4.4, 55, 50), "vs_offer": st(17.0, 69, 61)})
+    hits = [{"sym": "%d.TW" % (2330 + i), "name": "標的" + str(i), "side": "buy" if i % 3 else "sell", "edge_pct": (None if i == 5 else 0.3 + i * 0.25),
+             "rvol": (None if i == 2 else 1.5 + i), "time": "09:%02d" % (15 + i), "rule_ok": i % 4 == 0} for i in range(15)]
+    out["scan"] = DT._scan_chart(hits)
+    t0 = date(2026, 12, 23)
+    by = {}
+    for i, (z, imp) in enumerate((("PCE 物價", 3), ("GDP 修正值", 2), ("耐久財訂單", 2), ("消費者信心", 1), ("非農就業", 3), ("失業率", 3), ("ISM 製造業", 2), ("CPI", 3))):
+        by.setdefault((t0 + timedelta(days=(0, 0, 1, 2, 9, 9, 12, 20)[i])).isoformat(), []).append({"zh": z, "imp": imp})
+    by["2026-12-01"] = [{"zh": "過去的事", "imp": 3}]
+    out["econ"] = EC._busy_chart(by, t0.isoformat())
+    th = [{"id": "t%d" % i, "zh": "主線" + str(i), "state": s, "n48": n, "base": b} for i, (s, n, b) in enumerate(
+        (("升溫", 27, 4.8), ("官方新文件", 3, 2.5), ("有消息", 6, 5.0), ("安靜", 0, 1.2), ("安靜", 1, 3.0), ("升溫", 9, 2.0)))]
+    out["threads"] = TH._heat_chart(th)
+    return out
+
+
+def test_batch8_charts():
+    from tools import site_sections as SS, site_tw_earn as TE, site_ipo as IP, site_daytrade as DT, site_econ as EC, site_threads as TH
+    o = _batch8_pieces()
+    for k, h in o.items():
+        assert h and "vz-" in h, k
+        for w in _widths(h):
+            assert 0 <= w <= 100, (k, w)
+    b = o["bubble"]                                     # every indicator keeps its value and date; no reading yet = grey, +2 = red
+    assert b.count('class="vz-r"') == 6 and "1.42%" in b and "91,500 戶" in b and "歷史累積中" in b and b.count("2026-12-22") >= 6 and "v-dn" in b and "v-warn" in b
+    s = o["score"]
+    assert s.count("vz-bar") == 0 and s.count("vz-hb") == 10 and "公司0" in s and "公司10" not in s and "全部 24 檔" in s and "62%" in s and "9／3 檔" in s
+    assert SS._score_charts({"rows": []}) == ""
+    g = o["signal"]                                     # 2 patterns today; backtest bars only for n >= 10 with a hit rate (2 of 4)
+    assert "帶量突破" in g and "<b>8</b> 檔" in g and "<b>6</b> 檔" in g and "<b>+6.0</b> 百分點" in g and "<b>-3.0</b> 百分點" in g and "收斂後突破" not in g
+    a = o["accel"]                                      # 20 rows: one has no number, one is a 900-point outlier, one is a bank → 17, shown 7 + 7
+    assert "共 17 家" in a and a.count("百分點<span") == 14 and "2881" not in a and "+900" not in a and "法說0" in a and "法說19" in a
+    assert TE._accel_chart([]) == ""
+    i = o["ipo"]
+    assert i.count("<h4>") == 3 and "<b>+14%</b>" in i and "贏過標普 38%" in i and "<b>-48%</b>" in i and "120 個交易日後" in i.split("募資不到")[0] and "120 個交易日後" not in i.split("募資不到")[1] and "<b>+38%</b>" in i
+    assert IP._hist_chart({}, {}) == ""
+    c = o["scan"]                                       # at most 12 names, the one without a number is skipped; falls go left
+    assert "量能最大的 11 檔" in c and "標的5<" not in c and "<b>-0.30%</b>" in c and "<b>+0.55%</b>" in c and "量能 —" in c and "標的12" not in c
+    assert DT._scan_chart([]) == "" and DT._scan_chart([{"sym": "X", "side": "buy", "edge_pct": 1.0}]) == ""
+    e = o["econ"]                                       # one column per day from today; ★ events are left out; past days never show
+    assert e.count("vz-col") >= 21 and "PCE 物價、GDP 修正值" in e and "消費者信心" not in e and "過去的事" not in e and e.count('class="chip"') == 3
+    assert EC._busy_chart({}, "2026-12-23") == "" and EC._busy_chart({"2026-12-24": [{"zh": "小數據", "imp": 1}]}, "2026-12-23") == ""
+    t = o["threads"]                                    # threads with headlines are shown, the silent one is folded, nothing is dropped
+    assert t.count("vz-fold") == 1 and "其餘 1 條主線（這 48 小時沒有新聞）" in t and "27 則" in t and "主線3" in t and t.index("主線0") < t.index("主線5") < t.index("主線1")
+    assert TH._heat_chart([]) == ""
+
+
+def test_text_diet_script_is_on_the_page():
+    """12-23: long text starts short and opens on a tap.  The script must never remove anything, and 完整 must undo it all."""
+    from tools import viz as VZ
+    assert "dz-off" in VZ.CSS and "dietBtn" in VZ.JS and "wss_diet" in VZ.JS
+    for cls in ("dz-c", "dz-h", "dz-t", "dz-s"):
+        assert "." + cls in VZ.CSS and ".dz-off ." + cls in VZ.CSS, cls            # every hiding rule has its 完整 counterpart
+    assert ".remove()" in VZ.JS and "innerHTML" not in VZ.JS.split("/* text diet:")[1]      # only its own buttons are removed, content is never rewritten
+    src = (Path(__file__).resolve().parents[1] / "tools" / "build_site.py").read_text(encoding="utf-8")
+    assert 'id="dietBtn"' in src
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

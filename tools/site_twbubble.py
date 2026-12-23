@@ -261,6 +261,23 @@ def concentration(cv: Dict) -> tuple:
     return line, det
 
 
+def heat_bars(inds: List[Dict]) -> str:
+    """12-23 chart: every indicator on one scale — how many standard deviations it sits from its own average.  The shaded
+    middle is ±1 (nothing unusual); the bar turns amber at +1 and red at +2, the same rule as the lights."""
+    from tools import viz as VZ
+    items = []
+    for x in inds:
+        z = x.get("z")
+        kind = "na" if z is None else "dn" if z >= 2 else "warn" if z >= 1 else "ac"
+        val = esc(_fmt(x))
+        text = f'<b>{val}</b><span class="muted small">・{"z " + format(z, "+.1f") if z is not None else "歷史累積中"}</span>'
+        pct = "" if x.get("pct") is None else f'|在自己歷史的第 {x["pct"]} 百分位'
+        tip = f'{x["name"]}|現在 {_fmt(x)}|{"離平均 " + format(z, "+.1f") + " 個標準差" if z is not None else "歷史還不夠長，先不亮燈"}{pct}|{x["date"]}'
+        items.append({"label": f'{x["light"]} <b>{esc(x["name"])}</b>', "sub": esc(x["date"]), "z": z, "text": text, "kind": kind, "tip": tip})
+    return ('<h4>每項指標離自己的歷史平均多遠（單位：標準差；往右＝比平常熱）</h4>' + VZ.zbars(items, clip=3.0, unit="個標準差")
+            + VZ.legend([("ac", "box", "平常範圍"), ("warn", "box", "偏熱（+1 以上）"), ("dn", "box", "少見的熱（+2 以上）"), ("mid", "band", "灰底＝±1 個標準差內")]))
+
+
 def sec_tw_bubble(eng) -> str:
     from wsb.data import tw_bubble as B
     v = _v(eng) or {}
@@ -270,10 +287,7 @@ def sec_tw_bubble(eng) -> str:
     body = f'<p class="rimp big2"><b>{T(lead(v), "")}</b></p>'
     body += ('<p>台股這幾年漲很多，大家擔心是不是泡沫。這張卡不猜時間，只把常見的泡沫徵兆一項一項量出來：'
              '每項都拿來和<b>自己過去幾年</b>比，高出平均 1 個標準差亮 🟡、2 個標準差亮 🔴。</p>')
-    kv = "".join(f'<div><span class="muted">{x["light"]} {esc(x["name"])}</span><b>{esc(_fmt(x))}</b>'
-                 f'<span class="small muted">{"z " + format(x["z"], "+.1f") if x["z"] is not None else "歷史累積中"}・{esc(x["date"])}</span></div>'
-                 for x in inds)
-    body += f'<div class="kv">{kv}</div>'
+    body += heat_bars(inds)
     try:                                           # 12-04: 台積電權重與外資持股市值比（證交所兩張日表自算）
         from wsb.data import tw_mktcap as TMC
         cline, cdet = concentration(TMC.view())

@@ -122,11 +122,45 @@ def _score_table(m: Dict) -> str:
              f'<span class="chip">{T("創 52 週新高", "52w highs")} {br.get("new_high", 0)} / {T("新低", "lows")} {br.get("new_low", 0)}</span>'
              f'<span class="chip">{T("資料日", "As of")} {esc(m.get("asof") or "—")}</span></div>')
     miss = (f'<p class="note">{T("暫缺資料：", "Missing: ")}{esc("、".join(m["missing"][:12]))}</p>' if m.get("missing") else "")
-    return (chips + _theme_filter(m["rows"], tid) + f'<div class="scroll"><table class="score" id="{tid}"><thead><tr>'
+    return (_score_charts(m) + chips + _theme_filter(m["rows"], tid) + f'<div class="scroll"><table class="score" id="{tid}"><thead><tr>'
             f'<th class="r">#</th><th>{T("個股", "Stock")}</th><th>{T("綜合分數", "Score")}</th><th class="r opt">{T("技術", "Tech")}</th>'
             f'<th class="r opt">{T("情報", "Intel")}</th><th class="r opt">{T("5日分數變化", "5d Δ")}</th><th class="r">{T("今日", "1D")}</th>'
             f'<th class="r opt">{T("1月", "1M")}</th><th class="r">{T("6月", "6M")}</th><th class="r opt">RSI</th>'
             f'</tr></thead><tbody>{"".join(rows)}</tbody></table></div>' + miss)
+
+
+def _score_charts(m: Dict) -> str:
+    """12-23 charts above the board: how the scores are spread, market breadth as meters, and the ten highest scores."""
+    from tools import viz as VZ
+    rs = [r for r in m.get("rows") or [] if r.get("score") is not None]
+    if len(rs) < 5:
+        return ""
+    cut = [(70, "up", "70 分以上（強）"), (55, "up2", "55 到 70"), (45, "mid", "45 到 55（中間）"), (-1, "dn", "45 以下（弱）")]
+    cnt = [0] * len(cut)
+    for r in rs:
+        cnt[next(i for i, c in enumerate(cut) if r["score"] >= c[0])] += 1
+    seg = VZ.seg([(n, k, z, f"{n} 檔") for n, (_c, k, z) in zip(cnt, cut)], "分數分布")
+    br = m.get("breadth") or {}
+    tl = []
+    if br.get("above200") is not None:
+        tl.append({"label": "站上 200 日線", "value": f'{br["above200"]:.0f}%', "meter": br["above200"], "base": 50, "sub": "長期趨勢向上的比例"})
+    if br.get("above50") is not None:
+        tl.append({"label": "站上 50 日線", "value": f'{br["above50"]:.0f}%', "meter": br["above50"], "base": 50, "sub": "中期趨勢向上的比例"})
+    if br.get("n"):
+        hi, lo = br.get("new_high", 0), br.get("new_low", 0)
+        tl.append({"label": "創 52 週新高／新低", "value": f"{hi}／{lo} 檔", "meter": hi / max(hi + lo, 1) * 100 if hi + lo else None, "kind": "up",
+                   "sub": f'評分池 {br["n"]} 檔'})
+    top = []
+    for r in rs[:10]:
+        d1 = (r.get("quote") or {}).get("chg_pct", r.get("r1d"))
+        top.append({"label": f'<b>{esc(r["name"])}</b> <span class="muted small">{esc(r["code"])}</span>', "v": r["score"], "base": 50,
+                    "kind": "up" if r["score"] >= 70 else "ac",
+                    "text": f'<b>{r["score"]:.0f}</b> 分<span class="muted small">・今日 {num(d1, 1, sign=True, pct=True)}</span>',
+                    "tip": f'{r["name"]} {r["code"]}|綜合分數 {r["score"]:.0f}|技術面 {num(r.get("tech"), 0)}、情報面 {num(r.get("intel"), 0)}|6 個月 {num(r.get("r6"), 0, sign=True, pct=True)}'})
+    return ('<h4>分數分布：強的多還是弱的多</h4>' + seg
+            + VZ.legend([(k, "box", z) for _c, k, z in cut]) + (VZ.tiles(tl) if tl else "")
+            + '<h4>分數最高的 10 檔（直線＝50 分，中性）</h4>' + VZ.hbars(top, mx=100, cls_="v-rw2")
+            + f'<p class="small muted">下面是全部 {len(rs)} 檔的完整表格，可以搜尋、依族群篩選。</p>')
 
 
 def sec_scores(eng) -> str:
@@ -276,6 +310,31 @@ def _edge(b: Dict) -> Optional[float]:
     return None if b.get("win") is None or b.get("base_win") is None else b["win"] - b["base_win"]
 
 
+def _signal_charts(m: Dict) -> str:
+    """12-23 charts above the pattern table: how many names show each pattern today, and how each pattern did here against
+    an ordinary day (the same numbers as the folded backtest table)."""
+    from tools import viz as VZ
+    cnt: Dict[str, int] = {}
+    for r in m.get("rows") or []:
+        for h in r.get("patterns") or []:
+            cnt[h["pattern"]] = cnt.get(h["pattern"], 0) + 1
+    out = ""
+    if cnt:
+        its = [{"label": f"<b>{esc(PATTERNS_T.get(k, (k, k))[0])}</b>", "v": n, "text": f"<b>{n}</b> 檔",
+                "tip": f"{PATTERNS_T.get(k, (k, k))[0]}|今天有 {n} 檔出現這個型態"} for k, n in sorted(cnt.items(), key=lambda kv: -kv[1])]
+        out += '<h4>今天各型態出現在幾檔股票上</h4>' + VZ.hbars(its, cls_="v-nar")
+    bt = [(k, b) for k, b in (m.get("backtest") or {}).items() if _edge(b) is not None and (b.get("n") or 0) >= 10]
+    if bt:
+        bars = [(f"<b>{esc(PATTERNS_T.get(k, (k, k))[0])}</b>", _edge(b),
+                 f'{PATTERNS_T.get(k, (k, k))[0]}|過去 {b.get("n", 0)} 次|20 日後上漲比例 {b["win"]:.0f}%（任一天 {b["base_win"]:.0f}%）|平均報酬 {num(b.get("avg"), 1, sign=True, pct=True)}',
+                 f'<b>{_edge(b):+.1f}</b> 百分點<span class="muted small">・{b.get("n", 0)} 次</span>') for k, b in sorted(bt, key=lambda kb: -_edge(kb[1]))]
+        g = VZ.divbars(bars, unit="", fmt="+.1f", cls_="v-rw2")
+        if g:
+            out += ('<h4>這些型態過去約兩年有沒有比「隨便哪一天」好（20 日後上漲比例差幾個百分點）</h4>' + g
+                    + '<p class="small muted">接近 0＝沒有比較好。樣本只有約兩年，規則也是用同一段期間定的，只能當參考。</p>')
+    return out
+
+
 def _signal_table(m: Dict) -> str:
     if not m.get("all") and not m["rows"]:
         return f'<p class="muted">{T("目前沒有符合條件的訊號。", "No qualifying signals right now.")}</p>'
@@ -335,7 +394,7 @@ def _signal_table(m: Dict) -> str:
                f'</tr></thead><tbody>{brow}</tbody></table></div>'
                f'<p class="note">{T("「比基準多」接近 0 代表這個型態在這段期間並沒有比隨便哪一天進場更好；樣本只有約兩年、而且同一段期間同時用來定義規則，僅供參考。", "An edge near 0 means no better than a random day.")}'
                f'　{T("資料日", "As of")} {esc(m["asof"])}・{T("掃描", "Scanned")} {m["n_universe"]} {T("檔", "names")}</p></details>')
-    return (f'<div class="sgbar"><div class="sgps">{pills}</div></div>{_theme_chips(m.get("all") or m["rows"], tid)}'
+    return (_signal_charts(m) + f'<div class="sgbar"><div class="sgps">{pills}</div></div>{_theme_chips(m.get("all") or m["rows"], tid)}'
             f'<div class="scroll"><table class="score sgt" id="{tid}"><thead><tr><th>{T("分級", "Tier")}</th>'
             f'<th>{T("個股", "Stock")}</th><th>{T("型態／狀態", "Pattern / status")}</th><th>{T("強度", "Strength")}</th><th class="r">{T("現價", "Price")}</th>'
             f'<th class="r">{T("支撐／次級支撐參考區", "Support / secondary zone")}</th><th class="r">{T("失效線", "Give-up")}</th><th></th>'

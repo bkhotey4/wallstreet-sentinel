@@ -366,6 +366,37 @@ def _ev_row(e: Dict, today: str) -> str:
             f'<span class="evv">{_val_line(e)}</span>{st}</summary><div class="evb">{body}</div></details>')
 
 
+def _busy_chart(by: Dict[str, List[Dict]], today: str) -> str:
+    """12-23 chart: which of the coming days carry the heavy releases.  One column per calendar day from today; its height
+    is the stars of that day's ★★ and ★★★ releases added up, and the tooltip names them."""
+    from datetime import timedelta
+    from tools import viz as VZ
+    try:
+        d0 = date.fromisoformat(today)
+    except ValueError:
+        return ""
+    ahead = [d for d in by if d >= today]
+    if not ahead:
+        return ""
+    n = min(max((date.fromisoformat(max(ahead)) - d0).days + 1, 7), 46)
+    ser, top = [], []
+    for i in range(n):
+        d = (d0 + timedelta(days=i)).isoformat()
+        evs = [e for e in by.get(d, []) if e["imp"] >= 2]
+        w = sum(e["imp"] for e in evs)
+        names = "、".join(e["zh"] for e in sorted(evs, key=lambda e: -e["imp"])[:5]) + ("…" if len(evs) > 5 else "")
+        lab = d[5:].replace("-", "/")
+        ser.append((lab, float(w), f'{lab} {_wd(d)}|{names}|{len(evs)} 項重要數據' if evs else f'{lab} {_wd(d)}|沒有重要數據'))
+        if any(e["imp"] >= 3 for e in evs):
+            top.append((d, [e for e in evs if e["imp"] >= 3]))
+    if not any(v for _l, v, _t in ser):
+        return ""
+    chips = "".join(f'<span class="chip"><b>{d[5:].replace("-", "/")} {_wd(d)}</b> {esc("、".join(e["zh"] for e in evs[:3]))}</span>' for d, evs in top[:8])
+    return ('<h4>接下來哪幾天最重要（每天重要數據的星數加總，滑過去看是哪些）</h4>'
+            + VZ.cols(ser, unit=" 星", fmt=",.0f", kp="ac", kn="ac", height=96)
+            + (f'<div class="chips">{chips}</div>' if chips else ""))
+
+
 def sec_econ_list(eng) -> str:
     ev = getattr(eng, "econ_view", None) or {}
     if not ev.get("available"):
@@ -387,7 +418,7 @@ def sec_econ_list(eng) -> str:
     note = T(f"資料：Nasdaq 經濟日曆（預期值、前值、公布值）、ForexFactory（本週預期補值）、聯準會官網（會議日期）。{_official_note(ev.get('events') or [])}影響劇本是依總經傳導機制寫成的判斷框架，"
              f"不是預測——實際反應取決於市場事先定價了什麼。歷史反應用快取中的 {ev.get('n_hist', 0)} 筆過去公布（自 {ev.get('hist_from') or '—'} 起）計算。"
              "本頁不構成投資建議。", "Sources: Nasdaq, ForexFactory, federalreserve.gov. Scenarios are a framework, not forecasts. Not advice.")
-    return card("美國經濟日曆（未來約 45 天）", "US economic calendar (next ~45 days)", ctl + f'<div class="evlist">{"".join(days)}</div><p class="note">{note}</p>', "wide")
+    return card("美國經濟日曆（未來約 45 天）", "US economic calendar (next ~45 days)", _busy_chart(by, today) + ctl + f'<div class="evlist">{"".join(days)}</div><p class="note">{note}</p>', "wide")
 
 
 def sec_earn_verdict(eng) -> str:
