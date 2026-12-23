@@ -202,7 +202,7 @@ def sec_etf_rate(eng) -> str:
            "得到兩個敏感度：殖利率每上升 0.1 個百分點、美元每升值 1%，這檔 ETF 平均漲跌多少。美國的收盤在台北開盤前就知道，所以用前一天的美國數字對齊。"
            "相當於存續期間＝殖利率每變動 1 個百分點的漲跌幅（%），長天期美債約 15～20 年；數字越大，利率變動時漲跌越大。"
            "解釋力＝這兩個因素能解釋多少每週漲跌（低於 30% 或方向不對的列為「關係不明顯」）。這是過去的平均關係，利率大幅變動時不一定成立，也不是對利率的預測。")
-    return card("債券 ETF 對利率有多敏感", "How bond ETFs move with US yields", _lead(head) + tab + wb + fb + _how(how, "怎麼算的"), "wide")
+    return card("債券 ETF 對利率有多敏感", "How bond ETFs move with US yields", _lead(head) + _rate_chart(big) + tab + wb + fb + _how(how, "怎麼算的"), "wide")
 
 
 def _fx_note(rows) -> str:
@@ -247,7 +247,7 @@ def sec_etf_lev(eng) -> str:
            "差距＝實際含息報酬 − 倍數 × 對照的漲跌：負數＝耗損（震盪、管理費、期貨轉倉與避險成本），正數＝一路單邊行情讓複利放大。"
            "反向 ETF 遇到對照大漲超過 100% 時，「−1 × 對照」低於 −100%（不可能的報酬），這時不計算差距（顯示「—」）。"
            "海外指數的差距還包含匯率與時差；期貨型的差距包含轉倉成本。這些 ETF 主要設計給短期操作，不是投資建議。")
-    return card("槓桿／反向 ETF：長期不是剛好幾倍", "Leveraged / inverse ETFs over time", _lead(lead) + tab + mb + _how(how, "怎麼算的"), "wide")
+    return card("槓桿／反向 ETF：長期不是剛好幾倍", "Leveraged / inverse ETFs over time", _lead(lead) + _lev_chart(one) + tab + mb + _how(how, "怎麼算的"), "wide")
 
 
 # ------------------------------------------------------------------ 5. 主動式 ETF 成績單
@@ -306,3 +306,54 @@ def perf_map(eng) -> dict:
     pay = {x["code"]: [x["cls"], round(x["capital_share"])] for x in (p.get("payout") or [])}
     return {x["code"]: [None if x.get("tr1y") is None else round(x["tr1y"], 1), None if x.get("tr3y") is None else round(x["tr3y"], 1)]
             + pay.get(x["code"], [None, None]) for x in (p.get("rows") or [])}
+
+
+# ------------------------------------------------------------------ 12-24 charts (batch 9)
+def _plain(v) -> str:
+    return "—" if v is None else f"{v:+.1f}%"
+
+
+def _rate_chart(big) -> str:
+    """How much each of the largest bond ETFs moves when the US 10-year yield rises 0.1 point: the longer the bar, the more it
+    swings with rates.  Same numbers as the table under it."""
+    from tools import viz as VZ
+    rs = sorted((x for x in big if x.get("beta10") is not None), key=lambda x: x["beta10"])
+    if len(rs) < 3:
+        return ""
+
+    def one(x):
+        dur = num(x["dur"], 0)
+        return (_nm(x, 10), x["beta10"], f'{x["code"]} {x["name"]}|殖利率每上升 0.1 個百分點約 {x["beta10"]:+.2f}%|相當於存續期間 {dur} 年|解釋力 {x["r2"] * 100:.0f}%',
+                f'<b>{x["beta10"]:+.2f}%</b><span class="muted small">・約 {dur} 年</span>')
+    first, rest = rs[:12], rs[12:]
+    out = (f'<h4>規模最大的 {len(rs)} 檔：美國 10 年期殖利率每上升 0.1 個百分點，平均漲跌多少（條越長越敏感）</h4>'
+           + VZ.divbars([one(x) for x in first], unit="", fmt="+.2f", cls_="v-rw2"))
+    if rest:
+        out += VZ.fold(f"看其餘 {len(rest)} 檔的圖", VZ.divbars([one(x) for x in rest], unit="", fmt="+.2f", cls_="v-rw2"))
+    return out
+
+
+def _lev_chart(one) -> str:
+    """The gap between what each leveraged / inverse ETF returned in a year and its multiple times the index: left = it fell
+    short (decay), right = a one-way market compounded in its favour."""
+    from tools import viz as VZ
+    rs = sorted(one, key=lambda x: x["gap1y"])
+    if len(rs) < 3:
+        return ""
+    show = rs if len(rs) <= 16 else rs[:10] + rs[-6:]
+
+    mags = sorted((abs(x["gap1y"]) for x in show), reverse=True)
+    cap = mags[1] * 1.6 if mags[0] > mags[1] * 2.5 and mags[1] > 0 else None       # one runaway ETF would flatten every other bar
+    cut = [x for x in show if cap and abs(x["gap1y"]) > cap]
+
+    def row(x):
+        act, mult = _plain(x.get("act1y")), _plain(x.get("mult1y"))
+        g = x["gap1y"]
+        bar = g if not cap or abs(g) <= cap else (cap if g > 0 else -cap)
+        return (_nm(x, 10), bar, f'{x["code"]} {x["name"]}|近 1 年實際 {act}|倍數 × 對照 {mult}|差 {g:+.1f} 個百分點',
+                f'<b>{g:+.0f}</b> 百分點<span class="muted small">・實際 {act}</span>')
+    more = f"（共 {len(rs)} 檔，這裡列差最多的 10 檔和多最多的 6 檔）" if len(rs) > len(show) else ""
+    clip = ("" if not cut else "　" + "、".join(x["code"] for x in cut) + " 差距太大，條的長度有截短，數字以右邊為準。")
+    return ('<h4>近 1 年：實際報酬比「倍數 × 指數」多或少幾個百分點' + more + '</h4>'
+            + VZ.divbars([row(x) for x in show], unit="", fmt="+.0f", cls_="v-rw2")
+            + '<p class="small muted">往左＝比倍數少（震盪耗損、費用、轉倉成本），往右＝比倍數多（一路單邊行情讓複利放大）。' + clip + '</p>')

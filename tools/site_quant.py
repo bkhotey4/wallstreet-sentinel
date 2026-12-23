@@ -409,8 +409,8 @@ def sec_street(eng) -> str:
         unit = T("單位：占未平倉量的百分比（多單減空單）。資產管理機構多半是長期多頭，槓桿資金常拿期貨做避險或套利，所以淨空單不一定代表看空。每週二的部位、週五公布。",
                  "Net long minus short as % of open interest. Leveraged funds often hold shorts as hedges or basis trades. Tuesday positions, published Friday.")
         body += (f'<h3>{T("機構實際怎麼押（CFTC 期貨部位）", "How institutions are positioned (CFTC futures)")}</h3>'
-                 f'<table class="mini"><thead><tr><th>{T("合約", "Contract")}</th><th class="r">{T("資產管理機構淨部位", "Asset managers, net")}</th>'
-                 f'<th class="r">{T("避險基金等槓桿資金淨部位", "Leveraged funds, net")}</th><th>{T("資料日", "As of")}</th></tr></thead><tbody>{rows}</tbody></table>'
+                 f'<div class="scroll"><table class="mini"><thead><tr><th>{T("合約", "Contract")}</th><th class="r">{T("資產管理機構淨部位", "Asset managers, net")}</th>'
+                 f'<th class="r">{T("避險基金等槓桿資金淨部位", "Leveraged funds, net")}</th><th>{T("資料日", "As of")}</th></tr></thead><tbody>{rows}</tbody></table></div>'
                  f'<p class="small muted">{unit}</p>')
     if views:
         body += f'<h3>{T("機構最近公開的觀點", "Latest public commentary")}</h3>'

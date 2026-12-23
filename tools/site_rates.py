@@ -91,13 +91,13 @@ def sec_rates_radar(eng) -> str:
         def row(zh, en, v, dv):
             return (f'<tr><td>{T(zh, en)}</td><td class="r"><b>{num(v, 2)}%</b></td>'
                     f'<td class="r {cls(dv)}">{(num(dv * 100, 0, sign=True) + " bp") if dv is not None else "—"}</td></tr>')
-        body += (f'<h3>{T("1. 殖利率為什麼漲", "1. Why yields moved")}</h3><table class="mini"><thead><tr><th></th><th class="r">{T("目前", "Now")}</th>'
+        body += (f'<h3>{T("1. 殖利率為什麼漲", "1. Why yields moved")}</h3><div class="scroll"><table class="mini"><thead><tr><th></th><th class="r">{T("目前", "Now")}</th>'
                  f'<th class="r">{T("3 個月變化", "3-month change")}</th></tr></thead><tbody>'
                  + row("10 年期名目殖利率", "10-year nominal", d.get("nominal"), d.get("d_nominal"))
                  + row("＝ 實質利率", "= real yield", d.get("real"), d.get("d_real"))
                  + row("＋ 通膨預期", "+ breakeven inflation", d.get("breakeven"), d.get("d_breakeven"))
                  + row("期限溢酬（長債的額外報酬要求）", "Term premium", d.get("term_premium"), d.get("d_term_premium"))
-                 + f'</tbody></table><p class="small muted">{T("資料日", "As of")} {esc(d.get("date", ""))}</p>')
+                 + f'</tbody></table></div><p class="small muted">{T("資料日", "As of")} {esc(d.get("date", ""))}</p>')
     g = r.get("gap") or {}
     if g:
         body += (f'<h3>{T("2. 股票 vs 公債（含 1987 對照）", "2. Stocks vs bonds (with 1987)")}</h3><div class="kv">'
@@ -113,15 +113,15 @@ def sec_rates_radar(eng) -> str:
     if bt:
         rows = "".join(f'<tr><td>{T(b["zh"], b["en"])}</td><td class="r"><b class="{cls(b["beta"])}">{num(b["beta"], 2, sign=True)}%</b></td>'
                        f'<td class="r">{num(b.get("beta_pct"), 0)}</td><td class="r">{num(b.get("corr"), 2)}</td></tr>' for b in bt)
-        body += (f'<h3>{T("3. 科技股對利率有多敏感", "3. How rate-sensitive tech is")}</h3><table class="mini"><thead><tr><th></th>'
+        body += (f'<h3>{T("3. 科技股對利率有多敏感", "3. How rate-sensitive tech is")}</h3><div class="scroll"><table class="mini"><thead><tr><th></th>'
                  f'<th class="r">{T("殖利率每 +10bp", "per +10bp")}</th><th class="r">{T("歷史百分位", "pctile")}</th><th class="r">{T("相關係數", "corr")}</th></tr></thead>'
-                 f'<tbody>{rows}</tbody></table>')
+                 f'<tbody>{rows}</tbody></table></div>')
     wl = r.get("watch") or []
     if wl:
         rows = "".join(f'<tr><td>{T(w["zh"], w["en"])}</td><td class="r"><b>{num(w["now"], 2)}</b></td><td class="r">{w["line"]}（{T("向上" if w["side"] == "above" else "向下", w["side"])}）</td>'
                        f'<td class="r {"dn" if w["hit"] else ""}">{T("已觸及", "crossed") if w["hit"] else _dist(w)}</td></tr>' for w in wl)
-        body += (f'<h3>{T("4. 警戒線距離", "4. Distance to watch lines")}</h3><table class="mini"><thead><tr><th></th><th class="r">{T("目前", "Now")}</th>'
-                 f'<th class="r">{T("警戒線", "Line")}</th><th class="r">{T("距離", "Distance")}</th></tr></thead><tbody>{rows}</tbody></table>'
+        body += (f'<h3>{T("4. 警戒線距離", "4. Distance to watch lines")}</h3><div class="scroll"><table class="mini"><thead><tr><th></th><th class="r">{T("目前", "Now")}</th>'
+                 f'<th class="r">{T("警戒線", "Line")}</th><th class="r">{T("距離", "Distance")}</th></tr></thead><tbody>{rows}</tbody></table></div>'
                  f'<p class="small muted">{T("MOVE 125、IXG 125 是財經媒體引用的警戒線；10 年 5.25%、30 年 5.5% 是本站自訂的整數參考線。全部可以在 settings.yaml 的 rates_radar.watch 調整。這裡用即時報價，上方第 1 項用 FRED 的收盤資料，所以殖利率可能差幾個 bp。", "MOVE/IXG lines are those cited in the media; the yield lines are round-number references set here (editable).")}</p>')
     f = r.get("fiscal") or {}
     if f:
@@ -134,9 +134,9 @@ def sec_rates_radar(eng) -> str:
     if au:
         rows = "".join(f'<tr><td>{esc(a.get("date", ""))}</td><td>{esc(a.get("term", ""))}</td><td class="r">{num(a.get("high_yield"), 3)}%</td>'
                        f'<td class="r">{num(a.get("btc"), 2)}</td><td class="r">{num(a.get("indirect"), 1)}%</td><td>{esc(a.get("verdict") or "—")}</td></tr>' for a in au)
-        body += (f'<h3>{T("6. 長天期美債標售", "6. Long-end auctions")}</h3><table class="mini"><thead><tr><th>{T("日期", "Date")}</th><th>{T("年期", "Term")}</th>'
+        body += (f'<h3>{T("6. 長天期美債標售", "6. Long-end auctions")}</h3><div class="scroll"><table class="mini"><thead><tr><th>{T("日期", "Date")}</th><th>{T("年期", "Term")}</th>'
                  f'<th class="r">{T("得標利率", "Yield")}</th><th class="r">{T("投標倍數", "Bid/cover")}</th><th class="r">{T("海外法人", "Indirect")}</th>'
-                 f'<th>{T("和近期比", "vs recent")}</th></tr></thead><tbody>{rows}</tbody></table>')
+                 f'<th>{T("和近期比", "vs recent")}</th></tr></thead><tbody>{rows}</tbody></table></div>')
     ai = [a for a in (r.get("ai") or []) if a.get("cost") is not None or a.get("debt_growth") is not None]
     if ai:
         def per(a):
@@ -145,17 +145,17 @@ def sec_rates_radar(eng) -> str:
         rows = "".join(f'<tr><td><b>{esc(a["sym"])}</b></td><td class="r">{T(num(a["debt_bn"] * 10, 0) + " 億", num(a["debt_bn"], 1) + " bn") if a.get("debt_bn") else "—"}</td>'
                        f'<td class="r">{(num(a["cost"], 1) + "%") if a.get("cost") is not None else "—"}</td><td class="r">{num(a.get("debt_growth"), 0, sign=True, pct=True)}</td>'
                        f'<td class="r">{(num(a["int_burden"], 1) + "%") if a.get("int_burden") is not None else "—"}</td><td class="small muted">{per(a)}</td></tr>' for a in ai)
-        body += (f'<h3>{T("7. AI 公司的借錢成本", "7. What AI companies pay to borrow")}</h3><table class="mini"><thead><tr><th></th>'
+        body += (f'<h3>{T("7. AI 公司的借錢成本", "7. What AI companies pay to borrow")}</h3><div class="scroll"><table class="mini"><thead><tr><th></th>'
                  f'<th class="r">{T("總負債（美元）", "Total debt (USD)")}</th><th class="r">{T("平均借款成本", "Avg cost of debt")}</th><th class="r">{T("負債年增", "Debt y/y")}</th><th class="r">{T("利息／營業利益", "Interest/EBIT")}</th><th>{T("財報期", "Period")}</th></tr></thead>'
-                 f'<tbody>{rows}</tbody></table><p class="small muted">{T("平均借款成本＝近 12 個月利息支出 ÷ 目前負債，反映的是舊債與新債的平均；新發債的利率通常更高。", "Average cost = TTM interest ÷ debt; new issues usually cost more.")}</p>')
+                 f'<tbody>{rows}</tbody></table></div><p class="small muted">{T("平均借款成本＝近 12 個月利息支出 ÷ 目前負債，反映的是舊債與新債的平均；新發債的利率通常更高。", "Average cost = TTM interest ÷ debt; new issues usually cost more.")}</p>')
     gl = r.get("global") or {}
     if gl.get("rows"):
         rows = "".join(f'<tr><td>{T(x["zh"], x["en"])}</td><td class="r"><b>{num(x["now"], 2)}%</b></td>'
                        f'<td class="r {cls(x["chg_bp"])}">{num(x["chg_bp"], 0, sign=True)} bp</td><td class="r">{num(x.get("chg_pct"), 0)}</td>'
                        f'<td class="r">{num(x.get("lvl_pct"), 0)}</td><td class="small muted">{esc(x["since"])}–{esc(x["asof"])}</td></tr>' for x in gl["rows"])
-        body += (f'<h3>{T("8. 全球長債：美、日、英、德", "8. Global long bonds: US, Japan, UK, Germany")}</h3><table class="mini"><thead><tr><th></th>'
+        body += (f'<h3>{T("8. 全球長債：美、日、英、德", "8. Global long bonds: US, Japan, UK, Germany")}</h3><div class="scroll"><table class="mini"><thead><tr><th></th>'
                  f'<th class="r">{T("殖利率", "Yield")}</th><th class="r">{T("近期變化", "Recent change")}</th><th class="r">{T("變化百分位", "chg pctile")}</th>'
-                 f'<th class="r">{T("水準百分位", "level pctile")}</th><th>{T("資料期間", "Data")}</th></tr></thead><tbody>{rows}</tbody></table>'
+                 f'<th class="r">{T("水準百分位", "level pctile")}</th><th>{T("資料期間", "Data")}</th></tr></thead><tbody>{rows}</tbody></table></div>'
                  f'<p class="small muted">{T("近期變化：日資料看 " + str(gl.get("step", 20)) + " 個交易日，英、德是 OECD 月資料看 1 個月。日本來自財務省，其他來自 FRED。", "Daily rows: change over the step in trading days; UK/Germany: monthly OECD data, month on month.")}</p>')
         hd = gl.get("hedged") or {}
         if hd:

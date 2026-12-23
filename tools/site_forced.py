@@ -168,6 +168,20 @@ def buyback_window(today: date) -> str:
             f"企業買回空窗期：現在多數公司可以買回自家股票；約從 {_md(start.isoformat())} 起，多數公司會在季底前停止買回（經驗法則，不是公司資料）。")
 
 
+def _tax_chart(losers) -> str:
+    """12-24 chart: the tracked US stocks that are down most this year (the ones the tax-loss sentence lists), worst first."""
+    from tools import viz as VZ
+    rs = sorted((r for r in losers if r.get("ytd") is not None), key=lambda r: r["ytd"])
+    if len(rs) < 3:
+        return ""
+    one = lambda r: (f'<b>{esc(r["zh"])}</b>', r["ytd"] * 100, f'{r["zh"]}|今年以來 {r["ytd"] * 100:+.0f}%')     # noqa: E731
+    first, rest = rs[:12], rs[12:]
+    out = f'<h4>今年跌超過 15% 的追蹤股票（共 {len(rs)} 檔，跌最多的排最上面）</h4>' + VZ.divbars([one(r) for r in first], unit="%", fmt="+.0f")
+    if rest:
+        out += VZ.fold(f"看其餘 {len(rest)} 檔的圖", VZ.divbars([one(r) for r in rest], unit="%", fmt="+.0f"))
+    return out
+
+
 def sec_rebalance(eng) -> str:
     try:
         v = _view()
@@ -201,7 +215,7 @@ def sec_rebalance(eng) -> str:
             + (f"，最新一季 {esc(pm.get('z1_date', ''))}" if pm else "") + "），季初比重用最新一季的實際比重；股票用 SPY、債券用 AGG 的漲跌近似。"
             "「全部照規則調回去」是上限：很多退休金只在偏離超過一定幅度才調、或分好幾天調，實際金額通常小得多。"
             "節稅名單是本站追蹤的美股今年以來漲跌（以去年最後一個收盤為基準），不是預測誰會被賣。")
-    body = (f'<p class="rimp big2"><b>一句話看懂：</b>{parts[0]}</p>' + "".join(f"<p>{x}</p>" for x in parts[1:]) + f'<p class="note">{note}</p>')
+    body = (f'<p class="rimp big2"><b>一句話看懂：</b>{parts[0]}</p>' + "".join(f"<p>{x}</p>" for x in parts[1:]) + _tax_chart(losers) + f'<p class="note">{note}</p>')
     return card("季底再平衡與年底節稅賣壓", "Quarter-end rebalancing & year-end tax selling", body, "wide",
                 sub="退休金照比例調整股債、美國投資人年底賣虧損股抵稅")
 

@@ -123,6 +123,38 @@ def curve(v: Dict) -> str:
     return out
 
 
+def shape_chart(v: Dict) -> str:
+    """12-24 chart: for each curve shape, how often the S&P 500 fell 5% within 21 days (tick = all days), today's shape
+    marked; then the curve itself and the VIX the options price for each coming expiry, on one scale."""
+    from tools import viz as VZ
+    base = v["base"]["dd"]
+    its = []
+    for r in list(v["rows"]) + ([dict(v["short"], zh="短天期也倒掛", k="_short")] if (v.get("short") or {}).get("n") else []):
+        if not r.get("n") or r.get("dd") is None:
+            continue
+        me = (r["k"] == v["now"]["b"]) if r["k"] != "_short" else (v["now"].get("r9") or 0) > 1
+        kind = "dn" if r["dd"] >= base * 1.25 else "up" if r["dd"] <= base * 0.75 else "ac"
+        its.append({"label": f'<b>{esc(r["zh"])}</b>' + (" ← 今天" if me else ""), "sub": f'{r["n"]:,} 天', "v": r["dd"], "base": base, "kind": kind,
+                    "text": f'<b>{r["dd"]:.0f}%</b><span class="muted small">・全部日子 {base:.0f}%</span>',
+                    "tip": f'{r["zh"]}|{r["n"]:,} 天（約 {r["eps"]} 段）|21 天內標普曾跌 5% 以上 {r["dd"]:.0f}%|全部日子 {base:.0f}%|21 天後報酬中位數 {r["ret"]:+.1f}%'})
+    out = ""
+    if len(its) >= 2:
+        out += ('<h4>每種曲線形狀之後 21 個交易日內，標普曾跌 5% 以上的比例（直線＝全部日子）</h4>' + VZ.hbars(its, cls_="v-rw2")
+                + VZ.legend([("dn", "box", "比平常多大跌"), ("ac", "box", "差不多"), ("up", "box", "比平常少大跌"), ("mid", "tick", "全部日子")]))
+    now = v["now"]
+    lv = [(a, b_, "ac") for a, b_ in (("VIX9D（9 天）", now.get("vix9d")), ("VIX（30 天）", now["vix"]), ("VIX3M（3 個月）", now["vix3m"]),
+                                      ("VIX6M（6 個月）", now.get("vix6m"))) if b_ is not None]
+    m = v.get("match")
+    path = [p for p in (v.get("path") or []) if p["dte"] <= max(45, m["dte"] if m else 0)][:6] or (v.get("path") or [])[:3]
+    lv += [(f'{_md(p["day"])} 到期', p["F"], "a2") for p in path]
+    if len(lv) >= 3:
+        bars = [{"label": f"<b>{esc(a)}</b>", "v": x, "kind": k, "text": f"<b>{x:.1f}</b>",
+                 "tip": f'{a}|{"現在的曲線" if k == "ac" else "選擇權押的 VIX（遠期值）"} {x:.1f}'} for a, x, k in lv]
+        out += ('<h4>現在的 VIX 曲線，和選擇權押的未來 VIX</h4>' + VZ.hbars(bars)
+                + VZ.legend([("ac", "box", f'現在的曲線（{now["date"]} 收盤）'), ("a2", "box", "選擇權押的 VIX（每個到期日）")]))
+    return out
+
+
 def score_block(st: Dict) -> str:
     if not st.get("n"):
         return f'<p class="small muted">對答案：從 2026-12-19 開始每天記一筆，滿 21 個交易日後出現第一筆（等待中 {st.get("pending", 0)} 筆）。</p>'
@@ -138,7 +170,7 @@ def sec_vix_signal(eng) -> str:
         return ""
     if not v:
         return ""
-    body = (f'<p class="rimp big2"><b>{esc(lead(v))}</b></p>' + curve(v) + table(v) + score_block(v.get("stats") or {})
+    body = (f'<p class="rimp big2"><b>{esc(lead(v))}</b></p>' + shape_chart(v) + curve(v) + table(v) + score_block(v.get("stats") or {})
             + f'<p class="note">{NOTE}</p>')
     return card("VIX 期限結構訊號：曲線形狀之後一個月，標普怎麼走", "VIX term-structure signal", body, "wide",
                 sub="四種曲線形狀的歷史結果、前後兩段樣本外檢查、選擇權押的 VIX 路徑，每天記錄、21 天後對答案")

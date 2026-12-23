@@ -408,7 +408,8 @@ CSS = """
 @media(max-width:640px){.vz-r{grid-template-columns:minmax(0,1fr)}.vz-rows.v-st .vz-r{grid-template-columns:minmax(0,1fr) auto}
 .vz-rows.v-st .vz-l{grid-column:1}.vz-rows.v-st .vz-rt{grid-column:2;grid-row:1}.vz-rows.v-st .vz-c{grid-column:1/-1}.vz-rows{gap:10px 0}.vz-ax .vz-l,.vz-ax .vz-rt{display:none}
 .vz-grp{grid-template-columns:minmax(0,1fr)}.vz-rows.v-zb .vz-v{min-width:0}}
-/* 12-23 text diet (SK: 「現在網站上很多文字..看了好累」): long paragraphs, lists and tables start short and open on a tap.
+/* 12-23 text diet (SK: 「現在網站上很多文字..看了好累」): long explanatory paragraphs start at two lines and open on a tap.
+   12-24: tables, lists and sections are no longer folded (SK: fewer words, never fewer numbers); their rules stay for FOLD_DATA.
    Nothing is removed from the page; html.dz-off (the 完整 button) shows everything as before. */
 .dz-c{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;cursor:pointer;position:relative}
 .dz-c.dz-n{-webkit-line-clamp:1}
@@ -451,6 +452,9 @@ function txt(off){var b=D.getElementById('dietBtn');if(b){var en=R.lang==='en';b
 function mode(off){R.classList.toggle('dz-off',!!off);txt(off);}
 mode(get()==='off');
 var SKIP='details:not([open]),.rimp,.big2,.upd,.sub,.takeaways,.vz-lg,.fmctl,.sbox,[data-dz="off"]',BLK={rpt:3,ecard:6,guru:4};
+/* 12-24 SK: 「所謂優化不是把看的數據變少，而是把文字濃縮成圖表」 -> tables, lists, report blocks and sections all stay in view;
+   the diet only shortens long explanatory paragraphs.  FOLD_DATA=true brings the 12-23 folding back. */
+var FOLD_DATA=false;
 function inSkip(e,card){var p=e.closest(SKIP);return !!(p&&card.contains(p));}
 function btn(label,en){var b=D.createElement('button');b.type='button';b.className='dz-btn';b.textContent=(R.lang==='en'&&en)?en:label;return b;}
 function para(e){if((e.textContent||'').replace(/\s+/g,'').length<110)return;
@@ -483,10 +487,11 @@ function secs(c){if(c.offsetParent===null||c.offsetHeight<1500)return;var ks=[].
 function sopen(h,on){if(!h._dz)return;var o=on===undefined?!h.classList.contains('dz-so'):on;h.classList.toggle('dz-so',o);h.setAttribute('aria-expanded',o?'true':'false');h._dz.forEach(function(x){x.classList.toggle('dz-s',!o);});}
 function undiet(c){c.querySelectorAll('.dz-btn').forEach(function(b){b.click();});c.querySelectorAll('.dz-c:not(.dz-o)').forEach(open);c.querySelectorAll('.dz-sh').forEach(function(h){sopen(h,true);});
  c.querySelectorAll('details[data-dzd]').forEach(function(x){x.open=true;});}
-function card(c){if(c.dataset.dz)return;c.dataset.dz='1';dets(c);blocks(c);
- c.querySelectorAll('ul,ol').forEach(function(l){if(!inSkip(l,c))list(l);});
- c.querySelectorAll('table').forEach(function(t){if(!inSkip(t,c)&&!t.classList.contains('vz-heat'))table(t);});
- c.querySelectorAll('p').forEach(function(e){if(!inSkip(e,c)&&!e.closest('table')&&!e.querySelector('input,select,button,textarea'))para(e);});secs(c);}
+function card(c){if(c.dataset.dz)return;c.dataset.dz='1';
+ if(FOLD_DATA){dets(c);blocks(c);
+  c.querySelectorAll('ul,ol').forEach(function(l){if(!inSkip(l,c))list(l);});
+  c.querySelectorAll('table').forEach(function(t){if(!inSkip(t,c)&&!t.classList.contains('vz-heat'))table(t);});}
+ c.querySelectorAll('p').forEach(function(e){if(!inSkip(e,c)&&!e.closest('table')&&!e.closest('li')&&!e.querySelector('input,select,button,textarea'))para(e);});if(FOLD_DATA)secs(c);}
 function open(e){e.classList.add('dz-o');e.setAttribute('aria-expanded','true');e.removeAttribute('role');e.removeAttribute('tabindex');}
 D.addEventListener('click',function(ev){var t=ev.target;if(t.id==='dietBtn'){var off=!R.classList.contains('dz-off');set(off?'off':'on');mode(off);D.querySelectorAll('details[data-dzd]').forEach(function(x){x.open=off;});return;}
  var sh=t.closest&&t.closest('.dz-sh');if(sh&&!R.classList.contains('dz-off')&&!t.closest('a,button,input,select')){sopen(sh);return;}

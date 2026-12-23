@@ -63,6 +63,24 @@ def lead(v: Dict) -> str:
     return s
 
 
+def _mix_chart(v: Dict) -> str:
+    """12-24 chart: the blended chance of the three scenarios for every index and horizon, one split bar each, so the four
+    tables under it can be compared at a glance (the 12-month pair used to sit inside the fold only)."""
+    from tools import viz as VZ
+    bars = []
+    for r in v["rows"]:
+        b = r["blend"]
+        if any(b.get(c) is None for c in ("bear", "base", "bull")):
+            continue
+        lo, hi = r["lo"] * 100, r["hi"] * 100
+        parts = [(b["bear"] * 100, "dn", f"悲觀（跌 {abs(lo):.0f}% 以上）", _p(b["bear"])), (b["base"] * 100, "mid", "基本", _p(b["base"])),
+                 (b["bull"] * 100, "up", f"樂觀（漲 {hi:.0f}% 以上）", _p(b["bull"]))]
+        bars.append((f'<b>{esc(r["name"])}</b><div class="vz-sub">{r["hz"]}後・界線 {lo:+.0f}%／{hi:+.0f}%</div>', VZ.seg(parts, f'{r["name"]} {r["hz"]}後')))
+    if len(bars) < 2:
+        return ""
+    return ('<h4>本站綜合：三種情境各有多少機率</h4>' + VZ.legend([("dn", "box", "▼ 悲觀"), ("mid", "box", "基本"), ("up", "box", "▲ 樂觀")]) + VZ.rows(bars))
+
+
 def score_block(v: Dict) -> str:
     sc = v.get("score") or {}
     rows = []
@@ -93,7 +111,7 @@ def sec_scenarios(eng) -> str:
         return ""
     if not v:
         return ""
-    body = f'<p class="rimp big2"><b>{esc(lead(v))}</b></p>'
+    body = f'<p class="rimp big2"><b>{esc(lead(v))}</b></p>' + _mix_chart(v)
     first = [r for r in v["rows"] if r["h"] == 91]
     later = [r for r in v["rows"] if r["h"] != 91]
     body += "".join(_block(r) for r in first)

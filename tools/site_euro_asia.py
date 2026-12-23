@@ -172,6 +172,22 @@ def link_line(rows) -> str:
     return out + "。（相關是「一起動」，不是誰拖誰；兩邊都在美國交易，同一個時段。0.6／0.3 兩條線是本站自訂的。）"
 
 
+def _fx_chart(rows) -> str:
+    """12-24 chart: each country's currency against the dollar over a year (left = it lost value), with the light and how far
+    its stock market sits below its high beside it.  Same numbers as the table under it."""
+    from tools import viz as VZ
+    rs = sorted((r for r in rows if r.get("fx_y1") is not None), key=lambda r: r["fx_y1"])
+    if len(rs) < 3:
+        return ""
+    bars = []
+    for r in rs:
+        off = "" if r.get("off") is None else f'股市離高點 {r["off"]:+.0f}%'
+        bars.append((f'{LIGHT[r["light"]]} <b>{r["zh"]}</b>', r["fx_y1"],
+                     f'{r["zh"]}|貨幣對美元一年 {r["fx_y1"]:+.1f}%|{off or "沒有股市資料"}|{"、".join(r["flags"]) or "沒有踩線"}',
+                     f'<b>{r["fx_y1"]:+.1f}%</b>' + (f'<span class="muted small">・{off}</span>' if off else "")))
+    return ('<h4>各國貨幣對美元一年的變化（往左＝貶值；燈號是整體判斷）</h4>' + VZ.divbars(bars, unit="", fmt="+.0f", cls_="v-rw2"))
+
+
 def sec_country(eng) -> str:
     v = _cr(eng)
     rows = (v or {}).get("rows")
@@ -196,7 +212,7 @@ def sec_country(eng) -> str:
                 "越南沒有向 IMF 公布這份資料。" if v.get("res_imf") else "")
     ll = link_line(rows)
     dl = defend_line(rows)
-    body = (f'<p class="rimp big2"><b>{T(cr_headline(v), "")}</b></p>' + (f'<p>{T(dl, "")}</p>' if dl else "") + (f'<p>{T(ll, "")}</p>' if ll else "") +
+    body = (f'<p class="rimp big2"><b>{T(cr_headline(v), "")}</b></p>' + (f'<p>{T(dl, "")}</p>' if dl else "") + (f'<p>{T(ll, "")}</p>' if ll else "") + _fx_chart(rows) +
             f'<div class="scroll"><table class="mini"><thead><tr><th>{T("國家", "")}</th><th class="r">{T("貨幣一年", "")}</th><th class="r">{T("股市離高點", "")}</th>'
             f'<th>{T("踩線的項目", "")}</th></tr></thead><tbody>{main}</tbody></table></div>'
             f'<p class="small">{T("貨幣一年＝這個貨幣對美元一年的變化，負數是貶值；股市＝在美國掛牌、用美元計價的單一國家 ETF，等於外國投資人實際的感受。資料到 " + str(v.get("asof") or "") + "。", "")}</p>'

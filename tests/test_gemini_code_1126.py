@@ -1,5 +1,5 @@
 """Gemini CODE items 11-26: signed zero in 億元 / z-scores, past index date in the forced-flows lead, zero-revenue guidance."""
-from datetime import date, timedelta
+from datetime import timedelta
 
 from tools.sitekit import tidy_zero
 
@@ -16,7 +16,7 @@ def test_tidy_zero_units():
 
 def test_forced_lead_skips_past_dates():
     import tools.site_forced as SF
-    today = date.today()
+    today = SF.tpe_today()                               # the card counts days from the Taipei date, not the machine's
     y, t3 = (today - timedelta(days=1)).isoformat(), (today + timedelta(days=3)).isoformat()
     fake = {"events": [{"date": y, "kind": "msci"}, {"date": t3, "kind": "msci"}], "past_med": {}, "past": {}}
     orig = SF._view

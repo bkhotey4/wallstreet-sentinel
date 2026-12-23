@@ -952,8 +952,8 @@ def sec_indicators(eng) -> str:
                      f'<td class="r"><b>{c.score:.0f}</b></td><td><div class="meter"><i style="width:{min(c.score, 100):.0f}%;background:{col}"></i></div></td></tr>')
         bs = st.blocks.get(b)
         head = f'{T(b, BLOCK_EN.get(b))} <span class="muted">{"—" if bs is None else f"{bs:.0f}"}</span>'
-        cells.append(f'<div class="blk"><h3>{head}</h3><table><thead><tr><th>{T("指標", "Indicator")}</th><th class="r">{T("數值", "Raw")}</th>'
-                     f'<th class="r">z</th><th class="r">{T("分數", "Score")}</th><th></th></tr></thead><tbody>{rows}</tbody></table></div>')
+        cells.append(f'<div class="blk"><h3>{head}</h3><div class="scroll"><table><thead><tr><th>{T("指標", "Indicator")}</th><th class="r">{T("數值", "Raw")}</th>'
+                     f'<th class="r">z</th><th class="r">{T("分數", "Score")}</th><th></th></tr></thead><tbody>{rows}</tbody></table></div></div>')
     live = sum(1 for c in st.components if c.score is not None)
     note = T(f"共 {len(st.components)} 項指標，本次納入 {live} 項。z ＝ 與自身近 3 年常態相比偏離幾個標準差（已依「越高越危險」的方向調整），分數 0–100、50 為常態；"
              f"「未納入」代表資料缺或過期，不會被當成 50 分。",
@@ -1341,7 +1341,7 @@ background:var(--card2)}
 footer{color:var(--mu);font-size:12px;padding:16px 0 0;border-top:1px solid var(--bd);margin-top:16px}
 @media(max-width:1100px){.card.ssi{grid-column:span 12}.card.span3{grid-column:span 6}.card.span4{grid-column:span 6}.card.span8{grid-column:span 12}}
 @media(max-width:1100px){.g3{grid-template-columns:1fr 1fr}}
-@media(max-width:760px){.g3{grid-template-columns:1fr}.card,.card.ssi,.card.span3,.card.span4,.card.span8{grid-column:span 12}.g2{grid-template-columns:1fr}.ai{columns:1}
+@media(max-width:760px){.g3{grid-template-columns:1fr}.card,.card.ssi,.card.span3,.card.span4,.card.span8{grid-column:span 12}.g2{grid-template-columns:minmax(0,1fr)}.ai{columns:1}
  .big{font-size:52px}.stage{margin-left:0}.live{margin-left:0;width:100%;order:3}}
 """
 

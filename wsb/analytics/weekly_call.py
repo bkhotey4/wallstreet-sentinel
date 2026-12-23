@@ -70,7 +70,7 @@ def candidates(ens: Optional[Dict], cc: Optional[Dict], fa: Optional[Dict], toda
         if nb.get("wide12") is not None and al.get("wide12") is not None:
             due = (today + timedelta(days=365)).isoformat()
             for yes in (True, False):
-                out.append({"src": "墮落天使風險", "text": f'Baa 公司債利差 12 個月內{"會" if yes else "不會"}擴大 0.5 個百分點以上（現在 {b["now"]:.2f}）',
+                out.append({"src": "墮落天使風險", "text": f'Baa 公司債利差 12 個月內{"會" if yes else "不會"}擴大 0.5 個百分點以上',
                             "p": nb["wide12"] if yes else 1 - nb["wide12"], "base": al["wide12"] if yes else 1 - al["wide12"], "n": nb.get("n"),
                             "res": {"type": "widen", "sid": "BAA10Y", "ref": b["now"], "thr": 0.5, "yes": yes, "due": due}})
     for c in out:

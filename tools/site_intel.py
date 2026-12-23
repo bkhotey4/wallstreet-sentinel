@@ -345,6 +345,43 @@ def sec_em(eng) -> str:
 VD = {"warn": ("dn", "⚠"), "rev": ("up", "↺"), "none": ("muted", "·"), "n": ("muted", "·")}
 
 
+def _rules_chart(rb: dict) -> str:
+    """12-24 chart: after each alarm fired, how often the S&P 500 fell another 5% within 20 days (the bar) against any
+    ordinary day over the same years (the tick).  Same numbers as the table under it."""
+    from tools import viz as VZ
+    kind = {"warn": "dn", "rev": "up"}
+    its = []
+    for r in rb["rows"]:
+        if r["n"] <= 0 or r.get("dd5") is None:
+            continue
+        base = r.get("base_dd5", rb["base"]["dd5"])
+        its.append({"label": f'<b>{r["zh"]}</b>', "v": r["dd5"], "base": base, "kind": kind.get(r["verdict"], "ac"), "sub": f'{r["n"]} 次',
+                    "text": f'<b>{r["dd5"]:.0f}%</b><span class="muted small">・平常 {base:.0f}%</span>',
+                    "tip": f'{r["zh"]}|觸發 {r["n"]} 次|20 日內再跌 5% 的機率 {r["dd5"]:.0f}%（平常 {base:.0f}%）|{r["vz"]}'})
+    if len(its) < 2:
+        return ""
+    its.sort(key=lambda i: -i["v"])
+    return ('<h4>警報響了之後，20 日內再跌 5% 的機率（直線＝平常任何一天）</h4>' + VZ.hbars(its, cls_="v-rw2")
+            + VZ.legend([("dn", "box", "有預警力"), ("up", "box", "常是短線低點"), ("ac", "box", "和平常差不多"), ("mid", "tick", "平常的機率")]))
+
+
+def _link_chart(lk: dict) -> str:
+    """12-24 chart: what last night's US move implies for each Taiwan index or group (beta x US move), one bar each."""
+    from tools import viz as VZ
+    bars = []
+    for r in list(lk.get("index", [])) + list(lk.get("rows", [])):
+        if r.get("implied") is None:
+            continue
+        name = (f'{r["us_n"]} → {r["tw_n"]}' if "us_n" in r else f'{r["us_theme"]} → {r["tw_theme"]}')
+        us = r["us_ret"] if "us_ret" in r else r["us"]
+        same = "" if r.get("same_big") is None else f'|美股大漲大跌時同方向 {r["same_big"]:.0f}%'
+        bars.append((f"<b>{esc(name)}</b>", r["implied"], f'{name}|美股前一晚 {us:+.2f}%|Beta {r["beta"]:.2f}、相關 {r["corr"]:.2f}|推估台股 {r["implied"]:+.2f}%{same}',
+                     f'<b>{r["implied"]:+.2f}%</b><span class="muted small">・美股 {us:+.1f}%</span>'))
+    if len(bars) < 2:
+        return ""
+    return '<h4>照過去一年的關係，美股前一晚的漲跌推估台股今天大約多少（右邊灰字＝美股前一晚的漲跌）</h4>' + VZ.divbars(bars, unit="", fmt="+.1f", cls_="v-rw2")
+
+
 def sec_rules(eng) -> str:
     rb = _sx(eng).get("rules") or {}
     if not rb.get("available"):
@@ -352,17 +389,17 @@ def sec_rules(eng) -> str:
     b = rb["base"]
     fired = ' <span class="pill warn">' + T("近 5 日觸發", "Fired ≤5d") + "</span>"
     tr = "".join(
-        f'<tr><td>{T(r["zh"], r["en"])}{fired if r["now"] else ""}</td>'
+        f'<tr><td class="nw">{T(r["zh"], r["en"])}{fired if r["now"] else ""}</td>'
         f'<td class="r">{r["n"]}</td><td class="r {cls(r["avg5"])}">{num(r["avg5"], 1, sign=True, pct=True)}</td>'
         f'<td class="r {cls(r["avg20"])}">{num(r["avg20"], 1, sign=True, pct=True)}</td><td class="r">{num(r["win20"], 0, pct=True)}</td>'
-        f'<td class="r"><b>{num(r["dd5"], 0, pct=True)}</b><span class="small muted"> / {num(r.get("base_dd5", b["dd5"]), 0, pct=True)}</span></td><td class="small {VD[r["verdict"]][0]}">{VD[r["verdict"]][1]} {T(r["vz"], r["ve"])}</td>'
+        f'<td class="r"><b>{num(r["dd5"], 0, pct=True)}</b><span class="small muted"> / {num(r.get("base_dd5", b["dd5"]), 0, pct=True)}</span></td><td class="small nw {VD[r["verdict"]][0]}">{VD[r["verdict"]][1]} {T(r["vz"], r["ve"])}</td>'
         f'<td class="small muted nw">{esc(r["last"] or "—")}</td></tr>' for r in rb["rows"] if r["n"] > 0)
     note = T(f"每條規則從 {rb['since']} 年起重跑：觸發日收盤之後標普 500 的表現（同一波 {rb['cooldown']} 個交易日內只算一次）。"
              f"比較基準＝任何一天：5 日平均 {b['avg5']:+.2f}%、20 日平均 {b['avg20']:+.2f}%、20 日上漲比例 {b['win20']:.0f}%、20 日內再跌 5% 的機率 {b['dd5']:.0f}%。"
              "「再跌 5%」欄的斜線後面是這條規則自己資料期間（例如 VIX9D 從 2011 年才有）的任何一天機率，判定以它為準。「有預警力」＝再跌 5% 的機率至少是基準的 1.5 倍；「常是短線低點」＝之後 20 日平均反而比平常好。每條規則屬於哪一種，以上表的計算結果為準。",
              "Each alarm rule re-run on history: what the S&P 500 did next, vs any day.")
     return card("大盤警報規則回測", "Do the sell-off alarms work?",
-                f'<p class="small muted">{note}</p><div class="scroll"><table class="mini"><thead><tr><th>{T("規則", "Rule")}</th><th class="r">{T("次數", "n")}</th>'
+                f'<p class="small muted">{note}</p>' + _rules_chart(rb) + f'<div class="scroll"><table class="mini"><thead><tr><th>{T("規則", "Rule")}</th><th class="r">{T("次數", "n")}</th>'
                 f'<th class="r">{T("5 日後", "+5d")}</th><th class="r">{T("20 日後", "+20d")}</th><th class="r">{T("20 日上漲比例", "Up 20d")}</th>'
                 f'<th class="r">{T("20 日內再跌 5%", "−5% within 20d")}</th><th>{T("判定", "Verdict")}</th><th>{T("最近一次", "Last")}</th></tr></thead>'
                 f'<tbody>{tr}</tbody></table></div><p class="note">{T("資料日", "As of")} {esc(rb["asof"])}</p>', "wide")
@@ -469,7 +506,7 @@ def sec_link(eng) -> str:
     idx = "".join(row(f'{esc(r["us_n"])} → {esc(r["tw_n"])}', r) for r in lk.get("index", []))
     th = "".join(row(f'{T(r["us_theme"], r["us_theme"])} <span class="muted small">({r["n_us"]})</span> → {T(r["tw_theme"], r["tw_theme"])} '
                      f'<span class="muted small">({r["n_tw"]})</span>', r) for r in lk.get("rows", []))
-    body = f'<div class="scroll"><table class="mini">{head}<tbody>{idx}{th}</tbody></table></div>'
+    body = _link_chart(lk) + f'<div class="scroll"><table class="mini">{head}<tbody>{idx}{th}</tbody></table></div>'
     gap = gap_line(eng, lk)
     if gap:
         body = f'<p class="rimp big2"><b>{T(gap, "")}</b></p>' + body
@@ -643,7 +680,7 @@ def sec_fees(eng) -> str:
 
 CSS = """
 .chartbox{max-width:680px}.fgh{display:flex;align-items:center;gap:14px}.fgn{font-size:54px;font-weight:800;line-height:1}
-.g2{display:grid;grid-template-columns:1fr 1.3fr;gap:16px}@media(max-width:760px){.g2{grid-template-columns:1fr}}
+.g2{display:grid;grid-template-columns:1fr 1.3fr;gap:16px}@media(max-width:760px){.g2{grid-template-columns:minmax(0,1fr)}}
 th.sk{cursor:pointer;user-select:none}th.sk:hover{color:var(--ac)}th.sk.asc:after{content:" ▲";font-size:9px}th.sk.desc:after{content:" ▼";font-size:9px}
 .geog{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}.geoc{background:var(--card2);border:1px solid var(--bd);border-left:4px solid;border-radius:8px;padding:10px 12px}
 .geoc ul.lines{margin:6px 0 0;padding-left:0;list-style:none}.geoc ul.lines li{margin:4px 0}.geoc a{color:var(--tx2)}.warn{color:var(--warn)}

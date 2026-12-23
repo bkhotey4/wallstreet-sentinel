@@ -48,6 +48,23 @@ def table_months(pmi: List[Dict], un: List[Dict], wage: List[Dict], n: int = 24)
     return sorted({x["ym"] for s in (pmi, un, wage) for x in s if x.get("ym")}, reverse=True)[:n]
 
 
+def _pulse_chart(pmi: List[Dict], wrows: List[Dict]) -> str:
+    """12-24 chart: the manufacturing index against 50 for the last 24 months (above = most firms say better), and what
+    regular pay grew by after prices.  Same months as the table under it."""
+    from tools import viz as VZ
+    out = ""
+    ps = [x for x in pmi if x.get("pmi") is not None][-24:]
+    if len(ps) >= 6:
+        ser = [(x["ym"], x["pmi"] - 50, f'{x["ym"]}|製造業採購經理人指數 {x["pmi"]:.1f}|{"高於" if x["pmi"] >= 50 else "低於"} 50（{"擴張" if x["pmi"] >= 50 else "緊縮"}）'
+                + (f'|非製造業 {x["nmi"]:.1f}' if x.get("nmi") is not None else "")) for x in ps]
+        out += ('<h4>製造業採購經理人指數比 50 高或低多少（往上＝多數企業說變好）</h4>' + VZ.cols(ser, unit="", fmt="+.1f", height=110))
+    ws = [x for x in (wrows or []) if x.get("real") is not None][-24:]
+    if len(ws) >= 6:
+        ser = [(x["ym"], x["real"], f'{x["ym"]}|經常性薪資年增 {x["yoy"]:+.1f}%|物價年增 {x["cpi"]:+.1f}%|扣掉物價 {x["real"]:+.1f}%') for x in ws]
+        out += ('<h4>扣掉物價後，經常性薪資比去年多或少幾 %（往下＝薪水輸給物價）</h4>' + VZ.cols(ser, unit="%", fmt="+.1f", height=110))
+    return out
+
+
 def sec_tw_pulse(eng=None) -> str:
     from wsb.data import tw_macro2 as M
     try:
@@ -95,7 +112,7 @@ def sec_tw_pulse(eng=None) -> str:
             '失業率則是景氣傳到一般人的最後一站。兩個一起看：指數還在高檔、失業率沒有上升，代表這次股市下跌還沒有傳到實體經濟。'
             '薪資看「扣掉物價後還剩多少」：經常性薪資是每月固定拿到的（不含年終、加班、獎金），扣掉物價年增率才是生活真的變好多少；'
             '薪資資料大約落後兩個月公布（9 月薪資 11 月才出來）。</p>'
-            + fold_rows(rows, 12, th, "個月")
+            + _pulse_chart(pmi, (wg or {}).get("rows") or []) + fold_rows(rows, 12, th, "個月")
             + f'<p class="note">PMI／NMI：國家發展委員會（中華經濟研究院編製），<a href="{M.SRC_PMI}" target="_blank" rel="noopener noreferrer">政府資料開放平臺 6100</a>；'
               f'失業率：主計總處人力資源調查，<a href="{M.SRC_UNEMP}" target="_blank" rel="noopener noreferrer">政府資料開放平臺 6637</a>；'
               f'薪資：主計總處受僱員工薪資調查，<a href="{M.SRC_WAGE}" target="_blank" rel="noopener noreferrer">中華民國統計資訊網</a>；物價年增率：中央銀行金融統計。'

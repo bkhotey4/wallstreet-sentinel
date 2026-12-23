@@ -55,6 +55,29 @@ def _mcaps(cache: Dict, names: Dict) -> Dict[str, float]:
     return out
 
 
+def _strain_chart(heavy, tight) -> str:
+    """12-24 chart: the two lists the card used to give as sentences.  Whose extra interest eats the most operating income,
+    and who cannot cover next year's maturities from cash plus a year of free cash flow."""
+    from tools import viz as VZ
+    out = ""
+    hv = [r for r in heavy if r.get("extra_ebit") is not None]
+    if len(hv) >= 2:
+        mags = sorted((r["extra_ebit"] * 100 for r in hv), reverse=True)
+        cap = mags[1] * 1.6 if mags[0] > mags[1] * 2.5 else mags[0]              # one runaway ratio would flatten the rest
+        cut = [r for r in hv if r["extra_ebit"] * 100 > cap]
+        its = [{"label": f'<b>{esc(r["zh"])}</b>', "v": min(r["extra_ebit"] * 100, cap), "kind": "dn" if r["extra_ebit"] > 0.2 else "warn",
+                "text": f'<b>{r["extra_ebit"] * 100:.1f}%</b>', "tip": f'{r["zh"]}|多付的利息占營業利益 {r["extra_ebit"] * 100:.1f}%'} for r in hv]
+        out += ('<h4>照現在利率借新還舊，多付的利息占營業利益幾 %（超過 5% 的公司）</h4>' + VZ.hbars(its, mx=cap)
+                + (f'<p class="small muted">{esc("、".join(r["zh"] for r in cut))} 比例太高，條的長度有截短，數字以右邊為準。</p>' if cut else ""))
+    tg = [r for r in tight if r.get("self_pay") is not None]
+    if len(tg) >= 2:
+        its = [{"label": f'<b>{esc(r["zh"])}</b>', "v": max(r["self_pay"], 0) * 100, "base": 100, "kind": "dn" if r["self_pay"] < 0.5 else "warn",
+                "text": f'<b>{max(r["self_pay"], 0) * 100:.0f}%</b>' if r["self_pay"] >= 0 else '<b>現金流是負的</b>',
+                "tip": f'{r["zh"]}|現金加一年自由現金流 ÷ 1 年內到期本金＝{r["self_pay"]:.2f} 倍'} for r in tg]
+        out += ('<h4>手上現金加一年自由現金流，夠還明年到期本金的幾成（直線＝剛好夠還）</h4>' + VZ.hbars(its, mx=110, cls_="v-rw2"))
+    return out
+
+
 def sec_maturity_wall(eng) -> str:
     try:
         CF, cache, names = _data()
@@ -106,8 +129,8 @@ def sec_maturity_wall(eng) -> str:
             "「目前平均利率」＝近 12 個月利息費用 ÷ 負債；「現在的市場利率」依利息保障倍數粗分三級（≥ 8 倍投資級、3～8 倍 BBB、"
             "< 3 倍或虧損高收益），用 ICE 美銀公司債殖利率（FRED；授權資料，只用來計算、不顯示原始數字）。分級是經驗法則，不是信評；"
             "多付利息假設兩年內到期的本金全部照現在利率重借，是估算，不是預測。金融業不列入。")
-    body = (f'<p class="rimp big2"><b>一句話看懂：</b>{lead}</p><p>{chain}</p>{heavy_txt}'
-            f'<div class="hbars">{bars}</div>'
+    body = (f'<p class="rimp big2"><b>一句話看懂：</b>{lead}</p><p>{chain}</p>{heavy_txt}' + _strain_chart(heavy, tight) +
+            f'<h4>這 {w["n"]} 家公司未來各年要還的本金</h4><div class="hbars">{bars}</div>'
             f'<details><summary>到期最多的 15 家</summary><div class="scroll"><table class="mini srt"><thead>{head}</thead><tbody>{trs}</tbody></table></div></details>'
             f'<p class="note">{note}</p>')
     return card("債務到期牆：誰要用更貴的利率借新還舊", "Debt maturity wall", body, "wide",

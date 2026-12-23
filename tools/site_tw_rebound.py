@@ -94,6 +94,29 @@ def now_text(evs: List[Dict], st: Dict, last_date: str, last_px: float) -> tuple
     return lead, f'<ul class="lines">{"".join(items)}</ul>'
 
 
+def fail_chart(evs: List[Dict], st: Dict) -> str:
+    """12-24 chart: for each of the five conditions, how often the bounces that met it failed against those that did not,
+    two dots on one 0-100% line.  The sentence list under it says the same thing in words."""
+    from tools import viz as VZ
+    cur = evs[-1] if evs and not evs[-1]["done"] else None
+    rows = []
+    for k, label, f in CHECKS:
+        b = st["by"][k]
+        (fy, ny), (fn, nn) = b["yes"], b["no"]
+        if not ny or not nn:
+            continue
+        ry, rn = fy / ny * 100, fn / nn * 100
+        v = f(cur) if cur else None
+        here = "" if v is None else f'這次：{"符合" if v else "不符合"}'
+        rows.append({"label": f"<b>{esc(label)}</b>", "sub": here, "lo": 0, "hi": 100, "lo_txt": "0%", "hi_txt": "100% 都失敗",
+                     "pts": [(ry, "a2", f"符合這條的反彈|失敗 {fy}/{ny}（{ry:.0f}%）"), (rn, "ac", f"不符合的反彈|失敗 {fn}/{nn}（{rn:.0f}%）")],
+                     "right": f'<b>{ry:.0f}%</b><span class="muted small"> 對 {rn:.0f}%</span>'})
+    if len(rows) < 2:
+        return ""
+    return ('<h4>五個條件：符合和不符合的反彈，各有多少在 20 天內跌破起點</h4>'
+            + VZ.legend([("a2", "dot", "符合這條的反彈"), ("ac", "dot", "不符合的反彈")]) + VZ.dumbbell(rows))
+
+
 def build(rows: List[list], mg: Dict[str, float], extra: Optional[List[str]] = None, inst: Optional[Dict[str, Dict]] = None) -> str:
     if len(rows) < 260:
         return ""
@@ -106,7 +129,7 @@ def build(rows: List[list], mg: Dict[str, float], extra: Optional[List[str]] = N
     body = f'<p class="rimp big2"><b>{esc(lead)}</b></p>'
     body += (f'<p>「誘多」只能事後確認：反彈當下沒有人知道會不會被跌破。這張卡把 {evs[0]["d"][:4]} 年以來每一次「先跌一段、再急彈」列出來，'
              '看哪一種反彈比較常失敗。比率來自幾十次樣本，只是背景，不是訊號。</p>')
-    body += checklist
+    body += fail_chart(evs, st) + checklist
     cur = evs[-1] if evs and not evs[-1]["done"] else None
     if cur and inst and all(k in inst for k in cur["days5"]):
         f, t_, d = (sum(inst[k][x] for k in cur["days5"]) for x in ("f", "t", "d"))

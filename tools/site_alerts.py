@@ -159,6 +159,26 @@ JS = r"""
 """
 
 
+def _drift_chart(r: Dict, wins) -> str:
+    """12-24 chart: the S&P 500's average move before, on and after decision day (the bar) against an ordinary window of
+    the same length (in the text beside it), for the whole sample."""
+    from tools import viz as VZ
+    g = next(iter(r["stats"].values()), None)
+    if not g:
+        return ""
+    bars = []
+    for w, zh, _en in wins:
+        st = g.get(w)
+        if not st or st.get("mean") is None:
+            continue
+        bars.append((f"<b>{zh}</b>", st["mean"], f'{zh}|平均 {st["mean"]:+.2f}%|上漲比例 {st["up"]:.0f}%|平常同樣長度 {st["base_mean"]:+.2f}%|t 值 {st["t"]:+.1f}',
+                     f'<b>{st["mean"]:+.2f}%</b><span class="muted small">・平常 {st["base_mean"]:+.2f}%</span>'))
+    if len(bars) < 2:
+        return ""
+    n = (g.get("pre") or {}).get("n", "")
+    return (f'<h4>{g["zh"]}會議（{n} 次）：標普 500 在決議前、當天、之後的平均漲跌（平常＝任何同樣長度的期間）</h4>' + VZ.divbars(bars, unit="", fmt="+.2f", cls_="v-rw2"))
+
+
 def sec_fomc_drift(eng) -> str:
     from wsb.analytics import fomc_drift as FD
     try:
@@ -180,7 +200,7 @@ def sec_fomc_drift(eng) -> str:
                    + "".join(cell(g.get(w)) for w, _, _ in FD.WINS) + "</tr>" for g in r["stats"].values())
     rec = "".join(f'<tr><td>{esc(x["date"])}</td>' + "".join(f'<td class="r {cls(x[w])}">{num(x[w], 2, sign=True, pct=True)}</td>' for w, _, _ in FD.WINS)
                   + f'<td class="r">{num(x["vix"], 1)}</td></tr>' for x in r["recent"])
-    body += (f'<div class="scroll"><table class="mini">{head}<tbody>{rows}</tbody></table></div>'
+    body += (_drift_chart(r, FD.WINS) + f'<div class="scroll"><table class="mini">{head}<tbody>{rows}</tbody></table></div>'
              f'<details class="hist"><summary class="small">{T("最近 8 次會議", "Last 8 meetings")}</summary><div class="scroll"><table class="mini">'
              f'<thead><tr><th>{T("決議日", "Decision")}</th>' + "".join(f'<th class="r">{T(zh, en)}</th>' for _, zh, en in FD.WINS)
              + f'<th class="r">{T("起點 VIX", "VIX at start")}</th></tr></thead><tbody>{rec}</tbody></table></div></details>'

@@ -149,7 +149,25 @@ def _ret(x: Optional[float], bp: bool = False) -> str:
     return f'<td class="r {"up" if x > 0 else "dn" if x < 0 else ""}">{x * 100:+.1f}%</td>'
 
 
+LIC = '<span class="muted small">授權資料，只列標準分數</span>'
+
+
+def _lic(key: str) -> bool:
+    """12-24: the Baa − 10-year spread is FRED BAA10Y (Moody's), listed in settings fred_restricted: the page may show
+    percentiles, standard scores, directions and changes built from it, never the spread itself."""
+    from wsb.data import fred as FRD
+    return key == "baa" and FRD.restricted("BAA10Y")
+
+
+def _nolvl(text: str) -> str:
+    """Weekly-call sentences written before 12-24 carried the Baa spread level（現在 1.56）; the page drops it."""
+    import re
+    return re.sub(r"(Baa 公司債利差[^（]*)（現在 [\d.]+）", r"\1", text)
+
+
 def _fv(f: Dict) -> str:
+    if _lic(f["key"]):
+        return LIC
     u = f["unit"]
     return f'{f["now"]:.2f}{"%" if u == "%" else ""}' if f["key"] not in ("vix",) else f'{f["now"]:.1f}'
 
@@ -223,7 +241,7 @@ def sec_fc_analog(eng) -> str:
     body = f'<p class="rimp big2"><b>{esc(lead)}</b></p>' + _analog_chart(v, st)
     more = f'<div class="scroll"><table class="mini"><thead>{head}</thead><tbody>{rows}</tbody></table></div>'
     fx = "".join(f'<tr><td>{esc(f["zh"])}</td><td class="r">{_fv(f)}</td><td class="r">'
-                 + (f'{f["analog"]:.1f}' if f["key"] == "vix" else f'{f["analog"]:.2f}{"%" if f["unit"] == "%" else ""}')
+                 + ("—" if _lic(f["key"]) else f'{f["analog"]:.1f}' if f["key"] == "vix" else f'{f["analog"]:.2f}{"%" if f["unit"] == "%" else ""}')
                  + f'</td><td class="r">{f["z"]:+.1f}</td><td class="r">{f["z_an"]:+.1f}</td></tr>' for f in v["feats"])
     more += ('<h3>今天跟這些月份像在哪裡</h3><div class="scroll"><table class="mini"><thead><tr><th>指標</th><th class="r">現在</th>'
              '<th class="r">相似月份平均</th><th class="r">現在的標準分數</th><th class="r">相似月份的標準分數</th></tr></thead>'
@@ -292,7 +310,7 @@ def sec_fc_taylor(eng) -> str:
         lead += f' 利率期貨預期 {far["ym"]} 平均 {far["rate"]:.2f}%。'
     rr = "".join(f'<tr><td>{z}</td><td class="r"><b>{v["rules"][k]:.2f}%</b></td><td class="r">{v["i_now"] - v["rules"][k]:+.2f}</td></tr>'
                  for k, z in RULES if v["rules"].get(k) is not None)
-    body = (f'<p class="rimp big2"><b>{esc(lead)}</b></p><div class="scroll"><table class="mini"><thead><tr><th>規則</th>'
+    body = (f'<p class="rimp big2"><b>{esc(lead)}</b></p>' + _taylor_chart(v, RULES) + '<div class="scroll"><table class="mini"><thead><tr><th>規則</th>'
             f'<th class="r">利率應在</th><th class="r">現在比它高／低</th></tr></thead><tbody>{rr}</tbody></table></div>')
     sens = "、".join(f'r* {k:.1f}% → {x:.2f}%' for k, x in v["sens"].items())
     body += f'<p class="small">中性實質利率 r* 沒有人確定：平衡法在 {esc(sens)}。</p>'
@@ -394,6 +412,29 @@ def _md(day: Optional[str]) -> str:
     return (day or "")[5:10].replace("-", "/")
 
 
+def _leadlag_chart(rows) -> str:
+    """12-24 chart: for each stable lead-lag pair, how often the direction call was right out of sample (the bar) against
+    always calling the more common direction (the tick)."""
+    its = []
+    for r in rows:
+        o = r.get("oos") or {}
+        if o.get("hit") is None or o.get("base") is None:
+            continue
+        edge = (o["hit"] - o["base"]) * 100
+        its.append({"label": f'<b>{esc(r["lead_zh"])}</b> → {esc(r["targ_zh"])}', "sub": esc(r["hz"]), "v": o["hit"] * 100, "base": o["base"] * 100,
+                    "kind": "up" if edge >= 5 else "ac", "text": f'<b>{o["hit"] * 100:.0f}%</b><span class="muted small">・多 {edge:+.0f} 百分點</span>',
+                    "tip": f'{r["lead_zh"]} → {r["targ_zh"]}（{r["hz"]}）|樣本外命中 {o["hit"] * 100:.0f}%|一律猜多數 {o["base"] * 100:.0f}%|相關 {r["r"]:+.2f}'})
+    if len(its) < 2:
+        return ""
+    its.sort(key=lambda i: -(i["v"] - i["base"]))
+    first, rest = its[:10], its[10:]
+    out = ('<h4>樣本外猜方向的命中率（直線＝一律猜多數的命中率；超過直線越多越有用）</h4>' + VZ.hbars(first, mx=100, cls_="v-rw2")
+           + VZ.legend([("up", "box", "比一律猜多數準 5 個百分點以上"), ("ac", "box", "差距不到 5 個百分點"), ("mid", "tick", "一律猜多數")]))
+    if rest:
+        out += VZ.fold(f"看其餘 {len(rest)} 組的圖", VZ.hbars(rest, mx=100, cls_="v-rw2"))
+    return out
+
+
 def sec_fc_leadlag(eng) -> str:
     def run():
         from wsb.analytics import leadlag as LL
@@ -427,13 +468,93 @@ def sec_fc_leadlag(eng) -> str:
         body += '<p class="small"><b>現在有比較大的移動：</b></p><ul class="small">' + "".join(now_lines) + "</ul>"
     else:
         body += '<p class="small muted">現在這些領先者都沒有超過 1 個標準差的移動。</p>'
-    body += fold_rows(trs, 12, head, "組")
+    body += _leadlag_chart(rows) + fold_rows(trs, 12, head, "組")
     body += ('<p class="note">做法：日收盤，2005 年起。領先者「到今天為止」的漲跌，對上目標「明天起」同樣天數的漲跌；美股收盤在台股收盤之後，'
              '所以不會偷看答案。只取不重疊的期間，三個時期（2005–2012、2013–2019、2020 起）都同號而且 |t| ≥ 3 才列（一次比很多組，門檻拉高）。'
              '樣本外：用 2018 年以前估關係，看 2018 年以後領先者動超過 1 個標準差時猜方向的命中率。相關不代表因果，關係也可能變。'
              '統計描述，不是買賣建議。</p>')
     return card("領先落後地圖：誰先動、台股和標普跟著動", "Lead-lag map", body, "wide",
                 sub="17 個市場 × 台股、台積電、標普 × 1 天／1 週／4 週，只列三個時期都穩定的組合，附樣本外命中率")
+
+
+def _season_chart(s, up) -> str:
+    """12-24 chart: the share of each sector's reported companies that beat estimates (tick = the whole index), then how much
+    index weight reports in each coming week.  Same numbers as the two tables under it."""
+    from tools import viz as VZ
+    out = ""
+    secs = sorted((x for x in (s.get("sectors") or []) if x.get("beat") is not None and x.get("n")), key=lambda x: -x["beat"])
+    base = s.get("beat")
+    if len(secs) >= 3:
+        its = []
+        for x in secs:
+            its.append({"label": f'<b>{esc(x["sec"])}</b>', "sub": f'已公布 {x["n"]} 家', "v": x["beat"] * 100, "base": None if base is None else base * 100,
+                        "kind": "up" if base is None or x["beat"] >= base else "a2",
+                        "text": f'<b>{_p(x["beat"])}</b><span class="muted small">・驚喜 {x["med"]:+.1f}%</span>',
+                        "tip": f'{x["sec"]}|已公布 {x["n"]} 家|超出預期 {_p(x["beat"])}|驚喜中位數 {x["med"]:+.1f}%'})
+        out += ('<h4>各產業有多少公司超出預期（直線＝標普 500 整體）</h4>' + VZ.hbars(its, mx=100, cls_="v-rw2")
+                + VZ.legend([("up", "box", "比整體高"), ("a2", "box", "比整體低"), ("mid", "tick", "標普 500 整體")]))
+    wk = [u for u in (up or []) if u.get("w") is not None]
+    if len(wk) >= 2:
+        its = [{"label": f'<b>{_md(u["week"])} 那一週</b>', "sub": esc("、".join(u["big"][:3])), "v": u["w"], "kind": "ac",
+                "text": f'<b>{u["w"]:.1f}%</b><span class="muted small">・{u["n"]} 家</span>',
+                "tip": f'{_md(u["week"])} 那一週|{u["n"]} 家公布|占標普 500 權重 {u["w"]:.1f}%|' + "、".join(u["big"])} for u in wk]
+        out += '<h4>接下來每一週有多少權重要公布（條越長越是重頭戲）</h4>' + VZ.hbars(its, cls_="v-rw2")
+    return out
+
+
+def _sent_chart(v) -> str:
+    """12-24 chart: the S&P 500's median move three months after each sentiment extreme, against any ordinary day (the marked
+    tick).  Same numbers as the table under it."""
+    from tools import viz as VZ
+    b = v["base"][63]
+    if b.get("med") is None:
+        return ""
+    bars = []
+    for side, zh in (("fear", "恐慌側"), ("greed", "過熱側")):
+        for r in [x for x in v["rows"] if x["side"] == side]:
+            st = r["stats"][63]
+            if st.get("med") is None:
+                continue
+            bell = "🔔 " if r["on"] else ""
+            up_ = "" if st.get("up") is None else f'・上漲 {_p(st["up"])}'
+            bars.append((f'<b>{bell}{esc(r["zh"])}</b><div class="vz-sub">{zh}・{r["n_ep"]} 次</div>', st["med"] * 100,
+                         f'{r["zh"]}|{zh}，歷史上 {r["n_ep"]} 次|之後 3 個月中位數 {_pct(st["med"])}|上漲比例 {_p(st.get("up"))}（平常 {_p(b.get("up"))}）',
+                         f'<b>{_pct(st["med"])}</b><span class="muted small">{up_}</span>'))
+    if len(bars) < 2:
+        return ""
+    return ('<h4>訊號出現之後 3 個月，標普 500 漲跌的中位數（🔔＝現在亮著）</h4>'
+            + VZ.divbars(bars, unit="", fmt="+.1f", mark=(b["med"] * 100, f'平常 {_pct(b["med"])}'), cls_="v-rw2"))
+
+
+def _taylor_chart(v, RULES) -> str:
+    """12-24 chart: where each rule says the policy rate should be, against where it is (the marked tick); then, for each
+    size of gap in history, how often the rate was cut, left alone or raised over the next 12 months."""
+    from tools import viz as VZ
+    bars = []
+    for k, z in RULES:
+        x = v["rules"].get(k)
+        if x is None:
+            continue
+        d = v["i_now"] - x
+        bars.append((f"<b>{z}</b>", x, f'{z}|利率應在 {x:.2f}%|現在 {v["i_now"]:.2f}%，比它{"高" if d > 0 else "低"} {abs(d):.2f} 個百分點',
+                     f'<b>{x:.2f}%</b><span class="muted small">・現在{"高" if d > 0 else "低"} {abs(d):.2f}</span>'))
+    out = ""
+    if len(bars) >= 2:
+        out += ('<h4>四條規則說利率應該在哪裡（%，直線＝現在的利率）</h4>'
+                + VZ.divbars(bars, unit="", fmt=".2f", kp="ac", kn="ac", mark=(v["i_now"], f'現在 {v["i_now"]:.2f}%'), cls_="v-rw2"))
+    mix = []
+    for i, b in enumerate(v["stats"]["buckets"]):
+        if not b["n"] or b.get("cut") is None or b.get("hike") is None:
+            continue
+        cut, hike = b["cut"] * 100, b["hike"] * 100
+        now = "（現在）" if i == v["bucket"] else ""
+        mix.append((f'<b>{esc(b["zh"])}{now}</b><div class="vz-sub">{b["n"]} 個月</div>',
+                    VZ.seg([(cut, "up", "降息", f"{cut:.0f}%"), (max(100 - cut - hike, 0), "mid", "沒變", f"{max(100 - cut - hike, 0):.0f}%"),
+                            (hike, "dn", "升息", f"{hike:.0f}%")], b["zh"])))
+    if len(mix) >= 2:
+        out += ('<h4>歷史上同樣的差距，之後 12 個月利率往哪裡走</h4>' + VZ.legend([("up", "box", "降息"), ("mid", "box", "沒變"), ("dn", "box", "升息")])
+                + VZ.rows(mix))
+    return out
 
 
 def sec_fc_sentiment(eng) -> str:
@@ -474,7 +595,7 @@ def sec_fc_sentiment(eng) -> str:
     trs.append(f'<tr><td><b>任何一天（比較基準）</b></td><td></td><td class="r">{b[21]["n"]}</td>'
                + "".join(f'<td class="r">{_pct(b[n]["med"])}</td>' for n in (21, 63, 126))
                + f'<td class="r">{_p(b[63]["up"])}</td><td class="r">{_p(b["dd5"])}</td></tr>')
-    body = (f'<p class="rimp big2"><b>{esc(lead)}</b></p><div class="scroll"><table class="mini"><thead>{head}</thead>'
+    body = (f'<p class="rimp big2"><b>{esc(lead)}</b></p>' + _sent_chart(v) + f'<div class="scroll"><table class="mini"><thead>{head}</thead>'
             f'<tbody>{"".join(trs)}</tbody></table></div>')
     if v.get("fg"):
         body += f'<p class="small">CNN 恐懼貪婪指數 {v["fg"]["v"]:.0f}（{_md(v["fg"]["day"])}）。</p>'
@@ -493,6 +614,74 @@ def _ml(eng):
         from wsb.analytics import macro_lead as ML
         return ML.build(eng, today=tpe_today())
     return _memo(eng, "macro_lead", run)
+
+
+def _labour_chart(v) -> str:
+    """12-24 chart: the labour lead indicators as tiles, each with a small meter where a warning line exists (claims vs the
+    20% rule, the Sahm rule vs 0.5).  The sentences under it carry the dates and the history."""
+    from tools import viz as VZ
+    t = []
+    pr = v.get("payroll")
+    if pr:
+        t.append({"label": "下一次非農（三個月平均）", "value": f'{pr["pred"]:+.0f}K', "sub": f'八成區間 {pr["lo"]:+.0f}～{pr["hi"]:+.0f}K・現在 {pr["avg3"]:+.0f}K'})
+    cl = v.get("claims")
+    if cl and cl.get("now") is not None:
+        x = cl["now"] * 100
+        t.append({"label": "初領失業金比一年低點高", "value": f"{x:.0f}%", "sub": "直線＝20% 警戒線", "meter": max(x, 0) / 30 * 100, "base": 20 / 30 * 100,
+                  "kind": "dn" if x >= 20 else "warn" if x >= 12 else "up"})
+    ih = v.get("indeed")
+    if ih and ih.get("peak"):
+        t.append({"label": "Indeed 職缺指數", "value": f'{ih["v"]:.1f}', "sub": f'3 個月 {_pct(ih["c3"])}・12 個月 {_pct(ih["c12"])}・滿格＝高點 {ih["peak"]:.0f}',
+                  "meter": ih["v"] / ih["peak"] * 100, "kind": "ac"})
+    hr = v.get("hires")
+    if hr:
+        d = hr["v"] - hr["yago"]
+        t.append({"label": "JOLTS 招聘率", "value": f'{hr["v"]:.2f}%', "sub": f'一年前 {hr["yago"]:.2f}%（{d:+.2f}）'})
+    sm = v.get("sahm")
+    if sm:
+        x = sm["v"]
+        t.append({"label": "薩姆規則（即時版）", "value": f"{x:.2f}", "sub": f'直線＝0.5 衰退線・一年前 {sm["yago"]:.2f}', "meter": max(x, 0) / 0.75 * 100,
+                  "base": 0.5 / 0.75 * 100, "kind": "dn" if x >= 0.5 else "warn" if x >= 0.3 else "up"})
+    if len(t) < 2:
+        return ""
+    return '<h4>就業領先指標現在的位置</h4>' + VZ.tiles(t)
+
+
+def _fallen_chart(v) -> str:
+    """12-24 chart: where each spread sits in its own history, how often the Baa spread widened from this level against any
+    month, and how much it widened in past recessions.  BAA10Y (Moody's) and the ICE indices are licensed (settings
+    fred_restricted, site_legal): percentiles, shares and changes only, never a spread level."""
+    from tools import viz as VZ
+    b = v["baa"]
+    nb, al = b.get("near") or {}, b["all"]
+    out = ""
+    t = [{"label": f'Baa 公司債 − 10 年美債（{b["since"]} 年起）', "value": f'第 {b["pct"] * 100:.0f} 百分位', "pos": b["pct"] * 100, "sub": f'{_md(b["date"])}・穆迪授權資料，只列百分位'}]
+    g, q = v.get("gap"), v.get("qual")
+    if g:
+        t.append({"label": f'BB − BBB 差距（{g["since"][:4]} 年起）', "value": f'第 {g["pct"] * 100:.0f} 百分位', "pos": g["pct"] * 100,
+                  "sub": "比中位數寬" if g["now"] > g["med"] else "比中位數窄"})
+        t.append({"label": "BBB 利差（近 3 年）", "value": f'第 {g["bbb_pct"] * 100:.0f} 百分位', "pos": g["bbb_pct"] * 100, "sub": "ICE 授權資料，只列百分位"})
+    if q:
+        t.append({"label": f'Baa − Aaa（{q["since"]} 年起）', "value": f'{q["now"]:.2f}', "pos": q["pct"] * 100, "sub": f'第 {q["pct"] * 100:.0f} 百分位・中位數 {q["med"]:.2f}'})
+    if len(t) >= 2:
+        out += '<h4>各種利差在自己歷史的位置（越右邊越寬＝市場越擔心）</h4>' + VZ.tiles(t)
+    if nb and nb.get("up12") is not None and al.get("up12") is not None:
+        its = [{"label": "<b>之後 12 個月利差擴大</b>", "sub": f'同樣位置的 {nb["n"]} 個月', "v": nb["up12"] * 100, "base": al["up12"] * 100, "kind": "warn",
+                "text": f'<b>{_p(nb["up12"])}</b><span class="muted small">・全部月份 {_p(al["up12"])}</span>',
+                "tip": f'利差在同樣位置的 {nb["n"]} 個月|之後 12 個月擴大的比例 {_p(nb["up12"])}|全部月份 {_p(al["up12"])}'}]
+        if nb.get("wide12") is not None and al.get("wide12") is not None:
+            its.append({"label": "<b>12 個月內曾擴大 0.5 個百分點以上</b>", "sub": f'同樣位置的 {nb["n"]} 個月', "v": nb["wide12"] * 100, "base": al["wide12"] * 100, "kind": "warn",
+                        "text": f'<b>{_p(nb["wide12"])}</b><span class="muted small">・全部月份 {_p(al["wide12"])}</span>',
+                        "tip": f'12 個月內某個時候擴大 0.5 個百分點以上|同樣位置 {_p(nb["wide12"])}|全部月份 {_p(al["wide12"])}'})
+        out += '<h4>利差在現在這個位置時，之後 12 個月怎麼走（直線＝全部月份）</h4>' + VZ.hbars(its, mx=100, cls_="v-rw2")
+    rec = [r for r in (v.get("rec") or []) if r.get("low") is not None and r.get("peak") is not None]
+    if len(rec) >= 2:
+        rise = [(r, r.get("rise", r["peak"] - r["low"])) for r in rec]
+        mx = max(x for _r, x in rise) * 1.05
+        its = [{"label": f'<b>{r["start"][:4]} 年衰退</b>', "sub": f'高點 {r["peak_date"]}', "v": x, "kind": "dn",
+                "text": f'<b>+{x:.2f}</b> 個百分點', "tip": f'{r["start"][:4]} 年衰退|衰退前 6 個月低點到衰退中高點（{r["peak_date"]}）|利差擴大 {x:.2f} 個百分點'} for r, x in rise]
+        out += '<h4>過去幾次衰退，Baa 利差從低點擴大了多少（個百分點）</h4>' + VZ.hbars(its, mx=mx, cls_="v-rw2")
+    return out
 
 
 def sec_fc_labour(eng) -> str:
@@ -529,7 +718,7 @@ def sec_fc_labour(eng) -> str:
             items.append(f'<li>{zh} {x["v"]:.2f}{unit}（{x["day"]}；一年前 {x["yago"]:.2f}{unit}）'
                          + ("。薩姆規則到 0.5 歷史上幾乎都是衰退已經開始。" if k == "sahm" else "。") + "</li>")
     lead = "；".join(parts) + "。" if parts else "就業領先指標。"
-    body = f'<p class="rimp big2">{lead}</p><ul class="small">{"".join(items)}</ul>'
+    body = f'<p class="rimp big2">{lead}</p>' + _labour_chart(v) + f'<ul class="small">{"".join(items)}</ul>'
     body += ('<p class="note">非農推估每個月只用當時已公布的資料重算（初領失業金晚 5 天才算知道），2020 年 3～8 月疫情月份不列入誤差。'
              '初領失業金規則：四週平均比過去 52 週最低點高 20% 就算越線，回到 10% 以內才重新計算下一次。'
              '資料：FRED（ICSA、PAYEMS、IHLIDXUS、JTSHIR、SAHMREALTIME、USREC）。統計描述，不是買賣建議。</p>')
@@ -623,7 +812,9 @@ def sec_fc_fallen(eng) -> str:
         return ""
     b = v["baa"]
     nb, al = b.get("near") or {}, b["all"]
-    lead = (f'{v["emoji"]} {v["state"]}。Baa 公司債比 10 年美債多 {b["now"]:.2f} 個百分點（{_md(b["date"])}），'
+    # 12-24: BAA10Y is in settings fred_restricted (Moody's): the level, the recession lows and highs and the history line are
+    # gone from this card; percentiles, shares and how much the spread moved (changes) stay.
+    lead = (f'{v["emoji"]} {v["state"]}。Baa 公司債比 10 年美債多付的利差（{_md(b["date"])}）在'
             f'{b["since"]} 年以來第 {b["pct"] * 100:.0f} 百分位。')
     if nb:
         lead += (f'過去利差在同樣位置的 {nb["n"]} 個月，之後 12 個月擴大的比例 {_p(nb["up12"])}（全部月份 {_p(al["up12"])}），'
@@ -634,8 +825,10 @@ def sec_fc_fallen(eng) -> str:
                      f'6 個月後變化中位數 {nb["f6"]:+.2f}（全部 {al["f6"]:+.2f}）。</li>')
     g = v.get("gap")
     if g:
-        items.append(f'<li>BB 級（垃圾債最高一級）利差 {g["bb"]:.2f}% − BBB 級（投資級最低一級）{g["bbb"]:.2f}% ＝ <b>{g["now"]:.2f}</b> 個百分點，'
-                     f'{g["since"][:4]} 年以來中位數 {g["med"]:.2f}、第 {g["pct"] * 100:.0f} 百分位'
+        # 12-24: this line printed the two ICE spreads and their difference; the site's data statement (site_legal) says ICE
+        # index data is shown as percentiles and directions only, so the raw numbers are gone and the reading stays
+        items.append(f'<li>BB 級（垃圾債最高一級）利差減 BBB 級（投資級最低一級）利差：{g["since"][:4]} 年以來<b>第 {g["pct"] * 100:.0f} 百分位</b>、'
+                     f'比中位數{"寬" if g["now"] > g["med"] else "窄"}'
                      f'（{"很窄：市場幾乎沒替被降評定價" if g["pct"] <= 0.2 else "偏寬：市場有在替被降評定價" if g["pct"] >= 0.8 else "一般"}）。'
                      f'BBB 利差在近 3 年第 {g["bbb_pct"] * 100:.0f} 百分位。</li>')
     q = v.get("qual")
@@ -643,16 +836,20 @@ def sec_fc_fallen(eng) -> str:
         items.append(f'<li>Baa − Aaa 品質利差 {q["now"]:.2f}（{q["since"]} 年以來第 {q["pct"] * 100:.0f} 百分位，中位數 {q["med"]:.2f}）。</li>')
     rec = v.get("rec") or []
     if rec:
-        items.append("<li>過去幾次衰退，Baa 利差從衰退前 6 個月低點到高點擴大："
-                     + "、".join(f'{r["start"][:4]} 年 {r["low"]:.2f}→{r["peak"]:.2f}（{r["peak_date"]}）' for r in rec) + "。</li>")
-    body = f'<p class="rimp big2"><b>{esc(lead)}</b></p><ul class="small">{"".join(items)}</ul>'
+        items.append("<li>過去幾次衰退，Baa 利差從衰退前 6 個月低點到高點擴大了幾個百分點："
+                     + "、".join(f'{r["start"][:4]} 年 +{r.get("rise", r["peak"] - r["low"]):.2f}（高點 {r["peak_date"]}）' for r in rec) + "。</li>")
+    body = f'<p class="rimp big2"><b>{esc(lead)}</b></p>' + _fallen_chart(v) + f'<ul class="small">{"".join(items)}</ul>'
     h = b.get("hist")
     if h and len(h) > 60:
-        s = pd.Series([x[1] for x in h], index=pd.to_datetime([x[0] + "-01" for x in h]))
-        body += '<p class="small"><b>Baa 公司債減 10 年美債（百分點，月底）</b></p>' + line_chart("fc_baa10y", s, "Baa − 10 年", 2)
+        lv = [x[1] for x in h]
+        # each month against every month before it (same rule as the analytics); the levels themselves never reach the page
+        pc = [100.0 * sum(1 for y in lv[:i] if y < lv[i]) / i for i in range(60, len(lv))]
+        s = pd.Series(pc, index=pd.to_datetime([x[0] + "-01" for x in h[60:]]))
+        body += ('<p class="small"><b>Baa 利差在自己歷史的第幾百分位（月底；越高＝利差越寬、市場越擔心）</b></p>'
+                 + line_chart("fc_baa10y", s, "Baa 利差百分位", 0, fixed=(0, 100)))
     body += ('<p class="note">墮落天使＝從投資級被降成垃圾級的公司債。美國投資級公司債約一半是 BBB，很多基金規定不能抱垃圾債，'
              '一被降評就得賣，所以景氣轉弱時 BBB 利差常常一次跳很多（2008、2020）。真正的降評名單是付費資料，這張用免費的價格訊號。'
-             '百分位只用當時以前的資料算；「同樣位置」＝當時百分位跟今天差 10 點以內的月份。ICE 的 BB／BBB 指數 FRED 只給近 3 年。'
+             '百分位只用當時以前的資料算；「同樣位置」＝當時百分位跟今天差 10 點以內的月份。ICE 的 BB／BBB 指數 FRED 只給近 3 年。Baa 減 10 年美債（穆迪）和 ICE 指數都是授權資料，這裡只列百分位、比例和變化幅度，不列利差本身的數字。'
              '資料：FRED（BAA10Y、BAMLC0A4CBBB、BAMLH0A1HYBB、DAAA、DBAA、USREC）。統計描述，不是買賣建議。</p>')
     return card("墮落天使風險：BBB 被降成垃圾債，市場準備好了嗎", "Fallen-angel risk", body, "wide",
                 sub="Baa 利差在歷史的位置、之後 6／12 個月怎麼走，以及從投資級掉到垃圾級要多付多少")
@@ -1082,7 +1279,7 @@ def sec_fc_season(eng) -> str:
     if re.get("n_b"):
         lead += (f'股價反應（扣掉同期標普 500）：超出預期 2% 以上的平均 {re["beat_avg"] * 100:+.1f}%，其中 {_p(re["beat_down"])} 不漲反跌；'
                  + (f'低於預期的平均 {re["miss_avg"] * 100:+.1f}%。' if re.get("miss_avg") is not None else ""))
-    body = f'<p class="rimp big2"><b>{esc(lead)}</b></p>'
+    body = f'<p class="rimp big2"><b>{esc(lead)}</b></p>' + _season_chart(s, v.get("up"))
     secs = s.get("sectors") or []
     if secs:
         head = '<tr><th>產業</th><th class="r">已公布</th><th class="r">超出預期</th><th class="r">驚喜中位數</th></tr>'
@@ -1140,7 +1337,7 @@ def _disagree_chart(items, leg_zh: Dict, big: float) -> str:
                          "right": f'偏離 <b>{it["gap"]:+.2f}</b> 個百分點'})
         else:
             rows.append({"label": "股市恐慌 vs 債市恐慌", "lo": 0, "hi": 100, "lo_txt": "歷史最低", "hi_txt": "歷史最高",
-                         "pts": [(it["pb"] * 100, "a2", f'Baa 公司債利差 {it["baa"]:.2f}|第 {it["pb"] * 100:.0f} 百分位'),
+                         "pts": [(it["pb"] * 100, "a2", f'Baa 公司債利差|第 {it["pb"] * 100:.0f} 百分位'),
                                  (it["pv"] * 100, "ac", f'VIX {it["vix"]:.1f}|第 {it["pv"] * 100:.0f} 百分位')],
                          "sub": key("ac", f'VIX 第 {it["pv"] * 100:.0f} 百分位') + " " + key("a2", f'公司債利差第 {it["pb"] * 100:.0f} 百分位'),
                          "right": f'差 <b>{abs(it["pv"] - it["pb"]) * 100:.0f}</b> 個百分位'})
@@ -1181,7 +1378,7 @@ def sec_fc_disagree(eng) -> str:
         else:
             st = {"calm_v": "股市比債市平靜得多", "calm_b": "股市比債市緊張得多", "agree": "兩邊看法差不多"}[it["state"]]
             t = (f'<b>股市恐慌 vs 債市恐慌</b>：VIX {it["vix"]:.1f}（{it["since"]} 年以來第 {it["pv"] * 100:.0f} 百分位）、'
-                 f'Baa 公司債利差 {it["baa"]:.2f}（第 {it["pb"] * 100:.0f} 百分位）——{st}。')
+                 f'Baa 公司債利差在第 {it["pb"] * 100:.0f} 百分位——{st}。')
             g = it.get(it["state"]) if it["state"] != "agree" else None
             if g and g.get("n"):
                 t += (f' 過去像這樣差 30 個百分位以上的 {g["n"]} 個月，3 個月內主要是{"VIX" if g["vix_moved"] >= 0.5 else "信用利差"}往對方靠'
@@ -1211,7 +1408,7 @@ def sec_fc_weekly(eng) -> str:
     tw = v.get("this_week")
     if not tw:
         return ""
-    lead = (f'這週（{_md(tw["day"])} 記下）最有把握的一句：{tw["text"]}——機率 {_p(tw["p"])}，'
+    lead = (f'這週（{_md(tw["day"])} 記下）最有把握的一句：{_nolvl(tw["text"])}——機率 {_p(tw["p"])}，'
             f'歷史平均 {_p(tw["base"])}（多 {(tw["p"] - tw["base"]) * 100:.0f} 個百分點），來源：{tw["src"]}。')
     body = f'<p class="rimp big2"><b>{esc(lead)}</b></p>'
     st = v["stats"]
@@ -1223,12 +1420,12 @@ def sec_fc_weekly(eng) -> str:
     cands = v.get("cands") or []
     if cands:
         head = '<tr><th>候選句子</th><th class="r">機率</th><th class="r">歷史平均</th><th class="r">多幾點</th><th>來源</th></tr>'
-        trs = [f'<tr><td>{esc(c["text"])}</td><td class="r">{_p(c["p"])}</td><td class="r">{_p(c["base"])}</td>'
+        trs = [f'<tr><td>{esc(_nolvl(c["text"]))}</td><td class="r">{_p(c["p"])}</td><td class="r">{_p(c["base"])}</td>'
                f'<td class="r">{c["edge"] * 100:+.0f}</td><td class="small">{esc(c["src"])}</td></tr>' for c in cands]
         body += '<p class="small"><b>這週其他候選</b></p>' + fold_rows(trs, 5, head, "句")
     past = sorted(((k, e) for k, e in (v.get("log") or {}).items() if e.get("hit") is not None), reverse=True)[:6]
     if past:
-        body += ('<p class="small"><b>最近到期的</b>：' + "；".join(f'{_md(e["day"])} {esc(e["text"])}（{_p(e["p"])}）{"✓" if e["hit"] else "✗"}' for _k, e in past) + "。</p>")
+        body += ('<p class="small"><b>最近到期的</b>：' + "；".join(f'{_md(e["day"])} {esc(_nolvl(e["text"]))}（{_p(e["p"])}）{"✓" if e["hit"] else "✗"}' for _k, e in past) + "。</p>")
     body += ('<p class="note">候選句子只來自有歷史驗證的模型（本站總預測、中國信用脈衝裡前後兩半一致的關係、墮落天使風險），機率都是模型算的，不是人或 AI 猜的。'
              '「多幾點」＝模型機率 − 歷史平均；選機率 60% 以上裡多最多的一句。一週記一次，記了就不改。統計描述，不是買賣建議。</p>')
     return card("每週最有把握：本站這週最敢說的一句", "This week's highest-conviction call", body, "wide",

@@ -652,6 +652,178 @@ def test_text_diet_script_is_on_the_page():
     assert ".remove()" in VZ.JS and "innerHTML" not in VZ.JS.split("/* text diet:")[1]      # only its own buttons are removed, content is never rewritten
     src = (Path(__file__).resolve().parents[1] / "tools" / "build_site.py").read_text(encoding="utf-8")
     assert 'id="dietBtn"' in src
+    # 12-24 (SK: 優化不是把看的數據變少): only paragraphs are shortened; tables, lists, report blocks and sections are left alone
+    assert "var FOLD_DATA=false;" in VZ.JS
+    body = VZ.JS.split("function card(c)")[1].split("function open(e)")[0]
+    assert body.index("if(FOLD_DATA){") < body.index("table(t)") and "if(FOLD_DATA)secs(c)" in body and body.index("para(e)") > body.index("}")
+
+
+def _batch9_pieces():
+    """Stand-in data for the 12-24 batch."""
+    from tools import site_tw_etf_perf as EP, site_euro_asia as EA, site_intel as SI, site_fchub as FH, site_alerts as AL
+    out = {}
+    big = [{"code": "0093%dB" % i, "name": "債券ETF" + str(i), "beta10": (None if i == 3 else -0.2 - i * 0.07), "dur": 2 + i * 0.7, "r2": 0.5} for i in range(16)]
+    out["rate"] = EP._rate_chart(big)
+    lev = [{"code": "006%02dL" % i, "name": "槓桿" + str(i), "gap1y": (i - 12) * 2.5, "act1y": 10.0 + i, "mult1y": (None if i == 0 else 40.0 - i)} for i in range(20)]
+    out["lev"] = EP._lev_chart(lev)
+    rows = [{"zh": z, "light": l, "fx_y1": fx, "off": off, "flags": fl} for z, l, fx, off, fl in (
+        ("土耳其", 2, -16.7, -37.0, ["貨幣一年貶超過 15%"]), ("菲律賓", 1, -8.4, -25.0, ["貨幣在 5 年最弱附近"]), ("墨西哥", 0, 6.2, None, []), ("巴西", 0, None, -5.0, []),
+        ("印度", 0, -3.1, -8.0, []))]
+    out["country"] = EA._fx_chart(rows)
+    rb = {"base": {"dd5": 17.0}, "rows": [
+        {"zh": "VIX 升破 35", "n": 27, "dd5": 44.0, "verdict": "warn", "vz": "有預警力"}, {"zh": "標普單日跌 3%", "n": 60, "dd5": 20.0, "base_dd5": 19.0, "verdict": "none", "vz": "沒有差別"},
+        {"zh": "RSI 低於 30", "n": 80, "dd5": 12.0, "verdict": "rev", "vz": "常是短線低點"}, {"zh": "沒發生過", "n": 0, "dd5": None, "verdict": "n", "vz": ""}]}
+    out["rules"] = SI._rules_chart(rb)
+    lk = {"index": [{"us_n": "費城半導體", "tw_n": "台股加權", "us_ret": -4.57, "beta": 0.36, "corr": 0.57, "implied": -1.63, "same_big": 80.0},
+                    {"us_n": "那斯達克 100", "tw_n": "台股加權", "us_ret": -1.33, "beta": 0.76, "corr": 0.54, "implied": -1.0, "same_big": None}],
+          "rows": [{"us_theme": "半導體", "tw_theme": "半導體", "us": 2.1, "beta": 0.5, "corr": 0.4, "implied": 1.05, "same_big": 71.0},
+                   {"us_theme": "雲端", "tw_theme": "伺服器", "us": 1.0, "beta": 0.3, "corr": 0.2, "implied": None}]}
+    out["link"] = SI._link_chart(lk)
+    ll = [{"lead_zh": "先動" + str(i), "targ_zh": "台股加權指數", "hz": "1 天", "r": 0.3, "oos": ({} if i == 2 else {"hit": 0.5 + i * 0.03, "base": 0.52})} for i in range(14)]
+    out["leadlag"] = FH._leadlag_chart(ll)
+    wins = (("pre", "會前 5 日", ""), ("day", "決議當天", ""), ("post", "會後 5 日", ""))
+    st = {"all": {"zh": "全部", "pre": {"n": 250, "mean": 0.22, "up": 59.0, "base_mean": 0.20, "t": 0.3}, "day": {"mean": 0.25, "up": 55.0, "base_mean": 0.04, "t": 2.4},
+                  "post": {"mean": -0.01, "up": 56.0, "base_mean": 0.20, "t": -1.1}}}
+    out["drift"] = AL._drift_chart({"stats": st}, wins)
+    return out
+
+
+def test_batch9_charts():
+    from tools import site_tw_etf_perf as EP, site_euro_asia as EA, site_intel as SI, site_fchub as FH, site_alerts as AL
+    o = _batch9_pieces()
+    for k, h in o.items():
+        assert h and "vz-" in h, k
+        assert "&lt;span" not in h, k                    # tooltips carry plain text, never escaped markup
+        for w in _widths(h):
+            assert 0 <= w <= 100, (k, w)
+    r = o["rate"]                                       # 16 rows, one without a number → 15: 12 shown (most sensitive first) + 3 folded
+    assert r.count("vz-fold") == 1 and "看其餘 3 檔的圖" in r and "<b>-1.25%</b>" in r and "00933B" not in r and r.index("債券ETF15") < r.index("債券ETF4")
+    lv = o["lev"]                                       # 20 rows → the 10 that fell short most and the 6 that gained most
+    assert "共 20 檔" in lv and "<b>-30</b> 百分點" in lv and "<b>+18</b> 百分點" in lv and "槓桿11" not in lv and "倍數 × 對照 —" in lv
+    assert EP._lev_chart([]) == "" and EP._rate_chart([]) == ""
+    far = EP._lev_chart([{"code": "00715L", "name": "原油", "gap1y": 120.0}, {"code": "A", "name": "a", "gap1y": -28.0}, {"code": "B", "name": "b", "gap1y": 6.0}])
+    assert "00715L 差距太大" in far and "<b>+120</b> 百分點" in far and "差距太大" not in lv      # the bar is cut near 28 x 1.6, the number stays
+    assert max(_widths(far)) <= 100 and ">+48<" in far
+    c = o["country"]                                    # weakest currency first; a country with no currency number is left to the table
+    assert c.index("土耳其") < c.index("菲律賓") < c.index("墨西哥") and "巴西" not in c and "股市離高點 -37%" in c and "🔴" in c and "<b>+6.2%</b>" in c
+    assert EA._fx_chart([]) == ""
+    ru = o["rules"]                                     # a rule that never fired has no bar; the tick is the rule's own base when it has one
+    assert ru.count("vz-hb") == 3 and "沒發生過" not in ru and "平常 19%" in ru and "平常 17%" in ru and "v-dn" in ru and "v-up" in ru
+    assert ru.index("VIX 升破 35") < ru.index("標普單日跌 3%") < ru.index("RSI 低於 30")
+    lk = o["link"]
+    assert "<b>-1.63%</b>" in lk and "・美股 -4.6%" in lk and "同方向 80%" in lk and "雲端" not in lk and "半導體 → 半導體" in lk and lk.count("<b>") == 6
+    assert SI._link_chart({}) == ""
+    ll = o["leadlag"]                                   # 13 with an out-of-sample number: best edge first, 10 shown + 3 folded
+    assert ll.count("vz-fold") == 1 and "看其餘 3 組的圖" in ll and "先動2<" not in ll and ll.index("先動13") < ll.index("先動5") and "多 +37 百分點" in ll
+    assert FH._leadlag_chart([]) == ""
+    d = o["drift"]
+    assert "全部會議（250 次）" in d and "<b>-0.01%</b>" in d and "平常 +0.04%" in d and d.count("<b>") == 6
+    assert AL._drift_chart({"stats": {}}, ()) == ""
+
+
+def _batch10_pieces():
+    """Stand-in data for the 12-24 batch 10 (SK: 把文字濃縮成圖表): cards that told their numbers in sentences."""
+    from tools import site_fchub as FH, site_scenarios as SCN, site_tw_macro2 as TM, site_tw_rebound as RB, site_vix_signal as VS
+    out = {}
+    s = {"beat": 0.78, "sectors": [{"sec": "能源", "n": 17, "beat": 1.0, "med": 10.5}, {"sec": "公用事業", "n": 9, "beat": 0.56, "med": 1.2},
+                                   {"sec": "科技", "n": 40, "beat": 0.9, "med": 6.0}, {"sec": "沒公布", "n": 0, "beat": None, "med": 0.0}]}
+    up = [{"week": "2027-01-04", "n": 1, "w": 0.04, "big": ["STZ"]}, {"week": "2027-01-11", "n": 12, "w": 3.5, "big": ["JPM", "BAC", "WFC", "MS"]}]
+    out["season"] = FH._season_chart(s, up)
+    st = lambda m, u: {63: {"med": m, "up": u}}                               # noqa: E731
+    sv = {"base": {63: {"med": 0.031, "up": 0.68}}, "rows": [
+        {"side": "fear", "zh": "AAII 看多減看空 ≤ −20", "on": False, "n_ep": 38, "stats": st(0.048, 0.74)},
+        {"side": "fear", "zh": "VIX ≥ 35", "on": True, "n_ep": 12, "stats": st(0.092, 0.83)},
+        {"side": "greed", "zh": "RSI ≥ 75", "on": False, "n_ep": 20, "stats": st(-0.004, 0.55)},
+        {"side": "greed", "zh": "沒資料", "on": False, "n_ep": 0, "stats": st(None, None)}]}
+    out["sent"] = FH._sent_chart(sv)
+    tv = {"i_now": 4.125, "bucket": 0, "rules": {"t93": 5.37, "bal": 5.76, "inert": 4.4, "fd": None},
+          "stats": {"buckets": [{"zh": "比規則低 1 個百分點以上", "n": 85, "cut": 0.27, "hike": 0.69}, {"zh": "差不多", "n": 120, "cut": 0.4, "hike": 0.35},
+                                {"zh": "沒有這種月份", "n": 0, "cut": None, "hike": None}]}}
+    out["taylor"] = FH._taylor_chart(tv, [("t93", "泰勒（1993）"), ("bal", "平衡法"), ("inert", "慣性法"), ("fd", "一階差分法")])
+    scn = {"rows": [{"name": "標普 500", "hz": "3 個月", "lo": -0.10, "hi": 0.10, "blend": {"bear": 0.07, "base": 0.84, "bull": 0.09}},
+                    {"name": "台股加權指數", "hz": "12 個月", "lo": -0.15, "hi": 0.15, "blend": {"bear": 0.11, "base": 0.49, "bull": 0.40}}]}
+    out["scen"] = SCN._mix_chart(scn)
+    pmi = [{"ym": "2026-%02d" % m, "pmi": 47.0 + m * 1.2, "nmi": 55.0} for m in range(1, 12)] + [{"ym": "2026-12", "pmi": None}]
+    wr = [{"ym": "2026-%02d" % m, "yoy": 2.6, "cpi": 1.5 + m * 0.2, "real": 1.1 - m * 0.2} for m in range(1, 11)]
+    out["pulse"] = TM._pulse_chart(pmi, wr)
+    evs = [{"done": True}, {"done": False, "dd": -27.5, "mchg": -2.0, "vol": 0.92, "below200": True, "fx5": 271.0}]
+    rst = {"n": 35, "fail": 8, "by": {"deep": {"yes": (1, 9), "no": (7, 26)}, "chase": {"yes": (1, 5), "no": (7, 30)}, "hot": {"yes": (2, 3), "no": (6, 32)},
+                                      "below200": {"yes": (3, 13), "no": (5, 22)}, "fsell": {"yes": (0, 0), "no": (8, 35)}}}
+    out["rebound"] = RB.fail_chart(evs, rst)
+    lab = {"payroll": {"pred": 124, "lo": 33, "hi": 239, "avg3": 111}, "claims": {"now": 0.0, "c4": 187000, "low": 187000},
+           "indeed": {"v": 107.5, "c3": 0.019, "c12": 0.053, "peak": 161.0}, "hires": {"v": 3.4, "yago": 3.3}, "sahm": {"v": -0.03, "yago": 0.43}}
+    out["labour"] = FH._labour_chart(lab)
+    fa = {"baa": {"now": 1.56, "date": "2026-12-21", "since": 1986, "pct": 0.10, "near": {"n": 66, "up12": 0.82, "wide12": 0.36}, "all": {"up12": 0.48, "wide12": 0.33}},
+          "gap": {"now": 0.89, "since": "2023-12", "med": 0.75, "pct": 0.86, "bbb": 1.21, "bbb_pct": 0.84}, "qual": {"now": 0.49, "since": 1986, "pct": 0.01, "med": 0.89},
+          "rec": [{"start": "1990-07", "low": 1.50, "peak": 2.35, "peak_date": "1990-12"}, {"start": "2008-01", "low": 1.85, "peak": 6.10, "peak_date": "2008-11"}]}
+    out["fallen"] = FH._fallen_chart(fa)
+    row = lambda k, zh, n, dd: {"k": k, "zh": zh, "n": n, "eps": 60, "dd": dd, "ret": 1.2}     # noqa: E731
+    vx = {"base": {"dd": 18.0}, "rows": [row("steep", "很陡（很平靜）", 1253, 10.0), row("flat", "偏平", 800, 19.0), row("inv", "倒掛", 300, 41.0), row("none", "沒樣本", 0, None)],
+          "short": {"n": 200, "eps": 30, "dd": 35.0, "ret": -0.5}, "now": {"b": "steep", "r9": 0.86, "date": "2026-12-23", "vix": 16.8, "vix3m": 19.9, "vix9d": 14.4, "vix6m": None},
+          "match": {"dte": 28}, "path": [{"day": "2026-12-30", "dte": 7, "F": 18.5}, {"day": "2027-01-20", "dte": 28, "F": 19.3}, {"day": "2027-03-17", "dte": 84, "F": 21.0}]}
+    out["vix"] = VS.shape_chart(vx)
+    from tools import site_forced as FO, site_corpfund as CFD
+    out["tax"] = FO._tax_chart([{"zh": "股票" + str(i), "ytd": -0.16 - i * 0.04} for i in range(15)])
+    heavy = [{"zh": "氣體公司", "extra_ebit": 7.269}, {"zh": "英特爾", "extra_ebit": 0.217}, {"zh": "新思科技", "extra_ebit": 0.056}]
+    tight = [{"zh": "能源甲", "self_pay": 0.35}, {"zh": "雲端乙", "self_pay": -0.4}, {"zh": "沒資料", "self_pay": None}]
+    out["strain"] = CFD._strain_chart(heavy, tight)
+    return out
+
+
+def test_batch10_charts():
+    from tools import site_fchub as FH, site_scenarios as SCN, site_tw_macro2 as TM, site_tw_rebound as RB
+    o = _batch10_pieces()
+    for k, h in o.items():
+        assert h and "vz-" in h, k
+        assert "&lt;span" not in h and "&lt;b" not in h, k
+        for w in _widths(h):
+            assert 0 <= w <= 100, (k, w)
+    se = o["season"]                                    # best sector first; a sector with nothing reported has no bar; the tick is the index
+    assert se.index("能源") < se.index("科技") < se.index("公用事業") and "沒公布" not in se and "<b>&gt;99%</b>" not in se and "驚喜 +10.5%" in se
+    assert "v-a2" in se and "01/11 那一週" in se and "<b>3.5%</b>" in se and "12 家" in se
+    sn = o["sent"]
+    assert "🔔 VIX ≥ 35" in sn and "<b>+9.2%</b>" in sn and "上漲 83%" in sn and "平常 +3.1%" in sn and "沒資料" not in sn and "恐慌側・38 次" in sn
+    ty = o["taylor"]                                    # a rule with no value has no bar; an empty bucket has no split bar
+    assert ty.count("vz-seg") == 2 and "一階差分法" not in ty and "現在低 1.25" in ty and "現在 4.12%" in ty and "（現在）" in ty and "沒有這種月份" not in ty
+    sc = o["scen"]
+    assert sc.count("vz-seg") == 2 and "12 個月後・界線 -15%／+15%" in sc and "樂觀（漲 15% 以上）" in sc
+    pu = o["pulse"]                                     # a month with no PMI is left out; two charts
+    assert pu.count("vz-cols") == 2 and "2026-12|" not in pu and "低於 50（緊縮）" in pu and "扣掉物價 -0.9%" in pu
+    assert TM._pulse_chart([], []) == ""
+    rb = o["rebound"]                                   # a condition one side never had (fsell) has no row
+    assert rb.count("vz-db") >= 4 and "外資合計賣超" not in rb and "這次：符合" in rb and "這次：不符合" in rb and "失敗 1/9（11%）" in rb
+    lb = o["labour"]
+    assert lb.count("vz-tile") >= 5 and "+124K" in lb and "直線＝20% 警戒線" in lb and "v-up" in lb and "滿格＝高點 161" in lb
+    assert FH._labour_chart({}) == ""
+    fl = o["fallen"]
+    assert fl.count("vz-pos") == 4 and "第 86 百分位" in fl and "全部月份 48%" in fl and "2008 年衰退" in fl and "<b>+4.25</b> 個百分點" in fl
+    # licensed series (ICE indices, Moody's BAA10Y in settings fred_restricted): percentiles, shares and changes only.
+    # No spread level: not the Baa spread (1.56), its recession lows and highs (1.85, 6.10), the ICE spreads (0.89, 1.21) or their median (0.75)
+    for raw in ("1.56", "1.85", "6.10", "1.50", "2.35", "1.21", "0.75"):
+        assert raw not in fl, raw
+    assert "0.89" not in fl.replace("中位數 0.89", "") and "比中位數寬" in fl and "第 84 百分位" in fl and "第 10 百分位" in fl
+    vx = o["vix"]
+    assert "很陡（很平靜）</b> ← 今天" in vx and "沒樣本" not in vx and "短天期也倒掛" in vx and "v-dn" in vx and "v-up" in vx
+    assert "1/20 到期" in vx and "3/17" not in vx and "VIX6M" not in vx
+    tx = o["tax"]                                       # 15 names: the 12 worst shown, 3 folded
+    assert "共 15 檔" in tx and "看其餘 3 檔的圖" in tx and tx.index("股票14") < tx.index("股票3") and "<b>-72</b>%" in tx
+    sr = o["strain"]                                    # the runaway ratio keeps its number but not its length; a negative cover says so
+    assert "<b>726.9%</b>" in sr and "氣體公司 比例太高" in sr and "<b>35%</b>" in sr and "現金流是負的" in sr and "沒資料" not in sr
+    from tools import site_forced as FO, site_corpfund as CFD
+    assert FO._tax_chart([]) == "" and CFD._strain_chart([], []) == ""
+    assert SCN._mix_chart({"rows": []}) == "" and RB.fail_chart([], {"by": {k: {"yes": (0, 0), "no": (0, 0)} for k, _l, _f in RB.CHECKS}}) == ""
+
+
+def test_no_unformatted_braces_in_site_code():
+    """A plain string that holds `{T(...)}` is an f-string that lost its f: the page then prints the code instead of the words
+    (12-23: the 大盤警報規則回測 table header, caught on a real-data build)."""
+    import ast, pathlib, re
+    bad = []
+    for f in sorted((pathlib.Path(__file__).resolve().parent.parent / "tools").glob("*.py")):
+        for n in ast.walk(ast.parse(f.read_text(encoding="utf8"))):
+            if isinstance(n, ast.Constant) and isinstance(n.value, str) and re.search(r"\{(T|esc|num)\(", n.value):
+                bad.append((f.name, n.lineno, n.value[:60]))
+    assert not bad, bad
 
 
 if __name__ == "__main__":

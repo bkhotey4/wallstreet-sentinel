@@ -140,7 +140,12 @@ def test_txo_real_fixture():
     c = TX.calibration(tw2, date(2026, 12, 24))
     assert c["n"] == 1 and c["in90"] == 1 and c["in50"] == 1
     from tools import site_track as TR
-    r = TR.txo_row(_eng({"^TWII": tw}))
+    # 12-24: txo_row counts with the machine's date; from 12-24 on the W4 reading (expiry 12-23) is no longer "pending",
+    # so this line failed and stopped a publish.  The sample data is dated 12-17, so the count is taken as of that day.
+    from unittest.mock import patch
+    real = TX.calibration
+    with patch.object(TX, "calibration", lambda twii, today=None, lg=None: real(twii, today or date(2026, 12, 17), lg)):
+        r = TR.txo_row(_eng({"^TWII": tw}))
     assert r["n"] == 0 and r["pending"] == 4
     print("PASS txo real fixture")
 

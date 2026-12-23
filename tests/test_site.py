@@ -22,6 +22,14 @@ from wsb.engine import Engine
 from wsb.health import HEALTH
 from tools import build_site as B
 
+if sys.platform == "win32":
+    # 12-24: closing the shared session (below, 12-22) was not enough.  The same hang came back in a publish run: the page
+    # was built, then loop.close() waited forever in IocpProactor.close → _poll for one socket operation that had been
+    # cancelled and never reported back (py-spy --locals: obj = a socket; the build has requests that end by timeout).
+    # Windows' default loop (proactor) will not close while such an operation is listed; the selector loop keeps no such
+    # list, and nothing in the build needs the proactor (no subprocess pipes).  Only this test changes; the bot is untouched.
+    asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+
 
 def _run(coro):
     """asyncio.run() that closes the shared HTTP session before the loop ends.  12-22: on the PC (Windows, Python 3.10) the

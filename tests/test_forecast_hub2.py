@@ -174,6 +174,17 @@ def test_cards_render_clean():
         assert "&lt;b&gt;" not in h, fn.__name__
         for w in BANNED:
             assert w not in h, (fn.__name__, w)
+    # 12-24: BAA10Y (Moody's) is in settings fred_restricted and the ICE indices are licensed too: the 墮落天使 card gives
+    # percentiles, shares and changes, never a spread level — not in the text, the chart tooltips or the history line's data
+    import re
+    f = _fred()
+    v = FA.build(lambda s: f.get(s))
+    h = S.sec_fc_fallen(e)
+    lv = [f'{v["baa"]["now"]:.2f}', f'{v["gap"]["bbb"]:.2f}', f'{v["gap"]["bb"]:.2f}', f'{v["gap"]["now"]:.2f}'] + [f'{r["peak"]:.2f}' for r in v["rec"]]
+    txt = " ".join(re.findall(r'data-vt="([^"]*)"', h)) + " " + re.sub(r"<[^>]+>", " ", h)
+    for x in lv:
+        assert not re.search(rf"(?<![\d.]){re.escape(x)}(?![\d])", txt), ("raw licensed level on the card", x)
+    assert "第幾百分位" in h and "Baa 公司債減 10 年美債（百分點" not in h and "授權資料" in h
 
 
 if __name__ == "__main__":

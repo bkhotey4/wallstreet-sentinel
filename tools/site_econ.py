@@ -863,7 +863,7 @@ table.teb tr.tm{cursor:pointer}table.teb tr.det{display:none}table.teb tr.det.op
 .detg{display:grid;grid-template-columns:320px 1fr;gap:12px;align-items:start}.qchart{width:300px;height:96px}
 .qchart .qb{fill:color-mix(in srgb,var(--ac) 55%,transparent)}.qchart .qg{fill:none;stroke:var(--warn);stroke-width:2}.qchart .ql{font-size:9px;fill:var(--mu)}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.jt table td,.jt table th{white-space:nowrap}.jt table td.wrap{white-space:normal;min-width:180px;max-width:460px;font-size:12.5px}.jt th[data-s]{cursor:pointer}
-@media(max-width:760px){.scen,.g2,.detg{grid-template-columns:1fr}.evn{min-width:0}}
+@media(max-width:760px){.scen,.detg{grid-template-columns:1fr}.g2{grid-template-columns:minmax(0,1fr)}.evn{min-width:0}}
 """
 
 JS = r"""
