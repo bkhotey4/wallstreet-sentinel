@@ -6,6 +6,10 @@ from __future__ import annotations
 from typing import Dict, List, Optional
 
 from tools.sitekit import T, card, cls, esc, num, fold_rows, tpe_today
+from wsb.analytics.ipo import BIG_RAISE
+
+# 12-23: the big/small split label is written from the rule threshold (US$ million), never typed
+_BIG_LAB = f"{BIG_RAISE / 100:g} 億美元"
 
 
 def _md(s: Optional[str]) -> str:
@@ -261,12 +265,40 @@ def lead(b: Dict) -> str:
     su, st = u.get("stats") or {}, t.get("stats") or {}
     big = su.get("big") or {}
     if big.get("day1") and big.get("x120"):
-        s += (f"過去募資 1 億美元以上的美股 IPO，第一天收盤比發行價中位數 {big['day1']['med']:+.0f}%，但從第一天收盤算起約半年後，"
+        s += (f"過去募資 {_BIG_LAB}以上的美股 IPO，第一天收盤比發行價中位數 {big['day1']['med']:+.0f}%，但從第一天收盤算起約半年後，"
               f"中位數比標普 {big['x120']['med']:+.1f}%（贏過標普的 {big['x120']['pos']:.0f}%）。")
     if st.get("day1"):
         s += f"台股新股第一天收盤比承銷價中位數 {st['day1']['med']:+.0f}%"
         s += (f"，60 天後比加權指數 {st['x60']['med']:+.0f}%。" if st.get("x60") else "。")
     return s
+
+
+def _hist_chart(su: Dict, st: Dict) -> str:
+    """12-23 chart: what past IPOs did afterwards, one bar per horizon (the median), with the share that ended higher beside it.
+    Same numbers as the 過去紀錄 sentences further down."""
+    from tools import viz as VZ
+
+    def bars(x: Dict, spec) -> list:
+        out = []
+        for k, lab, pos in spec:
+            v = (x or {}).get(k)
+            if v:
+                out.append((f"<b>{lab}</b>", v["med"], f'{lab}|中位數 {v["med"]:+.1f}%|{pos} {v["pos"]:.0f}%|{v["n"]} 家',
+                            f'<b>{v["med"]:+.0f}%</b><span class="muted small">・{pos} {v["pos"]:.0f}%</span>'))
+        return out
+    us_spec = (("day1", "第一天收盤比發行價", "上漲"), ("x60", "60 個交易日後比標普", "贏過標普"), ("x120", "120 個交易日後比標普", "贏過標普"),
+               ("vs_offer", "到現在比發行價", "高於發行價"), ("lockx", "禁售期到期前後比標普", "贏過標普"))
+    tw_spec = (("day1", "第一天收盤比承銷價", "上漲"), ("d20", "20 個交易日後比承銷價", "高於承銷價"), ("x60", "60 個交易日後比加權指數", "贏過指數"),
+               ("vs_offer", "到現在比承銷價", "高於承銷價"))
+    blocks = []
+    for lab, x, spec in ((f"美股：募資 {_BIG_LAB}以上", su.get("big"), us_spec), (f"美股：募資不到 {_BIG_LAB}", su.get("small"), us_spec), ("台股新股", st, tw_spec)):
+        g = VZ.divbars(bars(x or {}, spec), unit="", fmt="+.0f", cls_="v-wide v-rw2")
+        if g:
+            blocks.append(f'<h4>{lab}</h4>{g}')
+    if not blocks:
+        return ""
+    return ('<h3>過去的 IPO 上市之後表現如何（中位數）</h3>' + "".join(blocks)
+            + '<p class="small muted">每條是那個時間點的中位數（一半的案子比它好、一半比它差），右邊是比例。樣本不大，是歷史統計，不代表下一檔。</p>')
 
 
 def sec_ipo(eng) -> str:
@@ -290,7 +322,7 @@ def sec_ipo(eng) -> str:
         return "；".join(y for y in (_stat(x.get("day1"), "第一天收盤 vs 發行價", "上漲比例"), _stat(x.get("x60"), "60 個交易日後 vs 標普", "贏過標普"),
                                      _stat(x.get("x120"), "120 個交易日後 vs 標普", "贏過標普"), _stat(x.get("vs_offer"), "至今 vs 發行價", "高於發行價"),
                                      _stat(x.get("lockx"), "禁售期到期前後 10 天 vs 標普", "贏過標普")) if y)
-    parts = [(lab, us_line(su.get(k) or {})) for k, lab in (("big", "募資 1 億美元以上"), ("small", "募資不到 1 億美元"))]
+    parts = [(lab, us_line(su.get(k) or {})) for k, lab in (("big", f"募資 {_BIG_LAB}以上"), ("small", f"募資不到 {_BIG_LAB}"))]
     hist_us = "。".join(f"{lab}：{ln}" for lab, ln in parts if ln) or us_line(su)
     st = t.get("stats") or {}
     hist_tw = "；".join(x for x in (_stat(st.get("day1"), "第一天收盤 vs 承銷價", "上漲比例"), _stat(st.get("d20"), "20 個交易日後 vs 承銷價", "高於承銷價"),
@@ -304,8 +336,8 @@ def sec_ipo(eng) -> str:
     soon = u.get("lock_soon") or []
     lock = ("未來 30 天禁售期到期：" + "、".join(f"{r['name']}（{r.get('sym') or ''}）{_md(r['lock'])}" for r in soon[:6])
             + "。禁售期結束後，上市前的股東可以開始賣股。") if soon else ""
-    body = (f'<p class="rimp big2"><b>{T(lead(b), "")}</b></p>'
-            f'<details class="sgx" open><summary><b>{T("美股：申請中", "US: in registration")}</b> <span class="muted small">{len(u.get("pending") or [])}</span></summary>'
+    body = (f'<p class="rimp big2"><b>{T(lead(b), "")}</b></p>' + _hist_chart(su, st)
+            + f'<details class="sgx" open><summary><b>{T("美股：申請中", "US: in registration")}</b> <span class="muted small">{len(u.get("pending") or [])}</span></summary>'
             f'<p class="small">{T(timing, "")}</p>{_us_pending(u)}</details>'
             f'<details class="sgx"><summary><b>{T("美股：最近 120 天已定價", "US: priced in the last 120 days")}</b> <span class="muted small">{len(u.get("recent") or [])}</span></summary>'
             + (f'<p class="small">{T(lock, "")}</p>' if lock else "") + (f'<p class="small">{T(stab_txt, "")}</p>' if stab_txt else "") + _us_done(u)

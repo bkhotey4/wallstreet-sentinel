@@ -647,7 +647,9 @@ def _s_late_index(rep, until):
 
 def _s_hand_seeds(rep, until):
     try:
-        rep["hand_seeds"] = stale_hand_seeds(Path(__file__).resolve().parents[2] / "wallstreet-sentinel" / "research_feed", time.time())
+        from datetime import date
+        feed = Path(__file__).resolve().parents[2] / "wallstreet-sentinel" / "research_feed"
+        rep["hand_seeds"] = stale_hand_seeds(feed, time.time()) + missing_etf_reviews(feed, date.today())
     except Exception as e:  # noqa: BLE001
         rep["hand_seeds"], rep["hand_seeds_error"] = [], str(e)
 
@@ -850,6 +852,34 @@ def stale_hand_seeds(feed: Path, now: float, table: Optional[Dict[str, int]] = N
         if ts is None or now - ts > days * 86400:
             age = "—" if ts is None else f"{(now - ts) / 86400:.0f}"
             out.append(f"{name}（上次寫入 {raw or '沒有時間'}，{age} 天；應每 {days} 天內）")
+    return out
+
+
+ETF_REVIEW_DAY = 15        # from this day of a review month, an announce-rule ETF should already have its list in the seed
+
+
+def missing_etf_reviews(feed: Path, today, rules: Optional[List[Dict]] = None) -> List[str]:
+    """12-23: 00919 (the largest high-dividend ETF) reshuffled 8 in 8 out from 12/17, but tw_flow_seed.json had only 0050／0056 —
+    the seed was fresh enough for HAND_SEEDS a week earlier, so nothing flagged it.  ETFs whose provider announces the date
+    (rule "announce" in wsb.data.tw_desk.ETF_RULES) get only a month on the card; past mid-month the seed must name them."""
+    if rules is None:
+        from wsb.data.tw_desk import ETF_RULES as rules
+    try:
+        seed = json.loads((feed / "tw_flow_seed.json").read_text(encoding="utf-8"))
+        items, note = seed.get("items") or [], seed.get("note") or ""
+    except Exception:  # noqa: BLE001
+        return []
+    if today.day < ETF_REVIEW_DAY:
+        return []
+    ym = today.strftime("%Y-%m")
+    out = []
+    for r in rules:
+        if r.get("rule") != "announce" or today.month not in r.get("months", ()):
+            continue
+        code = r["code"]
+        hit = any(code in (x.get("what") or "") and str(x.get("date") or "").startswith(ym) for x in items)
+        if not hit and f"{code}" not in note:          # the note may say "checked, not yet announced"
+            out.append(f"tw_flow_seed.json 缺 {code} {ym} 定審（{r.get('index')}；到官方公告頁補，或在 note 寫「尚未公告」）")
     return out
 
 

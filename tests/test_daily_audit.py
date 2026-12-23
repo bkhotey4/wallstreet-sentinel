@@ -138,7 +138,31 @@ def test_stale_hand_seeds():
     assert "old.json" in A.summary({"hand_seeds": ["old.json（x）"]})
 
 
+def test_missing_etf_reviews():
+    """12-23: 00919 reshuffled from 12/17 with no row in tw_flow_seed.json and nothing flagged it."""
+    import json as _j
+    from datetime import date
+    rules = [{"code": "00919", "index": "x", "months": (5, 12), "rule": "announce"},
+             {"code": "00929", "index": "y", "months": (6, 12), "rule": "announce"},
+             {"code": "0050", "index": "z", "months": (3, 6, 9, 12), "rule": "3rd_fri"}]
+    with tempfile.TemporaryDirectory() as td:
+        p = pathlib.Path(td)
+        (p / "tw_flow_seed.json").write_text(_j.dumps({"note": "", "items": []}), encoding="utf-8")
+        out = A.missing_etf_reviews(p, date(2026, 12, 23), rules)
+        assert len(out) == 2 and "00919" in out[0] and "00929" in out[1]          # computed-date ETFs (0050) are not asked for
+        assert A.missing_etf_reviews(p, date(2026, 12, 10), rules) == []          # before mid-month: not yet expected
+        assert A.missing_etf_reviews(p, date(2026, 11, 23), rules) == []          # not a review month
+        (p / "tw_flow_seed.json").write_text(_j.dumps({"note": "00929 尚未公告", "items": [
+            {"date": "2026-12-17", "what": "精選高息指數（00919 追蹤）"}]}), encoding="utf-8")
+        assert A.missing_etf_reviews(p, date(2026, 12, 23), rules) == []
+        (p / "tw_flow_seed.json").write_text(_j.dumps({"note": "", "items": [
+            {"date": "2026-05-15", "what": "（00919 追蹤）"}]}), encoding="utf-8")
+        assert any("00919" in x for x in A.missing_etf_reviews(p, date(2026, 12, 23), rules))   # last cycle's row does not count
+
+
 if __name__ == "__main__":
+    test_missing_etf_reviews()
+    print("ok test_missing_etf_reviews")
     test_stale_hand_seeds()
     print("ok test_stale_hand_seeds")
     test_old_reads_and_shared_cause()
