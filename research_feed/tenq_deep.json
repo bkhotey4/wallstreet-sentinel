@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22 10:54 台北",
+ "updated": "2026-12-23 10:54 台北",
  "week": {
   "date": "2026-12-21",
   "one": "本週讀到的申報中，多家公司內控重大缺失拖過數季，另有 CORZ 單一客戶佔 84% 營收、IP 收到司法部傳票。",
@@ -4621,6 +4621,555 @@
      "url": "https://www.sec.gov/Archives/edgar/data/0001645590/000164559026000097/ex-991x11232026x8k.htm"
     }
    ]
+  },
+  {
+   "acc": "0000824142-26-000088",
+   "kind": "10-Q",
+   "sym": "AAON",
+   "name": "AAON（商用空調）",
+   "src": "market",
+   "cik": 824142,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/824142/000082414226000088/aaon-20260930.htm",
+   "verdict": "警訊",
+   "one": "內控有重大缺失：BASX 資料中心冷卻營收認列出錯，已重編第1、2季財報；第3季營收年增84%至7.07億美元。",
+   "changes": [
+    "新出現：Q3 10-Q 揭露重大缺失（material weakness，指財報內部控制有重大漏洞），範圍是 BASX 品牌的營收認列與結帳流程；前一年只提到 ERP 系統導入的小缺失。",
+    "重編（restate，把已公布的財報改正後重發）2026 年第1、2季季報；新聞報導稱上半年營收合計多報約1,070萬美元（原文未載金額，以媒體為準）。",
+    "BASX 品牌營收單季年增218%（增2.72億美元），積壓訂單（backlog）18.5億美元、年增40.5%，成長快過內控的擴編速度。",
+    "九個月毛利率25.9%（去年27.1%），孟菲斯新廠的間接費用從930萬美元升到4,830萬美元。"
+   ],
+   "findings": [
+    {
+     "area": "內控與會計師",
+     "text": "公司承認沒有為 BASX 品牌營收設計並維持足夠的控制，重點是把成本分配到正確專案以認列營收，以及結帳時的對帳與覆核沒有及時、完整執行。此缺失在2026-09-30仍存在，補救要等新控制運作一段時間並測試通過才算完成。",
+     "quote": "did not design and maintain adequate controls within the BASX-branded revenue process",
+     "where": "Item 4 控制與程序"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "單季營收7.07億美元、年增84.1%；BASX 品牌單季年增218.3%，主因液冷資料中心訂單。BASX 認列營收用的是依專案完工比例，正好是出錯的地方，所以這一塊的數字可信度是重點。",
+     "quote": "BASX-branded products increased 218.3%",
+     "where": "Item 2 MD&A 營運結果"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "前九個月營運現金流+1.47億美元（去年-0.19億）；循環信貸（revolver）額度6億美元，已借3.87億、可再借2.13億；槓桿比1.0倍，遠低於3倍的上限，目前沒有違約或流動性問題。",
+     "quote": "leverage ratio was 1.0 to 1.0",
+     "where": "Item 2 流動性與資金來源"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "九個月毛利率25.9%，低於去年27.1%；AAON Oklahoma 部門毛利率降到25.4%，原因是孟菲斯新廠投產的間接費用4,830萬美元。BASX 毛利率升到30.6%。",
+     "quote": "overhead related to the Memphis plant is $48.3 million",
+     "where": "Item 2 各部門毛利"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "沒有重大採購承諾，只有冷媒五年合約（2027年最低付款770萬美元）與原料一年合約1,180萬美元；2026年資本支出計畫約1.9億美元；稅收抵免融資（NMTC）有公司擔保，2019年那筆已在2026-10-27結清。",
+     "quote": "no material contractual purchase obligations",
+     "where": "Note 19；Item 2 資本支出"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：Item 4 明寫揭露控制「無效」，並列出 BASX 營收程序的重大缺失，且已造成前兩季重編。"
+    }
+   ],
+   "research": [
+    {
+     "text": "媒體報導：AAON 重編第1、2季，更正涉及完工比例法營收認列與軟體訂閱會計，上半年營收合計多報約1,070萬美元；公司稱沒有發現舞弊。（細節與10-Q原文有差異，以原文為準）",
+     "src": "Seeking Alpha 報導（經搜尋摘要）",
+     "url": "https://seekingalpha.com/news/4669535-aaon-projects-72-percent-to-75-percent-2026-sales-growth-as-it-discloses-10_7m-revenue",
+     "date": "2026-11"
+    },
+    {
+     "text": "公司新聞稿標題：第三季創紀錄、重編第1、2季並上調全年展望。",
+     "src": "公司新聞稿（Yahoo Finance 轉載）",
+     "url": "https://finance.yahoo.com/markets/stocks/articles/aaon-group-reports-record-third-210100406.html",
+     "date": "2026-11"
+    }
+   ],
+   "spill": "BASX 液冷產品主要供資料中心；若重編範圍再擴大，會影響資料中心設備供應商對訂單與營收認列速度的信任，但本期沒有看到對客戶或供應商的直接衝擊。",
+   "watch": "年報（10-K）的內控評估：BASX 的缺失是否補救完成、有沒有再重編。",
+   "sources": [
+    {
+     "name": "AAON 2026 Q3 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/824142/000082414226000088/aaon-20260930.htm"
+    }
+   ],
+   "analyzed": "2026-12-23"
+  },
+  {
+   "acc": "0002025410-26-000022",
+   "kind": "10-Q",
+   "sym": "SARO",
+   "name": "StandardAero（航空引擎維修）",
+   "src": "market",
+   "cik": 2025410,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/2025410/000202541026000022/saro-20260930.htm",
+   "verdict": "警訊",
+   "one": "內控出現三項重大缺失（人員、期末結帳、IT 控制），前一批剛在去年補救完，又冒出新的；營運現金流僅8,170萬美元。",
+   "changes": [
+    "去年（2025-12-31）宣布補救完成的舊缺失，今年又出現新的三項：控制環境與監控、期末財報程序與重大科目、IT 一般控制。",
+    "公司說這些缺失造成2025、2024年度與2025年第1季的「不重大」更正，另有不重大的未入帳錯誤。",
+    "九個月營運現金流只有8,170萬美元，營運資產負債變動吃掉3.48億美元；同期買回股票1.5億美元，10-28董事會再增加5.6億美元額度並計畫以現金與循環信貸借款進行3.5億美元加速買回。",
+    "總負債24.7億美元（去年底22.1億）。"
+   ],
+   "findings": [
+    {
+     "area": "內控與會計師",
+     "text": "缺失根源是缺乏足夠有內控與會計專業的人員，加上監控控制失效；進一步導致期末財報程序（缺管理層覆核複雜估計的書面證據）與 IT 一般控制（程式變更、帳號權限與資料備援）都不合格。",
+     "quote": "lacked a sufficient complement of personnel with an appropriate level of internal controls",
+     "where": "Item 4 控制與程序"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "公司表示這些缺失到目前只造成「不重大」的更正，但也承認每一項都可能讓幾乎所有科目出現重大錯誤而無法被防止或發現。",
+     "quote": "could result in misstatements of substantially all of our account balances",
+     "where": "Item 4 缺失的影響"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "九個月營運現金流8,170萬美元，淨利2.70億美元；差距主要是營運資產負債變動-3.48億美元。投資活動用掉2.79億美元（含無形資產購買1.81億美元）。可用流動性6.57億美元（現金1.91億＋循環信貸4.66億）。",
+     "quote": "$657.1 million of available liquidity",
+     "where": "Item 2 流動性"
+    },
+    {
+     "area": "負債與條款",
+     "text": "總負債24.7億美元（去年底22.1億），九個月借入4.55億、還款2.03億；循環信貸有「彈簧式」槓桿比條款（動用超過40% 才測試）。",
+     "quote": "springing financial covenant",
+     "where": "Item 2 債務；Note 債務"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "單季營收15.57億美元、年增4.0%；九個月47.84億美元、年增7.2%；引擎服務部門調整後 EBITDA 增24%，零組件維修部門降9.9%。",
+     "quote": "Revenue increased $59.5 million, or 4.0%",
+     "where": "Item 2 營運結果"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：Item 4 明寫揭露控制「無效」，並列出三項重大缺失（控制環境、期末財報、IT）。"
+    }
+   ],
+   "research": [
+    {
+     "text": "搜尋結果顯示 Q1、Q2 10-Q 已揭露控制環境與期末財報的缺失，Q3 擴大到 IT 一般控制；缺失可追溯到2024年報。公司已聘第三方顧問協助補救。",
+     "src": "SEC 申報（搜尋摘要）",
+     "url": "https://www.sec.gov/Archives/edgar/data/0002025410/000202541026000009/saro-20260630.htm",
+     "date": "2026-08-07"
+    }
+   ],
+   "spill": "StandardAero 為 GE、航太與軍用引擎的維修廠；若財報可信度出問題，對引擎原廠與航空客戶是合約審查風險，但本期沒有找到客戶端的反應。",
+   "watch": "10-K 是否列出內控缺失全部補救，以及3.5億美元加速買回後的槓桿與循環信貸使用量。",
+   "sources": [
+    {
+     "name": "StandardAero 2026 Q3 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/2025410/000202541026000022/saro-20260930.htm"
+    }
+   ],
+   "analyzed": "2026-12-23"
+  },
+  {
+   "acc": "0001628280-26-078645",
+   "kind": "10-K",
+   "sym": "AMAT",
+   "name": "應用材料",
+   "src": "pool",
+   "cik": 6951,
+   "form": "10-K",
+   "period": "2026-10-25",
+   "filed": "2026-12-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/6951/000162828026078645/amat-20261025.htm",
+   "verdict": "留意",
+   "one": "營收增21%但應收帳款暴增73%至90億美元，收款變慢；三大客戶占營收46%；出口管制和解金2.53億美元已付清。",
+   "changes": [
+    "應收帳款由51.9億升到90.0億美元（+73%），營收只增21%（344.5億美元），現金流量表中應收帳款吃掉37.9億美元。",
+    "前三大客戶占營收20%、15%、11%（合計46%）；前年只有兩家（19%、15%）。",
+    "與美國商務部 BIS 的出口管制調查已和解：付2.53億美元（第2季付清），須做內部稽核與訓練，暫停的禁售令三年後若合規就解除。",
+    "毛利率50.0%（前年48.7%），營運現金流88.7億美元（前年79.6億）。"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "應收帳款90.0億美元，一年前51.9億；營收增速遠低於應收帳款增速，收款天數由約67天升到約95天（程式估算）。年報說三家客戶占營收20%、15%、11%。",
+     "quote": "three customers accounted for approximately 20%, 15% and 11%",
+     "where": "Item 1；Note 14"
+    },
+    {
+     "area": "法律與調查",
+     "text": "2026-02-11與 BIS 和解，付2.53億美元，須定期稽核出口管制遵循，暫停的禁售令（denial order）三年後如期完成稽核即免除。",
+     "quote": "agreed to pay BIS an amount of $253 million",
+     "where": "Note 13 Legal Matters"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "採購義務187億美元，其中86億在12個月內到期，其餘在一年後。",
+     "quote": "$18.7 billion of purchase obligations",
+     "where": "Item 7 Purchase Obligations"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "營收344.5億美元（前年283.7億），毛利率50.0%，營業利益110.9億美元（前年82.9億）。",
+     "quote": "Gross margin 50.0 % 48.7 %",
+     "where": "Item 7"
+    },
+    {
+     "area": "負債與條款",
+     "text": "長期負債由64.6億降到52.3億美元；內控經 KPMG 審計為有效，沒有重大缺失。",
+     "quote": "issued a report ... on the effectiveness of our internal control",
+     "where": "Item 9A；資產負債表"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "確認但已落幕：提到過去的出口管制傳票與 BIS 調查，已於2026-02和解並付清，不是新調查。"
+    },
+    {
+     "flag": "財務壓力：收款變慢",
+     "read": "確認：應收帳款+73%、收款天數由約67天升到約95天；年報未說明是客戶付款條件改變，需看下季。"
+    },
+    {
+     "flag": "年報（內容最完整）",
+     "read": "說明性標記，無需判斷。"
+    }
+   ],
+   "research": [
+    {
+     "text": "搜尋結果：2026-02-11 BIS 和解2.53億美元，已列為第1季法律和解費用。",
+     "src": "應材 10-Q／8-K 新聞稿",
+     "url": "https://www.sec.gov/Archives/edgar/data/6951/000162828026007444/ex991pressrelease.htm",
+     "date": "2026-02-12"
+    },
+    {
+     "text": "2026-07-26 第3季應收帳款76.9億、收款天數77天（去年同期72天）：第4季再升到90億，收款變慢是持續趨勢。",
+     "src": "應材 10-Q（搜尋摘要）",
+     "url": "https://www.sec.gov/Archives/edgar/data/0000006951/000162828026058235/amat-20260726.htm",
+     "date": "2026-08"
+    }
+   ],
+   "spill": "應材是晶圓廠設備供應商，三大客戶多為晶圓代工與記憶體大廠；客戶若延後付款，影響的是設備商的營運資金，對台灣晶圓代工產能擴張的訂單沒有新的負面訊號。",
+   "watch": "下一季應收帳款與收款天數是否回落，以及三大客戶占比。",
+   "sources": [
+    {
+     "name": "應材 FY2026 10-K",
+     "url": "https://www.sec.gov/Archives/edgar/data/6951/000162828026078645/amat-20261025.htm"
+    }
+   ],
+   "analyzed": "2026-12-23"
+  },
+  {
+   "acc": "0001327567-26-000033",
+   "kind": "10-Q",
+   "sym": "PANW",
+   "name": "派拓網路",
+   "src": "pool",
+   "cik": 1327567,
+   "form": "10-Q",
+   "period": "2026-10-31",
+   "filed": "2026-11-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756726000033/panw-20261031.htm",
+   "verdict": "健康",
+   "one": "營收34.5億美元、年增39%（含 CyberArk 併入），淨利4.82億美元；19.3億美元可轉債轉列短期，沒有調查或內控問題。",
+   "changes": [
+    "營收由24.7億升到34.5億美元，2026-02 併入 CyberArk 是主因；商譽升到225.6億美元（7月底220.1億）。",
+    "可轉換公司債（本來在 CyberArk 名下）19.3億美元從長期改列短期負債（循環信貸4億美元未動用）。",
+    "應收帳款20.5億（7月底36.3億），回落是季節性，因為上季底是年度結帳旺季。",
+    "剩餘履約義務（RPO，已簽約但還沒認列的營收）210億美元，12個月內約94億美元。"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "營收34.5億美元，年增約39%；RPO 210億美元，其中94億預計12個月內認列。",
+     "quote": "Remaining performance obligations were $21.0 billion",
+     "where": "Note 收入"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "本季營運現金流19.3億美元（去年同期17.7億）；4億美元循環信貸沒有借款，也沒有違約。",
+     "quote": "no amounts outstanding and no default or event of default",
+     "where": "Note 9 債務"
+    },
+    {
+     "area": "負債與條款",
+     "text": "2030 年到期的可轉債19.3億美元現在列為短期負債；CyberArk 併購時觸發了「重大基本變動」讓持有人可提前轉換，2026年4月有1.53億美元本金被持有人提交。原文沒有寫改列短期的理由，本次只推論與可轉換條款有關。",
+     "quote": "constituted both a make-whole fundamental change and a fundamental change",
+     "where": "Note 9 可轉換債"
+    },
+    {
+     "area": "會計政策",
+     "text": "商譽225.6億美元，是併購而來，之後每年做減損測試；本季沒有減損。",
+     "quote": "Impairment of Goodwill",
+     "where": "Note 重大會計政策"
+    },
+    {
+     "area": "法律與調查",
+     "text": "訴訟段只寫一般性的專利與業務訴訟，沒有提到政府調查或傳票。",
+     "quote": "legal proceedings, claims, tax matters, and litigation arising in the ordinary course",
+     "where": "Note 10 Litigation"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "誤報：訴訟段只有一般性訴訟，沒有政府調查或傳票。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "未逐段比對原文，不判定；本次風險因子重點應是 CyberArk 整合，須待下次對照。"
+    }
+   ],
+   "research": [
+    {
+     "text": "沒有找到申報前後針對派拓內控或調查的相關報導。",
+     "src": "WebSearch",
+     "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756726000033/panw-20261031.htm",
+     "date": "2026-12-23"
+    }
+   ],
+   "spill": "沒有明顯連帶影響。",
+   "watch": "可轉債19.3億美元的清償方式（現金或股票）與 CyberArk 整合成本。",
+   "sources": [
+    {
+     "name": "PANW 2027 Q1 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756726000033/panw-20261031.htm"
+    }
+   ],
+   "analyzed": "2026-12-23"
+  },
+  {
+   "acc": "0000316709-26-000038",
+   "kind": "10-Q",
+   "sym": "SCHW",
+   "name": "嘉信理財",
+   "src": "pool",
+   "cik": 316709,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/316709/000031670926000038/schw-20260930.htm",
+   "verdict": "健康",
+   "one": "單季營收71.7億美元、年增17%，淨利29.1億美元；銀行存款降至2,441億美元，資本比率仍高於必要水準。",
+   "changes": [
+    "Tier 1 槓桿比由9.7% 降到8.9%（調整後7.0%，去年7.3%），因股票買回（九個月39億美元）與資產成長。",
+    "銀行存款2,441億美元，較去年底2,557億下降約4.5%；存款利率成本降到0.20%（去年0.57%）。",
+    "總資產5,207億美元（去年底4,910億）。"
+   ],
+   "findings": [
+    {
+     "area": "獲利與毛利",
+     "text": "單季營收71.7億美元、年增17%；九個月207.3億、年增18%；單季淨利29.1億美元（去年23.6億）。",
+     "quote": "Total net revenues for the third quarter",
+     "where": "Item 2 營運結果"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "Tier 1 槓桿比8.9%，調整後（把未實現損失計入）為7.0%；九個月買回39億美元股票，單季5億美元，股息調高19%。",
+     "quote": "increased its common dividend by 19%",
+     "where": "Item 2 摘要"
+    },
+    {
+     "area": "負債與條款",
+     "text": "總資產5,207億美元，銀行存款2,441億美元；存款成本下降。",
+     "quote": "Bank deposits",
+     "where": "Item 1 資產負債表"
+    },
+    {
+     "area": "法律與調查",
+     "text": "法律段是一般性：說公司會受到監管機關的詢問、調查與程序，並未指出任何具體傳票或案件。",
+     "quote": "subject of inquiries, investigations, and proceedings by regulatory and other governmental agencies",
+     "where": "Note 法律或有事項"
+    },
+    {
+     "area": "風險因子",
+     "text": "風險因子提及客戶加密資產的認列與託管權利的判斷複雜；本次未發現與去年重大差異的具體新增項目（未逐段比對）。",
+     "quote": "Determining whether and how to recognize revenue, assets, and liabilities related to clients' cryptocurrencies",
+     "where": "Item 1A"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "誤報：只是銀行業常見的一般性揭露，沒有具體案件。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "部分確認：有加密資產相關的新說法，未逐段比對全部更新。"
+    }
+   ],
+   "research": [
+    {
+     "text": "沒有找到申報前後針對嘉信信用或流動性的負面報導。",
+     "src": "WebSearch",
+     "url": "https://www.sec.gov/Archives/edgar/data/316709/000031670926000038/schw-20260930.htm",
+     "date": "2026-12-23"
+    }
+   ],
+   "spill": "沒有明顯連帶影響。",
+   "watch": "銀行存款是否繼續流出，以及 Tier 1 槓桿比能否維持在8%以上。",
+   "sources": [
+    {
+     "name": "嘉信 2026 Q3 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/316709/000031670926000038/schw-20260930.htm"
+    }
+   ],
+   "analyzed": "2026-12-23"
+  },
+  {
+   "acc": "0001628280-26-070557",
+   "kind": "10-Q",
+   "sym": "LEU",
+   "name": "Centrus 能源（鈾濃縮）",
+   "src": "pool",
+   "cik": 1065059,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1065059/000162828026070557/leu-20260930.htm",
+   "verdict": "留意",
+   "one": "單季營收降26%至5,550萬美元、毛利轉為虧損1,060萬；淨利靠權證公允價值收益；Piketon 租約只到2027-10-01。",
+   "changes": [
+    "單季營收5,550萬美元（去年7,490萬）；單季毛損1,060萬美元（去年毛損430萬），營業虧損2,970萬美元。",
+    "單季淨利3,160萬美元，但包含權證負債公允價值收益4,640萬美元與投資收益1,690萬美元，不是本業賺的。",
+    "積壓訂單70億美元（去年底38億），延伸到2040年。",
+    "新增：與美國能源部（DOE）修訂 Piketon 租約，到期日固定為2027-10-01，並簽署 HALEU 移轉協議，公司承接相關設施的除役責任（待 NRC 核准除役資金計畫）。"
+   ],
+   "findings": [
+    {
+     "area": "獲利與毛利",
+     "text": "單季營收5,550萬美元，分項：濃縮服務（SWU）1,410萬、鈾1,770萬、技術服務2,370萬；毛利-1,060萬美元。九個月營收3.08億美元（略增）但營業利益由+3,740萬轉為-1,850萬美元。",
+     "quote": "Gross (loss) profit (10.6)",
+     "where": "Item 1 損益表"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "Piketon 租約屆滿日固定為2027-10-01；公司同意承接 DOE 的除役與清理責任（含示範串聯機的使用）；DOE 表示將在2026-12-31前盡力完成長期延租，目前原文還沒有簽成。",
+     "quote": "the expiration date of the lease was fixed at October 1, 2027",
+     "where": "Note；Item 2 風險"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "現金22.36億美元（去年底19.57億），可轉債本金合計約12.1億美元（2.25% 的4.025億、0% 的8.05億），現金足以覆蓋。",
+     "quote": "Cash and cash equivalents $2,236.1",
+     "where": "Item 1 資產負債表"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "營收高度依賴少數大客戶與積壓訂單；積壓訂單70億美元，LEU 部門約62億。",
+     "quote": "backlog is $7.0 billion",
+     "where": "Item 2 積壓訂單"
+    },
+    {
+     "area": "風險因子",
+     "text": "新增或改寫：租約延期可能不順、須承擔除役負債，並可能因此延後或縮減 Piketon 擴產計畫。",
+     "quote": "including the potential need to delay, scale back, or abandon our planned expansion",
+     "where": "前瞻聲明與 Item 1A"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "財務壓力：資金缺口、利息壓力",
+     "read": "誤報：現金22.4億美元遠高於可轉債本金約12.1億，利息支出單季390萬美元，沒有流動性缺口。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：Piketon 租約與除役責任為新增重點。"
+    }
+   ],
+   "research": [
+    {
+     "text": "Centrus 與 DOE 簽 HALEU 移轉協議，名下取得 HALEU 與相關材料的所有權並承擔保管成本；租約已修訂但長期延租尚未簽署（依10-Q）。",
+     "src": "SEC 10-Q（搜尋摘要）",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001065059/000162828026070557/leu-20260930.htm",
+     "date": "2026-11"
+    },
+    {
+     "text": "2026-07 ANS 報導：DOE 新合約讓 Centrus 的 HALEU 產線能轉為商業規模，仍待長期租約。",
+     "src": "ANS Nuclear Newswire",
+     "url": "https://www.ans.org/news/2026-07-06/article-8180/doe-contract-boosts-centruss-haleu-goals-as-urenco-continues-leu-expansion/",
+     "date": "2026-07-06"
+    }
+   ],
+   "spill": "Centrus 是美國本土鈾濃縮來源之一，與核電、小型模組化反應爐燃料供應鏈有關；租約若談不成，擴產延後會影響新型反應爐燃料時程。",
+   "watch": "2026-12-31 前 DOE 是否簽下 Piketon 長期租約，以及毛利是否回正。",
+   "sources": [
+    {
+     "name": "Centrus 2026 Q3 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/1065059/000162828026070557/leu-20260930.htm"
+    }
+   ],
+   "analyzed": "2026-12-23"
+  },
+  {
+   "acc": "0001193805-26-001666",
+   "kind": "13D",
+   "sym": "FLO",
+   "name": "Flowers Foods（花花食品，麵包）",
+   "src": "radar",
+   "cik": 1128928,
+   "form": "13D",
+   "period": "",
+   "filed": "2026-12-22",
+   "url": "https://www.sec.gov/Archives/edgar/data/1128928/000119380526001666/0001193805-26-001666-index.htm",
+   "verdict": "留意",
+   "one": "激進股東 Hestia 持股7.2%（約1,520萬股），公開信要求改組董事會，並暗示2027年股東會提名董事。",
+   "changes": [
+    "新增：第三大股東 Hestia Capital 申報13D（激進投資人持股超過5%的申報），持股由 Hestia Capital 530萬股、Helios II 870萬股與 SMA 120萬股組成，合計7.2%。",
+    "要求：更新董事會，加入有資本配置、財務、降低槓桿、供應鏈經驗的獨立董事；放棄「Better for You」策略。",
+    "公開信批評：股價接近20年低點、今年兩度與債權人處理債務條款（covenant）問題、股息大幅削減、近期產品召回。"
+   ],
+   "findings": [
+    {
+     "area": "其他",
+     "text": "Hestia 持股約1,520萬股、7.2%（以2.12億股計）；其中 Hestia Capital 約3,230萬美元買530萬股，其餘用公司營運資金在公開市場取得股份。",
+     "quote": "approximately 7.2% of the outstanding common shares",
+     "where": "13D Item 3、5；Exhibit 99.1"
+    },
+    {
+     "area": "風險因子",
+     "text": "目的：與管理層在今年秋天談過三次，希望董事會「在合作中」換血；公開信威脅若不被建設性回應，將為2027年股東會提名董事。13D 附有公開信，沒有看到要求出售公司。",
+     "quote": "direct dialogue with management and the Board",
+     "where": "Exhibit 99.1 公開信"
+    },
+    {
+     "area": "負債與條款",
+     "text": "信中稱公司今年「兩度」與債權人處理債務條款問題並大幅削減股息；這是 Hestia 的說法，需對照公司自己的10-Q。",
+     "quote": "multiple covenant renegotiations and significant dividend cuts",
+     "where": "Exhibit 99.1"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "新的 13D：Hestia Capital Management, LLC 持有 7.2%",
+     "read": "確認：持股、日期（2026-12-16 觸發、12-22 申報）與原因與13D內容相符。"
+    }
+   ],
+   "research": [
+    {
+     "text": "搜尋摘要：Hestia 說明將在2027年股東會提名董事；報導稱 FLO 當日上漲約11%（來源間股價數字不一致，未採用）。",
+     "src": "Unusual Whales／Wiseek（搜尋摘要）",
+     "url": "https://unusualwhales.com/news/hestia-13d-flowers-foods-stake-board-change-2026-12-22",
+     "date": "2026-12-22"
+    }
+   ],
+   "spill": "沒有明顯連帶影響；若董事會換血，影響的是花花食品的負債與股息政策。",
+   "watch": "公司是否回應、是否與 Hestia 達成董事會協議，或進入委託書爭奪。",
+   "sources": [
+    {
+     "name": "Hestia 13D 公開信",
+     "url": "https://www.sec.gov/Archives/edgar/data/1128928/000119380526001666/e665987_ex99-1.htm"
+    }
+   ],
+   "analyzed": "2026-12-23"
   }
  ],
  "skipped": []
