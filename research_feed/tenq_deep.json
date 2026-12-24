@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23 10:54 台北",
+ "updated": "2026-12-24 10:54 台北",
  "week": {
   "date": "2026-12-21",
   "one": "本週讀到的申報中，多家公司內控重大缺失拖過數季，另有 CORZ 單一客戶佔 84% 營收、IP 收到司法部傳票。",
@@ -5170,6 +5170,570 @@
     }
    ],
    "analyzed": "2026-12-23"
+  },
+  {
+   "acc": "0001726978-26-000101",
+   "kind": "10-Q",
+   "sym": "GSHD",
+   "name": "Goosehead Insurance（保險代理）",
+   "src": "market",
+   "cik": 1726978,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-12-23",
+   "url": "https://www.sec.gov/Archives/edgar/data/1726978/000172697826000101/gshd-20260930.htm",
+   "analyzed": "2026-12-24",
+   "verdict": "警訊",
+   "one": "2025 年財報重編（佣金成本改列資產、加盟費改列營收），內控寫明無效，3 季報還延遲申報。",
+   "changes": [
+    "新增：2025 全年與各季財報已重編（10-K/A 於 12-23 提交），前期 9 個月淨利從 2,362 萬美元調升到 2,661 萬美元。",
+    "內控：揭露多項重大缺失（material weakness，指內控缺陷可能讓財報出現重大錯誤），且尚未補救。",
+    "本季季報原定 11-09 交，先交延遲通知（NT 10-Q）後才補交。"
+   ],
+   "findings": [
+    {
+     "area": "會計政策",
+     "text": "錯誤一：部分保單佣金原本當費用，應資本化成「取得客戶合約成本」資產，分期攤銷。9 個月前期薪酬費用因此少列 356 萬美元。",
+     "quote": "costs were incremental to obtaining contracts with customers",
+     "where": "Note 16"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "錯誤二：向加盟店收的科技與 E&O 保險費原本抵銷費用，應列加盟營收。前期 9 個月營收由 2.60 億調升到 2.71 億美元，費用同額增加，淨利不變。",
+     "quote": "should have been recognized as franchise revenues",
+     "where": "Note 16"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "CEO 與 CFO 結論：揭露控制不有效，原因是 10-K/A 第 9A 項所述的重大缺失；管理層仍表示本季財報公允表達。",
+     "quote": "not effective as of September 30, 2026",
+     "where": "Part I Item 4"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "營運現金流 9 個月 5,770 萬美元，前期 6,860 萬；循環信貸已動用 2,600 萬美元、可再借 4,900 萬；現金 3,279 萬美元。重編不影響現金。",
+     "quote": "$ 26.0 million drawn against the revolving credit facility",
+     "where": "Note 7、Item 2 流動性"
+    },
+    {
+     "area": "負債與條款",
+     "text": "定期貸款 Term B-1 利率為 SOFR+3.00%，2032 年到期尾款約 2.8 億美元（原文 balloon payment $280.5 million）。",
+     "quote": "balloon payment of $ 280.5 million",
+     "where": "Note 7"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：Item 4 明寫 disclosure controls 無效，原因是重大缺失。"
+    },
+    {
+     "flag": "先交延遲申報通知（NT）再補交",
+     "read": "確認：搜尋找到 NT 10-Q，稱無法在 11-09 到期日前申報；本份 12-23 才交。"
+    }
+   ],
+   "research": [
+    {
+     "text": "搜尋找到 SEC 申報清單：10-K/A 重編、Q1 10-Q/A、NT 10-Q；重編兩項錯誤與本季季報一致。",
+     "src": "SEC EDGAR 申報清單",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001726978/000172697826000098/gshd-20251231.htm",
+     "date": "2026-12-23"
+    },
+    {
+     "text": "產業媒體 Coverager 報導 Goosehead 將重編到 2023 年的財報。",
+     "src": "Coverager",
+     "url": "https://coverager.com/?p=255703",
+     "date": "查無日期"
+    }
+   ],
+   "spill": "沒有明顯連帶影響；保險同業若有類似的佣金資本化做法，可能被拿來對照，但文件沒提。",
+   "watch": "下一份財報：重大缺失有沒有補救，以及是否再有重編或再延遲申報。",
+   "sources": [
+    {
+     "name": "10-Q 原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/1726978/000172697826000101/gshd-20260930.htm"
+    },
+    {
+     "name": "10-K/A",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001726978/000172697826000098/gshd-20251231.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000864749-26-000121",
+   "kind": "10-Q",
+   "sym": "TRMB",
+   "name": "Trimble（天寶，定位與工程軟體）",
+   "src": "market",
+   "cik": 864749,
+   "form": "10-Q",
+   "period": "2026-10-02",
+   "filed": "2026-11-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/864749/000086474926000121/trmb-20261002.htm",
+   "analyzed": "2026-12-24",
+   "verdict": "警訊",
+   "one": "內控仍被評為無效（重大缺失尚未補救），今年 Q2 已認列 5.62 億美元商譽減損，9 個月淨損 3.14 億美元。",
+   "changes": [
+    "內控：重大缺失（ITGC＝財報用 IT 系統的一般控制、收入與所得稅流程）仍未補救；Q3 新聘法務長與會計主管。",
+    "獲利：前期淨利 2.67 億，本期淨損 3.14 億美元，主因運輸物流（T&L）商譽減損 5.62 億。",
+    "稅：Q3 稅率 51.3%，有一次性稅務準備金；未認列稅務利益由 4,000 萬升到 1.477 億美元。"
+   ],
+   "findings": [
+    {
+     "area": "內控與會計師",
+     "text": "CEO、CFO 結論：控制無效，因為 2025 年 10-K 已揭露的重大缺失。補救重點：IT 一般控制、收入與所得稅控制、風險評估。",
+     "quote": "not effective as of the end of such period",
+     "where": "Item 4(a)"
+    },
+    {
+     "area": "會計政策",
+     "text": "Q2 因市值與股價長期下滑，觸發商譽測試，T&L 報告單位減損 5.62 億美元。",
+     "quote": "recorded a goodwill impairment of $ 562.0 million",
+     "where": "Note 商譽"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "Q3 營收 9.668 億美元，前期 9.012 億；ARR（年化經常性收入）26 億美元，年增 11%，軟體與經常性收入占 76%。無單一客戶超過 10%。",
+     "quote": "annualized recurring revenue (“ARR”) of $2.6 billion",
+     "where": "Item 2 MD&A"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "營運現金流 9 個月 6.647 億美元（前期 2.259 億）；買回庫藏股 5.529 億；總債務 15.3 億（年初 13.9 億）；現金 2.145 億。",
+     "quote": "Total debt $ 1,533.5",
+     "where": "合併現金流量表、債務附註"
+    },
+    {
+     "area": "法律與調查",
+     "text": "沒有重大法律訴訟。",
+     "quote": "There are no material legal proceedings.",
+     "where": "Part II Item 1"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：Item 4 原文寫明；缺失是前期延續，非本季新發現。"
+    }
+   ],
+   "research": [
+    {
+     "text": "Q2 2026 新聞稿：GAAP 淨損 4.717 億美元，主因 T&L 商譽減損 5.62 億。",
+     "src": "Trimble 新聞稿",
+     "url": "https://news.trimble.com/2026-08-12-Trimble-Announces-Second-Quarter-2026-Results-and-Raises-Full-Year-Guidance",
+     "date": "2026-08-12"
+    },
+    {
+     "text": "沒有找到說明重大缺失導致減損的報導；2023 年 10-K/A 曾揭露類似缺失（IT 一般控制、標準售價評估）。",
+     "src": "SEC 申報",
+     "url": "https://www.sec.gov/Archives/edgar/data/864749/000086474925000011/trmb-20231229.htm",
+     "date": "查無日期"
+    }
+   ],
+   "spill": "沒有明顯連帶影響；T&L 客戶為貨運與物流業者，文件沒提個別客戶風險。",
+   "watch": "下一份財報：重大缺失是否在年報解除，以及稅務準備金與 T&L 後續表現。",
+   "sources": [
+    {
+     "name": "10-Q 原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/864749/000086474926000121/trmb-20261002.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000093410-26-000200",
+   "kind": "10-Q",
+   "sym": "CVX",
+   "name": "Chevron（雪佛龍，石油）",
+   "src": "pool",
+   "cik": 93410,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/93410/000009341026000200/cvx-20260930.htm",
+   "analyzed": "2026-12-24",
+   "verdict": "留意",
+   "one": "路易斯安那海岸侵蝕案：7.45 億美元陪審團判決只提列 1.31 億，最高法院已讓案件改到聯邦法院重審。",
+   "changes": [
+    "風險因子新增：10-06 與 Hess Midstream 簽約，須在年底前完成交易，延誤可能無法實現中游成本約降 50%。",
+    "Hess 併購（2025-07）使 9 個月淨利升到 242 億美元（前期 95 億）。",
+    "訴訟：2026-04 最高法院裁定 Plaquemines 案可移聯邦法院，州法院判決可能被撤銷。"
+   ],
+   "findings": [
+    {
+     "area": "法律與調查",
+     "text": "Plaquemines 教區 2025-04 獲判 7.446 億美元；公司提列 1.31 億並計畫上訴，超出部分無法估計範圍。公司被列為 34 件同類案件的被告。",
+     "quote": "recorded an accrual of $ 131 million",
+     "where": "Note 11 Litigation（Louisiana）"
+    },
+    {
+     "area": "法律與調查",
+     "text": "氣候訴訟：35 件由城市、州等提起，部分已被駁回，部分上訴中。",
+     "quote": "35 separate lawsuits",
+     "where": "Note 11 Climate Change"
+    },
+    {
+     "area": "法律與調查",
+     "text": "密西西比 Pascagoula 煉油廠：2021 年 EPA 檢查後，司法部與公司討論清淨空氣法違規，尚未收到罰款要求，可能罰 100 萬美元以上。",
+     "quote": "may result in the payment of civil and/or stipulated penalties of $1.0 million or more",
+     "where": "Part II Item 1"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "營運現金流 9 個月 411.6 億（前期 231.5 億）；資本支出 126.1 億；股息 105.1 億；現金 128 億；總債務 192 億。",
+     "quote": "Net Cash Provided by Operating Activities 41,161",
+     "where": "合併現金流量表"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "揭露控制有效；季報財報未經會計師查核（美國季報常態）。",
+     "quote": "were effective as of September 30, 2026",
+     "where": "Item 4"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "部分確認：司法部出現在 Pascagoula 清淨空氣法討論，屬環保執法，不是對財報的調查。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：新增 Hess Midstream 交易風險因子。"
+    }
+   ],
+   "research": [
+    {
+     "text": "最高法院 2026-04-17 一致裁定 Plaquemines 案可移聯邦法院，是否撤銷 7.45 億判決尚待後續審理。",
+     "src": "Bloomberg Law",
+     "url": "https://news.bloomberglaw.com/esg/supreme-court-sides-with-chevron-in-fight-over-wetlands-suits",
+     "date": "2026-04-17"
+    },
+    {
+     "text": "同一裁定被報導為可能影響路易斯安那其他海岸案。",
+     "src": "Louisiana Illuminator",
+     "url": "https://lailluminator.com/2026/04/17/supreme-chevron/",
+     "date": "2026-04-17"
+    }
+   ],
+   "spill": "路易斯安那海岸案若被判賠，同樣被告的其他油氣公司也會面對類似求償，信用市場上屬能源同業風險。",
+   "watch": "下一份財報：Plaquemines 案移聯邦後的進度、1.31 億提列有沒有調整、Hess Midstream 交易是否年底完成。",
+   "sources": [
+    {
+     "name": "10-Q 原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/93410/000009341026000200/cvx-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001326160-26-000051",
+   "kind": "10-Q",
+   "sym": "DUK",
+   "name": "Duke Energy（杜克能源，電力公用事業）",
+   "src": "pool",
+   "cik": 1326160,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1326160/000132616026000051/duk-20260930.htm",
+   "analyzed": "2026-12-24",
+   "verdict": "留意",
+   "one": "資本支出 126 億美元遠高於營運現金流 79 億美元，長期債務 843 億美元（年初 801 億），靠債與引進投資人補缺口。",
+   "changes": [
+    "資金：Brookfield 於 2026-03 投資 Florida Progress 9.19%（約 28 億美元），預計 2028 年前共投資 60 億美元。",
+    "併購：Duke Energy Carolinas 與 Progress 合併案已與北卡、南卡簽和解，待核准。",
+    "風險因子：改引用 2026-05、08 的 8-K 補充風險因子。"
+   ],
+   "findings": [
+    {
+     "area": "現金流與流動性",
+     "text": "營運現金流 9 個月 78.9 億（前期 86.7 億）；資本支出 125.7 億（前期 98.8 億），差額靠債與投資人資金。",
+     "quote": "Capital expenditures ( 12,566 )",
+     "where": "現金流量表"
+    },
+    {
+     "area": "負債與條款",
+     "text": "長期債務 843.3 億（年初 801.1 億）；9 個月發行長期債 95.5 億；利息費用 28.9 億（前期 26.9 億）。",
+     "quote": "Issuance of long-term debt 9,554",
+     "where": "資產負債表、現金流量表"
+    },
+    {
+     "area": "其他",
+     "text": "Brookfield 剩餘投資：2026 年底前 2 億、2027-06 前 5 億、2027 年底前 15 億、2028-06 前 10 億，皆有時間上限。",
+     "quote": "no later than December 31, 2026",
+     "where": "Note 少數股權"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "營收 9 個月 258.7 億（前期 243.0 億）；歸屬普通股淨利 42.1 億（前期 37.8 億）。",
+     "quote": "Net Income Attributable to Duke Energy Corporation 4,207",
+     "where": "損益表"
+    },
+    {
+     "area": "風險因子",
+     "text": "風險因子引用年報與兩份 8-K 補充風險因子，文件本身沒有新增段落。",
+     "quote": "supplemental risk factors included in Exhibit 99.4",
+     "where": "Part II Item 1A"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "部分確認：只是新引用 8-K 補充風險因子，未見重大新增內容。"
+    }
+   ],
+   "research": [
+    {
+     "text": "公司 Q3 法說：資本計畫 1,030 億美元，另有 50 至 100 億潛在追加；資金與營運現金流比率目標 14.5%。（第三方整理，非評等機構說法）",
+     "src": "Zacks／Morningstar",
+     "url": "https://www.morningstar.com/news/pr-newswire/20261105cl89750/duke-energy-reports-third-quarter-2026-financial-results",
+     "date": "2026-11-05"
+    },
+    {
+     "text": "沒有找到評等機構的新動作。",
+     "src": "—",
+     "url": "https://zacks.com/stock/news/3025583/duke-energy-q3-earnings-call-highlights-rising-capital-needs",
+     "date": "2026-11-06"
+    }
+   ],
+   "spill": "電力需求大增來自資料中心等大客戶，電價與電網投資影響用電大戶成本，台灣廠商在美設廠時可能受到影響；文件未直接提及。",
+   "watch": "下一份財報：資本支出與債務增速、Brookfield 後續出資是否準時、合併案核准。",
+   "sources": [
+    {
+     "name": "10-Q 原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/1326160/000132616026000051/duk-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000002488-26-000191",
+   "kind": "10-Q",
+   "sym": "AMD",
+   "name": "AMD（超微）",
+   "src": "pool",
+   "cik": 2488,
+   "form": "10-Q",
+   "period": "2026-09-26",
+   "filed": "2026-11-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000191/amd-20260926.htm",
+   "analyzed": "2026-12-24",
+   "verdict": "留意",
+   "one": "營收年增 45% 但負債 32 億翻到 71 億，採購承諾 488 億美元，另有發給兩家客戶的 3.2 億股認股權。",
+   "changes": [
+    "會計政策：新增客戶認股權的會計處理，視為營收減項，並按公允價值重估，本季列 11 億美元損失。",
+    "負債：本金 32.5 億升到 71.3 億美元；原一年內到期的 8.7 億已無。",
+    "存貨：由 79.2 億升到 114.6 億；應收帳款 63.2 億升到 92.1 億。"
+   ],
+   "findings": [
+    {
+     "area": "會計政策",
+     "text": "2025-10、2026-02 發給兩家客戶各 1.6 億股、行使價 0.01 美元的認股權，依客戶採購與股價條件分批生效；認股權負債 12 億美元。",
+     "quote": "entitling the holder the right to purchase up to 160 million shares",
+     "where": "Note 認股權"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "Q3 營收 133.8 億（前期 92.5 億）；毛利率 54%（前期 52%）；淨利 24.3 億。",
+     "quote": "Total net revenue $ 13,377",
+     "where": "損益表、MD&A"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "購買承諾合計 487.6 億美元（2026 剩餘 112 億、2027 年 222 億），含晶圓、記憶體與雲端算力採購。",
+     "quote": "Purchase commitments $ 11,218 $ 22,206",
+     "where": "承諾附註"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "營運現金流 9 個月 65.2 億（前期 51.1 億）；現金 74 億；存貨增加使現金流出 35.4 億。",
+     "quote": "Net cash provided by operating activities 6,523",
+     "where": "現金流量表"
+    },
+    {
+     "area": "負債與條款",
+     "text": "新發行 2033、2036 年到期高級票據各 10 億美元等，債務由 32.2 億升至 70.8 億。",
+     "quote": "Total debt (net) 7,079",
+     "where": "債務附註"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：風險因子更新與認股權、債務擴張相關；財務壓力：負債快速擴張（成長 119.8%）也屬實。"
+    }
+   ],
+   "research": [
+    {
+     "text": "Q3 營收 133.77 億美元，資料中心 85 億（年增 97%），認股權相關公允價值變動 10.97 億美元，非 GAAP 排除。（二手整理）",
+     "src": "Jon Peddie／Value Add VC",
+     "url": "https://www.jonpeddie.com/news/amd-reports-third-quarter-revenue-of-13-4-billion-up-45-y-y/",
+     "date": "2026-11-03"
+    }
+   ],
+   "spill": "採購承諾涉及台積電等晶圓與封測廠，AMD 訂單變化會傳到台灣供應鏈；文件沒列廠商名稱。",
+   "watch": "下一份財報：認股權生效進度、存貨與應收帳款成長、採購承諾是否調降。",
+   "sources": [
+    {
+     "name": "10-Q 原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248826000191/amd-20260926.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001596532-26-000254",
+   "kind": "10-Q",
+   "sym": "ANET",
+   "name": "Arista Networks（網路設備）",
+   "src": "pool",
+   "cik": 1596532,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000254/anet-20260930.htm",
+   "analyzed": "2026-12-24",
+   "verdict": "留意",
+   "one": "營收年增 58%，但兩大客戶占比高，存貨年初起增 43%，未入帳採購承諾 114 億美元。",
+   "changes": [
+    "採購承諾：未入帳不可取消承諾 114 億美元（12 個月內 93 億），給代工廠的押金 1.53 億（年初 0.53 億）。",
+    "存貨 32.1 億（年初 22.5 億）；應收 23.3 億（年初 18.9 億）。",
+    "風險因子：程式標示有更新，細節未逐條比對。"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "Q3 營收 36.58 億（前期 23.08 億）；兩家客戶各占超過 10%，2025 年分別 16% 與 26%。",
+     "quote": "Two of our customers accounted for more than 10%",
+     "where": "Item 2 MD&A"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "不可取消採購承諾 114 億美元，管理層預期存貨與承諾維持高檔，並提醒過剩或過時風險。",
+     "quote": "non-cancellable purchase commitments not recorded on our balance sheet of $ 11.4 billion",
+     "where": "承諾附註"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "9 個月淨利 37.96 億（前期 25.56 億）；營運現金流 39.77 億。",
+     "quote": "Net income $ 3,796.2",
+     "where": "損益表"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "遞延營收 51.0 億加非流動 17.4 億；未來將認列的合約義務 86 億美元，91% 在兩年內認列。",
+     "quote": "$ 8.6 billion",
+     "where": "收入附註"
+    },
+    {
+     "area": "法律與調查",
+     "text": "法律訴訟主要為專利等一般事項，無重大提列。",
+     "quote": "provisions recorded for contingent losses ... have not been significant",
+     "where": "Note 承諾與或有事項"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "誤報：原文是隱私法（CCPA 等）風險因子的一般敘述，未見任何對公司的調查或傳票。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "部分確認：程式標示有更新，未逐條比對新增內容。"
+    }
+   ],
+   "research": [
+    {
+     "text": "Q3 營收 36.6 億美元、年增 58.5%，Q4 指引 39 至 40 億。",
+     "src": "Business Wire／Morningstar",
+     "url": "https://www.morningstar.com/news/business-wire/20261103862513/arista-networks-inc-reports-third-quarter-2026-financial-results",
+     "date": "2026-11-03"
+    },
+    {
+     "text": "沒有找到客戶占比的獨立報導。",
+     "src": "—",
+     "url": "https://siliconangle.com/2026/11/04/aristas-record-quarter-shows-the-network-has-become-central-to-ai/",
+     "date": "2026-11-04"
+    }
+   ],
+   "spill": "兩大客戶多為雲端大廠，其資本支出變動會直接影響訂單；台灣代工與零組件供應鏈（文件沒列名）會受採購承諾影響。",
+   "watch": "下一份財報：兩大客戶占比是否繼續升高、存貨與採購承諾是否降下來。",
+   "sources": [
+    {
+     "name": "10-Q 原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/1596532/000159653226000254/anet-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001375365-26-000029",
+   "kind": "委託書",
+   "sym": "SMCI",
+   "name": "Super Micro（美超微，AI 伺服器）",
+   "src": "radar",
+   "cik": 1375365,
+   "form": "DEF 14A",
+   "period": "",
+   "filed": "2026-12-23",
+   "url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536526000029/0001375365-26-000029-index.htm",
+   "analyzed": "2026-12-24",
+   "verdict": "留意",
+   "one": "年度委託書要求把授權普通股由 10 億增到 17.5 億股，現有可用股數不到 5%；執行長薪資只領 1 美元。",
+   "changes": [
+    "新增提案：授權股數 10 億增至 17.5 億；另追加股權計畫 1,500 萬股。",
+    "審計：會計師 BDO 的費用 1,203 萬美元（前期 826 萬）。",
+    "股東會：2027-02-04 線上舉行，選 2 名 Class II 董事。"
+   ],
+   "findings": [
+    {
+     "area": "其他",
+     "text": "授權股不足：已發行約 6.61 億股，保留給強制轉換特別股（轉換底價 9.625 美元）等後，可用不到 5%。公司稱目前沒有發行新股的具體計畫。",
+     "quote": "less than five percent of our total authorized shares",
+     "where": "提案 5"
+    },
+    {
+     "area": "其他",
+     "text": "股權計畫再增 1,500 萬股（2026-04 剛批 1,500 萬、2025-06 批 1,800 萬）。",
+     "quote": "an additional 15,000,000 shares",
+     "where": "提案 4"
+    },
+    {
+     "area": "其他",
+     "text": "執行長 Charles Liang 薪資 1 美元、無股票與獎金；薪資比 0.12 比 1。",
+     "quote": "2026 1 — — — — 1",
+     "where": "高層薪酬表"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "會計師為 BDO；審計費 12.03 百萬美元；另有稅務費 46.3 萬美元。",
+     "quote": "Audit Fees $ 12,029",
+     "where": "提案 3"
+    },
+    {
+     "area": "其他",
+     "text": "關係人：創辦人夫妻 Liang 與 Liu 的多名親屬任職公司，委託書列示其薪資。",
+     "quote": "Hung-Fan (Albert) Liu, who is a brother of Sara Liu",
+     "where": "關係人交易"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "年度委託書",
+     "read": "確認：屬年度委託書，含高層薪酬、股東提案與會計師費用。"
+    }
+   ],
+   "research": [
+    {
+     "text": "SEC 申報搜尋確認 2026-12 的委託書提出 10 億增至 17.5 億股的授權增加。",
+     "src": "SEC 申報",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001375365/000137536526000029/smci-20261223.htm",
+     "date": "2026-12-23"
+    }
+   ],
+   "spill": "沒有明顯連帶影響；增發股本若實行，對現有股東是稀釋。",
+   "watch": "2027-02-04 股東會表決結果，以及新增股數後續如何使用。",
+   "sources": [
+    {
+     "name": "DEF 14A 原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536526000029/smci-20261223.htm"
+    }
+   ]
   }
  ],
  "skipped": []
