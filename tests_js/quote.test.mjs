@@ -63,10 +63,10 @@ console.log("quote tests ok");
 {
   const { extFrom } = await import("../functions/api/quote.js");
   const meta = { regularMarketPrice: 100, currentTradingPeriod: { regular: { start: 1000, end: 2000 } } };
-  const e = extFrom({ meta, timestamp: [1500, 2100], indicators: { quote: [{ close: [99, 104] }] } });
-  assert.equal(e.sess, "post"); assert.ok(Math.abs(e.chg - 4) < 1e-9);
+  const e = extFrom({ meta, timestamp: [1500, 2100], indicators: { quote: [{ close: [99, 102] }] } });   // under EXT_BIG: one trade is enough
+  assert.equal(e.sess, "post"); assert.ok(Math.abs(e.chg - 2) < 1e-9);
   assert.equal(extFrom({ meta, timestamp: [500, 1500], indicators: { quote: [{ close: [97, 99] }] } }), null);
-  assert.equal(extFrom({ meta, timestamp: [500], indicators: { quote: [{ close: [97] }] } }).sess, "pre");
+  assert.equal(extFrom({ meta, timestamp: [500], indicators: { quote: [{ close: [98] }] } }).sess, "pre");
   // 12-19 HII: one stray print (repeated as an extra tick of the same bar) is skipped; a second bar confirms a real move
   const at = (ts, cl) => extFrom({ meta: { regularMarketPrice: 308.5, currentTradingPeriod: { regular: { start: 3000, end: 6000 } } },
     timestamp: ts, indicators: { quote: [{ close: cl }] } });
@@ -74,6 +74,14 @@ console.log("quote tests ok");
   assert.equal(at([8100, 8220], [272.54, 272.54]), null);
   assert.equal(at([6300, 8100, 8400], [308.5, 280, 272.54]).px, 272.54);
   assert.equal(at([6300, 8100], [335, 272.54]), null);
+  // 12-24: past New York midnight the trading period is the new day; last night's trades stay "post", EQNR's single 19:50
+  // print (−3.7%) is skipped, and a real pre-market trade is "pre"
+  const eq = (ts, cl) => extFrom({ meta: { regularMarketPrice: 38.48, regularMarketTime: 1798059602, currentTradingPeriod: {
+    pre: { start: 1798102800 }, regular: { start: 1798122600, end: 1798135200 } } }, timestamp: ts, indicators: { quote: [{ close: cl }] } });
+  const n = eq([1798059300, 1798059602, 1798067400, 1798073400], [38.49, 38.48, 38.69, 37.05]);
+  assert.equal(n.sess, "post"); assert.equal(n.px, 38.69);
+  assert.equal(eq([1798059300, 1798059602], [38.49, 38.48]), null);
+  assert.equal(eq([1798067400, 1798110000], [38.69, 38.3]).sess, "pre");
   console.log("ok ext");
 }
 

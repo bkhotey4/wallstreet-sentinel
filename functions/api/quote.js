@@ -274,12 +274,16 @@ export async function one(sym, fetchImpl = fetch, full = false, vol = false) {
 // 12-19: HII showed −11.7% after hours from one stray print (308.50 → 272.54, no filing, no second trade).  A move of
 // EXT_BIG % or more now needs another 5-minute bar of the same session at least half as far the same way; an unconfirmed
 // print is skipped and the trade before it is used.  wsb/data/extended.py has the same rule: change both together.
-export const EXT_BIG = 5, EXT_BAR = 300;
+// 12-24: after New York midnight currentTradingPeriod is already the new day, so last night's after-hours trades were
+// labelled 盤前 (EQNR 「盤前 −3.7%」 was one 12-23 19:50 print).  A trade before today's pre-market open belongs to the
+// previous session; EXT_BIG went from 5 to 3 because that stray print was under 5%.
+export const EXT_BIG = 3, EXT_BAR = 300, PRE_LEN = 5.5 * 3600;
 export function extFrom(res) {
   const m = res?.meta, reg = m?.currentTradingPeriod?.regular;
   if (!m || typeof m.regularMarketPrice !== "number" || !reg) return null;
   const ts = res.timestamp || [], c = ((((res.indicators || {}).quote || [])[0]) || {}).close || [];
-  const sessOf = (t) => (t >= reg.end ? "post" : t < reg.start ? "pre" : null), move = (x) => (x / m.regularMarketPrice - 1) * 100;
+  const pre0 = m.currentTradingPeriod.pre?.start || reg.start - PRE_LEN, closed = m.regularMarketTime;
+  const sessOf = (t) => (t >= reg.end ? "post" : t >= reg.start ? null : t >= pre0 ? "pre" : closed && t > closed ? "post" : null), move = (x) => (x / m.regularMarketPrice - 1) * 100;
   const bar = (t) => Math.floor(t / EXT_BAR);                          // Yahoo repeats the last trade as an extra tick in the same bar
   const confirmed = (i) => {
     const g = move(c[i]);

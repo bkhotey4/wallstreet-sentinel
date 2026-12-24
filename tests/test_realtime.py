@@ -139,6 +139,17 @@ def test_extended_gaps():
     assert at([8100, 8220], [272.54, 272.54]) is None
     assert at([6300, 8100, 8400], [308.5, 280.0, 272.54])["px"] == 272.54
     assert XT.parse({"meta": meta, "timestamp": [1500], "indicators": {"quote": [{"close": [99.0]}]}}) is None
+    # 12-24: the clock is past midnight in New York, so the trading period is already 12-24; last night's trades stay 盤後,
+    # EQNR's single 19:50 print (−3.7%) is skipped, and a real 12-24 pre-market trade is 盤前
+    day = {"regularMarketPrice": 38.48, "regularMarketTime": 1798059602, "currentTradingPeriod": {
+        "pre": {"start": 1798102800}, "regular": {"start": 1798122600, "end": 1798135200}}}
+
+    def eq(ts, cl):
+        return XT.parse({"meta": day, "timestamp": ts, "indicators": {"quote": [{"close": cl}]}})
+    e = eq([1798059300, 1798059602, 1798067400, 1798073400], [38.49, 38.48, 38.69, 37.05])
+    assert e["sess"] == "post" and e["px"] == 38.69
+    assert eq([1798059300, 1798059602], [38.49, 38.48]) is None
+    assert eq([1798067400, 1798110000], [38.69, 38.30])["sess"] == "pre"
     assert XT.us_ext_session(datetime(2026, 10, 27, 12, 0, tzinfo=timezone.utc)) == "pre"      # 08:00 New York
     assert XT.us_ext_session(datetime(2026, 10, 27, 16, 0, tzinfo=timezone.utc)) is None       # regular session
     assert XT.us_ext_session(datetime(2026, 10, 25, 12, 0, tzinfo=timezone.utc)) is None       # Sunday

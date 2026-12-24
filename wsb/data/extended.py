@@ -13,7 +13,10 @@ NY = ZoneInfo("America/New_York")
 # 12-19: HII showed −11.7% after hours from one stray print (308.50 → 272.54, no filing, no second trade).  A move of BIG %
 # or more needs another 5-minute bar of the same session at least half as far the same way; an unconfirmed print is
 # skipped.  functions/api/quote.js extFrom has the same rule: change both together.
-BIG, BAR = 5.0, 300
+# 12-24: after New York midnight Yahoo's currentTradingPeriod is already the new day, so last night's after-hours trades
+# were labelled 盤前 (EQNR 「盤前 −3.7%」 was one 12-23 19:50 print).  A trade before today's 04:00 pre-market open belongs to
+# the previous session; BIG went from 5 to 3 because that stray print was under 5%.
+BIG, BAR, PRE_LEN = 3.0, 300, int(5.5 * 3600)
 
 
 def us_ext_session(now: Optional[datetime] = None) -> Optional[str]:
@@ -33,8 +36,17 @@ def parse(res: Dict) -> Optional[Dict]:
         return None
     ts = res.get("timestamp") or []
     cl = (((res.get("indicators") or {}).get("quote") or [{}])[0]).get("close") or []
+    pre0 = ((m.get("currentTradingPeriod") or {}).get("pre") or {}).get("start") or reg["start"] - PRE_LEN
+    closed = m.get("regularMarketTime")                       # time of the last regular trade = the previous close before 09:30
+
     def sess_of(t):
-        return "post" if t >= reg["end"] else "pre" if t < reg["start"] else None
+        if t >= reg["end"]:
+            return "post"
+        if t >= reg["start"]:
+            return None
+        if t >= pre0:
+            return "pre"
+        return "post" if closed and t > closed else None      # last night's after-hours trade, not today's pre-market
 
     rows = [(t, c) for t, c in zip(ts, cl) if c is not None and t is not None]
 
