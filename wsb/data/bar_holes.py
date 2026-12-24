@@ -102,3 +102,48 @@ def spans_hole(cl: pd.DataFrame, holes: Dict[pd.Timestamp, List[str]], sym: str)
     """True when sym's last two closes have a missing session between them, so their change is not one day's move."""
     s = cl[sym].dropna()
     return len(s) >= 2 and any(sym in v and s.index[-2] < d < s.index[-1] for d, v in holes.items())
+
+
+LATE_SHARE = 0.5
+
+
+def late(cl: pd.DataFrame, now: float) -> List[str]:
+    """Symbols of a market where at least half the names lack the newest finished session (12-24: the site's US closes still
+    ended on 12-22 seven hours after the 12-23 close).  A few names behind their market are halted or delisted, not late."""
+    from datetime import datetime, timezone
+    when, out, by = datetime.fromtimestamp(now, timezone.utc), [], {}
+    for c in cl.columns:
+        mk = F.market_of(str(c))
+        if mk in MARKETS:
+            by.setdefault(mk, []).append(c)
+    for cols in by.values():
+        d = pd.Timestamp(F.expected_bar(str(cols[0]), when))
+        if not F.closed_days(F.market_of(str(cols[0])), d.year):   # no holiday calendar (HK, Japan): a holiday would look late
+            continue
+        if not _session_over(str(cols[0]), d, now):              # today's session is still open: yesterday is the newest close
+            continue
+        behind = [c for c in cols if (cl[c].last_valid_index() or d) < d]
+        if len(behind) >= LATE_SHARE * len(cols):
+            out += behind
+    return out
+
+
+def catch_up(cl: pd.DataFrame, now: float, fetch: Callable[[List[str]], pd.DataFrame]) -> Tuple[pd.DataFrame, List[str]]:
+    """→ (frame with the newest finished session added where a second, smaller download has it, names still behind)."""
+    names = late(cl, now)
+    if not names:
+        return cl, []
+    try:
+        got = fetch(names)
+    except Exception as e:  # noqa: BLE001
+        log.warning("newest daily bar missing: second download failed: %s", e)
+        return cl, names
+    cl = cl.reindex(cl.index.union(got.index[got.index > cl.index[0]])).sort_index() if not got.empty else cl.copy()
+    for s in [x for x in names if x in got.columns]:
+        last = cl[s].last_valid_index()
+        for d in got.index[got[s].notna()]:
+            if last is None or d > last:
+                _copy(cl, got, d, s)
+    left = late(cl, now)
+    log.warning("newest daily bar missing for %d names: %d still behind after a second download", len(names), len(left))
+    return cl, left

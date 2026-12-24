@@ -93,6 +93,8 @@ class StockPrices:
     def stale(self) -> bool:
         if self.close.empty or time.time() - self.ts > float(cfg().get("refresh_hours", 3)) * 3600:
             return True
+        if time.time() - self.ts > 1800 and BH.late(self.close, time.time()):    # 12-24: the newest close is missing market-wide
+            return True
         # names added to the universe since the last download → fetch now instead of waiting for the next cycle
         missing = set(all_symbols()) - set(self.close.columns)
         return len(missing) > 2 and time.time() - self.ts > 600
@@ -121,11 +123,14 @@ class StockPrices:
                 again["cl"], again["vo"] = _download(names, "1mo")
                 return again["cl"]
             cl, self.holes, _n = await asyncio.to_thread(BH.repair, cl, self.close, self.ts, _again)
-            for src in (self.volume, again.get("vo")):             # the same days' volume, from the same two places
+            vols = [self.volume, again.get("vo")]
+            cl, behind = await asyncio.to_thread(BH.catch_up, cl, time.time(), _again)
+            vo = vo.reindex(cl.index)
+            for src in vols + [again.get("vo")]:             # the same days' volume, from the same two places
                 if src is not None and not src.empty:
                     vo = vo.combine_first(src.reindex(index=cl.index[-BH.LOOK_BACK:]).reindex(columns=vo.columns))
             self.close, self.volume, self.ts = cl, vo.sort_index(), time.time()
-            if self.holes:                                         # ask again in half an hour, not after the full interval
+            if self.holes or behind:                                  # ask again in half an hour, not after the full interval
                 self.ts -= max(0.0, every - 1800)
             tmp = _FILE.with_suffix(".tmp")
             pd.to_pickle({"close": self.close, "volume": self.volume, "ts": self.ts}, tmp)

@@ -70,6 +70,20 @@ def test_refresh_keeps_the_day():
         ST._download, ST.all_symbols, ST._FILE, ST.pd.to_pickle, ST.os.replace = keep
 
 
+def test_newest_session_late():
+    now = pd.Timestamp("2026-12-24 04:00", tz="UTC").timestamp()                       # 7 h after the 12-23 US close
+    us = pd.DataFrame({"CDNS": [322.41, 277.71, np.nan], "SNPS": [472.57, 422.10, np.nan], "2330.TW": [2195.0, 2145.0, 2065.0]}, IDX[2:])
+    assert BH.late(us, now) == ["CDNS", "SNPS"]
+    assert BH.late(us, pd.Timestamp("2026-12-23 18:00", tz="UTC").timestamp()) == []     # session still open: 12-22 is the newest close
+    ok = us.assign(SNPS=[472.57, 422.10, 422.41], NVDA=[1.0, 1.0, 1.0])
+    assert BH.late(ok, now) == []                                                        # one name behind: halted, not a late file
+    got = pd.DataFrame({"CDNS": [322.41, 277.71, 278.68], "SNPS": [472.57, 422.10, 422.41]}, IDX[2:])
+    out, left = BH.catch_up(us.iloc[:2], now, lambda names: got)                         # the row itself may be absent
+    assert left == [] and out.at[IDX[-1], "CDNS"] == 278.68 and np.isnan(out.at[IDX[-1], "2330.TW"])
+    out, left = BH.catch_up(us, now, lambda names: pd.DataFrame())
+    assert left == ["CDNS", "SNPS"]
+
+
 def test_health_line():
     from tools import sys_health as H
     n = H.HOLE_MIN
