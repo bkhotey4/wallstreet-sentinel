@@ -14,6 +14,7 @@ import pandas as pd
 
 from ..config import DATA_DIR, SETTINGS
 from ..health import HEALTH
+from . import bar_holes as BH
 
 log = logging.getLogger(__name__)
 _FILE = DATA_DIR / "stock_prices.pkl"
@@ -81,6 +82,7 @@ class StockPrices:
         self.close = pd.DataFrame()
         self.volume = pd.DataFrame()
         self.ts = 0.0
+        self.holes: Dict = {}                          # sessions still missing after the repair (12-24)
         try:
             if _FILE.exists():
                 d = pd.read_pickle(_FILE)
@@ -112,7 +114,19 @@ class StockPrices:
                     cl = cl.drop(columns=[c for c in keep if c in cl.columns]).join(self.close[keep], how="outer")
                     vo = vo.drop(columns=[c for c in keep if c in vo.columns]).join(
                         self.volume[[k for k in keep if k in self.volume.columns]], how="outer")
-            self.close, self.volume, self.ts = cl.sort_index(), vo.sort_index(), time.time()
+            cl, vo = cl.sort_index(), vo.sort_index()
+            again: Dict = {}
+
+            def _again(names: List[str]) -> pd.DataFrame:
+                again["cl"], again["vo"] = _download(names, "1mo")
+                return again["cl"]
+            cl, self.holes, _n = await asyncio.to_thread(BH.repair, cl, self.close, self.ts, _again)
+            for src in (self.volume, again.get("vo")):             # the same days' volume, from the same two places
+                if src is not None and not src.empty:
+                    vo = vo.combine_first(src.reindex(index=cl.index[-BH.LOOK_BACK:]).reindex(columns=vo.columns))
+            self.close, self.volume, self.ts = cl, vo.sort_index(), time.time()
+            if self.holes:                                         # ask again in half an hour, not after the full interval
+                self.ts -= max(0.0, every - 1800)
             tmp = _FILE.with_suffix(".tmp")
             pd.to_pickle({"close": self.close, "volume": self.volume, "ts": self.ts}, tmp)
             os.replace(tmp, _FILE)

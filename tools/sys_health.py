@@ -115,6 +115,29 @@ def price_age_days(now: float) -> Optional[int]:
         return None
 
 
+HOLE_MIN = 20
+
+
+def hole_issues(cl) -> List[Dict]:
+    """12-24: Yahoo's bulk file left one session out for 202 US stocks and the cache kept it, so two days' move read as one."""
+    from wsb.data import bar_holes as BH
+    bad = {d: v for d, v in BH.find(cl).items() if len(v) >= HOLE_MIN}
+    if not bad:
+        return []
+    d = max(bad)
+    return [{"key": "bar_holes", "urgent": False,
+             "text": f"**個股日線缺一天**：{d:%m/%d} 有 {len(bad[d])} 檔沒有收盤價（Yahoo 整批下載漏掉），這些股票的「今天漲跌」可能是兩天合計。"
+                     "程式每半小時會再補抓一次。"}]
+
+
+def _stock_closes():
+    try:
+        import pandas as pd
+        return pd.read_pickle(DATA_DIR / "stock_prices.pkl")["close"]
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def collect(now: float, lines: List[str], hb_age: Optional[float], runs: List[Dict], n_news: Optional[int], px_days: Optional[int]) -> List[Dict]:
     """Every open problem as {key, text, urgent}."""
     out: List[Dict] = []
@@ -564,6 +587,7 @@ async def check(now: float, news: Dict, sent: Dict[str, float]) -> tuple:
     issues = collect(now, read_tail(DATA_DIR / "sentinel.log"), heartbeat_age(now), await build_runs(),
                      len(news.get("sources") or []) if news and news.get("sources") is not None else None, price_age_days(now))
     issues += lag_issues(lag_rows(now), now)
+    issues += hole_issues(_stock_closes())
     sp = read_tail(DATA_DIR / "sec_push.log")
     off = offline_issues(sp, now)
     issues += off or (overrun_issues(sp, now) + slow_source_issues(sp, now))   # no network: the slowness is a symptom

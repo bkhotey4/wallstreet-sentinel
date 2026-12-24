@@ -101,6 +101,12 @@ def main(feed: Path = FEED) -> dict:
         out["house_votes"] = {"votes": len(s.get("votes") or []), "last": (s.get("votes") or [{}])[0].get("roll")}
     except Exception as e:  # noqa: BLE001
         out["house_votes"] = {"error": str(e)}
+    try:                                                   # 12-24: 已送交總統的法案（官方狀態檔）
+        from wsb.data import bill_watch as BWS
+        s = BWS.write_seed(FEED / "bill_watch_seed.json")
+        out["bills"] = {k: b.get("latest") for k, b in (s.get("bills") or {}).items()}
+    except Exception as e:  # noqa: BLE001
+        out["bills"] = {"error": str(e)}
     try:
         from wsb.data import tw_msci as MS
         s = MS.write_seed(FEED / "tw_msci_seed.json")

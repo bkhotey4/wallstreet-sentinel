@@ -31,6 +31,8 @@ THREADS = [
      ["出口管制", "實體清單", "華為", "中芯", "DeepSeek", "中國 AI", "中國AI", "中共", "美中", "export control", "export controls", "Entity List",
       "Huawei", "SMIC", "Chinese AI", "Chinese models", "Chinese chip", "Chinese chips", "China AI", "China chip", "China chips", "chip curbs",
       "AI chips to China", "CCP", "PRC", "decoupling", "tech war", "Bureau of Industry and Security",
+      # 12-24: 「China weighs … curbs in showdown over U.S. chip bill」、日本把雲端算力納入出口管制 (computing power, no "export control")
+      "chip bill", "MATCH Act", "overseas access to computing power", "overseas access to data centers", "overseas access to data centres",
       "chips to China", "chip smuggling", "晶片走私"],   # 11-27: 「Funneling Nvidia Chips to China」 and 晶片走私 stories missed
      [("^SOX", "費城半導體"), ("TSM", "台積電 ADR"), ("CNY=X", "美元兌人民幣")],
      "美國與中國在晶片、AI 模型、資料中心上一層一層切開，台灣供應鏈夾在中間。"),

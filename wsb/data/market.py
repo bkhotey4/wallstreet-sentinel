@@ -296,6 +296,9 @@ class MarketData:
             if kept:
                 df = df.drop(columns=[c for c in kept if c in df.columns]).join(old[kept], how="outer").sort_index()
                 log.warning("history: kept cached data for %d failed tickers: %s", len(kept), ", ".join(kept[:10]))
+            from . import bar_holes as BH                          # 12-24: a bar Yahoo left out this time stays from the old cache
+            df, _left, _n = await asyncio.to_thread(BH.repair, df, old, self.history_ts,
+                                                    lambda names: _download(names, period="1mo", interval="1d"))
             self.history = df
             self.history_ts = time.time()
             await asyncio.to_thread(self._save)

@@ -1207,6 +1207,19 @@ def house_embed(a: Dict, lines: List[str]) -> Dict:
             "footer": {"text": "眾議院書記官官方表決紀錄 · WallStreet Sentinel · 不構成投資建議"}}
 
 
+def bill_embed(a: Dict, lines: List[str]) -> Dict:
+    from wsb.data import bill_watch as BW
+    b, step = a["item"], a["step"]
+    head = {"desk": "已送到總統桌上", "eve": "簽署期限只剩一天多", "law": "已經簽署／成為法律", "vetoed": "被總統否決"}[step]
+    why = {"desk": BW.RULE_ZH + "。", "eve": BW.RULE_ZH + "。",
+           "law": "接下來看主管機關的細則：範圍、寬限期、許可怎麼發，常比簽署本身更影響公司。",
+           "vetoed": "國會要兩院各三分之二才能推翻；屆期結束前沒有推翻，就要在新一屆重新提案。"}[step]
+    return {"title": f"🏛️ {BW.name_zh(b)}{head}"[:256], "url": b["page"], "color": 0xDC2626 if step == "vetoed" else 0x2563EB,
+            "description": ("一句話看懂：" + a["line"] + "。" + NL + why + f"主題：{b.get('topic')}，最先會動的通常是{b.get('sym_zh') or '相關資產'}。"
+                            + (NL + "**相關行情現在**" + NL + NL.join(lines) if lines else ""))[:4000],
+            "footer": {"text": "美國國會官方法案狀態（govinfo） · WallStreet Sentinel · 不構成投資建議"}}
+
+
 EARNSOON_EVERY = 1800             # 大公司財報前一晚提醒（市值 5,000 億美元以上；台北 18:00 後，公布前 24 小時內；2026-11-16）
 PREVIEW_RAW = "https://raw.githubusercontent.com/bkhotey4/wallstreet-sentinel/main/research_feed/earn_preview.json"
 
@@ -2233,6 +2246,24 @@ async def run_once(now: Optional[float] = None) -> int:
                         sent += 1
         except Exception as e:  # noqa: BLE001
             log.warning("house votes check failed: %s", e)
+        try:                                               # 12-24: 通過的法案送交總統、期限前一天、簽署或否決（模組自己 3 小時才真的去抓）
+            if now > 1.7e9 and left("bills"):
+                from wsb.data import bill_watch as BW
+                for a in BW.alerts(await asyncio.wait_for(asyncio.to_thread(BW.refresh), 60), now):
+                    if a["key"] in done:
+                        continue
+                    w = await want(a["key"], "bill")
+                    if w != "go":
+                        if w == "known":
+                            done[a["key"]] = now
+                        continue
+                    if not chan:
+                        dm = dm or await dm_channel(sess)
+                    if await post(sess, chan or dm or "", bill_embed(a, await market_now(sess, ["美股", "科技", "台股"], now)), a["key"]):
+                        done[a["key"]] = now
+                        sent += 1
+        except Exception as e:  # noqa: BLE001
+            log.warning("bill status check failed: %s", e)
         try:                                               # 大公司財報前一晚（市值 5,000 億美元以上）
             if now - S["es_ts"] >= EARNSOON_EVERY and now > 1.7e9 and left("earnsoon"):
                 import types

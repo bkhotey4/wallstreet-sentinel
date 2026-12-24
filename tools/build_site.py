@@ -2016,7 +2016,7 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
         await asyncio.wait_for(asyncio.to_thread(IDS.refresh, False, 100), 130)
     except Exception as e:  # noqa: BLE001
         log.warning("implied odds failed: %s", e if str(e) else type(e).__name__)
-    for _nm, _mod, _sec in (("hkjp", "hkjp", 150), ("short interest", "short_interest", 150), ("house votes", "house_votes", 120)):
+    for _nm, _mod, _sec in (("hkjp", "hkjp", 150), ("short interest", "short_interest", 150), ("house votes", "house_votes", 120), ("bill status", "bill_watch", 60)):
         try:                                       # 12-16: 南向資金／JPX／日銀（3 小時）、FINRA 空單（6 小時）、眾院表決（1 小時）；PC relay seeds back them up
             import importlib
             _m = importlib.import_module(f"wsb.data.{_mod}")

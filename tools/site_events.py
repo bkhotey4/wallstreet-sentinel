@@ -256,6 +256,25 @@ def _deadline_tile(r: dict) -> str:
             f'<div class="small"><a href="{r["src"]}" target="_blank" rel="noopener">{T("SEC 規則 12b-25 原文", "Rule 12b-25")}</a></div></div>')
 
 
+def bill_items(now: datetime, days: int) -> list:
+    """12-24: a bill on the president's desk has a constitutional deadline (S.6088, chip exports: 1/1) and no list showed it."""
+    try:
+        from wsb.data import bill_watch as BW
+        return BW.items(now, days)
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def _bill_tile(r: dict) -> str:
+    from wsb.data import bill_watch as BW
+    et = datetime.fromisoformat(r["et"])
+    return (f'<div class="ect"><div class="ecn">{T(r["zh"], "Deadline for the president to sign or veto")}</div>'
+            f'<div class="ecc" data-ts="{r["ts"]}">{r["days"]} {T("天", "d")}</div>'
+            f'<div class="small muted">{T("美東", "ET")} {et:%m-%d %H:%M}・{T("台北", "Taipei")} {r["tpe"][5:]}</div>'
+            f'<div class="small">{T(r["presented"][5:].replace("-", "/") + " 送交總統。" + BW.RULE_ZH + "。可能提早簽或否決。", "")}</div>'
+            f'<div class="small"><a href="{r["src"]}" target="_blank" rel="noopener">{T("國會官方紀錄", "congress.gov")}</a></div></div>')
+
+
 def sec_event_clock(eng) -> str:
     ev = _ev(eng)
     earn = earn_events(eng, datetime.now(TPE))
@@ -264,12 +283,18 @@ def sec_event_clock(eng) -> str:
     dl = [{**d, "key": "sec_deadline", "ts": int(datetime.fromisoformat(d["et"]).replace(tzinfo=ET).timestamp()),
            "days": (datetime.fromisoformat(d["et"]).replace(tzinfo=ET).astimezone(TPE).date() - now.date()).days}
           for d in deadline_items(now, EARN_DAYS)]
+    dl += [{**d, "key": "bill", "ts": int(datetime.fromisoformat(d["et"]).replace(tzinfo=ET).timestamp()),
+            "days": (datetime.fromisoformat(d["et"]).replace(tzinfo=ET).astimezone(TPE).date() - now.date()).days}
+           for d in bill_items(now, EARN_DAYS)]
     if not ev.get("available") and not earn and not idx and not dl:
         return ""
     tiles = ""
     for r in sorted([x for x in ev.get("events") or [] if x.get("ts")] + earn + idx + dl, key=lambda x: x["ts"]):
         if r.get("key") == "sec_deadline":
             tiles += _deadline_tile(r)
+            continue
+        if r.get("key") == "bill":
+            tiles += _bill_tile(r)
             continue
         if r.get("key") == "earn":
             tiles += _earn_tile(r)
@@ -601,6 +626,7 @@ def upcoming(eng, now=None, days: int = 7) -> dict:
     out += tw_stat_items(now, days)
     out += market_items(now, days)
     out += deadline_items(now, days)
+    out += bill_items(now, max(days, EARN_DAYS))             # listed as early as the countdown card shows it
     out.sort(key=lambda x: x["tpe"])
     return {"asof": now.strftime("%Y-%m-%d %H:%M"), "days": days, "items": out, "released": released_list(eng, now),
             "note": "財報時間：盤後以美東 16:05、盤前以 08:00 估，實際以公司公告為準。unconfirmed＝日曆沒有時段也沒有分析師預估，日子可能是推估的，不要寫成確定日期。"
@@ -608,4 +634,5 @@ def upcoming(eng, now=None, days: int = 7) -> dict:
                     "tw_macro＝台灣央行理監事會（央行公告的日期；date_only＝公告沒寫決議時間，不要寫幾點）；tw_conf＝台灣 50 成分股自辦法說會（公開資訊觀測站）。"
                     "tw_stat＝台灣官方統計發布（主計總處預告發布時間表；by＝只公布「…以前」）；market＝休市與美股提早收盤（date_only＝整天，不要寫幾點）。"
                     "jp_macro＝日本央行利率決策（日銀官方會議表；date_only＝公布時間不固定，不要寫幾點）。"
-                    "sec_deadline＝追蹤公司申請延期（NT 10-Q／NT 10-K）後，依 SEC 規則 12b-25 最晚要交財報的日子（從延期申請日起算，approx＝約，可能提早交；寫「最晚約」，不要寫成確定公布日）。"}
+                    "sec_deadline＝追蹤公司申請延期（NT 10-Q／NT 10-K）後，依 SEC 規則 12b-25 最晚要交財報的日子（從延期申請日起算，approx＝約，可能提早交；寫「最晚約」，不要寫成確定公布日）。"
+                    "policy＝已送交美國總統的法案，憲法給的最後期限（可能提早簽署或否決；presented＝官方紀錄的送交日，read＝官方檔版本時間；期限前沒有動作時，結果要看國會是否休會，不要寫成一定生效）。"}

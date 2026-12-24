@@ -35,6 +35,9 @@ const FEEDS = [
   // use" (12/2) sent CRWD/PANW/NET up ~9–11% the next morning, and no feed here carried it — only CNA's retelling a day later.
   // CISA's RSS is the official copy (its pubDate uses a 2-digit year, "02 Dec 26"; Date.parse reads it as 2026, see the test).
   { s: "美國資安署 CISA", o: "cisa", u: "https://www.cisa.gov/news.xml", lang: "en", off: true, all: true },
+  // added 2026-12-22: NIST writes the post-quantum standards (IR 8547 transition guide 10/27) behind the 12/21 Taiwan 網通 rally.
+  // Its news feed is mostly lab science, so only tagged items are kept (not `all`).  NSA's own RSS answers 403 to programs: not used.
+  { s: "美國標準局 NIST", o: "nist", u: "https://www.nist.gov/news-events/news/rss.xml", lang: "en", off: true },
   // added 2026-11-14 so that "three newsrooms report the same thing within 45 minutes" has enough newsrooms to count
   { s: "自由時報財經", o: "ltn", u: "https://news.ltn.com.tw/rss/business.xml", lang: "zh", biz: true },
   { s: "經濟日報", o: "udn", u: "https://money.udn.com/rssfeed/news/1001/5591?ch=money", lang: "zh", biz: true },
@@ -57,6 +60,10 @@ const FEEDS = [
   // but no feed here is a Hong Kong or mainland newsroom and nothing reached the page or Discord.  Xinhua's English RSS is dead
   // (last item 2017) and gov.cn has no feed, so SCMP Business (it ran the statement at 06:56 UTC) is the Hong Kong / China desk.
   { s: "南華早報財經", o: "scmp", u: "https://www.scmp.com/rss/92/feed/", lang: "en", biz: true },
+  // added 2026-12-24 (blind-spot review): on 12/22 Japan's METI said it will put cloud AI computing for overseas users under export
+  // controls (bill planned for 2027) and no source here carried it: the only Japanese feed was the BOJ.  METI's own site answers 403
+  // to programs (not worked around), NHK's RSS stopped in August.  General feed, so only tagged headlines are kept.
+  { s: "日本時報", o: "jt", u: "https://www.japantimes.co.jp/feed/", lang: "en" },
   { s: "24/7 Wall St.", o: "247", u: "https://247wallst.com/feed/", lang: "en", only: ["科技", "台股", "分析師"] },   // mostly personal-finance pieces: chips, Taiwan and analyst notes only
 ];
 // tag → keywords.  Chinese: substring; English: whole word, any case.  A headline can carry several tags.
@@ -65,7 +72,7 @@ export const TAGS = [
   ["台股", ["台股", "加權指數", "台積電", "櫃買", "金管會", "融券", "借券", "放空", "平盤以下", "國安基金", "TSMC", "Taiwan stocks"]],
   // 11-21 self-review: topics the user's Taiwan / AI-chain view depends on but no tag kept (a general feed drops untagged headlines)
   ["兩岸", ["台海", "兩岸", "解放軍", "共軍", "軍演", "海警", "Taiwan Strait", "PLA", "cross-strait"]],
-  ["礦產", ["稀土", "鎵", "鍺", "銻", "關鍵礦產", "rare earth", "rare earths", "gallium", "germanium", "antimony", "critical minerals"]],
+  ["礦產", ["稀土", "鎵", "鍺", "銻", "關鍵礦產", "rare earth", "rare earths", "mineral exports", "gallium", "germanium", "antimony", "critical minerals"]],
   ["電力", ["電網", "核能", "核電", "電價", "小型模組化反應爐", "nuclear power", "nuclear energy", "nuclear plant", "nuclear reactor", "SMR", "power grid",
             "electricity demand", "power demand"]],   // not bare "nuclear" (Iran's programme) or "utilities"
   ["記憶體", ["記憶體", "DRAM", "HBM", "NAND", "memory chip", "memory chips", "Micron", "SK Hynix", "Samsung Electronics"]],
@@ -74,14 +81,15 @@ export const TAGS = [
   ["油價", ["油價", "原油", "石油", "OPEC", "天然氣", "oil", "crude", "natural gas"]],
   ["匯率", ["美元", "匯率", "日圓", "日元", "新台幣", "人民幣", "dollar", "yen", "currency", "currencies"]],
   ["黃金", ["黃金", "金價", "gold"]],
-  ["科技", ["AI", "人工智慧", "輝達", "晶片", "半導體", "Nvidia", "chip", "chips", "semiconductor", "TSMC", "credit limit", "credit limits", "neocloud", "CoreWeave"]],
+  ["科技", ["AI", "人工智慧", "輝達", "晶片", "半導體", "Nvidia", "chip", "chips", "semiconductor", "TSMC", "credit limit", "credit limits", "neocloud", "CoreWeave",
+            "資料中心", "算力", "data center", "data centers", "data centre", "data centres", "computing power"]],
   ["地緣", ["關稅", "制裁", "戰爭", "飛彈", "台海", "伊朗", "以色列", "中東", "荷姆茲", "烏克蘭", "俄羅斯", "tariff", "tariffs", "sanction",
             "sanctions", "war", "missile", "invasion", "strike", "strikes", "airstrike", "ceasefire", "Iran", "Iranian", "Israel", "Middle East", "Hormuz", "Ukraine", "Russia"]],
   // 11-21: one week, three stories of the same thread (BIS rule on remote chip use, TSMC curbing Chinese designers, Cursor and
   // Chinese AI models) — US–China tech decoupling gets its own tag
   ["美中科技", ["出口管制", "實體清單", "華為", "中芯", "DeepSeek", "中國 AI", "中國AI", "陸企", "export control", "export controls",
               "Entity List", "Huawei", "SMIC", "Chinese AI", "Chinese models", "Chinese chip", "Chinese chips", "China AI", "China chip",
-              "China chips", "chip curbs", "chip export", "chip exports", "AI chips to China", "tech war", "decoupling", "CCP", "PRC",
+              "China chips", "chip curbs", "chip bill", "chip export", "chip exports", "AI chips to China", "tech war", "decoupling", "CCP", "PRC",
               "中共", "美中"]],   // not bare "China": too much noise
   // 11-28: Beijing's market-support statements move Hong Kong and mainland stocks (and Taiwan's China-exposed names) the same day
   ["陸港股", ["港股", "陸股", "恆生", "恒生", "國務院", "國家隊", "中央匯金", "滬深", "Hang Seng", "Hong Kong stocks", "China stocks",
@@ -89,6 +97,12 @@ export const TAGS = [
   ["分析師", ["調降評等", "調升評等", "price target", "downgrade", "downgrades", "downgraded", "upgrade", "upgrades", "upgraded"]],
   ["人事", ["辭職", "辭任", "下台", "接任", "執行長", "resigns", "steps down", "CEO"]],
   ["就業物價", ["通膨", "物價", "CPI", "就業", "非農", "失業", "inflation", "jobs", "payrolls", "unemployment"]],
+  // 12-22 blind-spot review: 網通股 (中磊、智易、啟碁、合勤控、普萊德) went limit-up 12/21 and 12/22 on the US post-quantum (PQC)
+  // rules (NSA advisory 12/2, CNSA 2.0 purchases from 2027-01-01) and no tag kept those headlines, so the general feeds dropped them.
+  // Same words as the 資安 thread in wsb/analytics/threads.py; not bare "hack" / "breach" (sports and politics noise).
+  ["資安", ["資安", "駭客", "遭駭", "網攻", "勒索軟體", "後量子", "抗量子", "量子密碼", "密碼學", "網通", "cybersecurity", "cyberattack",
+           "cyberattacks", "hackers", "hacked", "ransomware", "data breach", "zero-day", "post-quantum", "PQC", "quantum-safe", "CNSA",
+           "cryptography", "encryption"]],
 ];
 const MAX_AGE_H = 36;
 const TTL = 120;

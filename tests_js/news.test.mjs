@@ -73,6 +73,11 @@ assert.deepEqual(tag("He said paid"), []);
 assert.ok(tag("China’s State Council says it is considering more measures to bolster flagging stocks").includes("陸港股"));
 assert.ok(tag("國務院穩股市 國家隊進場").includes("陸港股"));
 assert.ok(!tag("Council says it will meet").includes("陸港股"));
+// 12-22: the 網通 / post-quantum headlines behind the 12/21–22 Taiwan limit-up run had no tag and were dropped
+assert.ok(tag("後量子密碼學興起 啓碁、中磊、智易迎換機潮").includes("資安"));
+assert.ok(tag("NIST Report Provides Guidelines for Transition to Post-Quantum Cryptography Standards").includes("資安"));
+assert.ok(tag("NSA urges operators to accelerate PQC migration under CNSA 2.0").includes("資安"));
+assert.ok(!tag("Coach says the team had a breach of discipline").includes("資安"));
 // a business desk keeps untagged headlines for counting only; a general feed drops them
 const rss = (t) => `<rss><item><title>${t}</title><link>https://x.test/a</link><pubDate>Thu, 12 Nov 2026 14:00:00 GMT</pubDate></item></rss>`;
 assert.equal(parse(rss("Boeing names new finance chief"), { s: "A", o: "a", lang: "en" }).length, 0);
@@ -199,6 +204,17 @@ console.log("news tests 2 ok");
   const mm = merge([many, [{ ...red[0], ts: now - 5000 }], fed], now);
   assert.equal(mm.filter((x) => x.o === "mops").length, 4); assert.ok(mm.some((x) => x.lv === 2) && mm.some((x) => x.o === "fed"));
   console.log("news tests mops ok");
+}
+{ // 12-24: Japan newsroom + the words its chip / computing headlines use
+  const { tag, parse } = await import("../functions/api/news.js");
+  assert.ok(tag("Japan to restrict overseas access to data center computing power").includes("科技"));
+  assert.ok(tag("China weighs broader rare earth export curbs in showdown over U.S. chip bill, sources say").includes("美中科技"));
+  assert.ok(tag("China imposes record fines on Japan firms over mineral exports").includes("礦產"));
+  const f = { s: "日本時報", o: "jt", lang: "en" };
+  const it = (t) => "<item><title>" + t + "</title><link>https://www.japantimes.co.jp/x</link><pubDate>Thu, 24 Dec 2026 07:19:00 +0900</pubDate></item>";
+  assert.equal(parse(it("Hong Kong democracy activist hospitalized"), f).length, 0);      // general feed: untagged headlines are dropped
+  assert.equal(parse(it("China imposes record fines on Japan firms over mineral exports"), f)[0].ts, 1798064340);
+  console.log("news tests japan ok");
 }
 { // 12-05: SEC late-filing notices (real EDGAR "type=NT" feed with NVIDIA's NT 10-Q of 12-04) — tracked names only, pinned
   const { readFileSync } = await import("node:fs");

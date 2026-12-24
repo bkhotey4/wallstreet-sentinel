@@ -56,6 +56,18 @@ def sec_votes(eng=None) -> str:
             except Exception:  # noqa: BLE001
                 px[sym] = pd.Series(dtype=float)
         return px[sym]
+    desk = []
+    try:                                           # 12-24: what happened to the passed bills after the vote (official status file)
+        from datetime import datetime
+        from wsb.data import bill_watch as BW
+        et_day = datetime.now(BW.ET).date()
+        for b in BW.load()["bills"].values():
+            desk.append(f'<li><a href="{esc(b["page"])}" target="_blank" rel="noopener">{esc(BW.line_zh(b, et_day))}</a></li>')
+        if desk:
+            desk = [f'<p class="small"><b>{T("通過之後走到哪裡", "Where the passed bills are now")}</b></p><ul class="small">'] + desk + [
+                f'</ul><p class="note">{esc(BW.RULE_ZH)}。</p>']
+    except Exception:  # noqa: BLE001
+        desk = []
     rows = []
     for v in [v for v in votes if v.get("topic")]:
         mv = "—"
@@ -71,7 +83,7 @@ def sec_votes(eng=None) -> str:
                     f'<td class="small">{esc(v.get("topic") or "")}</td><td class="small">{esc(mv)}</td></tr>')
     head = (f'<tr><th>{T("日期（美東）", "Date (ET)")}</th><th>{T("表決", "Vote")}</th><th>{T("主題", "Topic")}</th>'
             f'<th>{T("當天最先會動的資產", "First-moving asset that day")}</th></tr>')
-    body = (f'<p class="rimp big2"><b>{esc(lead(votes, recent))}</b></p>'
+    body = (f'<p class="rimp big2"><b>{esc(lead(votes, recent))}</b></p>' + "".join(desk)
             + (fold_rows(rows, 12, head, "次") if rows else '<p class="muted">最近沒有和市場主題有關的表決。</p>')
             + f'<p class="note">{NOTE}</p>')
     return card("國會重要表決：眾議院對撥款、關稅、晶片、國防怎麼投", "US House roll-call votes", body, "wide",
