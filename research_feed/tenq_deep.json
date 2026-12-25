@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24 10:54 台北",
+ "updated": "2026-12-25 10:55 台北",
  "week": {
   "date": "2026-12-21",
   "one": "本週讀到的申報中，多家公司內控重大缺失拖過數季，另有 CORZ 單一客戶佔 84% 營收、IP 收到司法部傳票。",
@@ -5733,6 +5733,530 @@
      "name": "DEF 14A 原文",
      "url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536526000029/smci-20261223.htm"
     }
+   ]
+  },
+  {
+   "acc": "0001957132-26-000056",
+   "kind": "10-Q",
+   "sym": "SN",
+   "name": "SharkNinja（鯊魚忍者，小家電）",
+   "src": "market",
+   "cik": 1957132,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1957132/000195713226000056/sharkninja-20260930.htm",
+   "analyzed": "2026-12-25",
+   "verdict": "警訊",
+   "one": "內控仍寫無效（重大缺失去年底就有、至今沒修好）；前三季營運現金流只有 1.07 億美元，淨利卻有 5.9 億。",
+   "changes": [
+    "內控：和去年 10-K、今年 6 月季報一樣，仍寫披露控制「無效」；這季新完成一項（資訊系統開發的內控框架），其餘仍在修，公司不給完成時間。",
+    "毛利：本季毛利率年增 910 個基點，主因是一次性認列 2.438 億美元的關稅退款（扣掉要付給工廠的 4,520 萬），不是本業一路改善。",
+    "風險因子：Item 1A 沒有新增，指回 10-K。"
+   ],
+   "findings": [
+    {
+     "area": "內控與會計師",
+     "text": "披露控制與財報內控「無效」：重大缺失在 2025-12-31 就存在，到 2026-09-30 仍在。公司說要等修補措施運作夠久才能下結論，沒有給完成時間。",
+     "quote": "our internal control over financial reporting will remain ineffective",
+     "where": "Item 4 控制與程序"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "本季營收 +21.2%（+3.46 億美元），但毛利率大升來自 IEEPA（美國依緊急經濟權力法課的關稅）退款：2.438 億美元沖減銷貨成本，另有 4,520 萬美元要付給工廠。這筆退款被最高法院判決推翻關稅後才有，不會每季都有。",
+     "quote": "$243.8 million related to the tariff refund claims was recorded as a reduction to cost of sales",
+     "where": "MD&A 關稅"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "前九個月淨利 5.896 億，營運現金流只有 1.074 億（去年同期 4,708 萬）；營運資產負債變動吃掉 7.468 億。帳上有 2.186 億的「關稅退款應收」尚未收到現金，要等海關處理，政府還在上訴。",
+     "quote": "Tariff refund receivable 186,124",
+     "where": "資產負債表；MD&A 流動性"
+    },
+    {
+     "area": "負債與條款",
+     "text": "2023 信貸協議下借款 7.088 億美元；循環額度 5 億美元沒動用，可用 4.953 億；現金 4.878 億；公司說遵守所有財務條款，並已買回 1.697 億美元自家股票。",
+     "quote": "we had $708.8 million debt outstanding under the 2023 Credit Agreement",
+     "where": "MD&A 流動性；Note 9"
+    },
+    {
+     "area": "其他",
+     "text": "執行長 Mark Barrocas 在 2026-09-04 設立 10b5-1 交易計畫（預先排定的賣股計畫），最多賣 75 萬股，到 2027-12-08。",
+     "quote": "entered into a trading plan pursuant to Rule 10b5-1",
+     "where": "Item 5"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：Item 4 寫明披露控制「not effective」，且重大缺失（material weaknesses，財報內控的重大漏洞）延續自 2025 年底。"
+    }
+   ],
+   "research": [
+    {
+     "text": "公司第三季新聞稿載明關稅退款認列金額與調整後毛利，和 10-Q 的 2.438 億一致；報導指排除退款後毛利率約下降 1 個百分點（來自法說會逐字稿，未見 Reuters 報導）。",
+     "src": "SharkNinja 新聞稿（SEC 8-K 附件）",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001957132/000195713226000055/exhibit991pressreleaseofsh.htm",
+     "date": "2026-11-04"
+    },
+    {
+     "text": "SEC 申報顯示 6 月季報同樣寫披露控制無效；沒有找到信評機構或監管機關針對此事的動作。",
+     "src": "SEC 6 月季報",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001957132/000195713226000048/sharkninja-20260630.htm",
+     "date": "2026-08"
+    }
+   ],
+   "spill": "連帶：供應商（工廠）可分到部分關稅退款，公司估要付出 4,520 萬美元；退款若被上訴法院改判，應收款與毛利都會受影響。",
+   "watch": "下一份財報看內控缺失是否宣布修好，以及 1.86 億關稅退款應收有沒有真的收到現金。",
+   "sources": [
+    {
+     "name": "SN 10-Q 原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/1957132/000195713226000056/sharkninja-20260930.htm"
+    },
+    [
+     "SharkNinja 第三季新聞稿",
+     "https://www.sec.gov/Archives/edgar/data/0001957132/000195713226000055/exhibit991pressreleaseofsh.htm"
+    ]
+   ]
+  },
+  {
+   "acc": "0000715072-26-000089",
+   "kind": "10-Q",
+   "sym": "RNST",
+   "name": "Renasant（美國南部區域銀行）",
+   "src": "market",
+   "cik": 715072,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/715072/000071507226000089/rnst-20260930.htm",
+   "analyzed": "2026-12-25",
+   "verdict": "警訊",
+   "one": "內控仍寫無效：手動做帳分錄缺少主管批准的制衡，今年一季已補新控制，但還沒測完；放款品質目前穩定。",
+   "changes": [
+    "內控：缺失範圍很窄，只有「手動輸入總帳的分錄」沒有分權；今年第一季已減少有權限的人並加上覆核，但公司說要運作夠久、測試有效才算修好。",
+    "新增交易：2026-10-27 宣布以約 1.42 億美元全股票收購 Commercial Holding（資產約 11 億美元），預計 2027 年第一季完成。",
+    "風險因子：Item 1A 沒有改，指回 10-K。"
+   ],
+   "findings": [
+    {
+     "area": "內控與會計師",
+     "text": "重大缺失是「手動分錄流程」：一部分手動輸入總帳的分錄，沒有事前批准就能入帳。披露控制因此被認定無效。",
+     "quote": "a failure to maintain effective segregation of duties for a subset of journal entries",
+     "where": "Item 4 控制與程序"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "補救措施：減少能手動入帳的人、新增獨立批准、財報人員定期抽查。公司明說：未測試有效前不算修好。",
+     "quote": "the material weakness will not be considered remediated until the enhanced controls, discussed above, operate for a sufficient period of time",
+     "where": "Item 4 補救"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "本季淨利 7,895 萬美元，去年同期 5,979 萬；前九個月 2.543 億，去年同期 1.023 億。總資產 275 億美元，存款 216 億（較年底 +0.7%）。",
+     "quote": "Net income $ 78,949 $ 59,788",
+     "where": "合併損益表"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "信用品質穩定：不良放款占總放款 0.89%（年底 0.92%）；但年化淨沖銷比率升到 0.20%（去年同期 0.09%），本季淨沖銷 1,002 萬美元（去年 434 萬）。本季提列放款損失準備 1,011 萬。",
+     "quote": "Net charge-offs (annualized) to average loans 0.20 % 0.09 %",
+     "where": "MD&A 信用品質"
+    },
+    {
+     "area": "其他",
+     "text": "併購對象 Commercial Bank 資產約 11 億美元、放款 6.48 億、存款 9.83 億；併購前 Commercial 會先發約 3,570 萬美元特別現金股利。",
+     "quote": "Commercial Bank had approximately $ 1,100,000 in total assets",
+     "where": "Note 併購"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：Item 4 寫明披露控制無效，原因是 2025 年底就存在的一項重大缺失；缺失範圍窄（手動分錄），不是營收或放款評價的缺失。"
+    }
+   ],
+   "research": [
+    {
+     "text": "Renasant 宣布收購 Commercial Holding，交易價值約 1.42 億美元、全股票加特別股利，預計 2027 年第一季完成，需監管機關與 Commercial 股東同意。",
+     "src": "Nasdaq 新聞稿（公司稿）",
+     "url": "https://www.nasdaq.com/press-release/renasant-corporation-acquire-commercial-holding-company-2026-10-27",
+     "date": "2026-10-27"
+    },
+    {
+     "text": "公司第三季財報新聞稿：淨利 7,890 萬美元、淨利息收益率 3.77%（較上季降 6 個基點）。",
+     "src": "Renasant 財報新聞稿（GlobeNewswire）",
+     "url": "https://www.manilatimes.net/2026/10/28/tmt-newswire/globenewswire/renasant-corporation-announces-earnings-for-the-third-quarter-of-2026/2455586",
+     "date": "2026-10-28"
+    }
+   ],
+   "spill": "連帶：沒有明顯連帶影響；併購對象是田納西州小銀行，併購尚須監管機關核准。",
+   "watch": "下一份財報看內控缺失是否改寫為「已修補」，以及併購進度與淨沖銷是否繼續上升。",
+   "sources": [
+    {
+     "name": "RNST 10-Q 原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/715072/000071507226000089/rnst-20260930.htm"
+    },
+    [
+     "Renasant 收購 Commercial 公告",
+     "https://www.nasdaq.com/press-release/renasant-corporation-acquire-commercial-holding-company-2026-10-27"
+    ]
+   ]
+  },
+  {
+   "acc": "0001193125-26-447043",
+   "kind": "10-Q",
+   "sym": "BLK",
+   "name": "貝萊德 BlackRock（全球最大資產管理公司）",
+   "src": "pool",
+   "cik": 2012383,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/2012383/000119312526447043/blk-20260930.htm",
+   "analyzed": "2026-12-25",
+   "verdict": "健康",
+   "one": "營收年增 19%、管理資產 15.5 兆美元；沒有新的調查或內控問題，只有已知的 13 州反壟斷訴訟。",
+   "changes": [
+    "營收 77.5 億美元（去年同期 65.1 億）、營業利益 23.3 億（19.6 億）；管理資產 15.49 兆（13.46 兆）。",
+    "本季長期產品淨流入 1,750 億美元，ETF 就占 1,350 億；現金管理另有 310 億。",
+    "風險因子：Item 1A 只指回 10-K，沒有改寫；程式標的「風險因子更新」是誤判。"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "營收 77.52 億美元年增約 19%；管理資產由 6 月底 15.3 兆增到 15.5 兆，主要靠淨流入，部分被市場下跌抵銷。",
+     "quote": "AUM increased $144 billion to $15.5 trillion at September 30, 2026",
+     "where": "MD&A"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "營業利益 23.28 億（年增 19%）；歸屬貝萊德的淨利 16.59 億，每股盈餘 15.93 美元（去年同期 11.55）。有效稅率 24.2%。",
+     "quote": "Net income attributable to BlackRock, Inc. 1,659",
+     "where": "合併損益表"
+    },
+    {
+     "area": "法律與調查",
+     "text": "十三個州的檢察長在德州東區聯邦法院告貝萊德、道富、先鋒，指控聯手壓低煤炭供給（反壟斷）；2025 年法院大致駁回撤案聲請。公司認為不會有重大影響，但說無法估計可能損失範圍。",
+     "quote": "BlackRock is currently defending a lawsuit filed by thirteen state Attorneys General",
+     "where": "Note 15 法律"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "證券借出的賠償承諾：借出證券約 4,410 億美元、擔保品約 4,740 億美元，擔保品高於借出金額；公允價值不重大。",
+     "quote": "The amount of securities on loan as of September 30, 2026 and subject to this type of indemnification was approximately $ 441 billion",
+     "where": "Note 15 賠償"
+    },
+    {
+     "area": "負債與條款",
+     "text": "長期借款帳面 128.4 億美元（去年底 128 億）；收購 HPS 的或有對價為 280 萬至 440 萬個 Subco 單位，約五年後視達成條件支付，以股份而非現金給付。",
+     "quote": "may be due subject to the achievement of certain post-closing conditions and financial performance milestones",
+     "where": "Note 3"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "部分確認：原文是金融業常見的「可能收到傳票」通用文字；真正的個案只有上述 13 州反壟斷民事訴訟，且去年已揭露。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "誤報：Item 1A 只寫風險因子見 10-K，沒有新增或改寫。"
+    }
+   ],
+   "research": [
+    {
+     "text": "貝萊德第三季新聞稿：攤薄每股盈餘 10.57 美元（調整後 15.93）、管理資產 15.5 兆美元，與 10-Q 一致。",
+     "src": "貝萊德新聞稿",
+     "url": "https://www.blackrock.com/corporate/newsroom/media/press-releases/blackrock-reports-third-quarter-2026",
+     "date": "2026-10-14"
+    }
+   ],
+   "spill": "連帶：貝萊德借出的證券與其 ETF 規模龐大，市場大跌時的贖回與借券擔保品變化會傳到債券與股票市場；本季沒有看到這類壓力。",
+   "watch": "下一份財報看私募信貸與基礎建設（HPS、GIP）的募資與費收是否持續，以及反壟斷訴訟進度。",
+   "sources": [
+    {
+     "name": "BLK 10-Q 原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/2012383/000119312526447043/blk-20260930.htm"
+    },
+    [
+     "貝萊德第三季新聞稿",
+     "https://www.blackrock.com/corporate/newsroom/media/press-releases/blackrock-reports-third-quarter-2026"
+    ]
+   ]
+  },
+  {
+   "acc": "0001321655-26-000048",
+   "kind": "10-Q",
+   "sym": "PLTR",
+   "name": "Palantir（帕蘭泰爾，數據分析軟體）",
+   "src": "pool",
+   "cik": 1321655,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-03",
+   "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000048/pltr-20260930.htm",
+   "analyzed": "2026-12-25",
+   "verdict": "留意",
+   "one": "營收年增 96%、獲利大增；要留意的是新簽的 56 億美元雲端採購承諾、客戶 I 占應收 27%，以及高層大量排定賣股。",
+   "changes": [
+    "營收 23.13 億美元（去年同期 11.81 億），政府 11.46 億（+81%）、商業 11.68 億（+113%）；營業利益 10.85 億（3.93 億）。",
+    "2026 年 3 月修改一份雲端服務合約：承諾至少花 56 億美元，十年到 2036-02-29，每年最低 2.68 億至 9.79 億；舊的付款義務同時終止。",
+    "高層在第三季新增多筆 10b5-1 賣股計畫，執行長 Karp 最多 7,080,177 股；董事長 Thiel 相關實體排了最多買 400 萬股的計畫。"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "九個月政府營收 29.94 億、商業 28.87 億，各占 51%、49%；美國客戶占 81%。沒有單一客戶超過營收 10%，但客戶 I 占應收帳款 27%（年底 25%）。",
+     "quote": "no customer represented more than 10% of total revenue",
+     "where": "MD&A；Note 2"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "前九個月營運現金流 33.2 億美元（去年同期 13.6 億）；現金含受限現金 36.5 億。應收帳款 18.8 億（年底 10.4 億，+81%），應收增速低於營收增速，天數持平在 94 天左右。",
+     "quote": "Net cash provided by operating activities 3,319,902 1,357,178",
+     "where": "現金流量表"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "雲端採購承諾下限 56 億美元、十年約，是固定支出壓力；舊義務已終止，本次無法從 10-Q 看出新舊金額差多少。",
+     "quote": "the Company has committed to spend at least $ 5.6 billion",
+     "where": "Note 承諾"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "股票薪酬費用本季 3.19 億（去年 1.72 億），九個月 7.86 億（4.88 億）；未攤銷的限制型股票單位費用 14 億，分四年。",
+     "quote": "Total stock-based compensation expense $ 318,889 $ 172,318",
+     "where": "Note 股票薪酬"
+    },
+    {
+     "area": "法律與調查",
+     "text": "2022 年起的證券集體訴訟仍在進行中；公司稱目前沒有預期會有重大不利影響的案件。",
+     "quote": "putative securities class action complaints were filed in the United States District Court for the District of Colorado",
+     "where": "Note 或有事項"
+    },
+    {
+     "area": "其他",
+     "text": "剩餘履約義務 49 億美元，約 44% 預計未來 12 個月認列。",
+     "quote": "remaining performance obligations were $ 4.9 billion as of September 30, 2026",
+     "where": "Note 3"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "誤報：原文是「可能涉及政府調查」的通用文字，只有 2022 年起的證券集體訴訟是具體案件。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "無法確認：程式標示與上期不同，但這次沒有取得上季逐字比對，不能說改了哪幾條；Item 1A 摘要列出的風險（客戶集中、成長可能放緩）屬一貫項目。"
+    }
+   ],
+   "research": [
+    {
+     "text": "Palantir 美國商業營收年增 148% 至 9.84 億美元，首度超過美國政府（9.53 億），營收 23.1 億美元高於預期。",
+     "src": "CNBC",
+     "url": "https://www.cnbc.com/2026/11/02/palantir-pltr-earnings-q3-2026.html",
+     "date": "2026-11-02"
+    },
+    {
+     "text": "公司新聞稿確認季營收首度超過 20 億美元，並調高全年營收指引。",
+     "src": "Palantir 新聞稿（SEC 8-K 附件）",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001321655/000132165526000045/a2026q3ex991pressrelease.htm",
+     "date": "2026-11-02"
+    }
+   ],
+   "spill": "連帶：公司的雲端服務供應商是固定承諾的對象；AI 與政府軟體需求若放緩，會先影響其雲端採購節奏。",
+   "watch": "下一份財報看雲端承諾的實際支出、客戶 I 的應收比重，以及高層賣股計畫是否開始執行。",
+   "sources": [
+    {
+     "name": "PLTR 10-Q 原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000048/pltr-20260930.htm"
+    },
+    [
+     "Palantir 第三季新聞稿",
+     "https://www.sec.gov/Archives/edgar/data/0001321655/000132165526000045/a2026q3ex991pressrelease.htm"
+    ],
+    [
+     "CNBC 報導",
+     "https://www.cnbc.com/2026/11/02/palantir-pltr-earnings-q3-2026.html"
+    ]
+   ]
+  },
+  {
+   "acc": "0000886982-26-000532",
+   "kind": "10-Q",
+   "sym": "GS",
+   "name": "高盛 Goldman Sachs（投資銀行）",
+   "src": "pool",
+   "cik": 886982,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/886982/000088698226000532/gs-20260930.htm",
+   "analyzed": "2026-12-25",
+   "verdict": "健康",
+   "one": "營收年增 23%、資本比率 12.4%；借款增加跟著資產負債表一起擴大，沒有流動性不足的文字，蘋果卡仍在處理中。",
+   "changes": [
+    "營收 186.8 億美元（去年同期 151.8 億），九個月 562.4 億（448.3 億）；普通股淨利 51.22 億（38.60 億）。",
+    "總資產 2.18 兆美元（去年底 1.81 兆）；無擔保長期借款 3,525 億（2,855 億，約 +23.5%）。",
+    "蘋果卡放款已轉為待售並出現標價下調，「其他自營交易收入」本季 4.01 億（年減 46%）。"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "營收增幅主要來自全球銀行與市場部門的大幅成長；九個月年化股東權益報酬率 20.7%（去年 14.6%）。",
+     "quote": "Net revenues were $18.68 billion for the third quarter of 2026, 23% higher",
+     "where": "MD&A"
+    },
+    {
+     "area": "負債與條款",
+     "text": "無擔保長期借款 3,524.7 億美元（去年底 2,855.0 億）；其中以公允價值計的混合金融商品（掛股票與利率的結構型債）達 1,439 億，去年底 1,127 億。借款增加主因是資產負債表擴大與結構型債發行。",
+     "quote": "Unsecured long-term borrowings included $ 143.90 billion as of September 2026 and $ 112.68 billion as of December 2025",
+     "where": "Note 借款"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "資本：普通股權益第一類資本比率（CET1，衡量銀行本錢厚度）12.4%（標準法），本季還給股東 44.9 億美元（回購 30 億、股利 14.9 億）。",
+     "quote": "our Common Equity Tier 1 (CET1) capital ratio was 12.4% under the Standardized Capital Rules",
+     "where": "MD&A 資本"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "放款損失準備提列 3.68 億（去年同期 3.39 億），主因批發放款減損；九個月 7.85 億（10.1 億）。",
+     "quote": "Provision for credit losses was $368 million for the third quarter of 2026",
+     "where": "MD&A"
+    },
+    {
+     "area": "法律與調查",
+     "text": "承銷、研究、市政債、反海外貪腐法、內線交易控管等一系列調查與傳票，公司稱全力配合；1MDB 案已在 2020 年和解。",
+     "quote": "The firm is cooperating with all such governmental and regulatory investigations and reviews",
+     "where": "Note 27 法律"
+    },
+    {
+     "area": "其他",
+     "text": "蘋果卡：2025 年底已簽約把計畫轉給其他發卡行，放款轉待售並標價下調，拖累其他自營交易收入。",
+     "quote": "the firm entered into an agreement to transition the Apple Card program to another issuer",
+     "where": "Note 1"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "確認但屬例行：Note 27 列出的是長年存在的清單，沒有新增大案或新傳票。"
+    },
+    {
+     "flag": "財務壓力：資金缺口",
+     "read": "誤報：原文沒有流動性不足的文字；程式看到的是借款年增（約 +23.5%；程式算出 27.3%，口徑不同），對應總資產同期約 +20%。"
+    }
+   ],
+   "research": [
+    {
+     "text": "高盛第三季新聞稿：每股盈餘 17.01 美元、年化股東權益報酬率 18.7%、營收 186.8 億美元。",
+     "src": "高盛新聞稿",
+     "url": "https://www.goldmansachs.com/pressroom/press-releases/2026/2026-10-13-q3-results",
+     "date": "2026-10-13"
+    }
+   ],
+   "spill": "連帶：蘋果卡轉給其他發卡行，影響蘋果與接手銀行的消費金融布局；高盛本身只剩待售放款標價風險。",
+   "watch": "下一份財報看蘋果卡移轉是否完成與最終損益、結構型債持續增加對融資成本的影響，以及資本比率變化。",
+   "sources": [
+    {
+     "name": "GS 10-Q 原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/886982/000088698226000532/gs-20260930.htm"
+    },
+    [
+     "高盛第三季新聞稿",
+     "https://www.goldmansachs.com/pressroom/press-releases/2026/2026-10-13-q3-results"
+    ]
+   ]
+  },
+  {
+   "acc": "0001628280-26-067893",
+   "kind": "10-Q",
+   "sym": "VRT",
+   "name": "Vertiv（維諦，資料中心電力與散熱設備）",
+   "src": "pool",
+   "cik": 1674101,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/1674101/000162828026067893/vrt-20260930.htm",
+   "analyzed": "2026-12-25",
+   "verdict": "留意",
+   "one": "營收年增 61%，但存貨比年底多一倍（32.9 億美元）、應收增 41%；靠客戶預收款撐住現金流，且新增債務條款風險。",
+   "changes": [
+    "存貨 32.88 億美元（年底 14.57 億，+126%）；應收帳款 43.80 億（31.09 億，+41%）。",
+    "前九個月營運現金流 26.6 億美元（去年同期 11.1 億），主因客戶預收款（遞延收入）。",
+    "風險因子新增一則：信貸額度與債券條款的限制，含槓桿比率上限 4.0 倍。"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "第三季營收 43.13 億美元，年增 61.2%（含併購貢獻 1.57 億）；美洲 +74.5%，亞太 +49.9%，歐中東非 +22.8%；毛利率 38.1%（去年同期約 37.8%）。",
+     "quote": "Net sales were $4,312.8 in the third quarter of 2026, an increase of $1,637.0, or 61.2%",
+     "where": "MD&A"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "存貨暴增：9 個月存貨增加吃掉 18.1 億現金；應收增加吃掉 12.8 億；但貿易營運資金整體貢獻 5.4 億，主因遞延收入（客戶先付款）。",
+     "quote": "Trade working capital provided $540.5 in the first nine months of 2026",
+     "where": "MD&A 現金流"
+    },
+    {
+     "area": "負債與條款",
+     "text": "長期債務 29.25 億美元（年底 28.92 億）；現金 35.13 億（17.28 億）。信貸額度要求槓桿比率不得超過 4.0 倍，這季新增相關風險因子。",
+     "quote": "Restrictive covenants in the credit agreement governing our Senior Unsecured Revolving Credit Facility",
+     "where": "Item 1A"
+    },
+    {
+     "area": "風險因子",
+     "text": "新增風險因子聚焦債務條款可能限制營運彈性，違約會觸發不利後果；公司說其餘風險因子沒有重大改變。",
+     "quote": "Other than as noted below, the Company's risk factors, as of September 30, 2026, have not materially changed",
+     "where": "Item 1A"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "今年完成三項併購（液冷、熱交換等）總價約 3.32 億美元；原文本季沒有列出訂單或積壓訂單金額，本次未查到公司提供的數字。",
+     "quote": "the Company completed three acquisitions with an aggregate total consideration transferred of $ 331.8",
+     "where": "Note 併購"
+    },
+    {
+     "area": "其他",
+     "text": "兩位高階主管（EMEA 與美洲總裁）在 9 月設立 10b5-1 賣股計畫。",
+     "quote": "adopted a \"Rule 10b5-1 trading arrangement\"",
+     "where": "Item 5"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：Item 1A 新增債務條款限制一則。"
+    },
+    {
+     "flag": "財務壓力：存貨堆積、收款變慢",
+     "read": "確認存貨堆積（+126%，遠高於營收成長）；收款：程式算出天數由 105.8 升到 121.9，應收增幅（+41%）低於單季營收增幅（+61%），需看下季是否轉為收款變慢。"
+    }
+   ],
+   "research": [
+    {
+     "text": "Vertiv 第三季新聞稿：營收 43.13 億美元、年增 61%，並調高全年指引。",
+     "src": "Vertiv 新聞稿（SEC 8-K 附件）",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001674101/000162828026067707/q32026exhibit991vrt10282026.htm",
+     "date": "2026-10-28"
+    }
+   ],
+   "spill": "連帶：Vertiv 的存貨與預收款跟 AI 資料中心建置進度綁在一起；客戶若延後交機，會先反映在存貨與遞延收入，並影響台灣電源、散熱零組件供應鏈。",
+   "watch": "下一份財報看存貨是否開始下降、遞延收入是否維持，以及債務條款相關的槓桿比率。",
+   "sources": [
+    {
+     "name": "VRT 10-Q 原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/1674101/000162828026067893/vrt-20260930.htm"
+    },
+    [
+     "Vertiv 第三季新聞稿",
+     "https://www.sec.gov/Archives/edgar/data/0001674101/000162828026067707/q32026exhibit991vrt10282026.htm"
+    ]
    ]
   }
  ],
