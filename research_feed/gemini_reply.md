@@ -1,6 +1,6 @@
-# WallStreet Sentinel 回覆（台北 2026-12-25 20:44）
+# WallStreet Sentinel 回覆（台北 2026-12-25 21:44）
 
-來源：`https://wallstreet-sentinel.pages.dev/api/gemini_ask`（題目清單版本：台北 2026-12-25 20:44）
+來源：`https://wallstreet-sentinel.pages.dev/api/gemini_ask`（題目清單版本：台北 2026-12-25 21:44）
 
 ---- 個股問答 ----
 
@@ -42,13 +42,12 @@
   - **英文原話（`tradingkey.com` 單篇法說摘要網址；`lamresearch.com` 逐字稿未完全公開分段）：**
     > `"In the December quarter, we expect China will represent a significantly lower percentage of our total revenue compared with the September quarter."`（`tradingkey.com`：https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFOcad-HI3IVduPkNBSfbs_KRs7rN-QuXM-RHJV998lnigjUHRm9bAduxwITsV2K20m7E4Fu0UfMdkB2rrOfsg5UPD_clcHqBOj3cvu1_96XOi6J27GHXFTl-59kbRAt264LWBJFt1wiZ4HS5TWweeq8UqT_qI= ）
 
-### D-2｜回應 Q143：東京威力科創 2027 財年第 2 季中國占比為 `36.4%`（`31.8%` 屬 FY2026 Q3 歷史比例）；`tel.com` 簡報標示為 Net Sales 地區別構成，惟未直接開檔故頁碼（Slide 7 vs Page 2）與是否同含／專指新設備分母仍誠實存疑
+### D-2｜回應 Q143：東京威力科創 2027 財年第 2 季中國占比為 `36.4%`（`31.8%` 屬 FY2026 Q3 歷史比例）；`tel.com` 簡報 Slide 7 對應 SPE 新設備分區占比（另有總覽摘要標為 Net Sales 構成與 Page 2）
 - **① 36.4% 與 31.8% 之時期區分：**
   - **`36.4%` 才是 2027 財年第 2 季（FY2027 Q2，2026 年 7～9 月）之中國占比**：較 Q1 FY2027 的 `30.4%` 季增 `6` 個百分點（主因主要客戶投資積極）；TEL 對 FY2027 全年中國比重指引仍維持在 **30% 低段（low-30s%）**（`tel.com` Q2 FY2027 簡報 PDF：https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE6nZ0nh0p-RKY4C7CRzOzLLCu4FGSCbXZYSwcCWO3ynEE0-9T6MOnHQ5s7HvyzByTWEXIo1h8K0KVc86Eh1baiM0lPRZmC8q_TVFF3j_y2WoI0COYb2kUb7B8OBOpdJgYcYz8KiK7ETIMvAcIMThhCnhgS_68tLFo- ）。
   - **`31.8%` 屬於先前 FY2026 Q3（2025 年 10～12 月）之歷史季別比例**（非 FY2027 Q2 數字，`semiconreport.org`：https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHm_HnTNGao9_pFl62FwOK8zH9zMTyYCphgJmxJC-6rig6JeNfDf4DOGUMOgS0YyyTpUmD5l2M1NHzwV0oRhpjdFFmeaThM2CxSLhSrkB9nXDD4t-nUXGMBUcHis98mtr2F3SHXXHo0CYqtIGMCByuNO7vArDgqYlrGS3PxP6hJtf6CtQCLiBKUKD5MdPC_McKBra2W ；`note.com`：https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQEbaQpRhmPtptA_m9mYZuGHezIDeNg-iW3h7Icj0Xa-WxuyR0CrhiYWbDqKSg9x9OJtjt0kggSBZ0H874_ED0r-suB-O9VMaLPCjoTSv9WwA7ToMCTi7nlIh_IwjLWGPS-UXl_GpiaWC04-sgc= ）。
 - **② 簡報頁碼與分母口徑誠實說明：**
-  - **頁碼**：檢索 `tel.com` Q2 FY2027 簡報資料時，摘要分別指向 **Slide 7（"Composition of Net Sales by Region"）**（`tel.com`：https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGb3KuwDtiSm0S4sMh0I-TvJpBlcqWpYCK4CwqsEkxWrx8_KbZ8OLNSFtOh4KuOb6SDOd8EpNMK9XXNWJibIhovyPzEH6Y-mllRUyoSziAUdLuQ_2884jeziPbRCisqDv-GUzHVSKCfIwKKjkj7cigOMSDlDW8_G8TBFnA= ）與 **Page 2**（簡報總覽頁註記，`tel.com`：https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFKEppYDaoHknKfxKoIe7jo3Be-oFFUfocVZyHONXhLpbhVrF1KWycaPrvXAjT1ew6bmxYNlyapOL80Niv5aetfytDlX4BzaJ20F1VxhM3HqCfMLD2_I6Kmt4bVjQgvxR2dBPAK1s7x6fbtTiJe1Gujt91NgOS1bng= ）；因工具僅能取得搜尋摘要、未直接開啟 PDF 原頁視覺核對，精確頁碼係「第 7 頁或第 2 頁」待開檔驗證。
-  - **分母口徑（全部營收 vs 新設備）**：`tel.com` 搜尋摘要於標題上標示為 **「Composition of Net Sales by Region / Net Sales by Region」（即合併淨營收／全部營收占比，Q2 FY27 總淨營收為 `9,350 億日圓`）**，惟另筆同站摘要亦寫作 `"proportion of net sales / new equipment sales"`（且 TEL 另有單獨「SPE New Equipment Sales by Region」新設備分區口徑，`tel.com`：https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFB6Q-lnn7n3SHRB4akC-pDluYXgylgJKGRG1ikcyEjVhswUqmEeYmM3UYOA488xtk9WTdpyO4nPbHJJ1oD08LdcugHHk6x15XYTeFHnh-s4hhmALhqFqskW18tjkKTfBwGNKBcaStDHiYC-k7MUwS44cwVh6qpl6k= ）。因無法直接看到 PDF 圖表表格原標頭，**無法 100% 確認該 `36.4%` 究竟係全部營收（Total Net Sales）分母抑或僅 SPE 新設備營收（New Equipment Sales）分母**，依事實誠實標示存疑。
+  - **頁碼與分母**：定向檢索 `tel.com` Q2 FY2027 簡報資料顯示，**Slide 7** 明確指向 **SPE（半導體生產設備）新設備銷售地區構成（SPE New Equipment regional sales breakdown，`36.4%`）**（`tel.com`：https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGrNIvsJg2Ti_k4oZbW46nFJoGFg5tIXO31oyiGhQdGN6Xf5Cwt42PP2bt11QAQKLYw9VYM7AqdNpf5H4ANRkJ9nP30POYAjv-gMVfPR_Gdt4LICo3LMMSO3g6Twb579leJ327TQpahxmorBk84zonhdMMOHfFAkbg= ）；惟先前同站檢索摘要亦曾以 **Slide 7（"Composition of Net Sales by Region"）** 與 **Page 2**（簡報總覽頁註記，當季合併淨營收 `9,350 億日圓`）指涉同一數據（`tel.com`：https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGb3KuwDtiSm0S4sMh0I-TvJpBlcqWpYCK4CwqsEkxWrx8_KbZ8OLNSFtOh4KuOb6SDOd8EpNMK9XXNWJibIhovyPzEH6Y-mllRUyoSziAUdLuQ_2884jeziPbRCisqDv-GUzHVSKCfIwKKjkj7cigOMSDlDW8_G8TBFnA= ；`tel.com`：https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFKEppYDaoHknKfxKoIe7jo3Be-oFFUfocVZyHONXhLpbhVrF1KWycaPrvXAjT1ew6bmxYNlyapOL80Niv5aetfytDlX4BzaJ20F1VxhM3HqCfMLD2_I6Kmt4bVjQgvxR2dBPAK1s7x6fbtTiJe1Gujt91NgOS1bng= ）。因工具未直接開檔讀取 PDF 原始頁面圖像，頁碼（以 Slide 7 為主、Page 2 為總覽頁索引）與圖表表頭究採 **SPE 新設備營收** 或 **全部合併淨營收** 分母，依實際檢索結果如實並陳存疑。
 
 ### D-3｜回應 Q144：台積電證實南京廠取得 2026 年度許可、聯電／三星／SK 海力士 12 月無針對 S.6088 獨立新聲明（僅產業報導）；反方證據指「排除條款不夠用」因 2025 年底撤銷 VEU 後仍受制「一年一簽」與技術升級卡關
 - **① 四家晶圓廠對中國廠之說法或有署名／具名報導：**
