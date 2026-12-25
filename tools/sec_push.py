@@ -1214,10 +1214,10 @@ def bill_embed(a: Dict, lines: List[str]) -> Dict:
     why = {"desk": BW.RULE_ZH + "。", "eve": BW.RULE_ZH + "。",
            "law": "接下來看主管機關的細則：範圍、寬限期、許可怎麼發，常比簽署本身更影響公司。",
            "vetoed": "國會要兩院各三分之二才能推翻；屆期結束前沒有推翻，就要在新一屆重新提案。"}[step]
-    return {"title": f"🏛️ {BW.name_zh(b)}{head}"[:256], "url": b["page"], "color": 0xDC2626 if step == "vetoed" else 0x2563EB,
+    return {"title": f"🏛️ {BW.name_zh(b)}{head}"[:256], "url": b.get("wh_url") or b["page"], "color": 0xDC2626 if step == "vetoed" else 0x2563EB,
             "description": ("一句話看懂：" + a["line"] + "。" + NL + why + f"主題：{b.get('topic')}，最先會動的通常是{b.get('sym_zh') or '相關資產'}。"
                             + (NL + "**相關行情現在**" + NL + NL.join(lines) if lines else ""))[:4000],
-            "footer": {"text": "美國國會官方法案狀態（govinfo） · WallStreet Sentinel · 不構成投資建議"}}
+            "footer": {"text": ("白宮公告" if b.get("wh_url") else "美國國會官方法案狀態（govinfo）") + " · WallStreet Sentinel · 不構成投資建議"}}
 
 
 EARNSOON_EVERY = 1800             # 大公司財報前一晚提醒（市值 5,000 億美元以上；台北 18:00 後，公布前 24 小時內；2026-11-16）

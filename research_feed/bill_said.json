@@ -1,0 +1,12 @@
+{
+ "note": "總統對待簽法案的公開說法；只在還沒有結果時顯示，附日期與出處。說了不等於簽了。由每日排程維護。",
+ "bills": {
+  "119s6088": {
+   "date": "2026-12-24",
+   "zh": "川普對 NBC 說會簽",
+   "src": "路透轉述",
+   "url": "https://ca.finance.yahoo.com/news/trump-sign-chip-export-controls-180149478.html",
+   "read": "2026-12-25 11:00 台北"
+  }
+ }
+}

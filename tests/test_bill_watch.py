@@ -70,10 +70,68 @@ def test_refresh_keeps_last_copy():
             BW.FILE, BW.SEED = keep
 
 
+WH = (Path(__file__).parent / "fixtures" / "wh_bills.xml").read_text(encoding="utf-8")            # real White House notices, Sep–Dec 2026
+
+
+def test_white_house_notices():
+    w = {(x["legis"], x["step"], x["day"]) for x in BW.parse_wh(WH)}
+    assert ("S 240", "signed", "2026-10-15") in w and ("S 2403", "signed", "2026-10-15") in w and ("S 195", "signed", "2026-10-09") in w
+    assert ("H R 5345", "signed", "2026-10-07") in w and ("S 766", "signed", "2026-10-07") in w                  # both chambers in one title
+    assert ("H R 185", "vetoed", "2026-12-16") in w                    # posted 04:58 UTC on 12/17 = 12/16 in Washington
+    assert ("H R 2347", "signed", "2026-12-03") in w and not [x for x in w if x[0].startswith("S 6088")]
+    assert BW.parse_wh("<html>blocked</html>") == [] and BW.parse_wh("") == []
+    b = _d()["bills"]["119s6088"]
+    sign = [{"legis": "S 6088", "step": "signed", "day": "2026-12-28", "url": "https://www.whitehouse.gov/x"}]
+    assert BW.status(BW.overlay(b, sign), date(2026, 12, 28)) == "signed" and "白宮公告" in BW.line_zh(BW.overlay(b, sign), date(2026, 12, 28))
+    assert BW.overlay(b, [{**sign[0], "day": "2024-12-28"}]) == b and BW.overlay(b, [{**sign[0], "legis": "S 608"}]) == b      # an older Congress, another bill
+    done = {**b, "vetoed": "2026-12-27"}
+    assert BW.overlay(done, sign) == done                              # the official file wins
+
+
+def test_white_house_refresh():
+    keep = BW.FILE, BW.SEED
+    signed = WH.replace("Congressional Bill H.R. 11270 Signed", "Congressional Bill S. 6088 Signed")              # the notice as it would read
+    with tempfile.TemporaryDirectory() as t:
+        BW.FILE, BW.SEED = Path(t) / "a" / "b" / "b.json", Path(t) / "a" / "b" / "c" / "s.json"
+        BW.FILE.parent.mkdir(parents=True)
+        try:
+            now, seen = at(2026, 12, 24, 10).timestamp(), []
+            get = lambda feed: lambda u: seen.append(u) or (feed if u == BW.WH_FEED else XML)       # noqa: E731
+            d = BW.refresh(True, now, get(WH), VOTES)
+            assert BW.status(d["bills"]["119s6088"], date(2026, 12, 24)) == "waiting" and seen.count(BW.WH_FEED) == 1
+            BW.refresh(False, now + 300, get(signed), VOTES)
+            assert seen.count(BW.WH_FEED) == 1                         # inside 15 minutes: not read again
+            d = BW.refresh(False, now + 1000, get(signed), VOTES)      # the slow file is not due yet, the notice is
+            assert d["bills"]["119s6088"]["signed"] == "2026-12-23" and [a["step"] for a in BW.alerts(d, now + 1000)] == ["law"]
+            BW.refresh(False, now + 3000, get(""), VOTES)
+            assert seen.count(BW.WH_FEED) == 2                         # nothing waiting any more: stop reading
+            assert BW.load()["bills"]["119s6088"]["signed"] == "2026-12-23"
+        finally:
+            BW.FILE, BW.SEED = keep
+
+
+def test_health_when_notices_unreadable():
+    from tools import sys_health as H
+    now = at(2026, 12, 25, 10).timestamp()
+    assert "白宮公告讀不到" in H.bill_issues({**_d(), "wh_ts": now - 4 * 3600}, now)[0]["text"]
+    assert H.bill_issues({**_d(), "wh_ts": now - 900}, now) == [] and H.bill_issues({**_d(signed="2026-12-25"), "wh_ts": 0}, now) == []
+    assert H.bill_issues({}, now) == []
+
+
+def test_said_is_not_signed():
+    b = _d(said={"date": "2026-12-24", "zh": "川普說會簽", "src": "路透", "url": "https://x"})["bills"]["119s6088"]
+    assert BW.status(b, date(2026, 12, 25)) == "waiting" and "12/24 川普說會簽（路透）；說了不等於簽了" in BW.line_zh(b, date(2026, 12, 25))
+    assert "說會簽" not in BW.line_zh({**b, "signed": "2026-12-28"}, date(2026, 12, 28))
+
+
 def test_cards():
     from tools import site_events as SE
     r = BW.items(at(2026, 12, 24, 10), 10, _d())[0]
     h = SE._bill_tile({**r, "ts": 1, "days": 9})
+    assert "說了不等於簽了" not in h
+    r2 = BW.items(at(2026, 12, 24, 10), 10, _d(said={"date": "2026-12-24", "zh": "川普說會簽", "src": "路透", "url": "https://x/1"}))[0]
+    h2 = SE._bill_tile({**r2, "ts": 1, "days": 9})
+    assert "川普說會簽" in h2 and "https://x/1" in h2 and h2.count("<div") == h2.count("</div>")
     assert "總統簽署或否決的期限" in h and "12/21 送交總統" in h and "01-02 12:59" in h
 
 

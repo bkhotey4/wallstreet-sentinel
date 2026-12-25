@@ -68,6 +68,10 @@ def test_gemini_parse_fault():
     assert A.gemini_parse_fault("以下是 Gemini 的回答\n短短的回答") == ""            # short answer, few items: fine
     bad = A.gemini_parse_fault("以下是 Gemini 的回答\n" + "沒有日期行的長文。" * 5000)   # 11-19: long file, parser stopped early
     assert "只解析出 0 家公司" in bad, bad
+    link = "https://vertexaisearch.cloud.google.com/grounding-api-redirect/" + "A" * 200
+    ok = "# WallStreet Sentinel 回覆（台北 2026-12-25 09:44）\n" + "".join(
+        f"### D-{i}｜標題\n- 事實：" + "內容" * 2500 + f"（{link}）\n" for i in range(1, 8))
+    assert A.gemini_parse_fault(ok) == ""                                   # 12-25: 7 blocks written, 7 read
 
 
 if __name__ == "__main__":

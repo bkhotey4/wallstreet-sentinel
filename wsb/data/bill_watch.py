@@ -8,7 +8,11 @@
   https://www.govinfo.gov/bulkdata/BILLSTATUS/{屆}/{類型}/BILLSTATUS-{屆}{類型}{號}.xml
 看哪些法案：眾議院表決紀錄（wsb/data/house_votes）裡有市場主題、而且「法案通過」的那些，不是手寫名單。
 規則：美國憲法第 1 條第 7 項第 2 款——總統收到後 10 天內（星期日不算）不簽也不退回，國會開會中就自動成為法律；
-國會休會使他無法退回時則不成為法律（口袋否決）。聖誕節到新年的「形式會議」算不算休會有爭議，本站只寫兩種結果，不猜。"""
+國會休會使他無法退回時則不成為法律（口袋否決）。聖誕節到新年的「形式會議」算不算休會有爭議，本站只寫兩種結果，不猜。
+
+12-25 加：govinfo 的狀態檔比事情晚 1～3 天（12-25 讀到的還是 12-23 版）。白宮「Briefings & Statements」當天就貼
+「Congressional Bill S. 240 Signed into Law」或「… Vetoed」，內文第一句寫簽署日。有法案在等總統時每 15 分鐘讀一次它的 RSS；
+只認標題點名的法案編號，而且公告日不能早於眾院通過日。總統「說會簽」不是簽署：另放 bill_said.json（附日期與出處），只當註記。"""
 from __future__ import annotations
 
 import json
@@ -31,6 +35,10 @@ PAGE = "https://www.congress.gov/bill/{c}th-congress/{k}/{n}"
 UA = {"User-Agent": "Mozilla/5.0 (WallStreet Sentinel research site)"}
 ET, TPE = ZoneInfo("America/New_York"), ZoneInfo("Asia/Taipei")
 TTL = 3 * 3600
+WH_FEED = "https://www.whitehouse.gov/briefings-statements/feed/"
+WH_TTL = 900                             # only while a bill is on the president's desk
+WH_STALE_H = 3                           # sys_health: no notice page read for this long while a bill waits = say so
+SAID = "bill_said.json"
 LOOK_D = 45                              # bills passed in the last 45 days
 CAP = 12
 SIGN_DAYS = 10                           # Constitution, Art. I §7 cl. 2: ten days, Sundays excepted (checked 2026-12-24)
@@ -83,6 +91,49 @@ def parse(xml: str) -> Optional[Dict]:
     return out
 
 
+WH_TITLE = re.compile(r"^Congressional Bills?\s.*\b(Signed into Law|Vetoed)\s*$", re.I)
+WH_BILL = re.compile(r"\b(H\.\s?R\.|S\.|H\.\s?J\.\s?Res\.|S\.\s?J\.\s?Res\.)\s*(\d+)", re.I)
+WH_DAY = re.compile(r"On \w+day, (\w+ \d{1,2}, \d{4}), the President (?:signed|vetoed)")
+
+
+def parse_wh(xml: str) -> List[Dict]:
+    """White House notices → [{legis: 「S 240」, step: signed / vetoed, day, url}].  The day is the one in the text; a notice
+    without it (vetoes print the whole message) uses the posting time in Washington."""
+    out: List[Dict] = []
+    if "<rss" not in (xml or "")[:2000]:
+        return out
+    from email.utils import parsedate_to_datetime
+    try:
+        its = ET_.fromstring(xml.encode("utf-8")).findall("channel/item")
+    except ET_.ParseError:
+        return out
+    for i in its:
+        t = " ".join((i.findtext("title") or "").replace("\xa0", " ").split())
+        m = WH_TITLE.match(t)
+        if not m:
+            continue
+        body = " ".join(re.sub(r"<[^>]+>", " ", i.findtext("{http://purl.org/rss/1.0/modules/content/}encoded") or "").replace("\xa0", " ").split())
+        try:
+            d = WH_DAY.search(body)
+            day = (datetime.strptime(d.group(1), "%B %d, %Y").date() if d else parsedate_to_datetime(i.findtext("pubDate")).astimezone(ET).date()).isoformat()
+        except (TypeError, ValueError):
+            continue
+        for k, n in WH_BILL.findall(t):
+            out.append({"legis": " ".join(k.upper().replace(".", " ").split()) + " " + n, "step": "vetoed" if m.group(1).lower() == "vetoed" else "signed",
+                        "day": day, "url": (i.findtext("link") or "").strip()})
+    return out
+
+
+def overlay(b: Dict, wh: List[Dict]) -> Dict:
+    """The White House notice fills in what the slower official status file does not have yet; it never overrides that file."""
+    if any(b.get(k) for k in ("signed", "law", "vetoed")):
+        return b
+    for w in wh:
+        if w["legis"] == b.get("legis") and w["day"] >= str(b.get("house") or "9"):
+            return {**b, w["step"]: w["day"], "wh_url": w["url"]}
+    return b
+
+
 def status(b: Dict, today: date) -> str:
     """law / vetoed / signed / waiting (on the president's desk) / overdue (window over, record not updated yet) / passed."""
     for k in ("law", "vetoed", "signed"):
@@ -129,13 +180,52 @@ def load() -> Dict:
     for k, b in (d.get("bills") or {}).items():
         if str(b.get("updated") or "") >= str((bills.get(k) or {}).get("updated") or ""):
             bills[k] = b
-    return {"ts": max(float(d.get("ts") or 0), float(s.get("ts") or 0)), "bills": bills}
+    wh = (d.get("wh") or []) + [w for w in s.get("wh") or [] if w not in (d.get("wh") or [])]
+    said = said_notes()
+    return {"ts": max(float(d.get("ts") or 0), float(s.get("ts") or 0)), "wh": wh, "wh_ts": max(float(d.get("wh_ts") or 0), float(s.get("wh_ts") or 0)),
+            "bills": {k: {**overlay(b, wh), **({"said": said[k]} if k in said else {})} for k, b in bills.items()}}
+
+
+def said_notes() -> Dict:
+    """What the president said he would do (dated, with its source).  A statement is not a signature: shown only while waiting."""
+    for root in (SEED.parent, SEED.parents[2] / "wallstreet-sentinel" / "research_feed"):
+        n = _load(root / SAID).get("bills")
+        if n:
+            return {k: v for k, v in n.items() if v.get("date") and v.get("zh") and v.get("url")}
+    return {}
+
+
+def _write(d: Dict) -> None:
+    try:
+        tmp = FILE.with_suffix(".tmp")
+        tmp.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        tmp.replace(FILE)
+    except OSError:
+        pass
+
+
+def refresh_wh(now: float, fetch=None) -> None:
+    """Every 15 minutes, only while a bill is waiting (or its window just closed without a recorded result)."""
+    d = _load(FILE)
+    today = datetime.fromtimestamp(now, ET).date()
+    if now - float(d.get("wh_try") or 0) < WH_TTL or not any(status(b, today) in ("waiting", "overdue") for b in load()["bills"].values()):
+        return
+    try:
+        xml = (fetch or _get)(WH_FEED)
+    except Exception as e:  # noqa: BLE001
+        log.info("white house notices: %s", e)
+        xml = ""
+    d["wh_try"] = now
+    if "<rss" in (xml or "")[:2000]:
+        d["wh"], d["wh_ts"] = parse_wh(xml), now
+    _write(d)
 
 
 def refresh(force: bool = False, now: Optional[float] = None, fetch=None, votes: Optional[List[Dict]] = None) -> Dict:
     now = time.time() if now is None else now
     d = _load(FILE)
     if not force and now - float(d.get("ts_try") or 0) < TTL:
+        refresh_wh(now, fetch)
         return load()
     if votes is None:
         from . import house_votes as HV
@@ -153,13 +243,9 @@ def refresh(force: bool = False, now: Optional[float] = None, fetch=None, votes:
             bills[w["key"]] = {**w, **got, "read": now}
         elif w["key"] in old:
             bills[w["key"]] = old[w["key"]]                  # keep the last official copy, with its own read time
-    d = {"ts_try": now, "ts": now if ok or not bills else float(d.get("ts") or 0), "bills": bills}
-    try:
-        tmp = FILE.with_suffix(".tmp")
-        tmp.write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-        tmp.replace(FILE)
-    except OSError:
-        pass
+    _write({**{k: d[k] for k in ("wh", "wh_ts", "wh_try") if k in d},
+            "ts_try": now, "ts": now if ok or not bills else float(d.get("ts") or 0), "bills": bills})
+    refresh_wh(now, fetch)
     return load()
 
 
@@ -185,15 +271,20 @@ def ends(b: Dict) -> datetime:
 RULE_ZH = f"總統收到後有 {SIGN_DAYS} 天（星期日不算）：簽了就生效；退回就是否決，國會要三分之二才能推翻；不簽也不退，國會開會中會自動生效，休會則可能作廢"
 
 
+def said_zh(b: Dict) -> str:
+    n = b.get("said") or {}
+    return f"{int(n['date'][5:7])}/{int(n['date'][8:10])} {n['zh']}（{n.get('src') or '媒體報導'}）；說了不等於簽了" if n else ""
+
+
 def line_zh(b: Dict, today: date) -> str:
     s, md = status(b, today), lambda x: f"{int(x[5:7])}/{int(x[8:10])}"      # noqa: E731
     if s == "waiting":
         e = ends(b)
-        return f"{name_zh(b)}：{md(b['presented'])} 已送交總統，等他決定；期限是美東 {e.month}/{e.day} 午夜（台北 {e.astimezone(TPE):%m/%d %H:%M}）"
+        return f"{name_zh(b)}：{md(b['presented'])} 已送交總統，等他決定；期限是美東 {e.month}/{e.day} 午夜（台北 {e.astimezone(TPE):%m/%d %H:%M}）" + (f"。{said_zh(b)}" if said_zh(b) else "")
     if s == "overdue":
         return f"{name_zh(b)}：{md(b['presented'])} 送交總統，期限已過，官方紀錄還沒寫結果（到 {b.get('updated', '')[:10]} 的版本）"
     return {"law": f"{name_zh(b)}：{md(b.get('law') or b['latest_date'])} 已成為法律", "vetoed": f"{name_zh(b)}：{md(b.get('vetoed') or b['latest_date'])} 被總統否決",
-            "signed": f"{name_zh(b)}：{md(b.get('signed') or b['latest_date'])} 總統已簽署"}.get(
+            "signed": f"{name_zh(b)}：{md(b.get('signed') or b['latest_date'])} 總統已簽署" + ("（白宮公告）" if b.get("wh_url") else "")}.get(
         s, f"{name_zh(b)}：眾議院 {md(b['house'])} 通過，官方紀錄還沒有送交總統")
 
 
@@ -206,7 +297,8 @@ def items(now: datetime, days: int, d: Optional[Dict] = None) -> List[Dict]:
         e = ends(b)
         if e <= now + timedelta(days=days):
             out.append({"kind": "policy", "key": "bill:" + b["key"], "zh": f"{name_zh(b)}：總統簽署或否決的期限", "et": e.strftime("%Y-%m-%dT%H:%M"),
-                        "tpe": e.astimezone(TPE).strftime("%Y-%m-%d %H:%M"), "presented": b["presented"], "read": b.get("updated"), "src": b["page"]})
+                        "tpe": e.astimezone(TPE).strftime("%Y-%m-%d %H:%M"), "presented": b["presented"], "read": b.get("updated"), "src": b["page"], "said": said_zh(b),
+                        "said_url": (b.get("said") or {}).get("url")})
     return out
 
 

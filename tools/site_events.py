@@ -272,7 +272,8 @@ def _bill_tile(r: dict) -> str:
             f'<div class="ecc" data-ts="{r["ts"]}">{r["days"]} {T("天", "d")}</div>'
             f'<div class="small muted">{T("美東", "ET")} {et:%m-%d %H:%M}・{T("台北", "Taipei")} {r["tpe"][5:]}</div>'
             f'<div class="small">{T(r["presented"][5:].replace("-", "/") + " 送交總統。" + BW.RULE_ZH + "。可能提早簽或否決。", "")}</div>'
-            f'<div class="small"><a href="{r["src"]}" target="_blank" rel="noopener">{T("國會官方紀錄", "congress.gov")}</a></div></div>')
+            + (f'<div class="small"><b>{T(r["said"], "")}</b> <a href="{r["said_url"]}" target="_blank" rel="noopener">{T("報導", "report")}</a></div>' if r.get("said") else "")
+            + f'<div class="small"><a href="{r["src"]}" target="_blank" rel="noopener">{T("國會官方紀錄", "congress.gov")}</a></div></div>')
 
 
 def sec_event_clock(eng) -> str:

@@ -130,6 +130,28 @@ def hole_issues(cl) -> List[Dict]:
                      "程式每半小時會再補抓一次。"}]
 
 
+def bill_issues(d: Dict, now: float) -> List[Dict]:
+    """12-25: while a bill waits for the president, the same-day White House notice is the only quick source (the official status
+    file runs 1-3 days behind).  If it cannot be read, a signature could pass unseen: say so."""
+    from datetime import datetime
+    from wsb.data import bill_watch as BW
+    day = datetime.fromtimestamp(now, BW.ET).date()
+    wait = [b for b in (d.get("bills") or {}).values() if BW.status(b, day) in ("waiting", "overdue")]
+    age = (now - float(d.get("wh_ts") or 0)) / 3600
+    if not wait or age < BW.WH_STALE_H:
+        return []
+    return [{"key": "bill_wh", "urgent": False,
+             "text": f"**白宮公告讀不到**：已超過 {BW.WH_STALE_H} 小時。{BW.name_zh(wait[0])}如果這段時間簽署或否決，本站要等國會狀態檔（慢 1～3 天）才會知道。"}]
+
+
+def _bills() -> Dict:
+    try:
+        from wsb.data import bill_watch as BW
+        return BW.load()
+    except Exception:  # noqa: BLE001
+        return {}
+
+
 def _stock_closes():
     try:
         import pandas as pd
@@ -587,7 +609,7 @@ async def check(now: float, news: Dict, sent: Dict[str, float]) -> tuple:
     issues = collect(now, read_tail(DATA_DIR / "sentinel.log"), heartbeat_age(now), await build_runs(),
                      len(news.get("sources") or []) if news and news.get("sources") is not None else None, price_age_days(now))
     issues += lag_issues(lag_rows(now), now)
-    issues += hole_issues(_stock_closes())
+    issues += hole_issues(_stock_closes()) + bill_issues(_bills(), now)
     sp = read_tail(DATA_DIR / "sec_push.log")
     off = offline_issues(sp, now)
     issues += off or (overrun_issues(sp, now) + slow_source_issues(sp, now))   # no network: the slowness is a symptom

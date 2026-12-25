@@ -302,7 +302,11 @@ def gemini_parse_fault(reply: str) -> str:
     from wsb.data import gemini_reply as GR
     body = reply.split(GR.SEP, 1)[1] if GR.SEP in reply else reply
     n = len((GR.parse(reply) or {}).get("items") or [])
-    if len(body) > 30000 and n < 10:
+    # 12-25: every link is now a 250-character redirect, and the hourly sheet asks for only a few blocks: 33,857 characters held
+    # exactly 7 blocks and all 7 were read.  Links do not count, and a reply whose every 「### 」 block was read is not a fault.
+    body = GR.URL_RX.sub("", body)
+    heads = len(re.findall(r"(?m)^#{2,4} *[A-Z][A-Z0-9.\-]{0,11} *[｜|]", body))
+    if len(body) > 30000 and n < 10 and not (heads and n >= heads):
         return f"Gemini 回答 {len(body):,} 字只解析出 {n} 家公司：多半是 wsb/data/gemini_reply.parse 停在半路（日期行或標題格式變了），不是回答太短"
     return ""
 
