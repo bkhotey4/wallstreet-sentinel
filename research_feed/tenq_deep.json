@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25 10:55 台北",
+ "updated": "2026-12-26 10:53 台北",
  "week": {
   "date": "2026-12-21",
   "one": "本週讀到的申報中，多家公司內控重大缺失拖過數季，另有 CORZ 單一客戶佔 84% 營收、IP 收到司法部傳票。",
@@ -6257,6 +6257,472 @@
      "Vertiv 第三季新聞稿",
      "https://www.sec.gov/Archives/edgar/data/0001674101/000162828026067707/q32026exhibit991vrt10282026.htm"
     ]
+   ]
+  },
+  {
+   "acc": "0001408075-26-000052",
+   "kind": "10-Q",
+   "sym": "GPK",
+   "name": "美國圖形包裝（Graphic Packaging）",
+   "src": "market",
+   "cik": 1408075,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-03",
+   "url": "https://www.sec.gov/Archives/edgar/data/1408075/000140807526000052/gpk-20260930.htm",
+   "analyzed": "2026-12-26",
+   "verdict": "警訊",
+   "one": "內控缺失已補強，但債務條款第二度放寬：槓桿比 4.44 倍，前 9 月淨利只剩 3 百萬美元。",
+   "changes": [
+    "11/2 簽第二次債務條款修正：把「總槓桿比」上限放寬期延到 2028-09-30（2027-03 為 5.25 倍，之後逐步降到 4.25 倍）。",
+    "前 9 個月營業利益 215 百萬美元，去年同期 648 百萬；淨利 3 百萬，去年 373 百萬。",
+    "去年年報揭露的內控重大缺失（資本支出未經董事會核准）本季說明已在第二季導入新制度。"
+   ],
+   "findings": [
+    {
+     "area": "負債與條款",
+     "text": "11/2 簽修正案 2，放寬債務條款（槓桿比＝負債÷獲利，越高越接近違約）。公司說是『風險緩衝』；2026-02 已放寬過一次，上限已從 4.25 升到 5.00 倍。",
+     "quote": "requested the amendment as a risk mitigation measure",
+     "where": "Part II Item 5"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "前 9 個月營收 6,536 百萬美元（持平），但營業利益從 648 掉到 215 百萬，利息費用從 157 增到 201 百萬。",
+     "quote": "Income from Operations 101 234 215 648",
+     "where": "Item 2 營運結果"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "前 9 個月營運現金流 295 百萬、資本支出 287 百萬；期末現金 337 百萬，債務帳面約 54 億美元。",
+     "quote": "Net Cash Provided by Operating Activities 295 320",
+     "where": "現金流量表"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "去年年報的重大缺失（部分資本支出沒經董事會核准、超過年度上限）說明已修補，且沒造成財報錯誤；財務長目前是代理（Interim）。",
+     "quote": "did not result in a misstatement",
+     "where": "Item 4"
+    },
+    {
+     "area": "法律與調查",
+     "text": "2026-05 有證券集體訴訟，指控 2025 年度財測不切實際；7 月又有股東代表訴訟。金額未估。",
+     "quote": "alleges GPHC's previously issued full-year 2025 financial guidance was unrealistic",
+     "where": "Note 8"
+    },
+    {
+     "area": "會計政策",
+     "text": "商譽（併購溢價）：2025-10 測試顯示國際單位公允價值只高於帳面約 2%，空間很小；本季認列資產減損 69 百萬。",
+     "quote": "approximately 2 % for the International reporting unit",
+     "where": "Note 商譽"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "誤報（部分）：Item 4 結論是披露控制『有效』；提到的是去年重大缺失的補強說明，本季已導入新控制，並非本季新發現。"
+    }
+   ],
+   "research": [
+    {
+     "text": "搜尋只找到公司 10-Q／8-K 自己的說明，確認 2026-09-30 槓桿比 4.44 倍、符合條款；沒有找到信評機構或主流媒體的相關報導。",
+     "src": "SEC 申報（搜尋結果）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1408075/000140807526000052/gpk-20260930.htm",
+     "date": "2026-11-03"
+    }
+   ],
+   "spill": "沒有明顯連帶影響（食品飲料包裝客戶需求若走弱，會先影響其紙板供應商；台灣直接連結未見揭露）。",
+   "watch": "2026-12-31 與 2027-03-31 的槓桿比離上限多遠，以及營業利益是否回升。",
+   "sources": [
+    {
+     "name": "GPK 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/1408075/000140807526000052/gpk-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0002035989-26-000090",
+   "kind": "10-Q",
+   "sym": "AMRZ",
+   "name": "Amrize（建材）",
+   "src": "market",
+   "cik": 2035989,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-10-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/2035989/000203598926000090/holcim-20260930.htm",
+   "analyzed": "2026-12-26",
+   "verdict": "留意",
+   "one": "內控重大缺失仍未補好；現金一年降到 2.99 億美元，一年內到期債務 7.08 億。",
+   "changes": [
+    "披露控制判定『無效』，原因是缺乏懂美國會計準則的人員，仍在補強。",
+    "更正了前期財報（保固會計等），公司判定不重大。",
+    "前 9 個月營運現金流 222 百萬，去年 417 百萬；現金由年初 1,922 百萬降到 299 百萬。"
+   ],
+   "findings": [
+    {
+     "area": "內控與會計師",
+     "text": "重大缺失＝會計人員的美國會計準則經驗不足，管理層說仍需一段時間測試才算補好。",
+     "quote": "will not be considered remediated until the enhanced controls operate",
+     "where": "Item 4"
+    },
+    {
+     "area": "會計政策",
+     "text": "本季更正前期財報，含延長保固的誤列，公司評估不重大。與內控缺失互相呼應。",
+     "quote": "Revision of prior period financial statements",
+     "where": "Note 23"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "9 個月現金減少 1,623 百萬（含 425 百萬買 PB Materials 與其他併購）；一年內到期債務由 333 升到 708 百萬。",
+     "quote": "Less: current portion of long-term debt ( 708 ) ( 333 )",
+     "where": "Note 10 債務"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "購買承諾：資本支出 282 百萬（去年底 207）、其他合約 866 百萬（去年底 601）。",
+     "quote": "purchase commitments for capital expenditures of $ 282 million",
+     "where": "Note 18"
+    },
+    {
+     "area": "風險因子",
+     "text": "風險因子沒有實質變動。",
+     "quote": "no material changes to the risk factors",
+     "where": "Item 1A"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：Item 4 寫明披露控制『not effective』，原因是前已揭露的重大缺失。"
+    }
+   ],
+   "research": [
+    {
+     "text": "10-28 財報稿顯示營收年增約 2% 至 37.71 億美元，並下修全年預期；第三方文章提及重大缺失，但我只查到二手來源，未找到官方新聞稿該段文字。",
+     "src": "Morningstar／Business Wire",
+     "url": "https://www.morningstar.com/news/business-wire/20261028613494/amrize-reports-third-quarter-2026-results",
+     "date": "2026-10-28"
+    }
+   ],
+   "spill": "沒有明顯連帶影響（北美建材，台灣供應鏈關聯未見揭露）。",
+   "watch": "年報是否宣告重大缺失補好，以及 2027 到期債務如何再融資。",
+   "sources": [
+    {
+     "name": "AMRZ 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/2035989/000203598926000090/holcim-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000773840-26-000143",
+   "kind": "10-Q",
+   "sym": "HON",
+   "name": "漢威聯合",
+   "src": "pool",
+   "cik": 773840,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-10-22",
+   "url": "https://www.sec.gov/Archives/edgar/data/773840/000077384026000143/hon-20260930.htm",
+   "analyzed": "2026-12-26",
+   "verdict": "留意",
+   "one": "航太部門已分拆；SEC 正式調查公司財報（舊部門）仍在，公司說預期無重大影響。",
+   "changes": [
+    "2026-06-29 完成航太分拆並 1 比 2 反向分割，營收、負債不能與去年直接比（程式的 +79.6%、負債 -55% 是分拆造成）。",
+    "持續經營部門前 9 月營收 150.0 億美元，去年 147.0 億。",
+    "風險因子只新增併購與出售相關說明。"
+   ],
+   "findings": [
+    {
+     "area": "法律與調查",
+     "text": "SEC 正式調查聚焦某些財報問題，含已不屬公司的舊部門；公司預期無重大影響。",
+     "quote": "cooperating with a formal investigation by the SEC",
+     "where": "Note 15 SEC Matter"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "3Q 營收 49.94 億美元，年增約 1%；在手訂單 188 億美元，年增 1%。",
+     "quote": "backlog of orders increased 1% to $18.8 billion",
+     "where": "Item 2 Backlog"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "持續經營部門 9 月營運現金流 932 百萬，去年 2,610 百萬；應收帳款變動 -546 百萬。",
+     "quote": "Net cash provided by operating activities from continuing operations 932 2,610",
+     "where": "現金流量表"
+    },
+    {
+     "area": "負債與條款",
+     "text": "長期負債 103.9 億美元，去年底 271.4 億（分拆時連同航太負債移出）。",
+     "quote": "Long-term debt 10,386 27,137",
+     "where": "資產負債表"
+    },
+    {
+     "area": "其他",
+     "text": "9 月 30 日前三個月沒有高層新增或終止 10b5-1 交易計畫。",
+     "quote": "none of our executive officers or directors adopted, terminated or modified",
+     "where": "Item 5"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "確認：有 SEC 正式調查（財報事項），不是傳票用語的樣板；其餘訴訟為一般描述。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認但影響小：只有併購與出售風險因子文字調整。"
+    }
+   ],
+   "research": [
+    {
+     "text": "沒有找到主流媒體對這次 SEC 調查的報導；搜尋只出現 2018、2022 年已結案的舊案。",
+     "src": "搜尋結果（Honeywell 2019 新聞稿）",
+     "url": "https://www.honeywell.com/us/en/news/press-releases/2019/08/honeywell-announces-participation-at-upcoming-investor-conferences-and-announces-conclusion-of-sec-accounting-related-investigation",
+     "date": "2019-08"
+    }
+   ],
+   "spill": "沒有明顯連帶影響。",
+   "watch": "SEC 調查有無新進展或損失估計，以及分拆後現金流是否穩定。",
+   "sources": [
+    {
+     "name": "HON 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/773840/000077384026000143/hon-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001035267-26-000071",
+   "kind": "10-Q",
+   "sym": "ISRG",
+   "name": "直覺手術",
+   "src": "pool",
+   "cik": 1035267,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-10-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1035267/000103526726000071/isrg-20260930.htm",
+   "analyzed": "2026-12-26",
+   "verdict": "留意",
+   "one": "營收年增 22%，但認列 4.5 億美元反壟斷集體訴訟和解費；現金降到 68 億。",
+   "changes": [
+    "新增 4.5 億美元和解費（醫院控告其機器維修市場壟斷），3Q 營業利益 5.93 億，去年同期 7.60 億。",
+    "風險因子新增「第三方翻新器械與非授權維修」。",
+    "現金與投資 68.0 億，年初 90.3 億（買回庫藏股、併購、資本支出）。"
+   ],
+   "findings": [
+    {
+     "area": "法律與調查",
+     "text": "和解尚待法院批准，另有 SIS 的反壟斷案仍在審。",
+     "quote": "Antitrust class action litigation settlement 450.0",
+     "where": "損益表／Note 8"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "3Q 營收 30.49 億美元，去年 25.05 億；前 9 月 87.1 億，年增約 21%。",
+     "quote": "Total revenue 3,048.7 2,505.1",
+     "where": "損益表"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "前 9 月毛利 58.8 億（毛利率約 67%），去年同期 47.4 億（約 66%）。",
+     "quote": "Gross profit 2,084.3 1,662.4",
+     "where": "損益表"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "9 月營運現金流 31.97 億，去年 21.38 億；應收天數由 47.8 升到 54.3 天。",
+     "quote": "Net cash provided by operating activities 3,197.0 2,138.0",
+     "where": "現金流量表"
+    },
+    {
+     "area": "風險因子",
+     "text": "新增風險：第三方可能賣翻新器械或提供非授權維修，會壓縮其耗材收入，也有安全疑慮。",
+     "quote": "THIRD PARTIES MAY OFFER TO SELL REMANUFACTURED INSTRUMENTS",
+     "where": "Part II Item 1A"
+    },
+    {
+     "area": "其他",
+     "text": "關稅：2026-02 最高法院裁定 IEEPA 關稅違法，退稅列為或有收益，金額不確定。",
+     "quote": "IEEPA tariff refunds are accounted for as gain contingencies",
+     "where": "Note 關稅"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "誤報：司法部出現在關稅退稅的上訴說明，不是調查公司。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：新增第三方翻新器械風險。"
+    }
+   ],
+   "research": [
+    {
+     "text": "MLex 與 Cohen Milstein 報導：和解 4.5 億美元，需法院初步與最終批准；一份報導提到 2027-04-01 聽證。",
+     "src": "MLex",
+     "url": "https://www.mlex.com/healthcare-authority/digital-health-technology/articles/2540668/intuitive-surgical-strikes-450m-deal-in-robot-antitrust-suit",
+     "date": "2026-11"
+    }
+   ],
+   "spill": "沒有明顯連帶影響（醫院維修與耗材採購模式可能因和解的禁制條款改變，細節待法院文件）。",
+   "watch": "和解是否獲批，以及禁制令對器械與維修收入的影響。",
+   "sources": [
+    {
+     "name": "ISRG 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/1035267/000103526726000071/isrg-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001467858-26-000059",
+   "kind": "10-Q",
+   "sym": "GM",
+   "name": "通用汽車",
+   "src": "pool",
+   "cik": 1467858,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-10-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1467858/000146785826000059/gm-20260930.htm",
+   "analyzed": "2026-12-26",
+   "verdict": "健康",
+   "one": "3Q 淨利 33.8 億美元，去年 12.9 億；保固費用下降，訴訟準備金 16 億美元。",
+   "changes": [
+    "保固費用（扣供應商補償）3Q 22.7 億，去年同期 30.1 億。",
+    "8 速變速箱集體訴訟達成和解，金額在已提列準備內。",
+    "風險因子沒有實質變動。"
+   ],
+   "findings": [
+    {
+     "area": "獲利與毛利",
+     "text": "3Q 營收 500.2 億美元（+2.9%），淨利 33.8 億；前 9 月淨利 74.4 億，去年 60.4 億。",
+     "quote": "Net income (loss) 3,377 1,293",
+     "where": "損益表"
+    },
+    {
+     "area": "法律與調查",
+     "text": "法律事項準備金 16 億美元（去年底 15 億）；柴油排放集體訴訟仍在，公司說無法估計可能損失。",
+     "quote": "accruals of $ 1.6 billion and $ 1.5 billion",
+     "where": "Note 13"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "保固準備餘額 151.6 億美元，去年同期 133.95 億，仍比去年增 13%。",
+     "quote": "Warranty balance at end of period 15,157 13,395",
+     "where": "Note 11"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "汽車部門 3Q 營收 457.1 億，GM Financial 43.1 億。",
+     "quote": "Automotive $ 45,706 $ 44,256",
+     "where": "損益表"
+    },
+    {
+     "area": "其他",
+     "text": "10 月董事會批准新的 200 億美元庫藏股授權（公司新聞稿）。",
+     "quote": "Board approves new $20 billion share repurchase",
+     "where": "GM 新聞稿標題"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "誤報：只是『有時收到政府傳票與查詢』的一般說明。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "誤報：寫明沒有重大變動，只引用第一季的更新。"
+    }
+   ],
+   "research": [
+    {
+     "text": "GM 10-20 財報稿：3Q 調整後息稅前獲利 41 億美元，並縮窄全年預期為 145～155 億。",
+     "src": "GM 新聞稿（Finviz 轉載）",
+     "url": "https://finviz.com/news/404350/gm-releases-2026-third-quarter-results-and-updates-full-year-2026-guidance-board-approves-new-20-billion-share-repurchase-authorization-declares-quarterly-dividend",
+     "date": "2026-10-20"
+    }
+   ],
+   "spill": "沒有明顯連帶影響。",
+   "watch": "保固準備餘額是否隨產量上升而續增，以及大宗商品通膨。",
+   "sources": [
+    {
+     "name": "GM 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/1467858/000146785826000059/gm-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000796343-26-000156",
+   "kind": "10-Q",
+   "sym": "ADBE",
+   "name": "奧多比（Adobe）",
+   "src": "pool",
+   "cik": 796343,
+   "form": "10-Q",
+   "period": "2026-08-28",
+   "filed": "2026-09-22",
+   "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000156/adbe-20260828.htm",
+   "analyzed": "2026-12-26",
+   "verdict": "健康",
+   "one": "營收年增 13%，9 個月營運現金流 76.5 億；DOJ 訂閱案已 3 月和解。",
+   "changes": [
+    "DOJ 的訂閱取消案 2026-03-12 達成和解並撤案（報導指 1.5 億美元）。",
+    "證券集體訴訟被駁回後，原告上訴中。",
+    "2026-04 併購 Semrush，現金支出約 15.6 億。"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "3Q 營收 67.6 億美元，去年 59.9 億；前 9 月 197.8 億（+12.5%）。",
+     "quote": "Total revenue 6,760 5,988 19,776 17,575",
+     "where": "損益表"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "9 個月營運現金流 76.5 億，去年 68.7 億；已簽未認列營收 221.6 億美元。",
+     "quote": "remaining performance obligations were approximately $ 22.16 billion",
+     "where": "Note 營收"
+    },
+    {
+     "area": "法律與調查",
+     "text": "DOJ 訂閱案和解；證券訴訟待上訴。",
+     "quote": "On March 12, 2026, we reached an agreement to settle the action",
+     "where": "Note 13"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "3Q 淨利 18.3 億，去年 17.7 億；管理費用 G&A 增 20%（4.88 億 vs 4.08 億）。",
+     "quote": "Net income $ 1,827 $ 1,772",
+     "where": "損益表"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "確認但已落幕：DOJ 案本季原文說已和解。"
+    },
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "程式判斷：風險因子整段重列，我只確認未見重大新增主題。"
+    }
+   ],
+   "research": [
+    {
+     "text": "司法部 2026 新聞稿：Adobe 同意付 7,500 萬民事罰款並提供 7,500 萬服務，共 1.5 億，並接受禁制令。",
+     "src": "U.S. Department of Justice",
+     "url": "https://www.justice.gov/opa/pr/adobe-agrees-150-million-settlement-and-injunction-resolve-alleged-violations-restore-online",
+     "date": "2026-03"
+    }
+   ],
+   "spill": "沒有明顯連帶影響。",
+   "watch": "Semrush 整合後的營收貢獻與 G&A 增速。",
+   "sources": [
+    {
+     "name": "ADBE 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000156/adbe-20260828.htm"
+    }
    ]
   }
  ],
