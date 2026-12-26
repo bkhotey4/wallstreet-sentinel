@@ -50,7 +50,7 @@ def sec_policy_calendar(eng=None) -> str:
            f'<div class="muted">{esc(r["doc"].get("agency") or "")}・{esc(FR.type_zh(r["doc"].get("type") or ""))}・刊登 {esc((r["doc"].get("date") or "")[5:])}</div></td></tr>'
            for r in rs]
     head = '<tr><th>日期</th><th>主題</th><th>這一天發生什麼（原文）</th><th>文件</th></tr>'
-    note = ("來源：美國聯邦公報 API（總統文件、商務部工業安全局、貿易代表署、財政部海外資產控制辦公室、醫療保險與醫療補助服務中心），"
+    note = ("來源：美國聯邦公報 API（總統文件、商務部工業安全局、貿易代表署、財政部海外資產控制辦公室、醫療保險與醫療補助服務中心、能源部的電網設備規則），"
             "取每份文件的意見徵詢截止日、生效日，以及文件「DATES」段落裡寫到的日期（例如公聽會），只列還沒到的。"
             "「這一天發生什麼」保留英文原文以免翻譯失真；「先動」是這類消息過去最先反應的資產。例行的展期、名單更新不列。")
     return card("政策時程表：美國政府接下來哪天會做什麼", "Policy calendar: scheduled US government dates",

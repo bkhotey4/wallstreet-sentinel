@@ -5,6 +5,7 @@
   * 商務部工業安全局 BIS（出口管制、實體清單）的規則與公告
   * 美國貿易代表署 USTR（301 條款關稅、產品排除）的公告
   * （2026-11-19）醫保署 CMS 的正式與擬議規則、財政部 OFAC 制裁
+  * （2026-12-26）能源部的正式與擬議規則，只留電網設備
 只留和市場有關的（標題或摘要命中 TOPICS 關鍵字），去掉行政雜項（資料蒐集徵詢、個別公司的出口禁令續期、人事）。
 每則標一個主題和「先動的資產」，卡片端算該資產在公報刊登當天漲跌，和平常一天比。
 注意：刊登日常晚於簽署日（新聞通常在簽署當天就出來），所以市場反應可能早就發生；只說「刊登當天」，不說「因為這份文件」。
@@ -43,9 +44,15 @@ QUERIES = (
     ("cms", {"conditions[agencies][]": "centers-for-medicare-medicaid-services", "conditions[type][]": "RULE"}),
     ("cms_p", {"conditions[agencies][]": "centers-for-medicare-medicaid-services", "conditions[type][]": "PRORULE"}),
     ("ofac", {"conditions[agencies][]": "foreign-assets-control-office"}),
+    # 2026-12-26: DOE's 12/23 proposal to review foreign-made grid equipment (EO 14421) was in the Taiwan press but in no official
+    # source here.  DOE posts many appliance-efficiency rules, so only the grid topic is kept (off_grid).
+    ("doe", {"conditions[agencies][]": "energy-department", "conditions[type][]": "RULE"}),
+    ("doe_p", {"conditions[agencies][]": "energy-department", "conditions[type][]": "PRORULE"}),
 )
+GRID_TOPIC = "電網設備"
 # (主題, 英文, 關鍵字, 先動的資產 symbol, 資產中文) — 依序比對，第一個命中的算數
 TOPICS = (
+    (GRID_TOPIC, "Grid equipment", r"bulk-?\s?power system|(?:electric|power) grid equipment", "XLU", "公用事業 ETF"),
     # 12-06: "(?<!arms )" — a Syria defense-aid determination citing the Arms Export Control Act was filed under chips and
     # tied NVDA/AVGO to it on the dots list; weapons-export law is not chip export control
     ("出口管制／半導體", "Export controls / chips", r"(?<!arms )export control|entity list|semiconductor|integrated circuit|chip|polysilicon|advanced computing|end-user|remote access|super ?intelligence|frontier (?:ai|model)|model weights|ai (?:model|chip|compute)",
@@ -72,7 +79,7 @@ ROUTINE = re.compile(r"continuation of the national emergency|continuation of th
 PI_API = "https://www.federalregister.gov/api/v1/public-inspection-documents/current.json"
 PI_TTL = 3600
 PI_AGENCIES = {"industry-and-security-bureau", "trade-representative-office-of-united-states", "foreign-assets-control-office"}
-PI_RULES_ONLY = {"centers-for-medicare-medicaid-services"}   # CMS posts many notices; rules only, as in QUERIES
+PI_RULES_ONLY = {"centers-for-medicare-medicaid-services", "energy-department"}   # many notices; rules only, as in QUERIES
 SKIP = re.compile(r"information collection|performance review board|temporary denial|denying export privileges|order renewing|"
                   r"sunshine act|meeting|; correction$|national .{0,30} (day|week|month)|week, 20\d\d|day, 20\d\d|monument|anniversary|honoring", re.I)
 
@@ -94,9 +101,16 @@ def topic(title: str, abstract: str = "") -> Optional[Dict]:
     return None
 
 
+def off_grid(r: Dict, t: Dict) -> bool:
+    """Pure: an Energy Department document that is not about grid equipment — appliance standards, LNG paperwork, and FERC's
+    routine reliability filings (which also say "Bulk-Power System")."""
+    slugs = {a.get("slug") for a in r.get("agencies") or []}
+    return "energy-department" in slugs and (t["topic"] != GRID_TOPIC or "federal-energy-regulatory-commission" in slugs)
+
+
 def keep(r: Dict) -> Optional[Dict]:
     t = topic(r.get("title", ""), r.get("abstract", ""))
-    if not t:
+    if not t or off_grid(r, t):
         return None
     ags = [a.get("name") or a.get("raw_name") or "" for a in r.get("agencies") or []]
     return {"id": r.get("document_number"), "title": r.get("title", ""), "date": r.get("publication_date"),
@@ -114,7 +128,7 @@ def keep_pi(r: Dict) -> Optional[Dict]:
         return None
     title = " ".join((r.get("title") or "").split())
     t = topic(title)
-    if not t or not r.get("document_number"):
+    if not t or off_grid(r, t) or not r.get("document_number"):
         return None
     names = [a.get("name") or a.get("raw_name") or "" for a in r.get("agencies") or []]
     return {"id": r["document_number"], "title": title, "date": r.get("publication_date"), "filed": (r.get("filed_at") or "")[:16],

@@ -160,7 +160,26 @@ def test_bis_rule_alert():
         assert w not in h["description"] + g["description"]
 
 
+def test_energy_department_grid_only():
+    """12-26: DOE's foreign grid-equipment proposal is kept (printed and on public inspection); its appliance rules, FERC's
+    routine bulk-power filings and DOE notices are not."""
+    from wsb.data import fed_register as FR
+    doe = {"slug": "energy-department", "name": "Energy Department"}
+    ferc = {"slug": "federal-energy-regulatory-commission", "name": "Federal Energy Regulatory Commission"}
+    grid = {"document_number": "2026-9", "title": "Securing the United States Bulk-Power System", "type": "Proposed Rule",
+            "publication_date": "2026-12-29", "html_url": "u", "agencies": [doe], "comments_close_on": "2027-02-27",
+            "abstract": "Transactions of equipment from Russia and China; imports of transformers."}
+    k = FR.keep(grid)
+    assert k["topic"] == FR.GRID_TOPIC and k["sym"] == "XLU" and FR.keep_pi(grid)["topic"] == FR.GRID_TOPIC
+    assert FR.timeline(k, date(2026, 12, 29))[0] == {"date": "2027-02-27", "what": "意見徵詢截止"}
+    assert FR.keep({**grid, "agencies": [doe, ferc]}) is None and FR.keep_pi({**grid, "agencies": [doe, ferc]}) is None
+    assert FR.keep_pi({**grid, "type": "Notice"}) is None
+    lng = {**grid, "title": "Energy Conservation Standards for Oil and Natural Gas Furnaces", "abstract": ""}
+    assert FR.keep(lng) is None and FR.keep_pi(lng) is None
+
+
 if __name__ == "__main__":
+    test_energy_department_grid_only()
     test_timeline_future_steps()
     test_public_inspection()
     test_bis_rule_alert()
