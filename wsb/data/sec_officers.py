@@ -27,7 +27,7 @@ FEED = ("https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=8-K&com
 HDR = {"User-Agent": SEC_USER_AGENT}
 KEEP_S = 3 * 86400
 PAGES = 8
-KIND_V = 7                      # bump when kind() changes: stored personnel alerts are read again once (4/5: 11-18 HD flags, initials; 6: 12-10 pay-only, dated background, unit heads)
+KIND_V = 8                      # bump when kind() changes: stored personnel alerts are read again once (8: 12-26 「may elect to defer」 is a choice, not an election;4/5: 11-18 HD flags, initials; 6: 12-10 pay-only, dated background, unit heads)
 FEED_13D = ("https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=SCHEDULE+13D&company=&dateb=&owner=include"
             "&count=100&start={start}&output=atom")
 PAGES_13D = 3
@@ -374,7 +374,8 @@ def kind(text: str) -> Dict[str, str]:
     sent = "" if let and not let & {"a", "b"} else next(
         (x for x in fresh if (not _BIO.search(x) or _TOLD.search(x)) and (_LEAVE.search(x) and not re.search(r"\bif\b", x)
                                                     or _LEAVE_SOFT.search(x) and not _IF.search(x))), "")
-    joins = [x for x in fresh if _JOIN.search(x)]
+    # 12-26: a pay plan's 「may elect to defer」/「a participant's election」 is a choice: elect* alone counts only next to a seat
+    joins = [x for x in fresh if _JOIN.search(x) and (seat_of(x) or any(not m.group(0).lower().startswith("elect") for m in _JOIN.finditer(x)))]
     join = next((x for x in joins if len(x) > 60), joins[0] if joins else "")      # past a sub-heading such as 「Election of Directors.」
     if not sent or (not seat_of(sent) and seat_of(join) in ("執行長", "財務長")):     # KO 11-23: a new CFO; the old one retires later
         what = "任命" if join else "薪酬安排" if any(_PAY.search(x) for x in fresh) else ""

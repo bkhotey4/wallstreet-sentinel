@@ -79,7 +79,38 @@ def twq_idle() -> Optional[bool]:
         return None
 
 
-IDLE_IF = {"tenq_deep.json": tenq_idle, "twq_deep.json": twq_idle}
+# 12-26: 財報前瞻 ran every day of the Christmas week and wrote nothing because nobody reports before 1/5 (run log 12-25), yet
+# the light was 🟡 for three days.  Its prompt looks 3 days ahead at companies worth ≥ $20B or on the tracked list.
+PREVIEW_AHEAD, PREVIEW_MIN_B = 3, 20
+
+
+def preview_empty(cal: Dict, items: List[Dict]) -> Optional[bool]:
+    """Pure: nothing to preview (earn_cal.json shape) and every written preview already has its outcome; None = cannot tell."""
+    from datetime import date
+    if cal.get("stale") is not False or not cal.get("days"):      # an old or empty calendar proves nothing
+        return None
+    lo = date.fromisoformat(cal["today_et"])
+    hi = (lo + timedelta(days=PREVIEW_AHEAD)).isoformat()
+    due = any(lo.isoformat() <= d <= hi and any(r.get("curated") or (r.get("mcap_b") or 0) >= PREVIEW_MIN_B for r in rs)
+              for d, rs in cal["days"].items())
+    return not due and all("outcome" in x for x in items)
+
+
+def preview_idle() -> Optional[bool]:
+    try:
+        from tools import site_earn_cal as EC
+        from wsb.config import DATA_DIR
+        from wsb.data.econcal import us_today
+        from wsb.data.stocks import universe
+        days = json.loads((DATA_DIR / "earn_days.json").read_text(encoding="utf-8"))
+        cur = list((universe().get("us") or {}).get("symbols") or {})
+        feed = FEED_DIR if (FEED_DIR / "earn_preview.json").exists() else Path(__file__).resolve().parents[2] / "wallstreet-sentinel" / "research_feed"
+        return preview_empty(EC.build(days, us_today(), None, cur), (_load(feed / "earn_preview.json") or {}).get("items") or [])
+    except Exception:  # noqa: BLE001
+        return None
+
+
+IDLE_IF = {"tenq_deep.json": tenq_idle, "twq_deep.json": twq_idle, "earn_preview.json": preview_idle}
 
 
 def uncovered(feed_dir: Path, releases: Optional[List[Dict]] = None) -> Optional[List[str]]:

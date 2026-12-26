@@ -34,6 +34,11 @@ assert.deepEqual(kind(H + "On November 22, 2026, the Board of Directors of NVIDI
   { what: "復職", seat: "執行長" });
 assert.deepEqual(kind("x ".repeat(9000) + H + "Pascal Desroches, Senior Executive Vice President and Chief Financial Officer of the Company, announced he was retiring from the Company effective December 31, 2026."),
   { what: "離職", seat: "財務長" });                               // a long cover page (AT&T)
+// 2026-12-26: 「may elect to defer」 is a choice, not an election (CrowdStrike's deferred-pay plan)
+assert.deepEqual(kind(H + "On December 21, 2026, the Compensation Committee approved an amendment to the Deferred Compensation Plan. Participants in the Amended DCP may elect to defer up to 100% of Equity Awards. Participants will have the opportunity to elect during specified open window periods."),
+  { what: "薪酬安排", seat: "" });
+assert.deepEqual(kind(H + "On December 21, 2026, the Board elected Jane Roe to serve as a director of the Company, effective immediately."),
+  { what: "任命", seat: "董事" });
 // a busy news day never pushes an alert out, and alerts live 72 h
 const now = 1794491561 + 3600;
 const news = Array.from({ length: 80 }, (_, i) => ({ t: "headline " + i, u: "https://x/" + i, s: "CNBC", ts: now - i * 60, tags: [] }));

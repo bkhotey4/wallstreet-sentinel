@@ -33,7 +33,8 @@ def clusters(ins: Dict[str, Dict], today: date, days: int = 30) -> Dict:
     by: Dict[int, List[Dict]] = {}
     buyers_all, sellers_all = set(), set()
     for r in (ins or {}).values():
-        if (r.get("date") or "") < lo:
+        r = {**r, "date": (r.get("date") or "")[:10]}           # cached rows from before 12-26 may read 「2026-12-18-05:00」
+        if r["date"] < lo:
             continue
         by.setdefault(r["cik"], []).append(r)
         if r.get("buy") and not r.get("plan"):
@@ -98,6 +99,8 @@ async def refresh(radar: Optional[Dict], today: date, budget_s: float = 20) -> D
     lg = load_log()
     cl = clusters((radar or {}).get("ins") or {}, today)
     ev = lg.setdefault("ev", {})
+    for e in ev.values():                                       # 12-26: one 「2026-12-18-05:00」 stopped the whole log every build
+        e["day"] = str(e.get("day") or "")[:10]
     for r in cl["rows"]:
         k = f'{r["sym"]}|{r["first"][:7]}'
         if k not in ev:

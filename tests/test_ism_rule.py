@@ -10,8 +10,39 @@ def main():
     d = EO.ism_days(date(2026, 11, 29), date(2027, 1, 31))
     assert "ISM Manufacturing PMI" in d["2026-12-01"], d          # Tue 12/1
     assert "ISM Non-Manufacturing PMI" in d["2026-12-03"], d      # Thu 12/3
-    assert "ISM Manufacturing PMI" in d["2027-01-04"], d          # 1/1 holiday, 1/2-3 weekend → Mon 1/4
-    assert "ISM Non-Manufacturing PMI" in d["2027-01-06"], d
+    # January comes one business day later (real days in our own calendar cache: 2025-01-03 / 01-07, 2026-01-05 / 01-07)
+    assert "ISM Manufacturing PMI" in d["2027-01-05"] and "ISM Non-Manufacturing PMI" in d["2027-01-07"], d
+    for lo, mfg, svc in ((date(2025, 1, 1), "2025-01-03", "2025-01-07"), (date(2026, 1, 1), "2026-01-05", "2026-01-07")):
+        j = EO.ism_days(lo, date(lo.year, 1, 31))
+        assert "ISM Manufacturing PMI" in j[mfg] and "ISM Non-Manufacturing PMI" in j[svc], j
+    # 12-26: a wrong rule day (1/4) next to the source's own rows (1/5, 1/6) is removed and not added back
+    row = lambda n, day, src=None: {"name": n, "utc": day + "T15:00:00Z", "actual": "", "cons": "", "prev": "55.4", **({"src": src} if src else {})}  # noqa: E731
+    dd = {"2027-01-04": {"ts": 0, "rows": [row("ISM Manufacturing PMI", "2027-01-04", "rule")], "final": False},
+          "2027-01-05": {"ts": 0, "rows": [row("ISM Manufacturing PMI", "2027-01-05"), row("ISM Manufacturing New Orders Index", "2027-01-05"), row("ISM Manufacturing Prices", "2027-01-05")], "final": False},
+          "2027-01-06": {"ts": 0, "rows": [row("ISM Non-Manufacturing PMI", "2027-01-06"), row("ISM Non-Manufacturing Prices", "2027-01-06")], "final": False}}
+    EO.add_ism(dd, date(2026, 12, 26), 14)
+    assert sorted(dd) == ["2027-01-05", "2027-01-06"], sorted(dd)
+    # the Fed's own calendar gives the minutes days (real rows, 12-26)
+    cal = {"events": [{"title": "FOMC Minutes", "time": "2:00 p.m.", "month": "2026-12", "days": "30", "type": "FOMC"},
+                      {"title": " FOMC Minutes", "time": "2:00 p.m.", "month": "2026-07", "days": "8", "type": "FOMC"},
+                      {"title": "FOMC Minutes", "time": "2:00 p.m.", "month": "", "days": "3", "type": "events"},
+                      {"title": "FOMC Meeting", "time": "2:00 p.m.", "month": "2026-12", "days": "9", "type": "FOMC"}]}
+    mins = EO.parse_minutes(cal)
+    assert mins == {"2026-12-30": "2026-12-30T19:00:00Z", "2026-07-08": "2026-07-08T18:00:00Z"}, mins
+    dm = {}
+    assert EO.add_minutes(dm, mins, date(2026, 12, 26), 45) == 1 and EO.add_minutes(dm, mins, date(2026, 12, 26), 45) == 0
+    em = {e["key"]: e for e in ME.events_for_day("2026-12-30", dm["2026-12-30"]["rows"])}
+    assert em["minutes"]["utc"] == "2026-12-30T19:00:00Z" and em["minutes"]["imp"] >= 2, em
+    from types import SimpleNamespace
+    from tools import site_events as SE
+    from datetime import datetime as _dt
+    eng = SimpleNamespace(econ_view={"available": True, "events": [dict(em["minutes"], released=False)]})
+    t = SE.minutes_tiles(eng, _dt(2026, 12, 26, 11, 0, tzinfo=SE.TPE))
+    assert t and t[0]["tpe"] == "2026-12-31 03:00" and "12-31 03:00" in SE._minutes_tile(t[0]), t
+    from tools import daily_audit as DA
+    assert DA.missing_rule_releases([{"kind": "x"}], date(2026, 12, 26), 7, mins) == ["聯準會會議紀錄 2026-12-30"]
+    assert DA.twin_releases([{"kind": "macro", "key": "ism_mfg", "et": "2027-01-04T10:00"}, {"kind": "macro", "key": "ism_mfg", "et": "2027-01-05T10:00"},
+                             {"kind": "macro", "key": "claims", "et": "2027-01-07T08:30"}]) == ["ism_mfg 2027-01-04／2027-01-05"]
     d9 = EO.ism_days(date(2026, 9, 1), date(2026, 9, 30))
     assert "ISM Manufacturing PMI" in d9["2026-09-01"], d9        # Labor Day is 9/7 in 2026, so 9/1 Tue is the 1st
     # fills an empty day with time-only rows; macro_events sees an unreleased ism_mfg at 15:00 UTC

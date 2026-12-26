@@ -276,6 +276,51 @@ def _bill_tile(r: dict) -> str:
             + f'<div class="small"><a href="{r["src"]}" target="_blank" rel="noopener">{T("國會官方紀錄", "congress.gov")}</a></div></div>')
 
 
+def policy_date_items(now: datetime, days: int) -> list:
+    """12-26: one-year licences that run out (Samsung / SK hynix China fabs, 12/31) — dates no official calendar carries."""
+    try:
+        from wsb.data import policy_dates as PD
+        return PD.items(now.astimezone(TPE), days)
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def policy_date_tiles(now: datetime) -> list:
+    out = []
+    for x in policy_date_items(now, EARN_DAYS):
+        end = datetime.fromisoformat(x["tpe"]).replace(tzinfo=TPE)
+        out.append({**x, "pkey": x["key"], "key": "policy_date", "ts": int(end.timestamp()), "days": (end.date() - now.astimezone(TPE).date()).days})
+    return out
+
+
+def _policy_date_tile(r: dict) -> str:
+    from html import escape
+    return (f'<div class="ect"><div class="ecn">{T(escape(r["zh"]), "Licence or policy deadline")}</div>'
+            f'<div class="ecc" data-ts="{r["ts"]}">{r["days"]} {T("天", "d")}</div>'
+            f'<div class="small muted">{T(r["tpe"][5:10] + " 到期（" + ("官方日期" if r["official"] else "日期來自報導") + "）・" + r["checked"][5:] + " 核對", "")}</div>'
+            f'<div class="small">{T(escape(r["why"]), "")}</div>'
+            f'<div class="small"><a href="{escape(r["src"])}" target="_blank" rel="noopener">{T(escape(r["src_zh"]), "source")}</a></div></div>')
+
+
+def minutes_tiles(eng, now: datetime) -> list:
+    """12-26: the FOMC minutes of the December hike (12/30 14:00 New York) were in no countdown."""
+    out = []
+    for x in econ_items(eng, now, EARN_DAYS, set()):
+        if x.get("key") == "minutes":
+            et = datetime.fromisoformat(x["et"]).replace(tzinfo=ET)
+            out.append({**x, "ts": int(et.timestamp()), "days": (et.astimezone(TPE).date() - now.astimezone(TPE).date()).days})
+    return out
+
+
+def _minutes_tile(r: dict) -> str:
+    et = datetime.fromisoformat(r["et"])
+    return (f'<div class="ect"><div class="ecn">{T("聯準會會議紀錄公布", "FOMC minutes")}</div>'
+            f'<div class="ecc" data-ts="{r["ts"]}">{r["days"]} {T("天", "d")}</div>'
+            f'<div class="small muted">{T("美東", "ET")} {et:%m-%d %H:%M}・{T("台北", "Taipei")} {r["tpe"][5:]}</div>'
+            f'<div class="small">{T("上一次利率會議的討論細節：看有多少委員擔心通膨、委員之間的分歧有多大。沒有新的利率決定，影響通常比決議日小。", "Detail of the last meeting’s debate.")}</div>'
+            f'<div class="small"><a href="https://www.federalreserve.gov/newsevents/calendar.htm" target="_blank" rel="noopener">{T("聯準會官方行事曆", "Fed calendar")}</a></div></div>')
+
+
 def sec_event_clock(eng) -> str:
     ev = _ev(eng)
     earn = earn_events(eng, datetime.now(TPE))
@@ -287,6 +332,7 @@ def sec_event_clock(eng) -> str:
     dl += [{**d, "key": "bill", "ts": int(datetime.fromisoformat(d["et"]).replace(tzinfo=ET).timestamp()),
             "days": (datetime.fromisoformat(d["et"]).replace(tzinfo=ET).astimezone(TPE).date() - now.date()).days}
            for d in bill_items(now, EARN_DAYS)]
+    dl += minutes_tiles(eng, now) + policy_date_tiles(now)
     if not ev.get("available") and not earn and not idx and not dl:
         return ""
     tiles = ""
@@ -296,6 +342,12 @@ def sec_event_clock(eng) -> str:
             continue
         if r.get("key") == "bill":
             tiles += _bill_tile(r)
+            continue
+        if r.get("key") == "minutes":
+            tiles += _minutes_tile(r)
+            continue
+        if r.get("key") == "policy_date":
+            tiles += _policy_date_tile(r)
             continue
         if r.get("key") == "earn":
             tiles += _earn_tile(r)
@@ -628,6 +680,7 @@ def upcoming(eng, now=None, days: int = 7) -> dict:
     out += market_items(now, days)
     out += deadline_items(now, days)
     out += bill_items(now, max(days, EARN_DAYS))             # listed as early as the countdown card shows it
+    out += policy_date_items(now, max(days, EARN_DAYS))
     out.sort(key=lambda x: x["tpe"])
     return {"asof": now.strftime("%Y-%m-%d %H:%M"), "days": days, "items": out, "released": released_list(eng, now),
             "note": "財報時間：盤後以美東 16:05、盤前以 08:00 估，實際以公司公告為準。unconfirmed＝日曆沒有時段也沒有分析師預估，日子可能是推估的，不要寫成確定日期。"
@@ -636,4 +689,5 @@ def upcoming(eng, now=None, days: int = 7) -> dict:
                     "tw_stat＝台灣官方統計發布（主計總處預告發布時間表；by＝只公布「…以前」）；market＝休市與美股提早收盤（date_only＝整天，不要寫幾點）。"
                     "jp_macro＝日本央行利率決策（日銀官方會議表；date_only＝公布時間不固定，不要寫幾點）。"
                     "sec_deadline＝追蹤公司申請延期（NT 10-Q／NT 10-K）後，依 SEC 規則 12b-25 最晚要交財報的日子（從延期申請日起算，approx＝約，可能提早交；寫「最晚約」，不要寫成確定公布日）。"
-                    "policy＝已送交美國總統的法案，憲法給的最後期限（可能提早簽署或否決；presented＝官方紀錄的送交日，read＝官方檔版本時間；期限前沒有動作時，結果要看國會是否休會，不要寫成一定生效）。"}
+                    "policy＝已送交美國總統的法案，憲法給的最後期限（可能提早簽署或否決；presented＝官方紀錄的送交日，read＝官方檔版本時間；期限前沒有動作時，結果要看國會是否休會，不要寫成一定生效）；"
+                    "key 以 date: 開頭的 policy＝報導寫明的許可或政策到期日（official=false＝日期來自報導；checked＝上次核對日；到期不等於停止，不要寫成一定中斷）。"}

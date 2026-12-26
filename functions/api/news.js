@@ -553,7 +553,8 @@ export function kind(text) {
   if (back && seatOf(back)) return { what: "復職", seat: seatOf(back) };
   const sent = let_.size && !let_.has("a") && !let_.has("b") ? "" : fresh.find((x) => (!BIO.test(x) || TOLD.test(x))
     && ((LEAVE.test(x) && !/\bif\b/.test(x)) || (LEAVE_SOFT.test(x) && !IF_RX.test(x)))) || "";
-  const joins = fresh.filter((x) => JOIN.test(x));
+  // 12-26: a pay plan's 「may elect to defer」 is a choice: elect* alone counts only next to a seat (same in sec_officers.py)
+  const joins = fresh.filter((x) => JOIN.test(x) && (seatOf(x) || [...x.matchAll(new RegExp(JOIN.source, "gi"))].some((m) => !/^elect/i.test(m[0]))));
   const join = joins.find((x) => x.length > 60) || joins[0] || "";
   if (!sent || (!seatOf(sent) && ["執行長", "財務長"].includes(seatOf(join)))) {
     return { what: join ? "任命" : fresh.some((x) => PAY.test(x)) ? "薪酬安排" : "", seat: join ? seatOf(join) : "" };

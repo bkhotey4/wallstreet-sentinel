@@ -290,7 +290,8 @@ def parse_form4(xml: str) -> Dict:
             continue
         sh = _num(_f(t, "transactionAmounts/transactionShares/value")) or 0.0
         px = _num(_f(t, "transactionAmounts/transactionPricePerShare/value")) or 0.0
-        tx.append({"code": code, "date": _f(t, "transactionDate/value"), "shares": sh, "price": px, "usd": sh * px})
+        day = (_f(t, "transactionDate/value") or "")[:10] or None        # XML dates may carry an offset: 2026-12-18-05:00
+        tx.append({"code": code, "date": day, "shares": sh, "price": px, "usd": sh * px})
     return {"owner": _f(owner, "reportingOwnerId/rptOwnerName") or "", "title": title, "plan": plan, "tx": tx,
             "sym": (_f(root, "issuer/issuerTradingSymbol") or "").upper(),
             "issuer": (_f(root, "issuer/issuerTradingSymbol") or "").upper()}

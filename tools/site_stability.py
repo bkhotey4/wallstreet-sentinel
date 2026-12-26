@@ -263,11 +263,20 @@ def _ldi(eng) -> Dict:
     return c
 
 
+LDI_OLD_DAYS = 5          # a market more than this many days behind the newest one is not "the last 3 days" (long weekend = 4)
+
+
 def ldi_lead(rows: List[Dict]) -> str:
     hot = [r for r in rows if r["emoji"] != "🟢"]
+    # 12-26: the lead said 「4 個市場最近 3 天都沒有急升」 while the Bank of England's file stopped at 12/17
+    newest = max((r["date"] for r in rows), default="")
+    old = [r for r in rows if (pd.Timestamp(newest) - pd.Timestamp(r["date"])).days > LDI_OLD_DAYS] if newest else []
+    late = "".join(f"（{r['zh']}的官方資料只到 {int(r['date'][5:7])}/{int(r['date'][8:10])}，之後的變化還看不到）" for r in old)
     if not hot:
-        return f"{len(rows)} 個市場的長天期公債最近 3 天都沒有急升，退休金被迫賣債的風險現在不高。"
-    return "；".join(f"{r['zh']} {r['tenor']}公債 3 天 {r['c3']:+.0f}bp（{r['since']} 年以來第 {r['p3']:.0f} 百分位），{r['state']}" for r in hot) + \
+        n = len(rows) - len(old)
+        return (f"{n} 個市場的長天期公債最近 3 個交易日都沒有急升，退休金被迫賣債的風險現在不高。{late}" if n
+                else f"官方資料都偏舊，現在不能判斷。{late}")
+    return late + "；".join(f"{r['zh']} {r['tenor']}公債 3 天 {r['c3']:+.0f}bp（{r['since']} 年以來第 {r['p3']:.0f} 百分位），{r['state']}" for r in hot) + \
         "。長債升得太快時，用槓桿避險的退休金要補保證金，可能被迫賣債。"
 
 

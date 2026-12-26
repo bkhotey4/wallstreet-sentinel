@@ -148,6 +148,24 @@ def test_insider_clusters_and_blackout():
     cl = IB.clusters(ins, TODAY)
     assert [r["sym"] for r in cl["rows"]] == ["AAA", "BBB"], cl["rows"]
     assert cl["rows"][1]["top"] and not cl["rows"][0]["top"] and cl["sellers"] == 1
+    # 12-26: a Form 4 date with an offset (2026-12-18-05:00) stopped the whole log at every build
+    import asyncio
+    import tempfile
+    from pathlib import Path
+    tz = IB.clusters({k: {**r, "date": r["date"] + "-05:00"} for k, r in ins.items()}, TODAY)
+    assert [r["last"] for r in tz["rows"]] == [r["last"] for r in cl["rows"]], tz["rows"]
+    from wsb.data.edgar_holdings import parse_form4
+    f4 = parse_form4("<ownershipDocument><nonDerivativeTransaction><transactionDate><value>2026-12-18-05:00</value></transactionDate>"
+                     "<transactionCoding><transactionCode>P</transactionCode></transactionCoding></nonDerivativeTransaction></ownershipDocument>")
+    assert f4["tx"][0]["date"] == "2026-12-18", f4
+    keep = IB.LOG_FILE
+    try:
+        IB.LOG_FILE = Path(tempfile.mkdtemp()) / "log.json"
+        IB.LOG_FILE.write_text('{"ev": {"X|2026-12": {"sym": "X", "day": "%s-05:00", "n": 3, "usd": 1, "top": false, "done": {}}}}' % TODAY.isoformat(), encoding="utf-8")
+        lg = asyncio.run(IB.refresh({"ins": ins}, TODAY))
+        assert lg["ev"]["X|2026-12"]["day"] == TODAY.isoformat() and "AAA|2026-12" in lg["ev"], lg["ev"]
+    finally:
+        IB.LOG_FILE = keep
     ed = {"2026-10-30": {"rows": [{"sym": "AAPL"}]}, "2027-01-29": {"rows": [{"sym": "AAPL"}]},
           "2026-10-15": {"rows": [{"sym": "JPM"}]}}
     rep = IB.next_reports(ed, TODAY)

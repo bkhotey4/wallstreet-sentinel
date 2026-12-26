@@ -82,6 +82,11 @@ def main() -> None:
                "he was retiring from the Company effective December 31, 2026.") == ("離職", "財務長")      # AT&T's long cover page
     assert lab(head + "(d) On October 20, 2026, Daniel Brennan was appointed as a new member of the board of directors. Mr. Brennan served as "
                "the Chief Financial Officer of X until he retired in 2025.") == ("任命", "董事")
+    # 2026-12-26: CrowdStrike's deferred-pay plan was titled 「高層任命」 — 「may elect to defer」 is a choice, not an election
+    assert lab(head + "On December 21, 2026, the Compensation Committee approved an amendment to the Deferred Compensation Plan. Participants "
+               "in the Amended DCP may elect to defer up to 100% of Equity Awards. Individual participants may elect to settle such Equity Awards "
+               "on a fixed payment schedule. Participants will have the opportunity to elect during specified open window periods.") == ("薪酬安排", "")
+    assert lab(head + "On December 21, 2026, the Board elected Jane Roe to serve as a director of the Company, effective immediately.") == ("任命", "董事")
     assert S.title_of("NVDA", "輝達", {"what": "", "seat": ""}) == "SEC 申報：輝達（NVDA）高層人事異動（8-K 第 5.02 項）"
 
     real = S.http.get

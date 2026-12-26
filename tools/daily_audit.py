@@ -251,17 +251,37 @@ def ipo_blank_price(html: str, today) -> List[str]:
     return out
 
 
-def missing_rule_releases(ahead: List[Dict], today, days: int = 7) -> List[str]:
-    """Releases whose day follows a published fixed rule (ISM: 1st / 3rd business day) that fall in the next `days` days
-    but are not in upcoming.json.  11-29: the cloud list had ISM services 12/3 but not ISM manufacturing 12/1."""
-    from datetime import timedelta
+def missing_rule_releases(ahead: List[Dict], today, days: int = 7, minutes: Optional[Dict[str, str]] = None) -> List[str]:
+    """Releases whose day follows a published fixed rule (ISM: 1st / 3rd business day) or stands in the Fed's own calendar
+    (`minutes`) that fall in the next `days` days but are not in upcoming.json.  11-29: the cloud list had ISM services 12/3
+    but not ISM manufacturing 12/1."""
+    from datetime import date, timedelta
     from wsb.data import econ_official as EO
     have = {(x.get("key"), str(x.get("et") or "")[:10]) for x in ahead if x.get("kind") == "macro"}
+    gap = lambda a, b: abs((date.fromisoformat(a) - date.fromisoformat(b)).days)  # noqa: E731
     out = []
     for day, names in sorted(EO.ism_days(today + timedelta(days=1), today + timedelta(days=days)).items()):
         key = "ism_mfg" if "ISM Manufacturing PMI" in names else "ism_svc"
-        if (key, day) not in have:
+        if not any(k == key and d and gap(d, day) <= EO.ISM_NEAR_DAYS for k, d in have):    # a source's own date may differ by a day
             out.append(f"{'ISM 製造業' if key == 'ism_mfg' else 'ISM 服務業'} {day}")
+    for day in sorted(minutes or {}):                          # 12-26: the 12/30 FOMC minutes were in no list
+        if (today + timedelta(days=1)).isoformat() <= day <= (today + timedelta(days=days)).isoformat() and ("minutes", day) not in have:
+            out.append(f"聯準會會議紀錄 {day}")
+    return out
+
+
+def twin_releases(ahead: List[Dict], within: int = 5) -> List[str]:
+    """Pure: the same monthly release listed on two days close together — one of the dates is wrong.  12-26: ISM manufacturing
+    stood on 1/4 (our rule) and 1/5 (the source) and nothing noticed."""
+    from datetime import date
+    by: Dict[str, List[str]] = {}
+    for x in ahead:
+        if x.get("kind") == "macro" and x.get("key") and x.get("et"):
+            by.setdefault(x["key"], []).append(str(x["et"])[:10])
+    out = []
+    for k, ds in by.items():
+        ds = sorted(set(ds))
+        out += [f"{k} {a}／{b}" for a, b in zip(ds, ds[1:]) if (date.fromisoformat(b) - date.fromisoformat(a)).days <= within]
     return out
 
 
@@ -578,7 +598,10 @@ def _s_ahead(rep, until):
     except Exception:  # noqa: BLE001
         rep["ahead"] = []
     try:                                                      # 11-29: ISM mfg 12/1 was missing (cloud: Nasdaq blocked, ISM not in FRED)
-        rep["ahead_missing"] = missing_rule_releases(rep["ahead"], us_today()) if rep["ahead"] else []
+        import asyncio
+        from wsb.data import econ_official as EO
+        rep["ahead_missing"] = missing_rule_releases(rep["ahead"], us_today(), minutes=asyncio.run(EO.minutes_days())) if rep["ahead"] else []
+        rep["ahead_twins"] = twin_releases(rep["ahead"])
     except Exception as e:  # noqa: BLE001
         rep["ahead_missing"], rep["ahead_missing_error"] = [], str(e)
 
@@ -653,7 +676,8 @@ def _s_hand_seeds(rep, until):
     try:
         from datetime import date
         feed = Path(__file__).resolve().parents[2] / "wallstreet-sentinel" / "research_feed"
-        rep["hand_seeds"] = stale_hand_seeds(feed, time.time()) + missing_etf_reviews(feed, date.today())
+        from wsb.data import policy_dates as PD
+        rep["hand_seeds"] = stale_hand_seeds(feed, time.time()) + missing_etf_reviews(feed, date.today()) + PD.stale(date.today())
     except Exception as e:  # noqa: BLE001
         rep["hand_seeds"], rep["hand_seeds_error"] = [], str(e)
 
@@ -971,6 +995,8 @@ def summary(rep: Dict) -> str:
                                           for x in (rep.get("ahead") or [])[:10]))
     if rep.get("ahead_missing"):
         lines.append("⚠ 固定規則排得出、但 upcoming.json 沒有的總經發布（倒數與口播都會漏）：" + "、".join(rep["ahead_missing"]))
+    if rep.get("ahead_twins"):
+        lines.append("⚠ 同一份報告在幾天內列了兩個日期（其中一個是錯的）：" + "、".join(rep["ahead_twins"]))
     lines += scan_lines(rep)
     return "\n".join(lines)
 

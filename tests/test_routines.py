@@ -149,6 +149,12 @@ def test_caught_up():
         # 12-22: a second share class (HEI-A) rides on its base symbol's read; an unread base still counts as missing
         assert R.caught_up(p, rel + [{"sym": "KR-A", "date": "2026-12-03"}])
         assert R.uncovered(p, rel + [{"sym": "BF-B", "date": "2026-12-03"}]) == ["BF-B 12-03"]
+    # 12-26: 財報前瞻 has nothing to write when nobody reports in the next 3 days
+    cal = {"stale": False, "today_et": "2026-12-26", "days": {"2027-01-05": [{"sym": "STZ", "mcap_b": 23.8, "curated": False}]}}
+    assert R.preview_empty(cal, [{"outcome": "x"}]) is True
+    assert R.preview_empty(cal, [{"sym": "MU"}]) is False                                  # a written preview still waits for its outcome
+    assert R.preview_empty({**cal, "today_et": "2027-01-02"}, []) is False                  # STZ is 3 days away
+    assert R.preview_empty({**cal, "stale": True}, []) is None and R.preview_empty({**cal, "days": {}}, []) is None
     test_stamp_idle()
 
 

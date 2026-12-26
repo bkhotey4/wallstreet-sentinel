@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import time
 from datetime import date, datetime, timedelta, timezone
 from typing import Dict, List, Optional, Tuple
@@ -54,6 +55,10 @@ ISM_RULE: Dict[str, Tuple[int, int, int, List[str]]] = {   # key → (第幾個�
     "ism_mfg": (1, 10, 0, ["ISM Manufacturing PMI", "ISM Manufacturing New Orders Index", "ISM Manufacturing Prices"]),
     "ism_svc": (3, 10, 0, ["ISM Non-Manufacturing PMI", "ISM Non-Manufacturing Prices"]),
 }
+# 1 月例外：製造業晚一個營業日（第 2 個）、服務業第 4 個。本站存的實際公布日：2025-01-03／01-07、2026-01-05／01-07，
+# 其他月份（2025-01～2026-12）都符合上面的規則（2026-12-26 逐月核對；ISM 官方日程頁要登入，讀不到）。
+ISM_JAN_SHIFT = 1
+ISM_NEAR_DAYS = 4                 # 同一份報告在幾天內已有來源給的日子 → 用來源的，不再用規則多排一天
 
 
 def ism_days(lo: date, hi: date) -> Dict[str, List[str]]:
@@ -64,12 +69,12 @@ def ism_days(lo: date, hi: date) -> Dict[str, List[str]]:
     y, m = lo.year, lo.month
     while date(y, m, 1) <= hi:
         bdays, d = [], date(y, m, 1)
-        while len(bdays) < 3:
+        while len(bdays) < 3 + ISM_JAN_SHIFT:
             if d.weekday() < 5 and d.isoformat() not in hol:
                 bdays.append(d)
             d += timedelta(days=1)
         for _k, (n, _hh, _mm, names) in ISM_RULE.items():
-            day = bdays[n - 1]
+            day = bdays[n - 1 + (ISM_JAN_SHIFT if m == 1 else 0)]
             if lo <= day <= hi:
                 out.setdefault(day.isoformat(), []).extend(names)
         y, m = (y + 1, 1) if m == 12 else (y, m + 1)
@@ -77,9 +82,30 @@ def ism_days(lo: date, hi: date) -> Dict[str, List[str]]:
 
 
 def add_ism(days: Dict[str, Dict], today: date, ahead: int, ff: Optional[List[Dict]] = None) -> int:
-    """Future ISM days that hold no ISM row get time-only rows (src "rule"); days that have them are left alone."""
+    """Future ISM days that hold no ISM row get time-only rows (src "rule"); days that have them are left alone.
+    12-26: the list showed ISM manufacturing on both 1/4 (rule) and 1/5 (Nasdaq).  A rule row goes away when the rule no longer
+    gives that day or when a source has the same report within ISM_NEAR_DAYS."""
     changed = 0
-    for day, names in ism_days(today, today + timedelta(days=ahead)).items():
+    valid = ism_days(today, today + timedelta(days=ahead))
+    sourced = {(r["name"].lower(), k) for k, rec in days.items() for r in rec.get("rows") or [] if r.get("src") != "rule"
+               and r["name"].lower().startswith("ism ")}
+
+    def near(name: str, day: str) -> bool:
+        d = date.fromisoformat(day)
+        return any(n == name.lower() and abs((date.fromisoformat(k) - d).days) <= ISM_NEAR_DAYS for n, k in sourced)
+
+    for day in [k for k in days if k >= today.isoformat()]:
+        rows = days[day].get("rows") or []
+        keep = [r for r in rows if r.get("src") != "rule" or (r["name"] in valid.get(day, []) and not near(r["name"], day))]
+        if len(keep) != len(rows):
+            changed += 1
+            if keep:
+                days[day]["rows"] = keep
+            else:
+                del days[day]
+    for day, names in valid.items():
+        if any(near(n, day) for n in names):
+            continue                                  # a source already dates this report (the whole report, not single rows)
         rec = days.get(day) or {"ts": time.time(), "rows": [], "final": False}
         rows = rec.get("rows") or []
         have = {r["name"].lower() for r in rows}
@@ -90,6 +116,67 @@ def add_ism(days: Dict[str, Dict], today: date, ahead: int, ff: Optional[List[Di
             continue                                  # the day already has its ISM rows (Nasdaq or an earlier rule pass)
         rows = merge(rows, new, ff)
         rec.update(rows=rows, ts=time.time(), src_fallback=rec.get("src_fallback") or "rule")
+        days[day] = rec
+        changed += 1
+    return changed
+
+
+# FOMC 會議紀錄：日期原本只有 Nasdaq 日曆給；它擋掉程式後，12/30 公布的那份沒有出現在任何倒數（2026-12-26）。
+# 改讀聯準會官網行事曆（和官員講話同一個檔），日期與時間都用官方寫的，不用「三週後」推算。
+FED_CAL = "https://www.federalreserve.gov/json/calendar.json"
+FED_CAL_TTL = 24 * 3600
+MINUTES_NAME = "FOMC Meeting Minutes"            # 和 Nasdaq 同名，macro_events 的 minutes 直接認得
+
+
+def parse_minutes(js: Dict) -> Dict[str, str]:
+    """{iso day: release time UTC} for the FOMC Minutes rows of the Fed's own calendar (rows without a month or time are skipped)."""
+    out: Dict[str, str] = {}
+    for e in js.get("events") or []:
+        if str(e.get("title") or "").strip().lower() != "fomc minutes":
+            continue
+        ym = re.match(r"^(\d{4})-(\d{2})$", str(e.get("month") or ""))
+        dd = re.match(r"^\s*(\d{1,2})\s*$", str(e.get("days") or ""))
+        tm = re.match(r"^\s*(\d{1,2}):(\d{2})\s*([ap])\.?m", str(e.get("time") or ""), re.I)
+        if not (ym and dd and tm):
+            continue
+        try:
+            day = date(int(ym.group(1)), int(ym.group(2)), int(dd.group(1))).isoformat()
+        except ValueError:
+            continue
+        out[day] = et_utc(day, int(tm.group(1)) % 12 + (12 if tm.group(3).lower() == "p" else 0), int(tm.group(2)))
+    return out
+
+
+async def minutes_days() -> Dict[str, str]:
+    """The Fed's minutes dates, cached a day; a failed read keeps the last good list."""
+    d = load()
+    if d.get("minutes") and time.time() - float(d.get("ts_minutes", 0)) < FED_CAL_TTL:
+        return d["minutes"]
+    try:
+        raw = await http.get(FED_CAL, kind="text", headers={"User-Agent": "Mozilla/5.0"}, timeout=60, retries=1)
+        got = parse_minutes(json.loads(raw.lstrip("\ufeff")))
+        if not got:
+            raise ValueError("no FOMC Minutes rows in the Fed calendar")
+    except Exception as e:  # noqa: BLE001
+        log.warning("Fed minutes dates: %s", e)
+        return d.get("minutes") or {}
+    d["minutes"], d["ts_minutes"] = got, time.time()
+    _save(d)
+    return got
+
+
+def add_minutes(days: Dict[str, Dict], got: Dict[str, str], today: date, ahead: int) -> int:
+    """Upcoming minutes days get one time-only row (src "fed") unless the day already has it."""
+    changed = 0
+    for day, utc in got.items():
+        if not today.isoformat() <= day <= (today + timedelta(days=ahead)).isoformat():
+            continue
+        rec = days.get(day) or {"ts": time.time(), "rows": [], "final": False}
+        rows = rec.get("rows") or []
+        if any(r["name"].lower() == MINUTES_NAME.lower() for r in rows):
+            continue
+        rec.update(rows=rows + [{"name": MINUTES_NAME, "utc": utc, "actual": "", "cons": "", "prev": "", "src": "fed"}],
+                   ts=time.time(), src_fallback=rec.get("src_fallback") or "fed")
         days[day] = rec
         changed += 1
     return changed
@@ -345,4 +432,4 @@ async def fill(days: Dict[str, Dict], today: date, ahead: int, ff: Optional[List
                 rec.update(rows=rows, ts=time.time(), src_fallback="fred")
                 days[day] = rec
                 changed += 1
-    return changed + add_ism(days, today, ahead, ff)
+    return changed + add_ism(days, today, ahead, ff) + add_minutes(days, await minutes_days(), today, ahead)

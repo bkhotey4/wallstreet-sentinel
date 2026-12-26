@@ -54,6 +54,10 @@ def test_card():
     assert 'id="st-ldi"' in h and "一句話看懂" in h and "2022" in h and "荷蘭" in h and "250bp" in h
     for w in ("目標價", "買進", "賣出", "低估", "高估"):
         assert w not in h, w
+    # 12-26: a market whose official file stopped is not counted as calm "in the last 3 days"
+    lead = S.ldi_lead([dict(r, emoji="🟢", date="2026-12-17" if r["key"] == "uk" else "2026-12-24") for r in rows])
+    assert lead.startswith("3 個市場") and "英國的官方資料只到 12/17" in lead, lead
+    assert S.ldi_lead([dict(r, emoji="🟢") for r in rows]).startswith("4 個市場")
     assert S.ldi_lead([dict(rows[0], emoji="🔴", state="急升", c3=120.0, p3=99.9)]).startswith("英國 20 年公債 3 天 +120bp")
 
 
