@@ -8,7 +8,7 @@ import threading
 import time
 from typing import Any, List, Optional, Tuple
 
-from .config import DATA_DIR
+from .config import DATA_DIR, SETTINGS
 
 _DB = DATA_DIR / "sentinel.db"
 _LOCK = threading.Lock()
@@ -113,17 +113,24 @@ def event_rows(hours: float = 24) -> List[Tuple]:
                           "WHERE first_ts>? ORDER BY first_ts DESC", (time.time() - hours * 3600,)).fetchall()
 
 
-def tracked_alerts(days: float = 365) -> List[Tuple]:
+def tracked_alerts(days: float = 365, *, include_private: bool = False) -> List[Tuple]:
     with _LOCK:
-        return _C.execute("SELECT ts, key, kind, severity, title, spx, ssi FROM alert_track WHERE ts>? ORDER BY ts",
+        rows = _C.execute("SELECT ts, key, kind, severity, title, spx, ssi FROM alert_track WHERE ts>? ORDER BY ts",
                           (time.time() - days * 86400,)).fetchall()
+    return rows if include_private else [r for r in rows if not is_private_alert(r[1])]
 
 
 PRIVATE_ALERT_PREFIXES = ("pf_dd", "stop:", "conc:", "rules:", "halt_pf:", "mops_pf:", "sec_pf:", "gap_pf:", "iv_pf:", "ipo_pf:")      # holdings-derived → owner DM only, never listed publicly
 
 
 def is_private_alert(key: str) -> bool:
-    return str(key).startswith(PRIVATE_ALERT_PREFIXES)
+    key = str(key)
+    if key.startswith(("sigma:", "split:")):
+        # Market scans also cover symbols pulled in solely by the local portfolio.
+        # Keep the original alert keys so old outbox entries and history are covered too.
+        ticker = key.split(":", 2)[1]
+        return ticker not in SETTINGS.names() and ticker not in SETTINGS.get("alerts", {}).get("key_assets", [])
+    return key.startswith(PRIVATE_ALERT_PREFIXES)
 
 
 def recent_alerts(hours: float = 24, include_private: bool = False) -> List[Tuple[float, str, str]]:

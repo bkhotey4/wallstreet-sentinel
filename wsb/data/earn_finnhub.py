@@ -124,9 +124,16 @@ def merge(days: Dict[str, Dict], got: Dict[str, List[Dict]], covered: Iterable[s
                         r[k] = p[k]
             if r.get("eps_f") is None and p.get("eps_f") is not None and p.get("src") != "sec":
                 r["eps_f"] = p["eps_f"]
+            # A later calendar snapshot can lag the release watcher. Keep confirmed results.
+            if p.get("eps") is not None and r.get("eps") is None:
+                r["eps"] = p["eps"]
+            if p.get("rev") is not None and r.get("rev") is None:
+                r["rev"] = p["rev"]
+            r["surprise"] = surprise(r.get("eps"), r.get("eps_f"))
             rows.append(r)
         have = {r["sym"] for r in rows}
-        rows += [r for r in old_rows if r.get("src") == "sec" and r.get("sym") not in have]   # SEC 8-K rows are facts
+        rows += [r for r in old_rows if r.get("sym") not in have and
+                 (r.get("src") == "sec" or r.get("eps") is not None or r.get("rev") is not None)]
         if not rows and dd.weekday() >= 5:
             continue
         rec = {"ts": now, "rows": rows, "final": settled, "src": "finnhub"}
@@ -135,6 +142,32 @@ def merge(days: Dict[str, Dict], got: Dict[str, List[Dict]], covered: Iterable[s
         if rows != old_rows or old.get("src") != "finnhub":
             changed += 1
         days[d] = rec
+    return changed
+
+
+async def poll_results(days: Dict[str, Dict], day: date) -> Optional[int]:
+    """One bounded request for Discord's release watcher. Only enrich already scheduled companies."""
+    k, d = key(), day.isoformat()
+    if not k:
+        return None
+    js = await http.get(URL, params={"from": d, "to": d}, headers={"X-Finnhub-Token": k}, timeout=8, retries=0)
+    got = parse(js, {}).get(d) or []
+    if not got:
+        return None
+    actuals = {r["sym"]: r for r in got if r.get("eps") is not None}
+    rec = days.get(d) or {}
+    changed = 0
+    for row in rec.get("rows") or []:
+        result = actuals.get(row.get("sym"))
+        if not result or row.get("eps") is not None:
+            continue
+        for field in ("eps", "eps_f", "rev", "rev_f", "fy_q"):
+            if result.get(field) not in (None, "") and row.get(field) in (None, ""):
+                row[field] = result[field]
+        row.update(src="finnhub", surprise=surprise(row["eps"], row.get("eps_f")))
+        changed += 1
+    if changed:
+        rec["ts"] = time.time()
     return changed
 
 

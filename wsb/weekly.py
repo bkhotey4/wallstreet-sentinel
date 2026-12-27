@@ -18,7 +18,7 @@ def _chg(s, n: int) -> Optional[float]:
     return float(s.iloc[-1] / s.iloc[-1 - n] - 1) * 100 if len(s) > n else None
 
 
-def facts(engine, sc: Optional[Dict] = None) -> Dict:
+def facts(engine, sc: Optional[Dict] = None, *, private: bool = True) -> Dict:
     m, st = engine.market, engine.stress
     out: Dict = {"asof": date.today().isoformat()}
     out["spx_week"] = _chg(m.series("^GSPC"), 5)
@@ -38,13 +38,13 @@ def facts(engine, sc: Optional[Dict] = None) -> Dict:
     last = store.kv_get("weekly_last") or {}
     out["stage_prev"] = PB.STAGES[last["stage"]]["name"] if last.get("stage") is not None else None
     # alerts this week
-    rows = store.alerts_since(168)
+    rows = [r for r in store.alerts_since(168) if private or not store.is_private_alert(r[1])]
     risk = [r for r in rows if SC.family(r[1]) != "其他" and not r[1].startswith(("sigma:",))]
     out["alerts_total"] = len(rows)
     out["alerts_crit"] = sum(1 for r in rows if r[2].startswith("🚨"))
     out["alerts_top"] = [(r[2], r[3][:60]) for r in (risk or rows)[:6]]
     # portfolio attribution (5 sessions)
-    pf = engine.portfolio or {}
+    pf = (engine.portfolio or {}) if private else {}
     contrib: List[Dict] = []
     tot_ret = None
     if pf and not pf.get("error"):
@@ -64,11 +64,12 @@ def facts(engine, sc: Optional[Dict] = None) -> Dict:
                 c["contrib"] = c["ret"] * c["v0"] / t0
             tot_ret = sum(c["contrib"] for c in contrib)
         contrib.sort(key=lambda c: c.get("contrib", 0))
-    out["pf_week"] = tot_ret
-    out["pf_contrib"] = contrib
-    out["pf_beta"] = pf.get("beta") if pf and not pf.get("error") else None
+    if private:
+        out["pf_week"] = tot_ret
+        out["pf_contrib"] = contrib
+        out["pf_beta"] = pf.get("beta") if pf and not pf.get("error") else None
     # events next 8 days
-    out["events"] = [e for e in engine.calendar.upcoming(8)]
+    out["events"] = [e for e in engine.calendar.upcoming(8) if private or e.get("type") != "earnings"]
     # rule report card
     out["families"] = (sc or {}).get("families", {})
     out.update(board_facts(engine))

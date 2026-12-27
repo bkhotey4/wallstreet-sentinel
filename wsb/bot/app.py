@@ -201,10 +201,23 @@ class Sentinel(commands.Bot):
 
     @staticmethod
     def _all_dm(targets) -> bool:
-        dm_cls = getattr(discord, "DMChannel", ())
-        it_cls = getattr(discord, "Interaction", ())
-        return bool(targets) and all((isinstance(t, dm_cls) if dm_cls else False) or getattr(t, "recipient", None) is not None
-                                     or ((isinstance(t, it_cls) and t.guild is None) if it_cls else False) for t in targets)
+        # Group conversations also have no guild. Only a one-to-one channel has a recipient.
+        return bool(targets) and all(getattr(t, "recipient", None) is not None
+                                     and getattr(t, "guild", None) is None for t in targets)
+
+    @staticmethod
+    def _private_audience(targets) -> bool:
+        """Personalize only for the configured owner, including ephemeral slash replies."""
+        owner = _owner_id()
+        if not owner or not targets:
+            return False
+        for t in targets:
+            if isinstance(t, discord.Interaction):
+                if not P.private_reply(t) or str(t.user.id) != owner:
+                    return False
+            elif not Sentinel._all_dm([t]) or str(getattr(t.recipient, "id", None)) != owner:
+                return False
+        return True
 
     async def _targets(self, kind: str, critical: bool = False) -> List[discord.abc.Messageable]:
         """Where to deliver: the configured channel and/or the owner's private messages."""
@@ -629,20 +642,28 @@ class Sentinel(commands.Bot):
     async def _demo(self) -> None:
         eng = self.engine
         targets = await self._targets("briefings")
-        chains = {}
-        for u in ("SPY", "QQQ"):
-            try:
-                chains[u] = await fetch_chain(u)
-            except Exception as ex:  # noqa: BLE001
-                log.warning("demo chain %s failed: %s", u, ex)
-        hres = HG.analyze(eng.portfolio, chains, eng.stress.score if eng.stress else None) if chains else {"error": "CBOE 無資料"}
-        sres = SC.evaluate(store.tracked_alerts(365), eng.market.series("^GSPC"))
         from . import slides as S
-        log.info("demo → chains=%s style=%s", list(chains), P.style())
+        log.info("demo → style=%s", P.style())
         for t in targets:
-            await P.deliver(t, content="## 新版投影片呈現示範",
-                            slides=lambda: (S.deck_risk(eng, ("overview", "blocks", "markets", "trend", "crash"))
-                                            + S.deck_portfolio(eng) + S.deck_hedge(eng, hres) + S.deck_scorecard(eng, sres)))
+            private = self._private_audience([t])
+            hres = None
+            if private:
+                chains = {}
+                for u in ("SPY", "QQQ"):
+                    try:
+                        chains[u] = await fetch_chain(u)
+                    except Exception as ex:  # noqa: BLE001
+                        log.warning("demo chain %s failed: %s", u, ex)
+                hres = HG.analyze(eng.portfolio, chains, eng.stress.score if eng.stress else None) if chains else {"error": "CBOE 無資料"}
+            sres = SC.evaluate(store.tracked_alerts(365, include_private=private), eng.market.series("^GSPC"))
+
+            def deck(private=private, sres=sres, hres=hres):
+                pages = S.deck_risk(eng, ("overview", "blocks", "markets", "trend", "crash"))
+                if private:
+                    pages = pages + S.deck_portfolio(eng) + S.deck_hedge(eng, hres)
+                return pages + S.deck_scorecard(eng, sres)
+
+            await P.deliver(t, content="## 新版投影片呈現示範", slides=deck)
 
     async def _heartbeat(self) -> None:
         flag = DATA_DIR / "restart.flag"
@@ -1588,6 +1609,14 @@ class Sentinel(commands.Bot):
         if not box:
             return
         box, expired = TR.prune(box, store.alert_sent)
+        # An older session may have queued a personal symbol in the channel digest.
+        # Preserve the original timestamp and retry through the private outbox.
+        private_keys = [k for k in box if store.is_private_alert(k)]
+        if private_keys:
+            pending = store.kv_get("alert_pending") or {}
+            for key in private_keys:
+                pending.setdefault(key, box.pop(key))
+            store.kv_set("alert_pending", pending)
         for k in expired:
             log.warning("digest alert %s not delivered within 24 h — dropped", k)
         if not TR.due(box, minutes=float(TC.get("digest_minutes", 60))):
@@ -1626,7 +1655,7 @@ class Sentinel(commands.Bot):
         store.kv_set("alert_digest", box)
 
     async def _alert_ai(self, fire: List[Alert], targets) -> None:
-        pack = context.build(self.engine, "full", private=self._all_dm(targets))
+        pack = context.build(self.engine, "full", private=self._private_audience(targets))
         txt, eng_name = await llm.complete(prompts.SYSTEM, pack + "\n\n" + prompts.ALERT.format(
             alerts="\n".join(f"- {a.title}: {a.detail}" for a in fire)), 1500)
         for t in targets:
@@ -1728,8 +1757,9 @@ class Sentinel(commands.Bot):
         key = f"scorecard:{now:%Y%m%d}"
         if wk and self._due(now, wk.get("time", "20:00"), [wk.get("weekday", 6)], key):
             async def _sc():
-                res = SC.evaluate(store.tracked_alerts(365), self.engine.market.series("^GSPC"))
                 for t in await self._targets("briefings"):
+                    rows = store.tracked_alerts(365, include_private=self._private_audience([t]))
+                    res = SC.evaluate(rows, self.engine.market.series("^GSPC"))
                     await P.deliver(t, slides=lambda: _S().deck_scorecard(self.engine, res),
                                     embeds=lambda: E.scorecard(self.engine, res))
             self.spawn(self._run_job(key, _sc()), key)
@@ -1747,7 +1777,7 @@ class Sentinel(commands.Bot):
             return None
         df = FOMC.diff(prev, new)
         eng = self.engine
-        pack = context.build(eng, "full", private=self._all_dm(targets or []))
+        pack = context.build(eng, "full", private=self._private_audience(targets or []))
         fmt_ = lambda xs: "\n".join(f"- {x}" for x in xs) or "（無）"          # noqa: E731
         txt, name = await llm.complete(prompts.SYSTEM, pack + "\n\n" + prompts.FOMC_TONE.format(
             date=d.isoformat(), prev_date=pd_.isoformat(), removed=fmt_(df["removed"][:12]), added=fmt_(df["added"][:12])), 2200)
@@ -1776,12 +1806,9 @@ class Sentinel(commands.Bot):
 
     async def send_weekly(self, targets) -> None:
         eng = self.engine
-        sc = SC.evaluate(store.tracked_alerts(365), eng.market.series("^GSPC"))
-        f = WK.facts(eng, None if sc.get("error") else sc)
-        priv = self._all_dm(targets)
-        if not priv:                                           # channel copy: no portfolio attribution
-            for k in ("pf_week", "pf_contrib"):
-                f.pop(k, None)
+        priv = self._private_audience(targets)
+        sc = SC.evaluate(store.tracked_alerts(365, include_private=priv), eng.market.series("^GSPC"))
+        f = WK.facts(eng, None if sc.get("error") else sc, private=priv)
         pack = context.build(eng, "full", private=priv)
         txt, name = await llm.complete(prompts.SYSTEM, pack + "\n\n" + prompts.WEEKLY.format(facts=WK.facts_text(f)), 3000)
         self._ai_gate(name)
@@ -1792,7 +1819,7 @@ class Sentinel(commands.Bot):
 
     async def send_morning(self, targets, title: str, session: str) -> None:
         eng = self.engine
-        facts, txt, name = await MO.morning_call(eng, title, session, private=self._all_dm(targets))
+        facts, txt, name = await MO.morning_call(eng, title, session, private=self._private_audience(targets))
         self._ai_gate(name)
         theme = MO.first_section(txt)
         sent = False
@@ -1804,7 +1831,7 @@ class Sentinel(commands.Bot):
 
     async def send_earnings_board(self, targets, private: bool = True) -> None:
         eng = self.engine
-        board, txt, name = await MO.earnings_board(eng, private=private and self._all_dm(targets))
+        board, txt, name = await MO.earnings_board(eng, private=private and self._private_audience(targets))
         self._ai_gate(name)
         for t in targets:
             await P.deliver(t, slides=lambda: _S().deck_earnings_board(board), text=txt,
@@ -1814,7 +1841,7 @@ class Sentinel(commands.Bot):
         eng = self.engine
         if not eng.taiwan.flows and not eng.taiwan.futures:
             await eng.taiwan.refresh()
-        pack = context.build(eng, "asia", private=self._all_dm(targets))
+        pack = context.build(eng, "asia", private=self._private_audience(targets))
         txt, name = await llm.complete(prompts.SYSTEM, pack + "\n\n" + prompts.TAIWAN.format(
             title=title, extra="\n".join(eng.taiwan.summary_lines())), 2500)
         self._ai_gate(name)
@@ -1834,7 +1861,7 @@ class Sentinel(commands.Bot):
             return await self.send_morning(targets, title, session)
         focus = {"us_close": "us", "us_pre": "us", "asia_open": "asia", "europe": "europe",
                  "weekend": "full"}.get(kind, "full")
-        pack = context.build(self.engine, focus, private=self._all_dm(targets))
+        pack = context.build(self.engine, focus, private=self._private_audience(targets))
         txt, eng_name = await llm.complete(prompts.SYSTEM, pack + "\n\n" + prompts.FULL_BRIEF.format(title=title), 6000)
         self._ai_gate(eng_name)
         from . import slides as S
@@ -1989,7 +2016,10 @@ def is_owner(it: discord.Interaction) -> bool:
     oid = _owner_id()
     if oid:
         return str(it.user.id) == oid
-    # no owner configured yet → server admins only
+    # Do not grant a server administrator access to an unclaimed personal portfolio.
+    if SETTINGS.get("portfolio", {}).get("enabled"):
+        return False
+    # Admin setup remains available on installations without a personal portfolio.
     return bool(it.guild and getattr(it.user, "guild_permissions", None) and it.user.guild_permissions.manage_guild)
 
 
@@ -2000,7 +2030,9 @@ def register_commands(bot: Sentinel) -> None:
         name = it.command.name if it.command else str((it.data or {}).get("name", ""))
         if name in PUBLIC_COMMANDS or is_owner(it):
             return True
-        await it.response.send_message("🔒 這個指令只限 bot 擁有者使用（涉及持倉或 bot 控制）。", ephemeral=True)
+        msg = ("🔒 這個指令只限 bot 擁有者使用（涉及持倉或 bot 控制）。" if _owner_id() else
+               "🔒 尚未指定 Bot 擁有者。請由部署者在本機設定 OWNER_USER_ID。")
+        await it.response.send_message(msg, ephemeral=True)
         return False
     tree.interaction_check = _check  # type: ignore[assignment]
 
@@ -2020,7 +2052,7 @@ def register_commands(bot: Sentinel) -> None:
 
     async def ready_or_wait(it: discord.Interaction) -> bool:
         if not eng.ready and eng.stress is None:
-            await it.followup.send("⏳ 資料引擎首次啟動中（下載全球 20 年歷史約 1–3 分鐘），請稍後再試。")
+            await it.followup.send("⏳ 資料引擎首次啟動中（下載全球 20 年歷史約 1–3 分鐘），請稍後再試。", ephemeral=P.private_reply(it))
             return False
         return True
 
@@ -2044,7 +2076,7 @@ def register_commands(bot: Sentinel) -> None:
 
     @tree.command(name="command", description="戰情總控台：風險階段、衝擊雷達、風險劇本行動清單、事件日曆")
     async def command(it: discord.Interaction):
-        await it.response.defer(thinking=True)
+        await P.defer_reply(it, private=True)
         if await ready_or_wait(it):
             await P.deliver(it, slides=lambda: CMD.deck_command(eng), embeds=lambda: CMD.embed_command(eng))
 
@@ -2071,16 +2103,16 @@ def register_commands(bot: Sentinel) -> None:
     @tree.command(name="intel", description="情報融合：新聞情報 × 市場價格 × 總經象限 → 新聞是否被價格確認＋證據帳本")
     @app_commands.describe(ai="加上 AI 情報融合研判（僅擁有者）")
     async def intel(it: discord.Interaction, ai: bool = False):
-        await it.response.defer(thinking=True)
+        own = is_owner(it)
+        await P.defer_reply(it, private=own)
         if not await ready_or_wait(it):
             return
         txt, name = None, ""
-        if ai and is_owner(it):
+        if ai and own:
             pack = context.build(eng, "full")
             txt, name = await llm.complete(prompts.SYSTEM, pack + "\n\n" + prompts.INTEL, 4000)
         elif ai:
             await it.followup.send("🔒 AI 研判僅限擁有者；以下為數據版。", ephemeral=True)
-        own = is_owner(it)
         await P.deliver(it, slides=lambda: CMD.deck_intel(eng, private=own), embeds=lambda: CMD.embed_intel(eng, private=own),
                         text=txt, title="情報融合研判", engine_name=name)
 
@@ -2253,19 +2285,19 @@ def register_commands(bot: Sentinel) -> None:
 
     @tree.command(name="portfolio", description="持倉風險駕駛艙：VaR、β、風險貢獻、集中度")
     async def portfolio(it: discord.Interaction):
-        await it.response.defer(thinking=True)
+        await P.defer_reply(it, private=True)
         if await ready_or_wait(it):
             await P.deliver(it, slides=lambda: _S().deck_portfolio(eng)[:-1], embeds=lambda: E.portfolio(eng))
 
     @tree.command(name="xray", description="持倉 X 光：獨立押注數、相關群聚、自訂情境、波動停損線、事件暴露")
     async def xray(it: discord.Interaction):
-        await it.response.defer(thinking=True)
+        await P.defer_reply(it, private=True)
         if await ready_or_wait(it):
             await P.deliver(it, slides=lambda: CMD.deck_xray(eng), embeds=lambda: CMD.embed_xray(eng))
 
     @tree.command(name="stresstest", description="用真實歷史危機價格重播你的持倉")
     async def stresstest(it: discord.Interaction):
-        await it.response.defer(thinking=True)
+        await P.defer_reply(it, private=True)
         if await ready_or_wait(it):
             await P.deliver(it, slides=lambda: _S().deck_portfolio(eng)[-1:], embeds=lambda: E.stress_test(eng))
 
@@ -2277,14 +2309,15 @@ def register_commands(bot: Sentinel) -> None:
 
     @tree.command(name="calendar", description="未來 14 天：FOMC、CPI/非農等總經數據、持股財報")
     async def calendar(it: discord.Interaction):
-        await it.response.defer(thinking=True)
         own = is_owner(it)
+        await P.defer_reply(it, private=own)
         await P.deliver(it, slides=lambda: P.v_calendar(eng, own), embeds=lambda: E.calendar(eng, own))
 
     @tree.command(name="quote", description="任一標的機構級快速診斷（全球代號，如 NVDA、2330.TW、^N225、BTC-USD）")
     @app_commands.describe(ticker="Yahoo Finance 代號", ai="是否加上 AI 研判")
     async def quote(it: discord.Interaction, ticker: str, ai: bool = False):
-        await it.response.defer(thinking=True)
+        use_ai = ai and is_owner(it)
+        await P.defer_reply(it, private=use_ai)
         t = ticker.strip().upper()
         try:
             s = eng.market.series(t)
@@ -2293,7 +2326,7 @@ def register_commands(bot: Sentinel) -> None:
             info = await fetch_info(t)
             st = _ticker_stats(s, eng.market.series("SPY"))
         except Exception as ex:  # noqa: BLE001
-            await it.followup.send(f"❌ 無法取得 {t}：{ex}")
+            await it.followup.send(f"❌ 無法取得 {t}：{ex}", ephemeral=P.private_reply(it))
             return
         e = discord.Embed(title=f"🔎 {info.get('shortName', t)} ({t})", color=0x2980B9)
         f = context.f
@@ -2304,10 +2337,9 @@ def register_commands(bot: Sentinel) -> None:
         if info:
             e.add_field(name="基本面", value="\n".join(f"{k}: {v}" for k, v in info.items() if k != "shortName")[:1024])
         txt, name = None, ""
-        if ai and not is_owner(it):                       # AI runs on the owner's credits and sees holdings
+        if ai and not use_ai:                            # AI runs on the owner's credits and sees holdings
             await it.followup.send("🔒 AI 研判僅限擁有者；以下為數據版。", ephemeral=True)
-            ai = False
-        if ai:
+        if use_ai:
             pack = context.build(eng, "us")
             txt, name = await llm.complete(prompts.SYSTEM, pack + "\n\n" + prompts.TICKER.format(
                 t=t, extra=json.dumps({**st, **info}, ensure_ascii=False, default=str)), 2000)
@@ -2317,7 +2349,7 @@ def register_commands(bot: Sentinel) -> None:
     @tree.command(name="brief", description="首席策略師完整研判（AI + 全部即時數據）")
     @app_commands.choices(focus=FOCUS)
     async def brief(it: discord.Interaction, focus: Optional[app_commands.Choice[str]] = None):
-        await it.response.defer(thinking=True)
+        await P.defer_reply(it, private=True)
         if not await ready_or_wait(it):
             return
         fv = focus.value if focus else "full"
@@ -2329,14 +2361,14 @@ def register_commands(bot: Sentinel) -> None:
 
     @tree.command(name="fomc", description="最近一次 FOMC 聲明 vs 上次：逐句差異與 AI 鷹鴿語氣解讀")
     async def fomc(it: discord.Interaction):
-        await it.response.defer(thinking=True)
+        await P.defer_reply(it, private=True)
         try:
             pair = await FOMC.latest_pair(max_age_days=200)
         except Exception as e:  # noqa: BLE001
-            await it.followup.send(f"❌ 無法取得聯準會行事曆：{str(e)[:80]}")
+            await it.followup.send(f"❌ 無法取得聯準會行事曆：{str(e)[:80]}", ephemeral=True)
             return
         if not pair or not pair[3]:
-            await it.followup.send("目前抓不到最近兩次 FOMC 聲明（聯準會網站格式或網路問題），稍後再試。")
+            await it.followup.send("目前抓不到最近兩次 FOMC 聲明（聯準會網站格式或網路問題），稍後再試。", ephemeral=True)
             return
         d, new, pd_, prev = pair
         df = FOMC.diff(prev, new)
@@ -2348,7 +2380,7 @@ def register_commands(bot: Sentinel) -> None:
 
     @tree.command(name="ask", description="用全部即時數據回答你的任何金融問題（可連續追問，reset=True 開新話題）")
     async def ask(it: discord.Interaction, question: str, reset: bool = False):
-        await it.response.defer(thinking=True)
+        await P.defer_reply(it, private=True)
         if not await ready_or_wait(it):
             return
         uid = it.user.id
@@ -2364,11 +2396,11 @@ def register_commands(bot: Sentinel) -> None:
 
     @tree.command(name="weekly", description="每週復盤：本週回顧、持倉歸因、警報成績、下週事件（AI 評論）")
     async def weekly(it: discord.Interaction):
-        await it.response.defer(thinking=True)
+        await P.defer_reply(it, private=True)
         if not await ready_or_wait(it):
             return
-        sc = SC.evaluate(store.tracked_alerts(365), eng.market.series("^GSPC"))
-        f = WK.facts(eng, None if sc.get("error") else sc)
+        sc = SC.evaluate(store.tracked_alerts(365, include_private=True), eng.market.series("^GSPC"))
+        f = WK.facts(eng, None if sc.get("error") else sc, private=True)
         txt, name = await llm.complete(prompts.SYSTEM, context.build(eng, "full") + "\n\n" + prompts.WEEKLY.format(facts=WK.facts_text(f)), 3000)
         await P.deliver(it, slides=lambda: CMD.deck_weekly(f), embeds=lambda: CMD.embed_weekly(f), text=txt,
                         title="每週復盤與下週展望", engine_name=name)
@@ -2382,7 +2414,7 @@ def register_commands(bot: Sentinel) -> None:
 
     @tree.command(name="inbox", description="事件收件匣：最近 24 小時的官方事件、送達與延遲、待送與重試")
     async def inbox(it: discord.Interaction):
-        await it.response.send_message(embed=E.inbox(store.event_rows(24), private=it.guild is None))
+        await it.response.send_message(embed=E.inbox(store.event_rows(24), private=True), ephemeral=True)
 
     @tree.command(name="setchannel", description="把目前頻道設為 警報 / 定時簡報 推播頻道")
     @app_commands.choices(kind=[app_commands.Choice(name="即時警報", value="alerts"),
@@ -2435,7 +2467,7 @@ def register_commands(bot: Sentinel) -> None:
 
     @tree.command(name="hedge", description="避險成本計算器：保護持倉要花多少、跌 10%/20% 能拿回多少")
     async def hedge(it: discord.Interaction):
-        await it.response.defer(thinking=True)
+        await P.defer_reply(it, private=True)
         if not await ready_or_wait(it):
             return
         chains = {}
@@ -2445,15 +2477,16 @@ def register_commands(bot: Sentinel) -> None:
             except Exception as ex:  # noqa: BLE001
                 log.warning("chain %s failed: %s", u, ex)
         if not chains:
-            await it.followup.send("❌ 無法取得 CBOE 選擇權報價，稍後再試")
+            await it.followup.send("❌ 無法取得 CBOE 選擇權報價，稍後再試", ephemeral=True)
             return
         res = HG.analyze(eng.portfolio, chains, eng.stress.score if eng.stress else None)
         await P.deliver(it, slides=lambda: _S().deck_hedge(eng, res), embeds=lambda: E.hedge(eng, res))
 
     @tree.command(name="scorecard", description="警報成績單：警報發出後大盤真的跌了嗎？（對比歷史基準機率）")
     async def scorecard(it: discord.Interaction):
-        await it.response.defer(thinking=True)
-        res = SC.evaluate(store.tracked_alerts(365), eng.market.series("^GSPC"))
+        own = is_owner(it)
+        await P.defer_reply(it, private=own)
+        res = SC.evaluate(store.tracked_alerts(365, include_private=own), eng.market.series("^GSPC"))
         await P.deliver(it, slides=lambda: _S().deck_scorecard(eng, res), embeds=lambda: E.scorecard(eng, res))
 
     @tree.command(name="earnings", description="持股財報：即將公布的隱含波動，或最新一次財報的 AI 快評")
@@ -2461,12 +2494,12 @@ def register_commands(bot: Sentinel) -> None:
     @app_commands.choices(mode=[app_commands.Choice(name="財報快評（最新一次）", value="review"),
                                 app_commands.Choice(name="財報前預告（隱含波動）", value="preview")])
     async def earnings(it: discord.Interaction, ticker: str, mode: Optional[app_commands.Choice[str]] = None):
-        await it.response.defer(thinking=True)
+        await P.defer_reply(it, private=True)
         t = ticker.strip().upper()
         if mode and mode.value == "preview":
             ev = next((e for e in eng.calendar.events if e.get("ticker") == t), None)
             if not ev:
-                await it.followup.send(f"找不到 {t} 未來 60 天的財報日期（只追蹤持股）")
+                await it.followup.send(f"找不到 {t} 未來 60 天的財報日期（只追蹤持股）", ephemeral=True)
                 return
             from ..data.options import implied_move
             try:
@@ -2484,26 +2517,27 @@ def register_commands(bot: Sentinel) -> None:
             return
         item = await ER.latest_release(eng, t)
         if not item:
-            await it.followup.send(f"找不到 {t} 近期的財報申報（8-K Item 2.02 / 6-K）")
+            await it.followup.send(f"找不到 {t} 近期的財報申報（8-K Item 2.02 / 6-K）", ephemeral=True)
             return
         await P.deliver(it, text=await ER.analyze_release(eng, item), title=f"{t} 財報快評")
 
     @tree.command(name="morning", description="華爾街晨會簡報：隔夜市場、板塊輪動、異動、今日財報與交易點子")
     async def morning(it: discord.Interaction):
-        await it.response.defer(thinking=True)
+        await P.defer_reply(it, private=True)
         if not await ready_or_wait(it):
             return
         await bot.send_morning([it], "華爾街晨會簡報", "即時")
 
     @tree.command(name="taiwan", description="台股籌碼情報：三大法人、外資期貨、台指期日夜盤、權值股月營收")
     async def taiwan_cmd(it: discord.Interaction):
-        await it.response.defer(thinking=True)
+        await P.defer_reply(it, private=True)
         await bot.send_taiwan([it])
 
     @tree.command(name="earnings_week", description="華爾街財報季看板：本週重要財報 + 上週超預期/不如預期與股價反應")
     async def earnings_week(it: discord.Interaction):
-        await it.response.defer(thinking=True)
-        await bot.send_earnings_board([it], private=is_owner(it))
+        own = is_owner(it)
+        await P.defer_reply(it, private=own)
+        await bot.send_earnings_board([it], private=own)
 
     ALERT_OPS = [app_commands.Choice(name="價格高於", value="above"), app_commands.Choice(name="價格低於", value="below"),
                  app_commands.Choice(name="單日漲幅達 %", value="up_pct"), app_commands.Choice(name="單日跌幅達 %", value="down_pct")]

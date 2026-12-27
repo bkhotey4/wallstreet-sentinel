@@ -45,6 +45,7 @@ def main():
     v = O.view({"days": days}, back=21)
     assert v["trust_cs"] == 28198 and v["trust_cs0"] == 17681 and v["for_cn"] == 13016 and v["trust_cs_first"] == 290, v
     t2 = O.line(v, 85100, -107503)
+    assert "台指買權賣方未平倉有 28,198 口" in t2 and "賣出" not in t2
     assert "約占全市場買權未平倉的 33%" in t2 and "約 3,254 口台指期" in t2 and "3%" in t2 and "推論" not in t2, t2
     assert "不是市場一面倒看漲" in t2
     assert "一面倒" not in O.line(v, 200000, None) and "台指期（每口" not in O.line(v, 200000, None)

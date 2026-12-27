@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 import asyncio
-import os
+import json
 import logging
+import os
 import time
 from typing import Any, Dict, Optional, Tuple
 from urllib.parse import urlsplit
@@ -53,11 +54,14 @@ def run(coro):
     return asyncio.run(go())
 
 
-# 12-19 audit: from 12-17 every api.nasdaq.com request (calendar, estimates, financials) hangs until its timeout, from the
-# cloud build and from the PC alike, while a real browser on the same PC still gets the JSON.  One site build spent 22
-# timeouts × 20–41 s ≈ 10 of its 21 minutes waiting on it.  A host that only times out / drops the connection BREAK_N
-# times in a row is skipped for BREAK_S (one request goes through after that to see if it is back); any answer — even an
-# HTTP error — closes the breaker again.  Per process, so a new build always tries the host first.
+# Generic hosts open after four transport errors. Nasdaq is shared by several
+# simultaneous feeds, so start with one short request and let alternate feeds
+# take over on a timeout. Recovery after a pause also uses just one request.
+NASDAQ = "api.nasdaq.com"
+NQ_TIMEOUT = 4.5
+_nq_lock: Optional[asyncio.Lock] = None
+_nq_loop: Optional[asyncio.AbstractEventLoop] = None
+_nq_good_until = 0.0
 BREAK_N, BREAK_S = 4, 20 * 60
 _dead: Dict[str, Tuple[int, float]] = {}            # host → (consecutive dead tries, time the breaker opened)
 DEAD = (asyncio.TimeoutError, aiohttp.ServerDisconnectedError, aiohttp.ClientConnectorError, aiohttp.ClientOSError)
@@ -69,7 +73,11 @@ def _host(url: str) -> str:
 
 def host_down(url: str, now: Optional[float] = None) -> bool:
     n, since = _dead.get(_host(url), (0, 0.0))
-    return n >= BREAK_N and (now or time.time()) - since < BREAK_S
+    return n >= BREAK_N and (time.time() if now is None else now) - since < BREAK_S
+
+
+def nasdaq_paused() -> bool:
+    return host_down("https://" + NASDAQ)
 
 
 def _note(url: str, dead: bool, now: Optional[float] = None) -> None:
@@ -89,27 +97,59 @@ def _note(url: str, dead: bool, now: Optional[float] = None) -> None:
 async def get(url: str, *, kind: str = "json", headers: dict | None = None,
               params: dict | None = None, retries: int = 2, timeout: float = 25) -> Any:
     """kind: json | text | bytes"""
+    global _nq_loop, _nq_lock, _nq_good_until
+    if _host(url) != NASDAQ:
+        return await _request(url, kind, headers, params, retries, timeout)
+    loop = asyncio.get_running_loop()
+    if _nq_loop is not loop:
+        _nq_loop, _nq_lock, _nq_good_until = loop, asyncio.Lock(), 0.0
+    if _nq_good_until <= loop.time() or NASDAQ in _dead:
+        async with _nq_lock:
+            # A waiting caller must re-check the result before starting its own request.
+            if _nq_good_until <= loop.time() or NASDAQ in _dead:
+                result = await _request(url, kind, headers, params, 0, min(timeout, NQ_TIMEOUT))
+                _nq_good_until = loop.time() + BREAK_S
+                return result
+    # Healthy bulk downloads keep their normal time budget and concurrency.
+    return await _request(url, kind, headers, params, 0, timeout)
+
+
+async def _request(url, kind, headers, params, retries, timeout) -> Any:
     if os.environ.get("WSB_OFFLINE"):                 # tests: fail fast instead of waiting on the real network (11-17)
         raise ConnectionError(f"offline (WSB_OFFLINE): {url}")
     if host_down(url):
         raise ConnectionError(f"host not answering, skipped for now: {_host(url)}")
+    nq = _host(url) == NASDAQ
+    limit = aiohttp.ClientTimeout(total=timeout, sock_read=NQ_TIMEOUT if nq else None,
+                                  connect=NQ_TIMEOUT if nq else None)
     last: Exception | None = None
     for attempt in range(retries + 1):
         try:
             s = await session()
-            async with s.get(url, headers=headers, params=params,
-                             timeout=aiohttp.ClientTimeout(total=timeout)) as r:
+            async with s.get(url, headers=headers, params=params, timeout=limit) as r:
                 if r.status == 429:
                     raise aiohttp.ClientResponseError(r.request_info, (), status=429, message="rate limited")
-                _note(url, False)                     # the host answered (an HTTP error is still an answer)
+                if not nq:
+                    _note(url, False)
                 r.raise_for_status()
                 if kind == "json":
-                    return await r.json(content_type=None)
-                if kind == "bytes":
-                    return await r.read()
-                return await r.text()
+                    result = await r.json(content_type=None)
+                elif kind == "bytes":
+                    result = await r.read()
+                else:
+                    result = await r.text()
+                if nq and not nasdaq_paused():
+                    _note(url, False)
+                return result
         except Exception as e:  # noqa: BLE001
             last = e
+            if nq and (isinstance(e, (asyncio.TimeoutError, aiohttp.ClientConnectionError, aiohttp.ClientPayloadError,
+                                      json.JSONDecodeError)) or getattr(e, "status", 0) in (403, 408, 429, 502, 503, 504)):
+                if not nasdaq_paused():
+                    _dead[NASDAQ] = (BREAK_N, time.time())
+                    log.warning("Nasdaq %s: pausing requests for %d min, using fallback sources and cache",
+                                getattr(e, "status", None) or type(e).__name__, BREAK_S // 60)
+                break
             if isinstance(e, DEAD):
                 _note(url, True)
                 if host_down(url):

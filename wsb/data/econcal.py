@@ -183,7 +183,7 @@ def save(days: Dict[str, Dict]) -> None:
         log.warning("econ cache not saved: %s", e)
 
 
-BLOCKED = False                  # the last refresh got no Nasdaq answer at all → the official FRED fallback fills the window
+BLOCKED = False                  # Nasdaq unavailable or interrupted, use the official FRED fallback
 EMPTY_MAX = 5                    # an empty answer for a weekday is retried this many times before it is accepted as final
 
 
@@ -248,6 +248,9 @@ async def refresh(budget_s: Optional[float] = None, force_days: Optional[List[da
     queue += [d for d in hist if d.weekday() < 5 and _due(d, days.get(d.isoformat()), today, now)][: int(c.get("backfill_per_run", 80))]
     n_ok = n_err = 0
     for d in queue:
+        if http.nasdaq_paused():
+            n_err += 1
+            break
         if time.time() - t0 > budget:
             break
         try:
@@ -257,7 +260,7 @@ async def refresh(budget_s: Optional[float] = None, force_days: Optional[List[da
         except Exception as e:  # noqa: BLE001
             n_err += 1
             log.info("econ %s: %s", d, e)
-            if n_err >= 6 and n_ok == 0:
+            if http.nasdaq_paused() or (n_err >= 6 and n_ok == 0):
                 break
         await asyncio.sleep(float(c.get("sleep_s", 0.25)))
     if n_ok:
@@ -266,8 +269,8 @@ async def refresh(budget_s: Optional[float] = None, force_days: Optional[List[da
         save(days)
         _clock_save()
     global BLOCKED
-    BLOCKED = bool(n_err and not n_ok)
-    if n_err and not n_ok:
+    BLOCKED = bool(n_err and (not n_ok or http.nasdaq_paused()))
+    if BLOCKED:
         HEALTH.fail("econ_calendar", RuntimeError(f"{n_err} Nasdaq calendar requests failed"), every=3600)
     else:
         HEALTH.ok("econ_calendar", n_ok, every=3600)
@@ -393,12 +396,13 @@ class EconCalendar:
         res = await asyncio.gather(refresh(budget_s), ff_week(), fomc_meetings(), return_exceptions=True)
         if not isinstance(res[0], Exception):
             self.days = res[0]
-            self.ts = time.time()      # a failed fetch must not make old rows look fresh on the card's stamp
+            if not BLOCKED:
+                self.ts = time.time()
         else:
             log.warning("econ refresh failed: %s", res[0])
         self.ff = res[1] if not isinstance(res[1], Exception) else self.ff
         self.fomc = res[2] if not isinstance(res[2], Exception) else self.fomc
-        if BLOCKED:
+        if BLOCKED or isinstance(res[0], Exception):
             await self.official()
 
     async def official(self) -> int:
@@ -408,7 +412,7 @@ class EconCalendar:
             n = await EO.fill(self.days, us_today(), int(cfg().get("days_ahead", 45)), self.ff)
             if n:
                 save(self.days)
-            self.ts = time.time()
+                self.ts = time.time()
             HEALTH.ok("econ_official", n, every=3600)
             return n
         except Exception as e:  # noqa: BLE001

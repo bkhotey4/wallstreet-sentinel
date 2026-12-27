@@ -24,7 +24,7 @@ import numpy as np
 import pandas as pd
 
 from ..config import DATA_DIR
-from ..data import econcal as EC
+from ..data import econcal as EC, http
 from ..health import HEALTH
 from . import event_clock as CLK
 from . import macro_events as ME
@@ -69,7 +69,6 @@ async def _fetch(day: str) -> Tuple[List[Dict], int]:
     """(US rows, raw row count) of one calendar day; econcal's parser is not used because it would feed the live-calendar
     clock check with years-old days."""
     d = date.fromisoformat(day) + timedelta(days=1)            # Nasdaq's date parameter is one day ahead, see econcal._fetch
-    from ..data import http
     js = await http.get("https://api.nasdaq.com/api/calendar/economicevents", params={"date": d.isoformat()}, headers=EC.NQ_HDR, timeout=20, retries=1)
     raw = ((js or {}).get("data") or {}).get("rows") or []
     us = [{"name": EC.clean(r.get("eventName")), "actual": EC.clean(r.get("actual")), "cons": EC.clean(r.get("consensus")), "prev": EC.clean(r.get("previous"))}
@@ -106,6 +105,9 @@ async def refresh(eng=None, budget_s: float = 90) -> Dict:
         r = _pick(key, rows) if rows else None
         if not (r and r.get("actual")):                        # the live calendar's cache first, then one request per day
             if x not in seen:
+                if http.nasdaq_paused():
+                    bad += 1
+                    continue                 # later dates can still be filled from the calendar cache
                 if time.time() - t0 > budget_s:
                     break
                 try:

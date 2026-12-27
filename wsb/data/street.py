@@ -76,9 +76,10 @@ async def earnings_on(d: date) -> List[Dict]:
         if alt is None:
             raise
         log.info("nasdaq earnings %s unavailable: %d rows from the site's calendar cache", key, len(alt))
-        _cache[key] = (time.time(), alt)
-        return alt
+        return alt  # re-read on the next brief so newly filed reports are visible
     rows = ((js or {}).get("data") or {}).get("rows") or []
+    if not rows:
+        return from_calendar(key) or []
     out = []
     for r in rows:
         out.append({"date": key, "symbol": (r.get("symbol") or "").upper(), "name": re.sub(r",? Inc\.?$|,? Corp(oration)?\.?$", "", r.get("name") or ""),

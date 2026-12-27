@@ -76,7 +76,7 @@ async def _cal_day(d: date) -> List[Dict]:
     return parse_cal(js)
 
 
-CAL_BLOCKED = False             # the last calendar refresh got no Nasdaq answer → SEC 8-K Item 2.02 fills the past days
+CAL_BLOCKED = False             # Nasdaq unavailable or interrupted, use Finnhub and SEC filings
 
 
 async def refresh_calendar(budget_s: float = 90, force_days: Optional[List[date]] = None) -> Dict[str, Dict]:
@@ -100,6 +100,9 @@ async def refresh_calendar(budget_s: float = 90, force_days: Optional[List[date]
     q += sorted(backfill, reverse=True)
     ok = err = 0
     for d in q:
+        if http.nasdaq_paused():
+            err += 1
+            break
         if time.time() - t0 > budget_s:
             break
         try:
@@ -115,7 +118,7 @@ async def refresh_calendar(budget_s: float = 90, force_days: Optional[List[date]
         except Exception as e:  # noqa: BLE001
             err += 1
             log.info("earnings calendar %s: %s", d, e)
-            if err >= 5 and not ok:
+            if http.nasdaq_paused() or (err >= 5 and not ok):
                 break
         await asyncio.sleep(0.25)
     cut = (today - timedelta(days=keep + 5)).isoformat()
@@ -123,8 +126,8 @@ async def refresh_calendar(budget_s: float = 90, force_days: Optional[List[date]
     if ok:
         _save(F_DAYS, days)
     global CAL_BLOCKED
-    CAL_BLOCKED = bool(err and not ok)
-    (HEALTH.fail("earnings_calendar", RuntimeError("Nasdaq earnings calendar failed"), every=3600) if err and not ok
+    CAL_BLOCKED = bool(err and (not ok or http.nasdaq_paused()))
+    (HEALTH.fail("earnings_calendar", RuntimeError("Nasdaq earnings calendar failed"), every=3600) if CAL_BLOCKED
      else HEALTH.ok("earnings_calendar", ok, every=3600))
     return days
 
@@ -148,6 +151,8 @@ async def refresh_surprises(syms: List[str], reported: Dict[str, str], budget_s:
     cache = _load(F_SURP)
     t0, ok = time.time(), 0
     for s in syms:
+        if http.nasdaq_paused():
+            break
         rec = cache.get(s) or {}
         last_seen = max([r.get("date") or "" for r in rec.get("rows", [])] or [""])
         stale = time.time() - float(rec.get("ts", 0)) > 20 * 3600
@@ -158,10 +163,14 @@ async def refresh_surprises(syms: List[str], reported: Dict[str, str], budget_s:
             break
         try:
             js = await http.get(f"https://api.nasdaq.com/api/company/{s.replace('-', '.')}/earnings-surprise", headers=NQ_HDR, timeout=20, retries=1)
-            cache[s] = {"ts": time.time(), "rows": parse_surprise(js)}
-            ok += 1
+            rows = parse_surprise(js)
+            if rows or not rec.get("rows"):
+                cache[s] = {"ts": time.time(), "rows": rows}
+                ok += 1
         except Exception as e:  # noqa: BLE001
             log.info("earnings surprise %s: %s", s, e)
+            if http.nasdaq_paused():
+                break
         await asyncio.sleep(0.3)
     if ok:
         _save(F_SURP, cache)
@@ -312,7 +321,7 @@ async def refresh_facts(syms: List[str], reported: Dict[str, str], budget_s: flo
                 cf = await http.get(f"https://data.sec.gov/api/xbrl/companyfacts/CIK{int(cik):010d}.json", headers=SEC_HDR, timeout=40, retries=1)
                 rows = parse_facts(cf)
                 await asyncio.sleep(0.2)
-            if not rows or rows[-1]["end"] < (date.fromisoformat(today) - timedelta(days=200)).isoformat():
+            if not http.nasdaq_paused() and (not rows or rows[-1]["end"] < (date.fromisoformat(today) - timedelta(days=200)).isoformat()):
                 try:                                       # Nasdaq blocked must not throw away the SEC rows just fetched
                     js = await http.get(f"https://api.nasdaq.com/api/company/{s.replace('-', '.')}/financials", params={"frequency": 2},
                                         headers=NQ_HDR, timeout=20, retries=1)
@@ -321,7 +330,7 @@ async def refresh_facts(syms: List[str], reported: Dict[str, str], budget_s: flo
                         rows = nq
                 except Exception as e:  # noqa: BLE001
                     log.info("facts %s (Nasdaq fallback): %s", s, e)
-            if rows:
+            if rows and rows[-1]["end"] >= last_end:
                 cache[s] = {"ts": time.time(), "q": rows, "cik": cik}
                 ok += 1
         except Exception as e:  # noqa: BLE001
@@ -601,6 +610,8 @@ async def refresh_nq_annual(syms: List[str], budget_s: float = 90) -> Dict[str, 
     cache = _load(F_ANN)
     t0, ok = time.time(), 0
     for s in syms:
+        if http.nasdaq_paused():
+            break
         if time.time() - float((cache.get(s) or {}).get("ts", 0)) < 7 * 86400:
             continue
         if time.time() - t0 > budget_s:
@@ -608,11 +619,14 @@ async def refresh_nq_annual(syms: List[str], budget_s: float = 90) -> Dict[str, 
         try:
             js = await http.get(f"https://api.nasdaq.com/api/company/{s.replace('-', '.')}/financials", params={"frequency": 1},
                                 headers=NQ_HDR, timeout=20, retries=1)
-            cache[s] = {"ts": time.time(), "y": parse_nq_annual(js)}
-            ok += 1
+            rows = parse_nq_annual(js)
+            if rows or not (cache.get(s) or {}).get("y"):
+                cache[s] = {"ts": time.time(), "y": rows}
+                ok += 1
         except Exception as e:  # noqa: BLE001
-            cache[s] = {"ts": time.time() - 6 * 86400, "y": (cache.get(s) or {}).get("y", [])}   # retry tomorrow
             log.info("nasdaq annual %s: %s", s, e)
+            if http.nasdaq_paused():
+                break
         await asyncio.sleep(0.3)
     if ok:
         _save(F_ANN, cache)
@@ -667,7 +681,8 @@ class EarningsData:
         except Exception as e:  # noqa: BLE001
             ok = False
             log.warning("earnings calendar refresh failed: %s", e)
-        if CAL_BLOCKED:
+        if CAL_BLOCKED or not ok:
+            ok = False
             await self.finnhub(b * 0.15)
             await self.official(tech_syms, b * 0.25)
         rep = self.reported()
@@ -714,7 +729,7 @@ class EarningsData:
             n = await EO.fill(self.days, list(dict.fromkeys(tech_syms + cur)), us_today(), int(cfg().get("cal_back", 10)), budget_s)
             if n:
                 _save(F_DAYS, self.days)
-            self.ts = time.time()
+                self.ts = time.time()
             HEALTH.ok("earnings_official", n, every=3600)
             return n
         except Exception as e:  # noqa: BLE001
@@ -726,10 +741,19 @@ class EarningsData:
         try:
             rows = await _cal_day(d)
         except Exception:  # noqa: BLE001
-            await self.official([], 30)                  # Nasdaq blocked → SEC filings instead
+            rows = []
+        if not rows:
+            from . import earn_finnhub as FH
+            try:
+                changed = await FH.poll_results(self.days, d)
+            except Exception as e:  # noqa: BLE001
+                log.info("Finnhub earnings poll %s: %s", d, type(e).__name__)
+                changed = None
+            if changed:
+                _save(F_DAYS, self.days)
+            elif changed is None:                 # no Finnhub coverage, retain the SEC filing fallback
+                await self.official([], 30)
             return (self.days.get(d.isoformat()) or {}).get("rows") or []
-        if not rows:                                 # an empty answer never wipes the rows we already have
-            rows = (self.days.get(d.isoformat()) or {}).get("rows") or []
         self.days[d.isoformat()] = {"ts": time.time(), "rows": rows, "final": False}
         _save(F_DAYS, self.days)
         return rows

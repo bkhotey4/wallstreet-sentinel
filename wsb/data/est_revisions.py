@@ -303,7 +303,7 @@ async def refresh(syms: Iterable[str], budget_s: float = 120, force: bool = Fals
     key = av_key()
     if key and syms and not force and time.time() - float(d.get("nq_ok") or d.get("ts") or 0) > FRESH_S:
         t_av = time.time()
-        probe = t_av - float(d.get("nq_probe", 0)) >= NQ_PROBE_S
+        probe = not http.nasdaq_paused() and t_av - float(d.get("nq_probe", 0)) >= NQ_PROBE_S
         if probe:                                             # one request tells whether Nasdaq is back
             d["nq_probe"] = time.time()
             try:
@@ -315,6 +315,9 @@ async def refresh(syms: Iterable[str], budget_s: float = 120, force: bool = Fals
             a, b, lim = await av_pass(d, syms, days, key, budget_s=max(10.0, budget_s - (time.time() - t_av) - 30))
             _finish_av(d, syms, a, b, lim)
             return d
+    if syms and http.nasdaq_paused():
+        HEALTH.fail("est_revisions", "Nasdaq paused, keeping previous estimates", every=DAY_S)
+        return d
     today, t0 = us_today().isoformat(), time.time()
     ok, bad, empty = 0, 0, []
     gate = asyncio.Semaphore(WORKERS)
@@ -323,12 +326,12 @@ async def refresh(syms: Iterable[str], budget_s: float = 120, force: bool = Fals
         async with gate:
             r = d["syms"].get(s) or {}
             now = time.time()
-            if now - t0 > budget_s:
+            if now - t0 > budget_s or http.nasdaq_paused():
                 return 0, 0
-            r["try"] = now
-            d["syms"][s] = r
             try:
                 got = parse_momentum(await _get(s, "estimate-momentum"))
+                r["try"] = now
+                d["syms"][s] = r
                 if got is None:
                     empty.append(s)                           # judged after the pass: a broken feed is not "no coverage"
                     return 0, 0
@@ -346,10 +349,14 @@ async def refresh(syms: Iterable[str], budget_s: float = 120, force: bool = Fals
                 _snap(d, s, got, today, now)
                 return 1, 0
             except Exception as e:  # noqa: BLE001
+                if not http.nasdaq_paused():  # queued requests skipped by the host breaker are still due
+                    r["try"] = now
+                    d["syms"][s] = r
                 log.info("estimate revisions %s: %s", s, e if str(e) else type(e).__name__)
                 return 0, 1
             finally:
-                await asyncio.sleep(0.25)
+                if not http.nasdaq_paused():
+                    await asyncio.sleep(0.25)
 
     def due(s: str) -> bool:
         r, now = d["syms"].get(s) or {}, time.time()
@@ -357,6 +364,9 @@ async def refresh(syms: Iterable[str], budget_s: float = 120, force: bool = Fals
         return force or (now - float(r.get("ts", 0)) >= DAY_S and now - float(r.get("try", 0)) >= wait)
     for a, b in await asyncio.gather(*(one(s) for s in syms if due(s))):
         ok, bad = ok + a, bad + b
+    if bad and not ok and not empty and http.nasdaq_paused():
+        HEALTH.fail("est_revisions", "Nasdaq paused, keeping previous estimates", every=DAY_S)
+        return d  # keep the original coverage and dates when the first request opened the breaker
     t_now = time.time()
     proven = ok or (t_now - float(d.get("ts", 0)) < FRESH_S)  # the feed answered today: an empty symbol really has no estimates
     if proven:                                                # (12-08: HEI.A kept being retried hourly, alone, and flagged

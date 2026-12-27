@@ -22,12 +22,28 @@ def style() -> str:
     return store.kv_get("style") or SETTINGS.get("display", {}).get("mode", "slides")
 
 
+async def defer_reply(it: discord.Interaction, *, private: bool) -> None:
+    """Keep the same audience for the initial response and every subsequent batch."""
+    it.extras["wsb_private_reply"] = private
+    await it.response.defer(thinking=True, ephemeral=private)
+
+
+def private_reply(it: discord.Interaction) -> bool:
+    return bool(it.extras.get("wsb_private_reply"))
+
+
 async def _send(dest, content: Optional[str] = None, **kw):
     if isinstance(dest, discord.Interaction):
+        if private_reply(dest):
+            kw["ephemeral"] = True
         try:
             return await dest.followup.send(content=content, **kw)
         except (discord.NotFound, discord.HTTPException) as e:
-            # interaction token expired (>15 min) or webhook error → post to the same channel / DM instead
+            if kw.get("ephemeral"):
+                # A normal channel send cannot preserve the interaction's visibility.
+                log.warning("Private followup failed (%s), no channel retry", type(e).__name__)
+                return None
+            # Only a public response may fall back to the original channel.
             log.warning("followup failed (%s) → falling back to channel", e)
             ch = dest.channel if dest.channel is not None else await dest.user.create_dm()
             dest = ch

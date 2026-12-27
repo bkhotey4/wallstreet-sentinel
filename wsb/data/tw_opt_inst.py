@@ -153,7 +153,7 @@ def line(v: Optional[Dict], call_total: Optional[float] = None, fut_net: Optiona
     if not v or v.get("trust_cs") is None:
         return ""
     share = f"，約占全市場買權未平倉的 {v['trust_cs'] / call_total * 100:.0f}%" if call_total else ""
-    out = (f"誰在賣買權：投信（旗下基金與 ETF）賣出的台指買權有 {v['trust_cs']:,.0f} 口{share}；{v['from'][5:]} 是 {v['trust_cs0']:,.0f} 口"
+    out = (f"誰在賣買權？投信（旗下基金與 ETF）的台指買權賣方未平倉有 {v['trust_cs']:,.0f} 口{share}；{v['from'][5:]} 是 {v['trust_cs0']:,.0f} 口"
            f"（{v['since'][:7]} 時 {v['trust_cs_first']:,.0f} 口）。外資買權淨{'多' if v['for_cn'] >= 0 else '空'} {abs(v['for_cn']):,.0f} 口"
            f"（{v['from'][5:]} 淨{'多' if v['for_cn0'] >= 0 else '空'} {abs(v['for_cn0']):,.0f} 口）、賣權淨{'多' if v['for_pn'] >= 0 else '空'} {abs(v['for_pn']):,.0f} 口。")
     if call_total and v["trust_cs"] / call_total >= 0.25:

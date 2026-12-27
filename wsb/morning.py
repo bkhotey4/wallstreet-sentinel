@@ -22,16 +22,17 @@ log = logging.getLogger(__name__)
 def _mcap(r) -> str:
     return f"{r['mcap'] / 1e9:,.0f}B" if r.get("mcap") else "資料缺"
 
-def movers(engine, n: int = 10) -> List[Dict]:
+def movers(engine, n: int = 10, *, private: bool = True) -> List[Dict]:
     names = SETTINGS.names()
     rows = []
-    for t in set(names) | set(engine.holding_tickers()):
+    held = set(engine.holding_tickers()) if private else set()
+    for t in set(names) | held:
         sg = engine.market.sigma_move(t)
         q = engine.market.q(t)
         if sg is None or not q or q.get("chg_pct") is None:
             continue
         rows.append({"ticker": t, "name": names.get(t, t), "chg": q["chg_pct"], "sigma": sg, "price": q["price"],
-                     "holding": t in engine.holding_tickers()})
+                     "holding": t in held})
     return sorted(rows, key=lambda r: -abs(r["sigma"]))[:n]
 
 
@@ -46,13 +47,13 @@ def sectors(engine) -> List[Dict]:
 async def morning_call(engine, title: str, session: str, private: bool = True) -> Tuple[Dict, str, str]:
     d = street.ny_trade_date()
     try:
-        er = street.important(await street.earnings_on(d), engine.holding_tickers())[:10]
+        er = street.important(await street.earnings_on(d), engine.holding_tickers() if private else [])[:10]
     except Exception as e:  # noqa: BLE001
         log.warning("earnings calendar failed: %s", e)
         er = []
     today_macro = [e for e in engine.calendar.events
                    if e["date"] in (d.isoformat(), (d + timedelta(days=1)).isoformat()) and e["type"] != "earnings"]
-    mv = movers(engine)
+    mv = movers(engine, private=private)
     facts = {"trade_date": d.isoformat(), "earnings": er, "macro": today_macro, "movers": mv,
              "sectors": sectors(engine)}
     extra = [f"美股交易日：{d.isoformat()}（紐約時間）"]
