@@ -283,7 +283,13 @@ def sec_macro_voice(eng) -> str:
     from tools import flow_guard as FG
     from wsb.data import tw_margin as TM
 
+    try:
+        final = FG.final_days()
+    except Exception:  # noqa: BLE001
+        final = {}
+
     def mfix(h, html):                  # 追繳線 against the rule in force on that edition's own day (11-25 slip: 130% for 120%)
+        html = FG.fix_day(html, final)
         try:
             return FG.fix_margin(html, TM.floor_on(str(h.get("updated") or h.get("date") or "")[:10] or None))
         except Exception:  # noqa: BLE001

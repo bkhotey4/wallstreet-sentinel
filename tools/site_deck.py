@@ -807,7 +807,12 @@ def _guard(h: str) -> str:
     """Same banned-word rewrite as the site pages (sitekit.guard_safe); the routine-written deck.json and live model text pass here."""
     try:
         from tools.sitekit import guard_safe
-        return guard_safe(h)
+        h = guard_safe(h)
+    except Exception:  # noqa: BLE001
+        pass
+    try:                                                # 三大法人初版數字（12-27）
+        from tools import flow_guard as FG
+        return FG.fix_day(h, FG.final_days())
     except Exception:  # noqa: BLE001
         return h
 
