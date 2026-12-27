@@ -91,6 +91,7 @@ def banner(eng=None):
     return ('<aside class="card wide" id="kronos-lab">' + css
             + '<a href="./kronos/"><b>' + T("Kronos 影子預測 ↗", "Kronos shadow forecasts ↗") + '</b></a>　'
             + T("正式權重 0% · 不觸發警報", "0% weight · no alerts")
+            + '　<a href="./kronos/stocks/#compare">' + T("台美個股比較圖 ↗", "Compare TW/US stocks ↗") + '</a>'
             + form("./kronos/stocks/", T("台美個股代號", "TW/US ticker"), T("查個股模擬 K 線", "View stock candles"))
             + '<div class="ks-grid">' + "".join(cards)
             + '</div><small>' + T("上方數字為收盤報酬中位數。模擬區間曾低估波動。點選指數查看模擬日 K、基準比較及逐日成績。",

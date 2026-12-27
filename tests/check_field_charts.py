@@ -38,11 +38,19 @@ def main():
         assert page.locator(".vz-neg").count() == 2
         sel.select_option(label="上漲機率")
         assert sizes() == [10, 20, 0, 40, 60]
-        assert page.locator("details[open]").count() == 0
+        assert page.locator("details.sgx[open]").count() == 0
+        assert page.locator(".vz-insight[open] .vf-row").count() == 5
+        assert "中位數 20%" in page.locator(".vf-aside").inner_text()
+        assert "固定刻度" in page.locator(".vf-aside").inner_text()
+        page.locator(".vf-row").first.click()
+        assert page.locator("details.sgx[open]").count() == 1
+        assert page.locator("td:focus").inner_text() == "60%"
+        page.locator("details.sgx summary").click()
         sel.select_option(label="受益人（萬）")
         assert sizes()[-1] == 100 and sizes()[2] == 0
         sel.select_option(value="off")
         assert not marks.count()
+        assert page.locator(".vz-insight").is_hidden()
         assert original == page.locator("table").all_text_contents()
         assert page.locator('a[href="#original"]').count() == 5
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -57,6 +65,30 @@ def main():
         page.add_script_tag(content=viz.JS)
         sel.wait_for(timeout=3000)
         assert sel.locator("option").all_text_contents() == headers[1:6] + ["只看數字"]
+        # Reverse chronological months, one absent month and one unreported outcome.
+        sample = [("2026-05", "5.20%"), ("2026-04", "—"), ("2026-03", "4.90%"),
+                  ("2026-02", "4.70%"), ("2025-12", "4.00%")]
+        monthly = '<section class="card"><div class="scroll"><table class="mini"><thead><tr><th>月份</th><th>失業率</th></tr></thead><tbody>'
+        monthly += "".join(f'<tr><td>{d}</td><td>{v}</td></tr>' for d, v in sample)
+        page.set_content(page_html[:page_html.index("<section")] + monthly + "</tbody></table></div></section>")
+        page.add_script_tag(content=viz.JS)
+        aside = page.locator(".vf-aside")
+        assert "1.2 個百分點" in aside.inner_text()
+        assert "略過 1 筆" in aside.inner_text()
+        assert page.locator(".vf-point").count() == 4
+        assert page.locator(".vf-plot line[stroke-width='2']").count() == 1
+        page.locator(".vf-point").first.press("Enter")
+        assert page.locator("td:focus").inner_text() == "4.00%"
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.set_content(page_html)
+        page.add_script_tag(content=viz.JS)
+        page.locator(".vz-insight summary").click()
+        page.locator(".vf-row").first.wait_for(timeout=2500)
+        assert page.locator(".vf-row").count() == 5
+        tracks = page.locator(".vf-track").evaluate_all("xs=>xs.map(e=>e.getBoundingClientRect().width)")
+        assert max(tracks) - min(tracks) < 0.1
+        assert "2 筆為正" in page.locator(".vf-aside").inner_text()
+        assert "2 筆為負" in page.locator(".vf-aside").inner_text()
         assert not errors, errors
         browser.close()
         print("Field chart interactions passed")

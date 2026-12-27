@@ -354,6 +354,33 @@ CSS = """
 .vz-field label{display:inline-flex;align-items:center;gap:6px;max-width:100%;font-weight:600;color:var(--tx2)}
 .vz-field select{min-width:0;max-width:min(42vw,260px);padding:5px 7px;color:var(--tx);font:inherit;border-radius:6px;background:var(--card2);border:1px solid var(--bd)}
 .vz-field select:focus-visible{outline:2px solid var(--ac)}
+.vz-insight{margin:6px 0 12px;border:1px solid var(--bd);border-radius:10px;background:var(--card2);font-size:13px;container-type:inline-size}
+.vz-insight[hidden]{display:none}
+.card .vz-insight>summary{font-size:13px;color:var(--tx);font-weight:600;padding:9px 12px;margin:0;cursor:pointer;overflow-wrap:anywhere}
+.vz-insight .vf-grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(184px,1fr);gap:14px;padding:0 12px 12px;align-items:center;font-variant-numeric:tabular-nums}
+.vf-plot,.vf-aside,.vf-copy{min-width:0}
+.vf-aside{border-left:2px solid var(--ac);padding-left:12px;font-size:13px;color:var(--tx2);line-height:1.65;overflow-wrap:anywhere}
+.vf-aside strong{display:block;margin-bottom:4px;color:var(--tx);font-size:14px}
+.vf-copy{margin-top:5px;font-size:12px;color:var(--mu)}
+.vf-plot .vf-row{display:grid;width:100%;grid-template-columns:minmax(0,1.25fr) minmax(42px,1fr) min(var(--vf-num,76px),36%);gap:8px;align-items:center;background:none;color:var(--tx);padding:5px 2px;border:0;border-radius:4px;font:inherit;line-height:1.3;text-align:left;cursor:pointer}
+.vf-row .vf-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vf-row .vf-track{height:9px;position:relative;background:var(--grid);border-radius:2px}
+.vf-track.vf-signed:after{content:"";position:absolute;left:50%;width:1px;top:-3px;bottom:-3px;background:var(--mu)}
+.vf-row .vf-track i{position:absolute;height:100%;border-radius:2px;background:var(--ac)}
+.vf-row .vf-track i.vf-minus{background:var(--va2)}
+.vf-row b{font-size:12px;text-align:right;font-weight:600;overflow-wrap:anywhere}
+.vf-plot .vf-row:hover,.vf-plot .vf-row:focus-visible{background:var(--grid);outline:1px solid var(--ac)}
+.vf-plot .vf-gap{margin-top:4px;border-top:1px dashed var(--bd);border-radius:0;padding-top:8px}
+.vf-plot svg{display:block;width:100%;height:auto;max-height:195px}
+.vf-plot .vf-point{cursor:pointer;outline:none}
+.vf-plot .vf-point:is(:hover,:focus) circle:first-child{stroke:var(--tx);stroke-width:2}
+.vf-plot .vf-read{min-height:20px;font-size:12px;font-weight:600;text-align:center;color:var(--tx2)}
+td.vf-focus:focus{outline:2px solid var(--ac);outline-offset:-2px}
+@container (max-width:540px){
+ .vz-insight .vf-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .vf-aside{font-size:12px}.vf-aside strong{font-size:13px}
+ .vf-plot .vf-row{font-size:12px;gap:5px}
+}
 td.vz-cell{--vz-zero:0%;--vz-tone:var(--ac)}
 td.vz-cell.vz-center{--vz-zero:50%}
 td.vz-cell::after{content:"";display:block;min-width:36px;height:5px;margin-top:4px;border-radius:2px;background:linear-gradient(90deg,transparent 0 var(--vz-zero),var(--vz-tone) var(--vz-zero) calc(var(--vz-zero) + var(--vz-size)),transparent 0),linear-gradient(90deg,transparent 0 var(--vz-zero),var(--mu) var(--vz-zero) calc(var(--vz-zero) + 1px),transparent 0),var(--grid)}
@@ -576,12 +603,176 @@ function fieldCharts(card){
  function word(el,zh,en){
    el.dataset.zh=zh;el.dataset.en=en;el.textContent=R.lang==='en'?en:zh;
  }
+ // Build on the exact cells used for in-table bars, including the continuation of a long table.
+ function insight(box,head,rows){
+   var frame=D.createElement('details'),summary=D.createElement('summary'),grid=D.createElement('div'),
+       plot=D.createElement('div'),aside=D.createElement('aside'),first=true;
+   frame.className='vz-insight';grid.className='vf-grid';plot.className='vf-plot';aside.className='vf-aside';
+   grid.append(plot,aside);frame.append(summary,grid);box.before(frame);
+   function add(parent,tag,cls,zh,en){
+     var node=D.createElement(tag);node.className=cls;
+     if(zh!=null)word(node,zh,en||zh);
+     parent.append(node);return node;
+   }
+   function jump(p){
+     for(var el=p.td.parentElement;el;el=el.parentElement)if(el.tagName==='DETAILS')el.open=true;
+     var td=p.td,tab=td.getAttribute('tabindex');
+     td.classList.add('vf-focus');td.setAttribute('tabindex','-1');td.focus({preventScroll:true});
+     td.scrollIntoView({block:'center',inline:'center'});
+     td.addEventListener('blur',function(){
+       td.classList.remove('vf-focus');
+       if(tab===null)td.removeAttribute('tabindex');else td.setAttribute('tabindex',tab);
+     },{once:true});
+   }
+   function rowLabel(td){
+     var r=td.parentElement,cell=r.cells[0];
+     if(/^#|^序號$/.test(original(head[0]))&&r.cells.length>1)cell=r.cells[1];
+     var label=original(cell).replace(/\s+/g,' '),en=cell.querySelector('[data-en]');
+     var pair=[label,cell.dataset.en||(en&&en.dataset.en)||label];
+     // Descriptive columns such as horizon and industry can disambiguate repeated row names.
+     for(var i=1;i<Math.min(3,r.cells.length);i++){
+       if(!/^(?:之後|跟著動|期間|事件|產業|年期|公司|公司名稱|期限)$/.test(original(head[i])))continue;
+       var sub=original(r.cells[i]);
+       if(sub&&sub.length<38)pair=pair.map(function(name){return name+' · '+sub;});
+     }
+     return pair;
+   }
+   function dates(points){
+     if(!/^(?:月份|日期|訊號月|交易日|資料日)$/.test(original(head[0])))return null;
+     var seq=points.map(function(p){return p.label[0];});
+     if(!seq.every(function(s,i){return !i||s>seq[i-1];})&&!seq.every(function(s,i){return !i||s<seq[i-1];}))return null;
+     var seen=new Set(),monthly=/^\d{4}-\d\d$/.test(points[0].label[0]);
+     for(var p of points){
+       var s=p.label[0];
+       if(!(monthly?/^\d{4}-\d\d$/:/^\d{4}-\d\d-\d\d$/).test(s))return null;
+       var d=Date.parse(s+(monthly?'-01':''));
+       if(!isFinite(d)||seen.has(d))return null;
+       p.time=d;seen.add(d);
+     }
+     var ordered=points.slice().sort(function(a,b){return a.time-b.time;});
+     // Dates can be irregular and are spaced by elapsed days. No line across a missing observation.
+     return ordered;
+   }
+   function series(list,fmt,low,high){
+     var ns='http://www.w3.org/2000/svg',start=list[0],end=list[list.length-1];
+     function node(parent,tag,attrs){
+       var n=D.createElementNS(ns,tag);
+       Object.keys(attrs).forEach(function(k){n.setAttribute(k,attrs[k]);});parent.append(n);return n;
+     }
+     var svg=node(plot,'svg',{viewBox:'0 0 390 167',role:'group'});
+     var read=add(plot,'div','vf-read');
+     function label(x,y,anchor,s){
+       node(svg,'text',{x:x,y:y,'text-anchor':anchor,'font-size':13,fill:'var(--tx2)'}).textContent=s;
+     }
+     var left=12,right=292;
+     function y(v){return 130-112*(v-low)/(high-low);}
+     function x(p){return left+(right-left)*(p.time-start.time)/(end.time-start.time);}
+     [high,low].forEach(function(v){
+       node(svg,'line',{x1:left,x2:right,y1:y(v),y2:y(v),stroke:'var(--bd)'});
+       label(387,y(v)+4,'end',fmt(v));
+     });
+     if(low<0&&high>0)node(svg,'line',{x1:left,x2:right,y1:y(0),y2:y(0),stroke:'var(--mu)','stroke-dasharray':'4 3'});
+     label(left,156,'start',start.label[0]);label(right,156,'end',end.label[0]);
+     var intervals=list.slice(1).map(function(p,i){return p.time-list[i].time;}).sort(function(a,b){return a-b;});
+     var limit=start.label[0].length===7?32*86400000:1.65*intervals[Math.floor((intervals.length-1)/2)];
+     list.forEach(function(p,i){
+       if(!i)return;
+       var a=list[i-1];
+       if(p.time-a.time>limit||Math.abs(p.row-a.row)!==1)return;
+       node(svg,'line',{x1:x(a),y1:y(a.v),x2:x(p),y2:y(p.v),stroke:'var(--ac)','stroke-width':2});
+     });
+     list.forEach(function(p){
+       var desc=p.label[0]+'　'+p.raw;
+       var group=node(svg,'g',{class:'vf-point',role:'button',tabindex:0,'aria-label':desc});
+       node(group,'circle',{cx:x(p),cy:y(p.v),r:3.8,fill:p.v<0?'var(--va2)':'var(--ac)'});
+       node(group,'circle',{cx:x(p),cy:y(p.v),r:8,fill:'transparent'});
+       function show(){read.textContent=desc;}
+       group.addEventListener('pointerenter',show);group.addEventListener('focus',show);
+       group.addEventListener('click',function(){show();jump(p);});
+       group.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();jump(p);}});
+       show();
+     });
+   }
+   return function(f,changed){
+     frame.hidden=!f;plot.replaceChildren();aside.replaceChildren();
+     if(!f)return;
+     var positions=new Map(rows.map(function(r,i){return [r,i];}));
+     var points=f.cells.map(function(c){
+       return {td:c[0],v:c[1],raw:c[2],label:rowLabel(c[0]),row:positions.get(c[0].parentElement)};
+     });
+     var n=points.length,ordered=dates(points),rank=points.slice().sort(function(a,b){return b.v-a.v;});
+     var lo=rank[n-1],hi=rank[0],median=(rank[Math.floor(n/2)].v+rank[Math.floor((n-1)/2)].v)/2;
+     var suffix=f.unit||head[f.index].dataset.vzUnit||((f.name.match(/（(億|億元|億美元|元|萬張|百萬美元|十億美元|百分點|張|人|股|口|年|天|%|倍)）$/)||[])[1]||'');
+     function format(v){return v.toLocaleString('en-US',{maximumFractionDigits:4})+suffix;}
+     var caption=ordered?'時間走勢':n>6?'最高與最低各 3 筆':'數值比較';
+     var en=ordered?'Trend':n>6?'Top and bottom 3':'Comparison';
+     word(summary,f.name+' · '+caption+'　'+n+' 筆',f.en+' · '+en+' · '+n+' values');
+     if(first && (ordered || n>=8) && !card.querySelector('.vz-insight[open]'))frame.open=true;
+     first=false;
+     if(changed)frame.open=true;
+     frame.ontoggle=null;
+     if(!frame.open){
+       frame.ontoggle=function(){if(frame.open){frame.ontoggle=null;render();}};
+       return;
+     }
+     render();
+     function render(){
+       if(ordered){
+         series(ordered,format,lo.v,hi.v);
+         var a=ordered[0],b=ordered[n-1],delta=b.v-a.v;
+         var diff=(delta>0?'+':'')+delta.toLocaleString('en-US',{maximumFractionDigits:4});
+         add(aside,'strong','',b.label[0]+'　'+b.raw);
+         add(aside,'div','',a.label[0]+' 為 '+a.raw+'，首末相差 '+diff+(suffix==='%'?' 個百分點':suffix)+'。',
+            'From '+a.raw+' on '+a.label[0]+', a change of '+diff+(suffix==='%'?' pp':suffix)+'.');
+         add(aside,'div','vf-copy','期間高點 '+hi.label[0]+'，低點 '+lo.label[0]+'。點圖可回到原表。',
+             'High '+hi.label[0]+', low '+lo.label[0]+'. Select a point to find its row.');
+       }else{
+         var subset=n<=6?rank:rank.slice(0,3).concat(rank.slice(-3));
+         var chars=Math.max.apply(null,subset.map(function(p){return p.raw.replace(/[^\x00-\x7F]/g,'xx').length;}));
+         plot.style.setProperty('--vf-num',Math.max(48,8*chars+4)+'px');
+         subset.forEach(function(p,i){
+           var row=add(plot,'button','vf-row'+(i===3&&n>6?' vf-gap':''));
+           row.type='button';row.title=p.label[0]+' · '+p.raw;
+           add(row,'span','vf-label',p.label[0],p.label[1]);
+           var track=add(row,'span','vf-track'+(f.signed?' vf-signed':''));
+           var bar=add(track,'i',p.v<0?'vf-minus':'');
+           var w=Math.abs(p.v)/f.max*(f.signed?50:100);
+           bar.style.left=(f.signed?50-(p.v<0?w:0):0)+'%';bar.style.width=w+'%';
+           add(row,'b','',p.raw);row.addEventListener('click',function(){jump(p);});
+         });
+         add(aside,'strong','','中位數 '+format(median),'Median '+format(median));
+         var above=rank.filter(function(p){return p.v>median;}).length;
+         var below=rank.filter(function(p){return p.v<median;}).length;
+         if(f.signed){
+           var positive=rank.filter(function(p){return p.v>0;}).length,negative=rank.filter(function(p){return p.v<0;}).length;
+           add(aside,'div','',positive+' 筆為正，'+negative+' 筆為負，'+(n-positive-negative)+' 筆為 0。',
+               positive+' positive, '+negative+' negative, '+(n-positive-negative)+' zero.');
+         }else add(aside,'div','',above+' 筆高於中位數，'+below+' 筆低於中位數。',above+' above and '+below+' below the median.');
+         var msg=f.signed?'中央為 0，藍色向右為正，橘色向左為負。':f.fixed?'以 0 到 100 為固定刻度。':'最長的一條代表本欄最高值。';
+         var detail=f.signed?'Zero at center. Blue is positive, orange negative.':f.fixed?'Fixed scale from 0 to 100.':'The longest bar is the column maximum.';
+         add(aside,'div','vf-copy',msg+'點選橫條可查看原始列。',detail+' Select a bar to find its row.');
+       }
+       if(rows.length>n)add(aside,'div','vf-copy','略過 '+(rows.length-n)+' 筆無數值資料。',(rows.length-n)+' missing values excluded.');
+       var notes={
+         '折溢價':['正值表示溢價，負值表示折價。','Positive means a premium, negative a discount.'],
+         '毛利率':['圖中取當季毛利率，表內小字是與上季的差額。','Bars show the quarter. Smaller figures in the table show the change.'],
+         '單季 EPS（元）':['圖中比較單季每股盈餘，小字保留上一季到本季的變化。','The chart compares quarterly earnings per share.'],
+         '營業現金流':['同表單位為億元。負值表示營業活動淨流出。','Values in NT$100M. Negative means net operating outflow.'],
+         '3 年最大回落':['離 0 越遠，這段期間的跌幅越深。','A larger distance from zero indicates a deeper drawdown.'],
+         '回測 Brier':['此分數越小，機率預測與實際結果的平均平方差越小。','Lower scores mean a smaller mean squared probability error.']
+       };
+       if(Object.hasOwn(notes,f.name))add(aside,'div','vf-copy',notes[f.name][0],notes[f.name][1]);
+     }
+
+   };
+ }
  function parseColumn(rows,th,index){
    var name=original(th).replace(/\s+/g,' '),unit=null,low=Infinity,high=-Infinity,cells=[];
    if(!name||/日期|序號|代碼|代號|編號|時間|年度|年份|排名|門檻值|^(?:#|期間|之後|期限|何時|月份|到期|距今|股號|股票|代碼|樣本期間)$/.test(name))return null;
    var plain=/^(?:歷史百分位|百分位|百分等級|歷史排名百分位|占比|樣本外 AUC|AUC|相關係數|下跌連動度|連動倍數|題數|家數|次數|檔數|人數|天數|季數|月數|近 [13] 年含息|1 年最大回落|事件天數|樣本數|受益人（萬）|本益比|股價淨值比|P\/S|PEG|警示數|改善中|轉弱中|票數|每次分鐘|一週分鐘|一週幾次)$/.test(name)||/（(?:億|億元|億美元|十億美元|百萬美元|元|萬元|股|張|萬張|萬人|人|bp|基點|倍|%|％)）$/.test(name);
    // Unitless values are eligible only when the column has a known quantitative meaning.
    plain=plain||/^(?:回補天數|突破那根收盤|現價|成交價|分析師數|下檔偏斜|回測 Brier|Brier|Brier 分數|近 \d+ 年百分位|年配息|連續(?:增配|配息)年數|(?:M |優先|平均綜合)?分數|相關（[^）]+）|相關|t 值|投信|外資|自營商(?:避險|自行)|淨新增|累計開戶人數|製造業 PMI|非製造業 NMI|經常性薪資|預定買回股數|預定轉讓)$/.test(name)||/（(?:百分點|美元|百萬港元|兆日圓|口|億股|年|天|分|人次)）$/.test(name);
+   plain=plain||!!th.dataset.vzUnit||/^(?:F 分數|現在的標準分數|相似月份的標準分數|樣本|命中|誤報|億元|\d+ 年百分位)$/.test(name);
    for(var row of rows){
      var td=row.cells[index],primary=td.querySelector('[data-vz-primary]');
      if(!primary&&td.querySelector('div,br,small,sup,sub'))return null;
@@ -592,13 +783,13 @@ function fieldCharts(card){
      if((m[2]==='天'||m[2]==='個月')&&!/天數|月數|平均|中位數|隔多久申報/.test(name))return null;
      var u=m[2]||'',v=Number(m[1].replace(/,/g,''));
      if(!Number.isFinite(v)||(unit!==null&&unit!==u))return null;
-     unit=u;low=Math.min(low,v);high=Math.max(high,v);cells.push([td,v]);
+     unit=u;low=Math.min(low,v);high=Math.max(high,v);cells.push([td,v,s]);
    }
    if(cells.length<3||low===high)return null;
    var fixed=low>=0&&high<=100&&/機率|比例|比率|百分位|占比|命中率|勝率|覆蓋率|上漲率|下跌率/.test(name);
    var en=th.querySelector('[data-en]');
    return {name:name,en:(th.dataset.en||(en&&en.dataset.en)||name),index:index,cells:cells,
-           max:fixed?100:Math.max(Math.abs(low),Math.abs(high)),signed:low<0,fixed:fixed};
+           unit:unit,max:fixed?100:Math.max(Math.abs(low),Math.abs(high)),signed:low<0,fixed:fixed};
  }
  function enhance(t){
    if(t.dataset.vzFields||t.id||t.closest('.before,[data-no-fields]')||t.className.indexOf('vz-')!==-1||
@@ -625,25 +816,28 @@ function fieldCharts(card){
      var o=D.createElement('option');o.value=String(i);word(o,f.name,f.en);select.appendChild(o);
    });
    var off=D.createElement('option');off.value='off';word(off,'只看數字','Numbers only');select.appendChild(off);
-   function paint(){
+   box.before(ctrl);
+   var draw=insight(box,head,rows);
+   function paint(changed){
      if(shown)shown.cells.forEach(function(p){p[0].classList.remove('vz-cell','vz-neg','vz-center');p[0].style.removeProperty('--vz-size');});
      var f=shown=fields[select.value];
+     draw(f,changed);
      ctrl.classList.toggle('vz-signed',!!(f&&f.signed));
      if(!f){word(hint,'','');return;}
      f.cells.forEach(function(p){
        var td=p[0];td.classList.add('vz-cell');td.classList.toggle('vz-neg',p[1]<0);td.classList.toggle('vz-center',f.signed);
        td.style.setProperty('--vz-size',(Math.abs(p[1])/f.max*(f.signed?50:100)).toFixed(3)+'%');
      });
-     word(hint,f.signed?'左負、右正，中央為 0':f.fixed?'固定刻度 0 至 100':'從 0 到本欄最大值',
-               f.signed?'Negative left, positive right · zero in the middle':f.fixed?'Fixed scale · 0 to 100':'Zero to column maximum');
+     word(hint,f.signed?'表內短線左負右正，中央為 0':f.fixed?'表內短線固定刻度 0 至 100':'表內短線從 0 到本欄最大值',
+               f.signed?'Table bars centered on zero':f.fixed?'Table bars · 0 to 100':'Table bars · zero to column maximum');
    }
    select.addEventListener('change',function(){
-     paint();
+     paint(true);
      if(!shown){box.scrollLeft=0;return;}
      var r=head[shown.index].getBoundingClientRect(),b=box.getBoundingClientRect();
      if(r.left<b.left||r.right>b.right)box.scrollLeft+=r.left-b.left-(b.width-r.width)/2;
    });
-   box.before(ctrl);paint();
+   paint(false);
  }
  card.querySelectorAll('table.mini').forEach(enhance);
 }

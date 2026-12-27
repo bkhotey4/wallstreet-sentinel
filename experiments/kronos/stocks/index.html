@@ -79,6 +79,55 @@ main{padding:16px 10px 34px}section{padding:14px}form label{width:100%}button{pa
 #scorecards strong{font-size:16px}#scorecards b{font-size:13px}#comparison{font-size:13px}
 #tracking h2{font-size:19px}#tracking select{max-width:100%}
 }
+.kn-split{display:grid;grid-template-columns:minmax(0,2.7fr) minmax(200px,1fr);gap:22px;align-items:center}
+.kn-note{border-left:3px solid #2364a3;background:#f0f6fc;border-radius:0 8px 8px 0;padding:13px 15px;color:#395771;font-size:14px;line-height:1.75}
+.kn-note b,.kn-note strong{display:block;color:var(--ink)}
+.kn-note p+p{margin-top:8px}
+.kn-note strong{font-size:18px;margin:2px 0 5px}
+#compare{scroll-margin-top:10px}
+#compare>summary{margin:0;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:15px;font-size:18px}
+#compare>summary::-webkit-details-marker{display:none}
+#compare>summary::after{content:"展開 ＋";font-weight:500;white-space:nowrap;font-size:14px}
+#compare[open]>summary::after{content:"收合 －"}
+#compare .row{justify-content:flex-start;margin-top:12px}
+#compare select{font:inherit;color:var(--ink);border-radius:7px;border:1px solid #aabecf;background:white;padding:6px}
+#compare label{font-size:14px}
+#compareStatus{margin-top:10px}
+#compareLegend{margin:12px 0 0}
+.kn-key{display:inline-block;border-radius:3px;background:#a7c7ef;height:7px;width:24px;vertical-align:middle}
+.kn-dot{display:inline-block;border-radius:50%;background:var(--blue);height:10px;width:10px;vertical-align:middle}
+.kn-panel{margin-top:16px;padding-top:12px;border-top:1px solid var(--rule)}
+.kn-panel .kn-split{align-items:start;margin-top:10px}
+.kn-panel .kn-note{position:sticky;top:15px}
+.kn-ranges{min-width:0;font-size:14px;line-height:1.45}
+.kn-line{display:grid;grid-template-columns:92px minmax(68px,1fr) 94px;gap:9px;align-items:center;min-height:35px;padding:3px 0;border-bottom:1px solid #edf2f7;text-decoration:none;color:var(--ink)}
+.kn-line:hover,.kn-line:focus-within,.kn-line:has(.kn-select[aria-pressed=true]){background:#f2f7fc}
+.kn-ticker{text-decoration:none;padding:6px 0}
+.kn-ticker:hover{text-decoration:underline}
+.kn-line .kn-select{display:grid;grid-column:2/4;grid-template-columns:subgrid;align-items:center;padding:8px 0;color:inherit;font:inherit;background:transparent;border:0}
+@supports not (grid-template-columns:subgrid){.kn-line .kn-select{grid-template-columns:1fr 75px;gap:6px}}
+.kn-split+.inspect{margin-top:10px}
+#chart g.selected .hit,#overlay g.selected .hit{fill:#446aaa0d;stroke:#97b4d2;stroke-dasharray:4 3}
+.kn-line b{color:var(--blue);font-weight:600}
+.kn-line em{font-style:normal;text-align:right;font-size:13px}
+.kn-rail{position:relative;display:block;background:#eaf0f6;height:6px;border-radius:4px}
+.kn-rail i{display:block;position:absolute;top:-1px;height:8px;min-width:1px;border-radius:4px;background:#9dbfeb}
+.kn-rail:before{content:"";position:absolute;left:var(--zero);width:1px;top:-7px;bottom:-7px;background:#8194a6;z-index:1}
+.kn-rail u{position:absolute;top:50%;width:11px;height:11px;border-radius:50%;border:1px solid white;transform:translate(-50%,-50%);background:#185bad;z-index:2}
+.kn-scale{color:var(--muted);font-size:12px;border:none;min-height:26px}
+.kn-scale span:nth-child(2){display:flex;justify-content:space-between}
+.kn-scale span:last-child{text-align:right}
+.kn-value{color:var(--ink);font-size:14px;min-height:22px;margin-top:10px}
+.kn-line .kn-select:hover{filter:none}
+@media(max-width:790px){
+ .kn-split{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+ .kn-split>*{min-width:0;width:100%}
+ .kn-panel .kn-note{position:static}
+ .kn-note{padding:9px 12px;font-size:13px}.kn-note strong{font-size:16px}
+ .kn-line{grid-template-columns:73px minmax(58px,1fr) 74px;gap:5px;font-size:12px}
+ .kn-scale,.kn-line em{font-size:11px}#compare>summary{font-size:16px}
+ .kn-line b,.kn-line em{overflow-wrap:anywhere}
+}
 </style>
 </head>
 <body>
@@ -102,10 +151,21 @@ main{padding:16px 10px 34px}section{padding:14px}form label{width:100%}button{pa
 <a id="jump" href="#tracking" hidden>查看預測與實際 K 線疊圖、命中率 ↓</a>
 <progress max="100" hidden aria-label="模擬進度"></progress>
 </section>
+<section aria-label="追蹤股橫向比較">
+<details id="compare"><summary>台美股比較圖</summary>
+<div class="row">
+<label>市場 <select id="groupMarket"><option value="all">台股與美股</option><option value="tw">台股</option><option value="us">美股</option></select></label>
+<label>期間 <select id="groupHorizon"><option value="1">第 1 日</option><option value="5" selected>第 5 日</option><option value="12">第 12 日</option></select></label>
+<label>指標 <select id="groupMetric"><option value="range">模擬報酬與區間</option><option value="risk">期間曾跌至少 5% 的路徑比例</option><option value="accuracy">事前方向命中率</option></select></label>
+</div>
+<div id="compareStatus" class="sub" role="status"></div>
+<div id="compareLegend" class="sub"></div><div id="comparePanels"></div>
+</details></section>
 <noscript>請開啟 JavaScript，或使用 Discord 的 /kronos 指令。</noscript>
 <section id="result" hidden>
 <div class="row"><h2 id="title"></h2><div id="basis"></div></div>
-<div id="chart"></div>
+<div class="kn-split"><div id="chart"></div>
+<aside class="kn-note"><b>讀圖重點</b><div id="forecastNote"></div></aside></div>
 <div class="inspect" id="detail" aria-live="polite"></div>
 <p class="legend"><b class="up">紅漲</b>　<b class="down">綠跌</b>　<span class="band"></span>模擬收盤 P10–P90　可點選或用 Tab 查看每根日 K。</p>
 <div id="horizons"></div>
@@ -122,7 +182,8 @@ main{padding:16px 10px 34px}section{padding:14px}form label{width:100%}button{pa
 <div class="row legend"><span id="kind"></span>
 <label>顯示　<select id="layers"><option value="">疊合</option><option value="read-forecast">僅預測</option><option value="read-actual">僅實際</option></select></label></div>
 <div class="legend"><b style="color:#2355c1">▯ 藍框預測</b>　<b class="up">▮ 實際漲</b>　<b class="down">▮ 實際跌</b>　<span class="band"></span>收盤 P10–P90</div>
-<div id="overlay"></div><div id="comparison" class="inspect" aria-live="polite"></div>
+<div class="kn-split"><div id="overlay"></div>
+<aside class="kn-note"><b>預測和實際差多少</b><div id="compareNote"></div></aside></div><div id="comparison" class="inspect" aria-live="polite"></div>
 <div id="overlayStats"></div>
 <p class="sub">點選日 K 可查看四價。K 棒顏色以各自開盤與收盤比較，平盤獨立計算。預測僅有收盤點時不計該日 K 棒顏色。</p>
 <details><summary>逐日核對收盤、方向及區間</summary>
@@ -137,4 +198,5 @@ main{padding:16px 10px 34px}section{padding:14px}form label{width:100%}button{pa
 </div>
 </main>
 <script type="module" src="./lookup.mjs"></script>
+<script type="module" src="./compare.mjs"></script>
 </body></html>

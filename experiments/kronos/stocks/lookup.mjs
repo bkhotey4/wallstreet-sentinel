@@ -1,4 +1,5 @@
-import {loadBook,frozenForecast,replayBook,previous,historyRoot} from "./tracking.mjs";
+import {symbols} from "./watch.mjs";
+import {loadBook,frozenForecast,replayBook,previous} from "./tracking.mjs";
 import {present,resetTracking} from "./overlay.mjs";
 import {candidates,messages,prepare} from "./market.mjs";
 const $=selector=>document.querySelector(selector);
@@ -44,9 +45,22 @@ function draw(data) {
     if ([0,5,11,16,23].includes(i)) svg+=text(x(i),height-9,r.day.slice(5).replace("-","/"));
   }
   $("#chart").innerHTML=svg+"</svg>";
-  $("#detail").textContent=details[11];
+  function inspect(i){
+    for(const g of document.querySelectorAll("#chart g[data-i]"))g.classList.toggle("selected",+g.dataset.i===i);
+    $("#detail").textContent=details[i];
+    const r=rows[i],note=$("#forecastNote");
+    if(i<12){
+      const [o,h,l,c]=r.bar;
+      note.textContent=r.day+" 的實際收盤較開盤 "+percent(c/o-1)+"，當日高低差 "+price(h-l)+"。右側從下一個交易日開始模擬。";
+      return;
+    }
+    note.innerHTML="<strong>第 "+(i-11)+" 日 · "+percent(r.med/data.ref-1)+"</strong><p>以 "+price(data.ref)+
+      " 的起點收盤計算。模擬收盤中位數 "+price(r.med)+"，中間 80% 的路徑收在 "+price(r.lo)+" 至 "+price(r.hi)+
+      "。</p><p>截至這天，"+Math.round(r.risk*data.paths)+" / "+data.paths+" 條路徑曾較起點收盤跌至少 5%。</p>";
+  }
+  inspect(16);
   for (const group of document.querySelectorAll("#chart g[data-i]")) {
-    const show=()=>$("#detail").textContent=details[+group.dataset.i];
+    const show=()=>inspect(+group.dataset.i);
     for(const event of ["pointerenter","focus","click"]) group.addEventListener(event,show);
   }
 }
@@ -175,10 +189,8 @@ window.addEventListener("resize",()=>{if(current) draw(current);});
 const symbol=new URLSearchParams(location.search).get("symbol");
 if (symbol!=null) lookup(symbol,false);
 
-fetch(historyRoot+"_watch.json",{credentials:"omit",signal:AbortSignal.timeout(6000)})
-  .then(r=>r.json()).catch(()=>fetch("./watch.json").then(r=>r.json())).then(symbols=>{
-  for(const s of symbols) {
-    if (candidates(s)[0]!==s) continue;
+symbols.then(list=>{
+  for(const s of list) {
     const a=document.createElement("a");
     a.textContent=s;
     a.href="?symbol="+encodeURIComponent(s)+"#tracking";

@@ -28,7 +28,7 @@ def sessions(cache, us_days, year):
 
 def publish(dest):
     dest.mkdir(parents=True, exist_ok=True)
-    for name in ("index.html", "worker.mjs", "engine.mjs", "market.mjs", "lookup.mjs", "tracking.mjs", "overlay.mjs",
+    for name in ("index.html", "worker.mjs", "engine.mjs", "market.mjs", "lookup.mjs", "tracking.mjs", "overlay.mjs", "compare.mjs", "watch.mjs",
                  "manifest.json", "LICENSE-Kronos.txt", "encode.onnx", "decode.onnx", "first.onnx", "second.onnx"):
         (dest / name).write_bytes((STOCK / name).read_bytes())
     (dest / "watch.json").write_bytes((STOCK.parent / "stock_watch.json").read_bytes())

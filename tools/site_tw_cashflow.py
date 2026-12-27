@@ -126,8 +126,8 @@ def sec_tw_cashflow(eng=None) -> str:
         crow.append(f'<tr><td class="nw"><b>{esc(r["name"] or "")}</b> <span class="muted small">{esc(r["code"])}・{esc(r["ind"])}</span></td>'
                     f'<td class="r">{_yi(r["ni"])}</td><td class="r">{_yi(r["ocf"])}</td><td class="r">{_yi(r.get("ocf_ly"))}</td>'
                     f'<td class="r">{_yi(r.get("fin"))}</td><td class="r">{_yi(r.get("cash"))}</td></tr>')
-    head = ('<tr><th>公司</th><th class="r">淨利</th><th class="r">營業現金流</th><th class="r">去年同期</th>'
-            '<th class="r">籌資現金流</th><th class="r">期末現金</th></tr>')
+    head = ('<tr><th>公司</th><th class="r" data-vz-unit="億元">淨利</th><th class="r" data-vz-unit="億元">營業現金流</th><th class="r" data-vz-unit="億元">去年同期</th>'
+            '<th class="r" data-vz-unit="億元">籌資現金流</th><th class="r" data-vz-unit="億元">期末現金</th></tr>')
     y, n = _yq(q)
     from tools import viz as VZ
     mark = lambda x: esc(x["ind"]) + (" ⚡" if x["ind"] in ELEC else "")   # noqa: E731
@@ -151,7 +151,7 @@ def sec_tw_cashflow(eng=None) -> str:
             + charts
             + VZ.fold(f'各產業的完整數字（{y + 1911} 年前 {n} 季累計，億元；⚡＝電子相關）',
                       fold_rows(irows, 12, '<tr><th>產業</th><th class="r">家數</th><th class="r">賺錢但現金流出</th>'
-                                '<th class="r">營業現金流</th><th class="r">去年同期</th><th class="r">變化</th></tr>', "個產業"))
+                                '<th class="r" data-vz-unit="億元">營業現金流</th><th class="r" data-vz-unit="億元">去年同期</th><th class="r" data-vz-unit="億元">變化</th></tr>', "個產業"))
             + f'<details class="sgx"><summary>{T(f"看全部 {len(big)} 家：累計淨利 {BIG_NI / 1e5:g} 億元以上、營業現金卻流出的公司", "Details")}</summary>'
             + fold_rows(crow, 25, head, "家") + '</details>'
             + f'<p class="note">資料：公開資訊觀測站綜合損益表與現金流量表彙總表（全部上市櫃，年初至今累計，千元換算億元；電腦端接力，'

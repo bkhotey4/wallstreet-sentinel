@@ -10,6 +10,14 @@ let showing;
 
 function showDay(i) {
   const p=showing.f.points[i],r=showing.rows[i];
+  for(const g of $("overlay").querySelectorAll("g[data-i]"))g.classList.toggle("selected",+g.dataset.i===i);
+  const note=$("compareNote");
+  if(r.actual) {
+    const diff=p.med-r.actual[3], description=diff===0?"相同":(diff>0?"高估 ":"低估 ")+num(Math.abs(diff));
+    note.innerHTML="<strong>"+p.day+" · "+description+"</strong><p>預測收盤 "+num(p.med)+"，實際 "+num(r.actual[3])+
+      "。實際收盤"+(r.covered?"落在":"超出")+" P10–P90 區間 "+num(p.lo)+" 至 "+num(p.hi)+"。</p><p>"+
+      (showing.replay?"這是歷史回放，未列入事前成績。":"與起點收盤 "+num(showing.f.ref)+" 相比，漲跌方向"+(r.direction?"命中。":"未命中。"))+"</p>";
+  }else note.textContent=p.day+" "+state(r)+"，這一筆尚未納入方向、誤差或區間統計。";
   $("comparison").innerHTML='<strong>'+p.day+'</strong>　'+
     (r.actual?"收盤誤差 "+pct(r.error)+"　方向 "+mark(r.direction):state(r))+
     '<br><b style="color:#2355c1">預測</b>'+(p.bar?four(p.bar):"收 "+num(p.med))+

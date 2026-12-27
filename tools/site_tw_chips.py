@@ -237,9 +237,9 @@ def sec_tw_quarter(eng=None) -> str:
           '<th class="r">單季 EPS（元）</th></tr>')
     body_rows = [f'<tr><td><b>{esc(r["name"])}</b> <span class="tk">{esc(r["code"])}</span></td><td class="r">{r["rev"] / 1e5:,.0f}</td>'
                  f'<td class="r">{_f(r.get("rev_qoq"), "{:+.0f}%")}</td>'
-                 f'<td class="r">{_f(r.get("gm"), "{:.1f}%")}{pts(r.get("gm"), r.get("gm_prev"))}</td>'
+                 f'<td class="r"><span data-vz-primary>{_f(r.get("gm"), "{:.1f}%")}</span>{pts(r.get("gm"), r.get("gm_prev"))}</td>'
                  f'<td class="r">{_f(r.get("om"), "{:.1f}%")}</td>'
-                 f'<td class="r"><b>{_f(r.get("eps"), "{:.2f}")}</b>{pts(r.get("eps"), r.get("eps_prev"))}</td></tr>'
+                 f'<td class="r"><b data-vz-primary>{_f(r.get("eps"), "{:.2f}")}</b>{pts(r.get("eps"), r.get("eps_prev"))}</td></tr>'
                  for r in rows]
     from tools import viz as VZ
     qq = [r for r in rows if r.get("rev_qoq") is not None]
