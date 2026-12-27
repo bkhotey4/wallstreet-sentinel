@@ -40,6 +40,27 @@ def test_lagging_rows():
     assert A.lagging_rows(dash, date(2026, 11, 21)) == ["日經 225（11-19，其他列 11-20）"]
     assert A.lagging_rows(dash, date(2026, 11, 20)) == []             # the newest day is not over yet
     assert "日經 225" in A.summary({"lagging_rows": A.lagging_rows(dash, date(2026, 11, 21))})
+    # 12-27: a Sunday after Christmas — weekend currency stamps made 13 rows look late
+    row = lambda sym, zh, d: {"sym": sym, "zh": zh, "kind": "pct", "date": d}  # noqa: E731
+    xmas = {"rows": [row("^GSPC", "標普 500", "12-24"), row("^N225", "日經 225", "12-25"), row("CNY=X", "美元兌人民幣", "12-27")]}
+    assert A.lagging_rows(xmas, date(2026, 12, 27)) == []
+    xmas["rows"][0]["date"] = "12-23"                                 # 12/24 was a (half) trading day: this one is late
+    assert A.lagging_rows(xmas, date(2026, 12, 27)) == ["標普 500（12-23，其他列 12-25）"]
+
+
+def test_fetch_many():
+    def one(s):
+        if s == "BAD":
+            raise OSError("x")
+        return s.lower()
+    assert A.fetch_many(["A", "BAD", "C"], one, lambda: False, 0) == ({"a".upper(): "a", "C": "c"}, 3)
+    n = [0]
+
+    def stop():
+        n[0] += 1
+        return n[0] > 1
+    out, done = A.fetch_many([str(i) for i in range(20)], one, stop, 0, workers=4)
+    assert done == 4 and len(out) == 4                                # time is up: no new batch, and it says how far it got
 
 
 def test_summary_routines_and_tw_forecast_listed():
@@ -175,6 +196,8 @@ if __name__ == "__main__":
     print("ok test_gemini_unknown_groups")
     test_lagging_rows()
     print("ok test_lagging_rows")
+    test_fetch_many()
+    print("ok test_fetch_many")
     test_stopped_trading()
     print("ok test_stopped_trading")
     test_ipo_blank_price()

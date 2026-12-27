@@ -312,6 +312,34 @@ def minutes_tiles(eng, now: datetime) -> list:
     return out
 
 
+CN_WHY = {"cn_pmi": "問工廠採購人員這個月比上個月好還是差：50 以上＝擴張，50 以下＝收縮。中國是台灣很大的出口市場，數字轉弱時，原物料與港股常先反應。",
+          "cn_activity": "工廠產量、民眾消費和投資一次公布，看中國景氣是靠工廠還是靠內需撐著。",
+          "cn_cpi": "物價年增率接近或低於 0，代表需求弱、廠商只能降價搶單。"}
+
+
+def cn_tiles(now: datetime, d: dict = None) -> list:
+    """12-27: China's official PMI (12/31 09:30) was in no countdown (wsb/data/cn_relcal, the statistics office's own table)."""
+    try:
+        from wsb.data import cn_relcal as CN
+        rows = [x for x in CN.items(now, EARN_DAYS, d) if not x.get("date_only")]
+    except Exception:  # noqa: BLE001
+        return []
+    out = []
+    for x in rows:
+        tp = datetime.fromisoformat(x["tpe"]).replace(tzinfo=TPE)
+        out.append({**x, "stat": x["key"], "key": "cn_stat", "ts": int(tp.timestamp()), "days": (tp.date() - now.astimezone(TPE).date()).days})
+    return out
+
+
+def _cn_tile(r: dict) -> str:
+    from html import escape
+    return (f'<div class="ect"><div class="ecn">{T(escape(r["zh"]), "China data")}</div>'
+            f'<div class="ecc" data-ts="{r["ts"]}">{r["days"]} {T("天", "d")}</div>'
+            f'<div class="small muted">{T("台北", "Taipei")} {r["tpe"][5:]}</div>'
+            f'<div class="small">{T(CN_WHY.get(r["stat"], ""), "")}</div>'
+            f'<div class="small"><a href="{escape(r["src"])}" target="_blank" rel="noopener">{T("中國國家統計局發布日程（預定，可能調整）", "NBS calendar")}</a></div></div>')
+
+
 def _minutes_tile(r: dict) -> str:
     et = datetime.fromisoformat(r["et"])
     return (f'<div class="ect"><div class="ecn">{T("聯準會會議紀錄公布", "FOMC minutes")}</div>'
@@ -332,7 +360,7 @@ def sec_event_clock(eng) -> str:
     dl += [{**d, "key": "bill", "ts": int(datetime.fromisoformat(d["et"]).replace(tzinfo=ET).timestamp()),
             "days": (datetime.fromisoformat(d["et"]).replace(tzinfo=ET).astimezone(TPE).date() - now.date()).days}
            for d in bill_items(now, EARN_DAYS)]
-    dl += minutes_tiles(eng, now) + policy_date_tiles(now)
+    dl += minutes_tiles(eng, now) + policy_date_tiles(now) + cn_tiles(now)
     if not ev.get("available") and not earn and not idx and not dl:
         return ""
     tiles = ""
@@ -345,6 +373,9 @@ def sec_event_clock(eng) -> str:
             continue
         if r.get("key") == "minutes":
             tiles += _minutes_tile(r)
+            continue
+        if r.get("key") == "cn_stat":
+            tiles += _cn_tile(r)
             continue
         if r.get("key") == "policy_date":
             tiles += _policy_date_tile(r)
@@ -677,6 +708,11 @@ def upcoming(eng, now=None, days: int = 7) -> dict:
     out += tw_items(now, days)
     out += jp_items(now, days)
     out += tw_stat_items(now, days)
+    try:
+        from wsb.data import cn_relcal as CN
+        out += CN.items(now, days)
+    except Exception:  # noqa: BLE001
+        pass
     out += market_items(now, days)
     out += deadline_items(now, days)
     out += bill_items(now, max(days, EARN_DAYS))             # listed as early as the countdown card shows it
@@ -687,6 +723,7 @@ def upcoming(eng, now=None, days: int = 7) -> dict:
                     "released＝今天（紐約日期）已經公布的財報與總經數據：寫「已公布」，不要寫「今晚幾點公布」。"
                     "tw_macro＝台灣央行理監事會（央行公告的日期；date_only＝公告沒寫決議時間，不要寫幾點）；tw_conf＝台灣 50 成分股自辦法說會（公開資訊觀測站）。"
                     "tw_stat＝台灣官方統計發布（主計總處預告發布時間表；by＝只公布「…以前」）；market＝休市與美股提早收盤（date_only＝整天，不要寫幾點）。"
+                    "cn_stat＝中國國家統計局的官方統計（預定日程，可能調整）。"
                     "jp_macro＝日本央行利率決策（日銀官方會議表；date_only＝公布時間不固定，不要寫幾點）。"
                     "sec_deadline＝追蹤公司申請延期（NT 10-Q／NT 10-K）後，依 SEC 規則 12b-25 最晚要交財報的日子（從延期申請日起算，approx＝約，可能提早交；寫「最晚約」，不要寫成確定公布日）。"
                     "policy＝已送交美國總統的法案，憲法給的最後期限（可能提早簽署或否決；presented＝官方紀錄的送交日，read＝官方檔版本時間；期限前沒有動作時，結果要看國會是否休會，不要寫成一定生效）；"

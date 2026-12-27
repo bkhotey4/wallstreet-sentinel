@@ -78,7 +78,9 @@ def _series(eng, src: str, sid: str):
             s = pd.concat([s, pd.Series([float(q["price"])], index=[d])])
     except Exception:  # noqa: BLE001
         pass
-    return s
+    # 12-27: Yahoo stamps currency quotes on Saturday / Sunday, so the yuan row said 12-27 and its "one day" move compared two
+    # weekend quotes.  Everything in ITEMS trades Monday–Friday: weekend rows are not a trading day.
+    return s[[d.weekday() < 5 for d in s.index]] if len(s) else s
 
 
 def rows(eng) -> List[Dict]:
@@ -151,7 +153,7 @@ def block(eng) -> str:
            '<th class="r">平常一天</th><th class="r">資料日</th></tr></thead><tbody>' + "".join(f'<tr><th colspan="6">{g}</th></tr>' + "".join(_fmt(r) for r in rs if r["grp"] == g)
                      for g in GROUPS if any(r["grp"] == g for r in rs)) + "</tbody></table></div>")
     up = ahead(eng)
-    kind_zh = {"earnings": "財報", "macro": "數據", "ipo": "上市", "index": "指數調整", "tw_macro": "台灣", "jp_macro": "日本", "tw_conf": "法說會", "tw_stat": "台灣數據", "market": "休市", "policy": "政策"}
+    kind_zh = {"earnings": "財報", "macro": "數據", "ipo": "上市", "index": "指數調整", "tw_macro": "台灣", "jp_macro": "日本", "tw_conf": "法說會", "tw_stat": "台灣數據", "cn_stat": "中國數據", "market": "休市", "policy": "政策"}
     when = lambda x: x["tpe"][5:10 if x.get("date_only") else 16].replace("-", "/")  # noqa: E731   (no time in the notice → date only)
     ul = "".join(f'<li><b>{html.escape(when(x))}</b>・{kind_zh.get(x["kind"], "")}・{html.escape(x["zh"])}</li>' for x in up)
     nxt = (f'<h3>接下來 72 小時（台北時間）</h3><ul class="small">{ul}</ul>' if ul else '<p class="small muted">接下來 72 小時沒有排定的大事。</p>')

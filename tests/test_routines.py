@@ -156,6 +156,8 @@ def test_caught_up():
     assert R.preview_empty({**cal, "today_et": "2027-01-02"}, []) is False                  # STZ is 3 days away
     assert R.preview_empty({**cal, "stale": True}, []) is None and R.preview_empty({**cal, "days": {}}, []) is None
     test_stamp_idle()
+    test_stamp_idle_date_only()
+    test_quota_paused_notes()
 
 
 def test_stamp_idle():
@@ -173,6 +175,36 @@ def test_stamp_idle():
             assert ("⚠" in html) == want_old, (age_h, idle, html)
     finally:
         S.SOURCES[k], S._idle_ok = real_get, real_idle
+
+
+def test_stamp_idle_date_only():
+    """12-27: 財報前瞻 has only a data date; idle excuses it for 7 days, not longer."""
+    from datetime import timedelta as _td
+    from tools import site_stamp as S
+    from wsb.data.econcal import us_today
+    k = "preview"
+    real_get, real_idle = S.SOURCES[k], S._idle_ok
+    try:
+        for back, idle, want_old in ((4, True, False), (4, False, True), (9, True, True)):
+            d = (us_today() - _td(days=back)).isoformat()
+            S.SOURCES[k] = real_get[:2] + ((lambda e, d=d: (None, d)),) + real_get[3:]
+            S._idle_ok = lambda _k, idle=idle: idle
+            assert ("⚠" in S.stamp(None, "sec_earn_preview", "")) == want_old, (back, idle)
+    finally:
+        S.SOURCES[k], S._idle_ok = real_get, real_idle
+
+
+def test_quota_paused_notes():
+    """12-27: the notes the quota manager paused on 12-25 were reported 「晚了」 instead of 「暫停中」."""
+    import tempfile as _t
+    with _t.TemporaryDirectory() as tmp:
+        p = Path(tmp)
+        (p / "learn.json").write_text(json.dumps({"updated": "2026-12-24 07:50 台北"}), encoding="utf-8")
+        st = lambda: {r["file"]: r["st"] for r in R.rows(now=ep("2026-12-27 11:00"), feed_dir=p)}["learn.json"]  # noqa: E731
+        assert st() == "late"
+        (p / "quota_state_seed.json").write_text(json.dumps({"paused": ["t1"], "rows": [
+            {"id": "t1", "name": "WallStreet Sentinel 每日學習筆記（世界大事＋華爾街情資＋術語）"}]}), encoding="utf-8")
+        assert st() == "paused"
 
 
 def test_condensed_schedule():

@@ -971,13 +971,13 @@ MAX_AGE_H["sessions"] = 72                 # run time still ages as before (2-da
 # nothing new to read — site_routines already calls that 「已跟上」 (every SEC results release has a read).  Same rule here,
 # capped at IDLE_MAX_H so a routine that stopped AND a release feed that also stopped still turns ⚠ within a week.
 IDLE_MAX_H = 7 * 24
-IDLE_OK = {"after"}
+IDLE_OK = {"after", "afterall", "preview"}      # 12-27: same class — 總表 reads the same file, 財報前瞻 has its own idle rule (preview_idle)
 
 
 def _idle_ok(k: str) -> bool:
     try:
         from tools import site_routines as R
-        return bool(R.caught_up(R.FEED_DIR))
+        return bool(R.preview_idle() if k == "preview" else R.caught_up(R.FEED_DIR))
     except Exception:  # noqa: BLE001
         return False
 
@@ -1158,7 +1158,8 @@ def stamp(eng, fname: str, tab: str, now: Optional[float] = None) -> str:
             fetched.append(ts)
         if d:
             dates.append(d)
-            if lag and _as_day(d) < (today - timedelta(days=lag)).isoformat():
+            if lag and _as_day(d) < (today - timedelta(days=lag)).isoformat() and not (
+                    k in IDLE_OK and _as_day(d) >= (today - timedelta(hours=IDLE_MAX_H)).isoformat() and _idle_ok(k)):
                 old = True
         if ts and now - ts > MAX_AGE_H.get(k, 36) * 3600 and not (k in IDLE_OK and now - ts < IDLE_MAX_H * 3600 and _idle_ok(k)):
             old = True

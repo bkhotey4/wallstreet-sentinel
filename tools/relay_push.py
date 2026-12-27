@@ -190,6 +190,12 @@ def write(feed: Path) -> Dict:
         out["tw_relcal"] = TRC.write_seed(feed / "tw_relcal_seed.json")
     except Exception as e:  # noqa: BLE001
         out["tw_relcal"] = {"error": str(e)}
+    try:                                                # 12-27: 中國國家統計局發布日程 (stats.gov.cn; the cloud may be blocked)
+        from wsb.data import cn_relcal as CRC
+        CRC.refresh()
+        out["cn_relcal"] = CRC.write_seed(feed / "cn_relcal_seed.json")
+    except Exception as e:  # noqa: BLE001
+        out["cn_relcal"] = {"error": str(e)}
     return out
 
 

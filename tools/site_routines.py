@@ -325,7 +325,10 @@ def pending(name: str, feed_dir: Path = FEED_DIR) -> Optional[int]:
 
 # 12-10: the quota manager (tools/quota_budget.py) switched 債市判讀 and four voice editions off on 12-09 21:26; the table, the audit
 # and the hourly DM all reported 「停了，要看執行紀錄找原因」.  File → routine name; voice edition (first weekday, HH:MM) → its name.
-QUOTA_OF = {"bonds.json": "債市深度判讀"}
+# 12-27: only the bond note was listed, so the notes paused on 12-25 (學習筆記、產業筆記) were reported 「晚了，要看執行紀錄找原因」.
+# Values are matched inside the routine's own name.
+QUOTA_OF = {"bonds.json": "債市深度判讀", "learn.json": "每日學習筆記", "industry_note.json": "每週產業分析筆記",
+            "forecast.json": "一個月總經預判", "feed.json": "每週學術研究動態", "tw_note.json": "台灣每月分析筆記"}
 VOICE_OF = {(0, "14:10"): "（午班）", (5, "14:00"): "（週六班", (6, "20:00"): "（週日班"}
 
 
@@ -375,7 +378,7 @@ def rows(now: Optional[float] = None, feed_dir: Path = FEED_DIR) -> List[Dict]:
             elif left and name in PAUSED:            # backlog unreadable → keep the red light
                 st = "paused"
         why = PAUSED.get(name) if st == "paused" else None
-        if st in ("late", "stop") and QUOTA_OF.get(name) in qp:
+        if st in ("late", "stop") and name in QUOTA_OF and any(QUOTA_OF[name] in n for n in qp):
             st, why = "paused", "額度管家為了不讓本週用量額度用完而暫停；額度回到安全範圍會自動恢復，在那之前卡片是舊的"
         out.append({"file": name, "zh": zh, "en": en, "every": every, "us_days": us_days, "ts": ts, "age": age, "real": real, "missed": miss,
                     "st": st, "first": first, "left": left, "why": why,

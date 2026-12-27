@@ -61,7 +61,29 @@ def test_quote_newer_than_history():
     assert abs(r["last"] - 56436.65) < 1e-6 and abs(r["d1"] - (56436.65 / 59444.21 - 1) * 100) < 1e-6
 
 
+def test_weekend_quote_is_not_a_day():
+    """12-27: Yahoo stamped the yuan on Saturday and Sunday; the row compared two weekend quotes and said 12-27."""
+    idx = pd.date_range("2026-01-01", periods=230, freq="B")
+    s = pd.Series(np.linspace(7.0, 6.7, 230), index=idx)
+    fri = max(d for d in idx if d.weekday() == 4)
+    s = s[:fri]
+    wk = pd.concat([s, pd.Series([6.60], index=[fri + pd.Timedelta(days=1)])])
+
+    class M:
+        quotes = {"CNY=X": {"price": 6.5, "asof": (fri + pd.Timedelta(days=2)).strftime("%Y-%m-%d")}}
+
+        def series(self, t):
+            return wk
+
+    class E:
+        market = M()
+    r = {x["sym"]: x for x in MD.rows(E())}["CNY=X"]
+    assert r["date"] == fri.strftime("%m-%d") and abs(r["last"] - s.iloc[-1]) < 1e-9, r
+
+
 if __name__ == "__main__":
+    test_weekend_quote_is_not_a_day()
+    print("ok test_weekend_quote_is_not_a_day")
     test_quote_newer_than_history()
     print("ok test_quote_newer_than_history")
     test_rows_and_flag()

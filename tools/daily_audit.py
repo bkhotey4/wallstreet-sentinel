@@ -285,11 +285,26 @@ def twin_releases(ahead: List[Dict], within: int = 5) -> List[str]:
     return out
 
 
+US_ROWS = {"^GSPC", "^SOX", "^VIX", "HYG", "DX-Y.NYB", "BZ=F", "GC=F", "HG=F", "^MOVE"}      # shut on NYSE holidays (futures: no settlement)
+
+
 def lagging_rows(dash: Dict, today) -> List[str]:
     """Price rows of macro_dash.json whose data day is older than the newest row's, once that newest day is over
     everywhere (it is before today, Taipei).  11-21: the card as a whole was fresh, so nothing flagged that the Nikkei,
-    Hang Seng and HYG rows still showed 11-19 after a −5% Friday.  A local holiday also lands here: check before fixing."""
-    from datetime import date as _date
+    Hang Seng and HYG rows still showed 11-19 after a −5% Friday.  12-27: weekend stamps never count as the newest day, and a
+    row is not late when its own market was shut on every day since (US / Taiwan calendars).  Hong Kong, Japan and other
+    closures still land here: check before fixing."""
+    from datetime import date as _date, timedelta as _td
+    from wsb.data import exchange_cal as X
+    shut = {"us": X.us_holidays(today.year - 1, today.year + 1)}
+    try:
+        shut["tw"] = X.tw_closed()
+    except Exception:  # noqa: BLE001
+        shut["tw"] = {}
+
+    def missed(r, d) -> bool:
+        hol = shut["tw"] if r.get("sym") == "^TWII" else shut["us"] if r.get("sym") in US_ROWS else {}
+        return any((d + _td(days=i)).weekday() < 5 and (d + _td(days=i)).isoformat() not in hol for i in range(1, (newest - d).days + 1))
 
     def day(md: str):
         try:
@@ -301,10 +316,11 @@ def lagging_rows(dash: Dict, today) -> List[str]:
     rs = [(r, d) for r, d in rs if d]
     if not rs:
         return []
-    newest = max(d for _, d in rs)
-    if newest >= today:
+    days = [d for _, d in rs if d.weekday() < 5]
+    newest = max(days) if days else None
+    if newest is None or newest >= today:
         return []
-    return [f"{r.get('zh')}（{r.get('date')}，其他列 {newest.strftime('%m-%d')}）" for r, d in rs if d < newest]
+    return [f"{r.get('zh')}（{r.get('date')}，其他列 {newest.strftime('%m-%d')}）" for r, d in rs if d < newest and missed(r, d)]
 
 
 def gemini_unknown_groups(reply: str) -> List[str]:
@@ -408,6 +424,32 @@ def budget_left(start: float, budget: float, now: Optional[float] = None) -> boo
     return ((time.time() if now is None else now) - start) < budget
 
 
+SCAN_WORKERS = 4      # polite: at most 4 Yahoo requests at a time
+
+
+def fetch_many(syms: List[str], one, stop, pause: float, workers: int = SCAN_WORKERS):
+    """({sym: result}, how many were tried).  Runs `one(sym)` on a few threads; no new batch starts once `stop()` is true.
+    A symbol that fails is left out."""
+    from concurrent.futures import ThreadPoolExecutor
+    out, done = {}, 0
+
+    def safe(sym):
+        try:
+            return sym, one(sym)
+        except Exception:  # noqa: BLE001
+            return sym, None
+        finally:
+            time.sleep(pause)
+    with ThreadPoolExecutor(workers) as ex:
+        for i in range(0, len(syms), workers):
+            if stop():
+                break
+            batch = syms[i:i + workers]
+            out.update({s: v for s, v in ex.map(safe, batch) if v is not None})
+            done += len(batch)
+    return out, done
+
+
 def scan_untracked(min_mcap: float = BLIND_MCAP, pause: float = 0.15, budget: float = SCAN_BUDGET_S, info: Optional[Dict] = None,
                    until: Optional[float] = None, rep: Optional[Dict] = None) -> List[Dict]:
     """US companies ≥ min_mcap in the full-market list that the site does not track → blind_movers (Yahoo chart API, ~2 min).
@@ -418,18 +460,14 @@ def scan_untracked(min_mcap: float = BLIND_MCAP, pause: float = 0.15, budget: fl
     for m in universe().values():
         tracked |= set(m["symbols"])
     big = untracked_us(rows, tracked, min_mcap)
-    closes, start, done = {}, time.time(), 0
-    for sym in big:
-        if over(until) or not budget_left(start, budget):
-            cut(rep, "blind", done, len(big), "檔沒追蹤的美股掃過")
-            break
-        done += 1
-        try:
-            j = json.loads(_get(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range=6mo&interval=1d", SCAN_TIMEOUT_S))
-            closes[sym] = j["chart"]["result"][0]["indicators"]["quote"][0]["close"]
-        except Exception:  # noqa: BLE001
-            pass
-        time.sleep(pause)
+    start = time.time()
+
+    def one(sym: str):
+        j = json.loads(_get(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range=6mo&interval=1d", SCAN_TIMEOUT_S))
+        return j["chart"]["result"][0]["indicators"]["quote"][0]["close"]
+    closes, done = fetch_many(list(big), one, lambda: over(until) or not budget_left(start, budget), pause)
+    if done < len(big):
+        cut(rep, "blind", done, len(big), "檔沒追蹤的美股掃過")
     if info is not None:
         info.update(done=done, total=len(big), cut=done < len(big))
     return blind_movers(closes, big, z_min=BLIND_Z)
@@ -495,18 +533,11 @@ def scan_untracked_tw(top: int = 200, otc_top: int = 60, pause: float = 0.12, bu
         return {datetime.fromtimestamp(t, tz).date().isoformat(): c for t, c in zip(j["timestamp"], j["indicators"]["quote"][0]["close"]) if c is not None}
 
     bench = series("^TWII")
-    out, start, done = {}, time.time(), 0
+    start = time.time()
     todo = [x for x in cand if x not in tracked]
-    for sym in todo:
-        if over(until) or not budget_left(start, budget):
-            cut(rep, "tw_clusters", done, len(todo), "檔沒追蹤的台股掃過")
-            break
-        done += 1
-        try:
-            out[sym] = series(sym)
-        except Exception:  # noqa: BLE001
-            pass
-        time.sleep(pause)
+    out, done = fetch_many(todo, series, lambda: over(until) or not budget_left(start, budget), pause)
+    if done < len(todo):
+        cut(rep, "tw_clusters", done, len(todo), "檔沒追蹤的台股掃過")
     if info is not None:
         info.update(done=done, total=len(todo), cut=done < len(todo))
     return tw_clusters(out, bench, cand)
@@ -602,6 +633,9 @@ def _s_ahead(rep, until):
         from wsb.data import econ_official as EO
         rep["ahead_missing"] = missing_rule_releases(rep["ahead"], us_today(), minutes=asyncio.run(EO.minutes_days())) if rep["ahead"] else []
         rep["ahead_twins"] = twin_releases(rep["ahead"])
+        from datetime import datetime, timedelta, timezone    # 12-27: China's official PMI was in no list
+        from wsb.data import cn_relcal as CN
+        rep["ahead_missing"] += CN.missing(rep["ahead"], datetime.now(timezone(timedelta(hours=8)))) if rep["ahead"] else []
     except Exception as e:  # noqa: BLE001
         rep["ahead_missing"], rep["ahead_missing_error"] = [], str(e)
 
