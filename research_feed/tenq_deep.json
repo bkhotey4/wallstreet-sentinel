@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26 10:53 台北",
+ "updated": "2026-12-27 10:54 台北",
  "week": {
   "date": "2026-12-21",
   "one": "本週讀到的申報中，多家公司內控重大缺失拖過數季，另有 CORZ 單一客戶佔 84% 營收、IP 收到司法部傳票。",
@@ -6724,7 +6724,422 @@
      "url": "https://www.sec.gov/Archives/edgar/data/796343/000079634326000156/adbe-20260828.htm"
     }
    ]
+  },
+  {
+   "acc": "0001193125-26-437801",
+   "kind": "10-Q",
+   "sym": "WSBC",
+   "name": "衛斯班科（WesBanco，美國中型銀行）",
+   "src": "market",
+   "cik": 203596,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-10-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/203596/000119312526437801/wsbc-20260930.htm",
+   "analyzed": "2026-12-27",
+   "verdict": "警訊",
+   "one": "內控仍有重大缺失（併購資產公允價值），且問題放款一年增 69%。",
+   "changes": [
+    "內控重大缺失（material weakness，指內部查核制度有漏洞）在 2025 年報首次揭露，這季仍未修復，公司說「無法保證何時補好」。",
+    "問題放款（non-accrual，指停止計息的壞帳）比去年底增加 6,340 萬美元、增 69.2%，主要是 3 筆商用不動產放款和 1 筆待出售放款，都不是辦公大樓。",
+    "信用損失提列 870 萬美元，去年同期 210 萬美元。"
+   ],
+   "findings": [
+    {
+     "area": "內控與會計師",
+     "text": "CEO 與 CFO 結論：因重大缺失，披露控制「無效」。缺失出在收購 Premier Financial 時，對被收購資產公允價值（fair value，市場評價）假設的審查不夠精確、缺少審查證據。",
+     "quote": "disclosure controls and procedures ... are not effective",
+     "where": "Part I Item 4"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "公司說前期財報仍公允表達，不需重編。補救：已做根因分析並請外部顧問，加強公允價值估計的控制設計與文件。",
+     "quote": "no restatement of any prior period financial statements was required",
+     "where": "Item 4 補救計畫"
+    },
+    {
+     "area": "負債與條款",
+     "text": "不良資產占總資產 0.62%，去年底 0.33%；占放款比 0.88%，去年底 0.48%。",
+     "quote": "Non-performing assets/total assets 0.62%",
+     "where": "MD&A Table 39"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "普通股股東淨利 8,530 萬美元（每股 0.88），年增 5.2%；淨利息收入 2.269 億美元（+4.7%），淨息差 3.60%。",
+     "quote": "Net income available to common shareholders of $85.3 million",
+     "where": "MD&A 獲利摘要"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "現金及約當現金 9.79 億美元；公司稱放款與證券現金流足以滿足流動性需求。",
+     "quote": "Wesbanco believes its cash flow from the loan portfolio ... adequately meet its liquidity requirements",
+     "where": "MD&A 流動性風險"
+    },
+    {
+     "area": "法律與調查",
+     "text": "法律訴訟只有一般業務訴訟，公司認為不會有重大損失。",
+     "quote": "does not believe that a material loss related to such proceedings",
+     "where": "Part II Item 1"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "內控寫明無效或有重大缺失",
+     "read": "確認：Item 4 明寫披露控制無效、有重大缺失（Premier 收購的公允價值）。屬舊問題延續，非新增。"
+    }
+   ],
+   "research": [
+    {
+     "text": "公司自己的 2026 年第二季 10-Q 已揭露同一個重大缺失與補救進度；本次只寫已做完根因分析，仍沒有修復時間表。沒有找到 Reuters、Bloomberg 等相關報導。",
+     "src": "WesBanco 10-Q（2026 年第二季，SEC）",
+     "url": "https://www.sec.gov/Archives/edgar/data/0000203596/000119312526326145/wsbc-20260630.htm",
+     "date": "2026-06-30（期末）"
+    }
+   ],
+   "spill": "區域銀行的壞帳上升是否擴大，要看同地區（中西部、東南部）其他中型銀行；目前只有這一家的資料，沒有明顯連帶影響。",
+   "watch": "重大缺失是否在年報（10-K）前宣告補好；問題放款是否繼續上升。",
+   "sources": [
+    {
+     "name": "WesBanco 2026Q3 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/203596/000119312526437801/wsbc-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000723125-26-000044",
+   "kind": "10-Q",
+   "sym": "MU",
+   "name": "美光（Micron）",
+   "src": "pool",
+   "cik": 723125,
+   "form": "10-Q",
+   "period": "2026-12-03",
+   "filed": "2026-12-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/mu-20261203.htm",
+   "analyzed": "2026-12-27",
+   "verdict": "留意",
+   "one": "營收 636 億美元年增 366%，但應收帳款與客戶預收款暴增、資本支出跳升。",
+   "changes": [
+    "營收 636.1 億美元，去年同期 136.4 億；毛利率 87%（去年同期 56%）。",
+    "客戶合約負債（customer contract liabilities，客戶先付的訂金）由 129 億增到 267 億美元，單季收訂金 137.8 億，多數要在 2028–2033 年退還。",
+    "去年同期有一家客戶占營收 17%；本季沒有任何客戶占 10% 以上。",
+    "預估 2027 年上半年資本支出約 240 億美元，下半年更高。"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "營收 636.1 億美元；DRAM 平均售價約 +10%、位元出貨中個位數增；NAND 售價低 20% 區間增。獲利主要來自價格而非量。",
+     "quote": "Total revenue for the first quarter of 2027 increased 17%",
+     "where": "MD&A 營運結果"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "應收帳款 441.8 億美元，上季末 362.0 億；現金流量表應收增加 74.5 億，營運現金流 482.5 億。收款天數約 78 天，去年同期約 69 天（程式算）。",
+     "quote": "Receivables | 44,175 | 36,197",
+     "where": "資產負債表與現金流量表"
+    },
+    {
+     "area": "負債與條款",
+     "text": "客戶訂金：若客戶沒達最低採購量，公司可保留；否則退還。客戶另被要求開信用狀，合計 66.5 億美元。",
+     "quote": "we received cash deposits of $13.78 billion in the first quarter of 2027",
+     "where": "MD&A 流動性"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "購買不動產與設備的義務約 50.6 億美元；資本支出估 2027 上半年約 240 億美元（扣除政府補助）。政府補助可能被減少或追回。",
+     "quote": "subject to reduction, termination, or clawback",
+     "where": "MD&A 流動性"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "現金與投資 1,191 億美元（上季 735 億），另有 20 億美元循環信貸額度未動用。",
+     "quote": "Cash and marketable investments in debt securities totaled $119.13 billion",
+     "where": "MD&A 流動性"
+    },
+    {
+     "area": "法律與調查",
+     "text": "仍有與長江存儲（YMTC）的專利互告；BeSang 案 2026-10-30 聯邦巡迴上訴法院維持公司勝訴。內控評估為有效。",
+     "quote": "affirmed the District Court’s judgment",
+     "where": "Note 9"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：風險因子段有更新（rf_changed 為真）；本次未逐條比對全部改寫，重點看供需與客戶訂金相關段落。"
+    }
+   ],
+   "research": [
+    {
+     "text": "公司稱第一財季營收 636.1 億美元、年增 366%，預期供需緊俏延續到 2027–2028 年；第二季營收指引 680 億美元。",
+     "src": "Micron Q1FY27 Prepared Remarks",
+     "url": "https://s25.q4cdn.com/621799436/files/doc_financials/2027/q1/Q1FY27-Prepared-Remarks.pdf",
+     "date": "2026-12-18"
+    }
+   ],
+   "spill": "記憶體漲價與客戶訂金會傳到 AI 伺服器、PC 與網通廠的成本（例如思科毛利率下滑），也影響台灣記憶體模組與設備供應鏈。",
+   "watch": "客戶訂金退還時程、應收帳款是否續增，以及記憶體價格若回落時的資本支出彈性。",
+   "sources": [
+    {
+     "name": "Micron 2027Q1 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000044/mu-20261203.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001108524-26-000260",
+   "kind": "10-Q",
+   "sym": "CRM",
+   "name": "賽富時（Salesforce）",
+   "src": "pool",
+   "cik": 1108524,
+   "form": "10-Q",
+   "period": "2026-10-31",
+   "filed": "2026-12-03",
+   "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000260/crm-20261031.htm",
+   "analyzed": "2026-12-27",
+   "verdict": "留意",
+   "one": "負債由 144 億增到 395 億美元，主因發債 250 億美元做股票回購。",
+   "changes": [
+    "3 月發行 250 億美元高級債券（2028–2066 年到期）並簽 60 億美元五年期定期貸款，借款總額 395 億美元，去年一月底 144 億。",
+    "同月與銀行簽 250 億美元加速回購（ASR，先付錢、銀行分批交股票），前 9 個月回購股票現金 273 億美元。",
+    "前 9 個月營運現金流 96.0 億，與去年持平；併購現金流出 62.2 億（去年 10.3 億）。"
+   ],
+   "findings": [
+    {
+     "area": "負債與條款",
+     "text": "債務帳面 395 億美元，無流動部分；公司稱遵守所有債務條款。60 億美元定期貸款用來再融資收購 Informatica 時的過橋貸款。",
+     "quote": "The Company was in compliance with all debt covenants",
+     "where": "Note 債務"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "營運現金流 9 個月 96.0 億；利息負擔增加（程式算利息占營運利益約 18%）。",
+     "quote": "Net cash provided by operating activities | 1,634 | 2,316 | 9,604 | 9,532",
+     "where": "現金流量表"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "季營收 116.3 億（+13%）；剩餘履約義務（已簽約未認列營收）653 億美元，+10%；一年內可認列 336 億，+14%。",
+     "quote": "current remaining performance obligation ... approximately $33.6 billion, an increase of 14 percent",
+     "where": "MD&A 摘要"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "毛利率約 77.8%（季），營業利益 26.6 億，去年同期 21.9 億；研發與行銷費用同步增加。",
+     "quote": "Income from operations | 2,657",
+     "where": "損益表"
+    },
+    {
+     "area": "會計政策",
+     "text": "併購現金支出 9 個月 62.2 億；Informatica 相關合約與無形資產估值為重要判斷。",
+     "quote": "Business combinations, net of cash acquired | (4,719)",
+     "where": "現金流量表"
+    },
+    {
+     "area": "法律與調查",
+     "text": "法律訴訟為一般專利與商業糾紛，公司認為可能的損失已提列或不重大；內控評估有效。",
+     "quote": "provision for a liability relating to legal matters",
+     "where": "Note 12"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：rf_changed 為真，新增與債務、併購整合相關說法；未逐條比對全部。"
+    },
+    {
+     "flag": "財務壓力：負債快速擴張",
+     "read": "確認：負債較去年同期成長 346%，原因是 2026 年 3 月 250 億美元發債用於回購，不是營運虧損。"
+    }
+   ],
+   "research": [
+    {
+     "text": "公司新聞稿：2026-03-11 定價 250 億美元高級債券，所得全部用於加速回購，銀行首批交付約 1.03 億股；最終交割預計在 FY27 第三或第四季。",
+     "src": "Salesforce 新聞稿",
+     "url": "https://www.salesforce.com/news/press-releases/2026/03/11/salesforce-prices-public-offering-of-senior-notes/",
+     "date": "2026-03-11"
+    }
+   ],
+   "spill": "債券與回購涉及五家大銀行；對台灣供應鏈沒有直接影響，主要是信用市場上大型投資級公司發債量增加。",
+   "watch": "ASR 最終交割時實際回購股數，以及利息費用占營運利益的比例。",
+   "sources": [
+    {
+     "name": "Salesforce 2026Q3 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852426000260/crm-20261031.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000858877-26-000185",
+   "kind": "10-Q",
+   "sym": "CSCO",
+   "name": "思科（Cisco）",
+   "src": "pool",
+   "cik": 858877,
+   "form": "10-Q",
+   "period": "2026-10-24",
+   "filed": "2026-11-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/858877/000085887726000185/csco-20261024.htm",
+   "analyzed": "2026-12-27",
+   "verdict": "留意",
+   "one": "營收年增 24%，但毛利率降 1.8 點、存貨與採購承諾增加。",
+   "changes": [
+    "營收 185.2 億美元（+24%），營業利益率 30.2%，去年 22.6%。",
+    "GAAP 毛利率 63.7%，去年同期 65.5%；產品毛利降較多。",
+    "存貨 63.8 億，較上季末 56.9 億增 12%；不可取消的存貨採購承諾由 171.7 億增到 218.8 億（+27%）。"
+   ],
+   "findings": [
+    {
+     "area": "獲利與毛利",
+     "text": "毛利 117.9 億，毛利率 63.7%（-1.8 點）；產品銷貨成本 56.1 億，去年 39.3 億，成長快於營收。",
+     "quote": "Gross margin percentage | 63.7 | % | 65.5",
+     "where": "MD&A"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "存貨採購承諾總額 218.8 億美元，一年內到期 165.1 億；部分是記憶體長期固定數量合約，價格依市價浮動。",
+     "quote": "long-term supply agreements for fixed quantities of certain memory components",
+     "where": "Note 承諾"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "產品營收 146.7 億（+32%），服務 38.5 億（持平）；剩餘履約義務 461.7 億美元。",
+     "quote": "Remaining performance obligations | $ | 46,169",
+     "where": "MD&A 摘要"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "營運現金流 43.6 億（去年 32.1 億）；回購 20.0 億、股息 16.5 億；總負債 298.0 億。",
+     "quote": "Total debt | $ | 29,799",
+     "where": "MD&A 流動性"
+    },
+    {
+     "area": "負債與條款",
+     "text": "融資應收款（客戶分期付款）流動 36.2 億 + 非流動 51.2 億，合計 87.4 億，上季末 83.3 億。",
+     "quote": "Financing receivables, net | 3,623",
+     "where": "資產負債表"
+    },
+    {
+     "area": "法律與調查",
+     "text": "仍有巴西進口稅調查與稅務求償，內容與前期相同，未見新增重大調查。",
+     "quote": "Brazilian authorities have investigated our Brazilian subsidiary",
+     "where": "Note Legal Proceedings"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：rf_changed 為真，新增與零組件供應、記憶體成本相關說法；未逐條比對。"
+    },
+    {
+     "flag": "財務壓力：存貨堆積",
+     "read": "確認但解讀要保守：存貨 +12%（季對季）與承諾增加，與營收成長 24% 與搶貨有關，原文未稱滯銷。"
+    }
+   ],
+   "research": [
+    {
+     "text": "公司新聞稿：Q1 FY27 營收 185 億美元；非 GAAP 毛利率 65.6%，在自己 65–66% 的指引內；全年營收指引上調到 748–758 億美元。",
+     "src": "Cisco 新聞稿",
+     "url": "https://investor.cisco.com/news/news-details/2026/CISCO-REPORTS-FIRST-QUARTER-EARNINGS/",
+     "date": "2026-11-12"
+    }
+   ],
+   "spill": "記憶體價格上漲抬高網通設備成本（美光本季毛利率 87% 就是另一端），台灣網通與代工廠也面臨同樣的零組件成本。",
+   "watch": "毛利率能否維持在 65–66%，以及存貨與採購承諾是否繼續增加。",
+   "sources": [
+    {
+     "name": "Cisco 2027Q1 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/858877/000085887726000185/csco-20261024.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001692819-26-000025",
+   "kind": "10-Q",
+   "sym": "VST",
+   "name": "維斯特拉（Vistra，電力公司）",
+   "src": "pool",
+   "cik": 1692819,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/1692819/000169281926000025/vistra-20260930.htm",
+   "analyzed": "2026-12-27",
+   "verdict": "留意",
+   "one": "營收年增 28%，但認列 2.69 億美元電池廠減損，並在季後花 22 億美元買電廠。",
+   "changes": [
+    "Moss Landing 350 MW 電池廠火災後，本季認列 2.69 億美元減損；公司仍評估是否重啟，時程不確定。",
+    "2026-10-30 完成收購 Cogentrix（10 座燃氣電廠約 5,500 MW）：現金約 22 億、承擔 17 億債務（11-05 已還清）、發行 500 萬股。",
+    "長期債務（含一年內到期）由 170.4 億增到 211.5 億美元。"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "季營收 63.5 億美元，去年 49.7 億；前 9 月營運收入 160.0 億（去年 131.5 億）；營業利益 17.1 億（去年 10.4 億）。",
+     "quote": "Operating revenues | 6,347 | 4,971",
+     "where": "損益表"
+    },
+    {
+     "area": "會計政策",
+     "text": "Moss Landing 電池廠減損 2.69 億美元，採機率加權現金流量折現（第 3 級公允價值，含大量估計）。",
+     "quote": "we recognized an impairment loss of $269 million",
+     "where": "Note 8／9"
+    },
+    {
+     "area": "負債與條款",
+     "text": "長期債務 211.5 億，一年內到期 28.8 億；10 月起贖回 10 億美元 A 系列特別股，並動用應收帳款與附買回融資額度還 Cogentrix 債務。",
+     "quote": "Total long-term debt including amounts due currently | 21,146",
+     "where": "Note 債務；流動性"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "前 9 月營運現金流 43.3 億（去年 26.4 億），資本支出含核燃料與長期維修預付款 23.2 億；流動性表顯示總可用流動性 89.2 億美元（期末）。",
+     "quote": "Cash provided by operating activities | 4,330 | 2,638",
+     "where": "現金流量表"
+    },
+    {
+     "area": "法律與調查",
+     "text": "程式抓到的「調查、傳票」是 Energy Harbor 時期的 HB6 案：2020 年大陪審團傳票，公司 2021 年 12 月前已答覆完畢；俄亥俄州民事案仍暫停。另有 Dorrell 反托拉斯訴訟。",
+     "quote": "completed its responses to that subpoena by December 2021",
+     "where": "Note 法律事項"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "內控無變化，披露控制有效。Casco Bay 等 3 座 754 MW 電廠 10-08 已出售。",
+     "quote": "no changes in our internal control over financial reporting",
+     "where": "Item 4"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "誤報（舊案）：是 2020 年 HB6 傳票，2021 年已答覆完畢；另一處「司法部」只是代表 EPA 的訴訟程序。"
+    }
+   ],
+   "research": [
+    {
+     "text": "公司新聞稿：2026-10-30 完成 Cogentrix 收購，約 5,500 MW、位於 PJM、ISO-NE 與 ERCOT，總發電組合近 50,000 MW。找不到 Moss Landing 減損的獨立報導。",
+     "src": "Vistra 新聞稿",
+     "url": "https://investor.vistracorp.com/news-events/news-releases/detail/345/vistra-completes-acquisition-of-cogentrix-energy-expanding-diverse-generation-fleet",
+     "date": "2026-10-30"
+    }
+   ],
+   "spill": "AI 資料中心搶電使電力公司併購燃氣電廠；也牽動 PJM 與德州電價與電網容量，間接影響美國 AI 資料中心的電力取得。",
+   "watch": "Cogentrix 購入價分配（10-K）、Moss Landing 是否重啟，以及季後新增借款成本。",
+   "sources": [
+    {
+     "name": "Vistra 2026Q3 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/1692819/000169281926000025/vistra-20260930.htm"
+    }
+   ]
   }
  ],
- "skipped": []
+ "skipped": [
+  {
+   "acc": "0001104659-26-065681",
+   "sym": "NBIS",
+   "why": "20-F/A 第 1 號修正版，只補附件 97.1（薪酬追回政策，前已申報），沒有新財務內容。"
+  }
+ ]
 }

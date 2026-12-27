@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19 10:51 台北",
+ "updated": "2026-12-27 10:54 台北",
  "items": [
   {
    "date": "2026-08-17",
@@ -54,6 +54,29 @@
     "Google 喬治亞州哥倫比亞郡園區（只讀到轉述，沒有公布容量）"
    ],
    "why_none": ""
+  },
+  {
+   "at": "2026-12-27 10:54 台北",
+   "queries": [
+    "Microsoft official blog new AI datacenter gigawatt announcement December 2026",
+    "Google blog data center investment billion announcement December 2026",
+    "blog.google Columbia County Georgia $17 billion data center campus",
+    "Amazon AWS announces billion data center campus investment December 2026",
+    "Meta new data center gigawatt announcement December 2026",
+    "OpenAI Stargate new site announced December 2026",
+    "Anthropic data center investment gigawatt announcement December 2026",
+    "xAI Colossus CoreWeave Crusoe new AI campus gigawatt December 2026",
+    "Humain G42 Stargate UAE DOE federal land AI data center gigawatt December 2026"
+   ],
+   "opened": [],
+   "added": 0,
+   "progressed": 0,
+   "missed": [
+    "Google 喬治亞州哥倫比亞郡園區 170 億美元（2026-12-02，Google 部落格；本次環境擋住 blog.google，打不開官方原文，所以沒放；未公布容量）",
+    "阿聯 UAE-US AI 園區首期 200 MW 土建完成（2026-12-08，只讀到媒體轉述）",
+    "Meta 加拿大亞伯達 1 GW、約 91.7 億美元（媒體報導，沒讀到官方原文）"
+   ],
+   "why_none": "官方新聞室只有媒體轉述或網域被擋（blog.google），沒有打開讀到可引用的官方原文。"
   }
  ]
 }
