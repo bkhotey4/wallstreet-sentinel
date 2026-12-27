@@ -9,6 +9,8 @@ import numpy as np
 import pandas as pd
 
 import lab
+import prepare
+from hashlib import sha256
 from report import realized, score, uncertainty
 
 
@@ -18,6 +20,19 @@ class LabChecks(unittest.TestCase):
         p = 100 + np.arange(900) * 0.2
         self.data = pd.DataFrame(dict(open=p, high=p+1, low=p-1, close=p), index=self.index)
         self.data.index.name = "Date"
+
+    def test_stock_download_without_index_cache(self):
+        raw = b"{}"
+        with tempfile.TemporaryDirectory() as tmp, patch.object(prepare, "CACHE", Path(tmp) / "data" / "lab"), \
+                patch.object(prepare.requests, "get") as get:
+            get.return_value.status_code = 200
+            get.return_value.content = raw
+            get.return_value.json.return_value = {}
+            models = {"Kronos-mini": ("test", sha256(raw).hexdigest())}
+            prepare.download(models)
+            prepare.download(models)
+            self.assertEqual(get.call_count, 2)
+            self.assertEqual((prepare.CACHE / "Kronos-mini" / "model.safetensors").read_bytes(), raw)
 
     def test_bad_quote_and_duplicate(self):
         with tempfile.TemporaryDirectory() as d:

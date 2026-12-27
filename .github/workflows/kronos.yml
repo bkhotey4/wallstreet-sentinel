@@ -40,6 +40,7 @@ jobs:
           python -m pip install requests --quiet
           python experiments/kronos/prepare.py --stocks
           npm install --prefix data_cache/kronos_lab/webengine --no-save --no-audit --no-fund --ignore-scripts onnxruntime-web@1.22.0
+          node --input-type=module -e "import {engine} from './experiments/kronos/stock_engine.mjs'; await engine()"
           curl -fsSL --max-time 30 --retry 2 https://wallstreet-sentinel.pages.dev/kronos/stocks/sessions.json -o /tmp/calendar.json || cp experiments/kronos/stocks/sessions.json /tmp/calendar.json
       - uses: actions/checkout@v4
         with:

@@ -36,7 +36,7 @@ def provision():
 def download(models):
     for name, (revision, digest) in models.items():
         path = CACHE / name
-        path.mkdir(exist_ok=True)
+        path.mkdir(parents=True, exist_ok=True)
         for filename in ("config.json", "model.safetensors"):
             dest = path / filename
             if dest.exists() and (filename == "config.json" or sha256(dest.read_bytes()).hexdigest() == digest):
