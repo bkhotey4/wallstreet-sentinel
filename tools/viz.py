@@ -580,14 +580,16 @@ function fieldCharts(card){
    var name=original(th).replace(/\s+/g,' '),unit=null,low=Infinity,high=-Infinity,cells=[];
    if(!name||/日期|序號|代碼|代號|編號|時間|年度|年份|排名|門檻值|^(?:#|期間|之後|期限|何時|月份|到期|距今|股號|股票|代碼|樣本期間)$/.test(name))return null;
    var plain=/^(?:歷史百分位|百分位|百分等級|歷史排名百分位|占比|樣本外 AUC|AUC|相關係數|下跌連動度|連動倍數|題數|家數|次數|檔數|人數|天數|季數|月數|近 [13] 年含息|1 年最大回落|事件天數|樣本數|受益人（萬）|本益比|股價淨值比|P\/S|PEG|警示數|改善中|轉弱中|票數|每次分鐘|一週分鐘|一週幾次)$/.test(name)||/（(?:億|億元|億美元|十億美元|百萬美元|元|萬元|股|張|萬張|萬人|人|bp|基點|倍|%|％)）$/.test(name);
+   // Unitless values are eligible only when the column has a known quantitative meaning.
+   plain=plain||/^(?:回補天數|突破那根收盤|現價|成交價|分析師數|下檔偏斜|回測 Brier|Brier|Brier 分數|近 \d+ 年百分位|年配息|連續(?:增配|配息)年數|(?:M |優先|平均綜合)?分數|相關（[^）]+）|相關|t 值|投信|外資|自營商(?:避險|自行)|淨新增|累計開戶人數|製造業 PMI|非製造業 NMI|經常性薪資|預定買回股數|預定轉讓)$/.test(name)||/（(?:百分點|美元|百萬港元|兆日圓|口|億股|年|天|分|人次)）$/.test(name);
    for(var row of rows){
      var td=row.cells[index],primary=td.querySelector('[data-vz-primary]');
      if(!primary&&td.querySelector('div,br,small,sup,sub'))return null;
      var s=(primary||td).textContent.trim().replace(/−/g,'-').replace(/％/g,'%');
      if(!s||/^(?:—|–|-|N\/A|NA|無資料|暫缺|未揭露|未單獨揭露)$/i.test(s))continue;
-     var m=s.match(/^([+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s*(%|bp|倍|×|σ|億美元|億元|億|萬張|張|家|檔|次|人|天|個月)?$/i);
+     var m=s.match(/^([+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s*(%|bp|倍|×|σ|億美元|億元|億股|萬股|億|萬張|張|家|檔|次|人|天|個月|口|R)?$/i);
      if(!m||(!m[2]&&!plain))return null;
-     if((m[2]==='天'||m[2]==='個月')&&!/天數|月數|平均|中位數/.test(name))return null;
+     if((m[2]==='天'||m[2]==='個月')&&!/天數|月數|平均|中位數|隔多久申報/.test(name))return null;
      var u=m[2]||'',v=Number(m[1].replace(/,/g,''));
      if(!Number.isFinite(v)||(unit!==null&&unit!==u))return null;
      unit=u;low=Math.min(low,v);high=Math.max(high,v);cells.push([td,v]);

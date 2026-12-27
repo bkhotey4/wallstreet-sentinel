@@ -1936,7 +1936,7 @@ def _ticker_stats(s: pd.Series, spy: pd.Series) -> dict:
 
 
 # commands anyone in the server may use; everything else (holdings, AI briefs, control) is owner-only
-PUBLIC_COMMANDS = {"dashboard", "risk", "crash", "market", "macro", "gamma", "news", "calendar", "quote",
+PUBLIC_COMMANDS = {"kronos", "dashboard", "risk", "crash", "market", "macro", "gamma", "news", "calendar", "quote",
                    "scorecard", "earnings_week", "shock", "intel", "outlook", "alert", "alerts", "alert_remove", "status"}
 
 
@@ -2740,3 +2740,27 @@ def register_commands(bot: Sentinel) -> None:
             chunks = [rep[i:i + 1900] for i in range(0, len(rep), 1900)]
             for ch in chunks:
                 await it.followup.send(ch, ephemeral=True)
+
+    @tree.command(name="kronos", description="台美指數 5、12 日影子預測、模擬區間與到期成績（正式權重 0%）")
+    @app_commands.describe(market="留空同時查看台灣加權與標普 500")
+    @app_commands.choices(market=[app_commands.Choice(name="台灣加權", value="TWII"),
+                                  app_commands.Choice(name="標普 500", value="GSPC")])
+    async def kronos(it: discord.Interaction, market: Optional[str] = None):
+        from ..data import kronos_shadow as KS
+        if market is not None and market not in KS.MARKETS:
+            await it.response.send_message("請選台灣加權或標普 500。", ephemeral=True)
+            return
+        local = KS.load(DATA_DIR / "kronos_lab" / "v1")
+        published = KS.load()
+        if not local and not published:
+            await it.response.send_message(f"尚無通過核對的影子預測，可稍後再試或查看 {KS.URL}", ephemeral=True)
+            return
+        link = KS.URL + ("#" + market + "-candles" if market else "")
+        card = discord.Embed(title="Kronos 影子預測 · 查看模擬 K 線 ↗", url=link, color=0x196AC3,
+                             description="每個市場各抽樣 64 條路徑。報酬以起點收盤為準，區間曾低估波動。")
+        for symbol, name in KS.MARKETS.items():
+            if not market or market == symbol:
+                row = max((src["markets"][symbol] for src in (local, published) if src), key=lambda r: r["asof"])
+                card.add_field(name=name, value=KS.format_market(symbol, row), inline=False)
+        card.set_footer(text="正式權重 0% · 不觸發警報 ｜ 曾跌 ≥5% 指期間任一天收盤較起點下跌至少 5%")
+        await it.response.send_message(embed=card)

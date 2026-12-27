@@ -1577,7 +1577,7 @@ def render(eng, ai_text: str = "", ai_engine: str = "") -> str:
             return h
         html_ = "".join(_one(f) for f in fs)
         if key == "forecast":
-            html_ = site_kronos.banner() + html_
+            html_ = site_kronos.banner(eng) + html_
         if not html_.strip():
             html_ = f'<section class="card wide"><p class="muted">{T("這一頁的資料暫時取不到", "No data for this page right now")}</p></section>'
         names[key], bodies[key] = (zh, en), html_

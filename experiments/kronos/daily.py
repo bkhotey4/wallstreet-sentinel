@@ -40,7 +40,7 @@ def refresh(symbol, now):
     tmp.replace(file)
 
 
-def main():
+def main(*, publish=False):
     from report import build
     BASE.mkdir(parents=True, exist_ok=True)
     failed = []
@@ -59,7 +59,13 @@ def main():
     build(failed)
     if failed:
         raise RuntimeError(" | ".join(failed))
+    if publish:
+        from publish import release
+        release()
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--publish", action="store_true", help="Publish only a validated, changed shadow report")
+    main(publish=parser.parse_args().publish)

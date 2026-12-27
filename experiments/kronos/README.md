@@ -1,6 +1,6 @@
 # 台美指數 Kronos 實驗
 
-這是與正式預測、網站警報及 Discord 通知分開的獨立研究。[公開報告](https://bkhotey4.github.io/wallstreet-sentinel/kronos/)及[逐筆分數](published/scores.csv)為審核後的快照。執行時將行情、官方程式、權重和結果寫入專案的 `data_cache/kronos_lab/`，無需讀取帳戶、持股或機器人憑證。模型和套件使用自己的 Python 3.10 環境，網站不需安裝 PyTorch。
+以影子模式追蹤台股加權和標普 500 的短期預測。正式權重 0%，不修改個股評分或警報。Discord 以 `/kronos` 查詢，選填市場，不自動推播。[公開報告](https://bkhotey4.github.io/wallstreet-sentinel/kronos/)及[逐筆分數](published/scores.csv)每日隨新收盤更新。執行時將行情、官方程式、權重和結果寫入專案的 `data_cache/kronos_lab/`，無需讀取帳戶、持股或機器人憑證。模型和套件使用自己的 Python 3.10 環境，網站不需安裝 PyTorch。
 
 ## 開啟與重跑
 
@@ -11,7 +11,7 @@
 Invoke-Item ..\..\data_cache\kronos_lab\v1\report.html
 ```
 
-可在台美市場各自收盤後執行 `daily.py`。休市或相同收盤日不重複推論。若錯過執行，只補足歷史行情，再對最新完整交易日建檔，略過的日子不補造逐日預測。每日任務只更新本機，公開報告的更新時間另列於頁首。
+可在台美市場各自收盤後執行 `daily.py`。休市或相同收盤日不重複推論。若錯過執行，只補足歷史行情，再對最新完整交易日建檔，略過的日子不補造逐日預測。本機排程於台北時間 07:30 和 16:30 執行 `daily.py --publish`，需電腦開機、排程運行及 GitHub 推送權限。普通的 `daily.py` 只更新本機。頁首列出最近封存時間，各市場另有起點、到期日與逾期提示。
 
 第一次在新機配置時，先準備 Python 3.10、uv、Git 及專案的 `data_cache/econ_exchange_cal.json` 台股休市資料，然後在本目錄執行下列指令。首次下載須連網。後續推論讀本機權重。
 
@@ -22,7 +22,7 @@ uv pip install --python .\.venv\Scripts\python.exe -r requirements.txt
 .\.venv\Scripts\python.exe -X utf8 daily.py
 .\.venv\Scripts\python.exe -X utf8 lab.py backtest
 .\.venv\Scripts\python.exe -X utf8 report.py
-.\.venv\Scripts\python.exe -X utf8 test_lab.py
+.\.venv\Scripts\python.exe -X utf8 -m unittest test_lab test_shadow
 ```
 
 ## 研究設計
@@ -37,6 +37,10 @@ uv pip install --python .\.venv\Scripts\python.exe -r requirements.txt
 
 ## 發布範圍
 
-另行執行 `.\.venv\Scripts\python.exe -X utf8 report.py --export` 時，只在 `published/` 產生公開報告和計分 CSV，供檢查後發布。輸出不包含原始 K 線檔、模型權重、本機執行紀錄或個別模擬路徑。網站只複製這兩個靜態檔，不會呼叫模型或改動正式權重。
+執行 `report.py --export` 可在 `published/` 產生公開報告、計分 CSV 和 `shadow.json` 摘要。網站與 Discord 只讀通過欄位檢查的摘要，無須匯入模型。Discord 會選用本機或隨程式附帶的較新資料，網站建置期間可能有短暫時間差。正式預測中心另列既有 3、12 個月情境，不會把短期模型混入正式計算。
+
+`daily.py --publish` 使用隔離的暫存目錄和 Git 工作區，僅在收盤起點改變時推送三份公開檔案到公開倉庫 `main`，由既有網站工作流程部署。任一市場失敗、日期倒退、舊預測變動或計分列缺漏就停止發布。若碰上其他推送，保留遠端版本並在下一次重試。原始 K 線檔、模型權重、本機日誌和個別模擬路徑皆保留在本機。
+
+模擬日 K 分別採用 64 條路徑的開高低收中位數。高低價不合理時該根留空。最早只有收盤路徑的紀錄，以相同輸入和種子重現，逐點核對所有收盤路徑完全一致後才另存繪圖資料，原紀錄不變。
 
 首輪回測共 102 個起點。2026 年保留期的四組平均誤差皆高於收盤不變，抽樣區間涵蓋實際值的比例只有 5.3% 至 35.0%。樣本小，需持續追蹤當時真正封存的預測。是否採用將取決於後續獨立紀錄能否穩定改善對應期限的基準與區間校準。

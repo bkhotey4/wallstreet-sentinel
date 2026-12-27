@@ -60,9 +60,9 @@ class LabChecks(unittest.TestCase):
         self.assertEqual(uncertainty(np.ones(9)), "+1.00 ～ +1.00")
 
     def test_separate_paths_and_frozen_file(self):
-        def fake_sample(model, history, future, seed):
+        def fake_sample(model, history, future, seed, *, candles):
             self.assertLess(history.index[-1], future[0])
-            return np.tile(np.arange(100, 164)[:, None], (1, 12))
+            return np.tile(np.arange(100, 164)[:, None], (1, 12)), [[131, 134, 130, 131.5]] * 12
 
         cutoff = 500
         future = self.index[cutoff:cutoff+lab.STEPS]

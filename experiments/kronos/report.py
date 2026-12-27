@@ -2,13 +2,12 @@
 import argparse
 import json
 from pathlib import Path
-from datetime import datetime
 from html import escape
-from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
 
+from shadow_panel import CLOCK, STYLE, KS, candle_chart, made_at, market_summary, summary_panel
 from lab import BASE, CACHE, NAMES, HORIZONS, HOLDOUT, STEPS, read_prices
 
 MODELS = {"kronos": "Kronos-small", "flat": "收盤不變", "hist": "全部歷史", "vol": "相近波動"}
@@ -87,6 +86,10 @@ def comparison(frame, h, daily):
             values += [f"{r.coverage:.1f}%", f"{r.width:.2f}", f"{r.interval:.2f}", f"{r.brier:.4f}"]
         else:
             values += ["—"] * 4
+        for i, k in enumerate(metrics, 1):
+            if values[i] != "—":
+                scale = 100 if k == "coverage" else max(float(stats[k].max()), 1e-9)
+                values[i] = f'<span class="metric" style="--pct:{float(r[k])/scale:.2%}">{values[i]}</span>'
         rows.append(values)
     ci = ""
     if not daily:
@@ -94,7 +97,7 @@ def comparison(frame, h, daily):
         ci = (f'<p class="caption">Kronos 誤差減去收盤不變的誤差為 {delta.mean():+.2f} 個百分點。'
               f'區塊重抽樣的 95% 範圍為 {uncertainty(delta)}。</p>')
     return (f'<section><h3>第 {h} 個交易日 <small>{n} 筆 · 期間跌 ≥5% 共 {event_count} 筆</small></h3>'
-            + '<p class="caption">平均絕對誤差（百分點） · 越短越準</p>' + "".join(bars)
+            + '<p class="caption">平均絕對誤差（百分點） · 越短越準。表內各欄獨立比較，覆蓋率以 100% 為滿格。</p>' + "".join(bars)
             + table(["預測方法", "誤差", "覆蓋率", "區間寬", "區間分數", "Brier"], rows) + ci + '</section>')
 
 
@@ -176,7 +179,7 @@ svg{display:block;width:100%;max-width:910px;min-width:520px;margin:auto}text{fo
 """
 
 
-def market(symbol, warnings, scores):
+def market(symbol, warnings, scores, markets):
     df = read_prices(CACHE / (symbol + ".csv"))
     title = f'<h2 id="{symbol}">{NAMES[symbol]} <small>{symbol} · 行情至 {df.index[-1].date()}</small></h2>'
     results, live = {}, []
@@ -199,6 +202,10 @@ def market(symbol, warnings, scores):
         results[mode] = pd.DataFrame(rows)
     bt = results["backtest"]
     body = title
+    if live:
+        markets[symbol] = market_summary(live[-1], results["daily"])
+        body += summary_panel(symbol, markets[symbol])
+        body += f'<div class="live" id="{symbol}-candles">' + candle_chart(live[-1], table) + forecast_chart(live[-1], df) + '</div>'
     if len(bt):
         held = bt["asof"] >= HOLDOUT
         body += panel(f"保留期回測 · {HOLDOUT} 起算", bt[held])
@@ -207,13 +214,11 @@ def market(symbol, warnings, scores):
                  + panel("全期 · 2024 年 7 月起算", bt) + '</details>')
     body += '<h3 class="subtitle">逐日封存 · 只計入當時留下的預測</h3>'
     if live:
-        body += '<div class="live">' + forecast_chart(live[-1], df)
         if len(live) > 1:
             body += '<details><summary>查看先前預測與實際走勢</summary>'
             for rec in live[-31:-1][::-1]:
                 body += f'<details><summary>{rec["asof"]}</summary>{forecast_chart(rec, df)}</details>'
             body += '<p class="caption">顯示最近 30 筆舊圖，完整歷史保存在本機 JSON 與計分檔。</p></details>'
-        body += '</div>'
     else:
         body += '<p>還沒有可供核對的逐日預測。</p>'
     d = results["daily"]
@@ -227,27 +232,29 @@ def market(symbol, warnings, scores):
 def build(errors=(), *, export=False):
     warnings = list(errors)
     scores = []
+    markets = {}
     body = ""
     for s in NAMES:
         if (CACHE / (s + ".csv")).exists():
-            body += market(s, warnings, scores)
+            body += market(s, warnings, scores, markets)
         else:
             warnings.append(s + " 缺少行情")
-    stamp = datetime.now(ZoneInfo("Asia/Taipei")).strftime("%Y-%m-%d %H:%M")
+    snapshot = {"schema": 1, "mode": "shadow", "weight": 0, "markets": markets}
+    stamp = made_at(markets) if markets else "—"
     page = f"""<!doctype html><html lang="zh-Hant"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kronos 短期預測驗證</title><style>{CSS}</style>
+<title>Kronos 影子預測｜台美指數</title><style>{CSS}{STYLE}</style>
 <body><main><header><div><b>WALLSTREET SENTINEL　/　RESEARCH</b>
-<h1>Kronos 短期預測驗證</h1><div class="caption">台北時間 {stamp} 更新 · 獨立實驗 · 未納入正式訊號</div></div>
-<nav><a href="#TWII">台灣加權</a><a href="#GSPC">標普 500</a><a href="#method">計分方式</a></nav></header>
-<p class="note">先比較藍色的模型誤差與綠色的收盤不變基準，越小越好。再看區間分數與覆蓋率。歷史回測和事先封存的逐日預測分開計分。</p>"""
+<h1>Kronos 影子預測</h1><div class="caption">最近封存於台北時間 {stamp} · 正式權重 0% · 不觸發警報</div></div>
+<nav><a class="k-link" href="#TWII-candles">台股模擬日 K</a><a class="k-link" href="#GSPC-candles">美股模擬日 K</a><a href="#method">計分方式</a></nav></header>
+"""
     if export:
-        if warnings or any(not (BASE / "daily" / symbol).is_dir() for symbol in NAMES):
+        if warnings or not scores or not KS.valid(snapshot):
             raise ValueError("Resolve missing forecasts or warnings before publishing")
-        page += ('<nav><a href="../#forecast">← 回預測中心</a>'
+        page += ('<div class="links"><nav><a href="../#forecast">← 回預測中心</a>'
                  '<a href="scores.csv" download>逐筆計分 CSV</a>'
                  '<a href="https://github.com/bkhotey4/wallstreet-sentinel/tree/main/experiments/kronos">實驗程式與版本</a></nav>'
-                 '<p class="caption">獨立研究快照，更新時間見上方。正式預測及網站、Discord 警報均未使用這些結果。</p>')
+                 '<p class="caption">Discord　/kronos · 收盤後更新，休市或失敗時保留前一版。</p></div>')
     if scores:
         data = pd.DataFrame(scores)
         held = data[(data["mode"] == "backtest") & (data["asof"] >= HOLDOUT)]
@@ -255,25 +262,31 @@ def build(errors=(), *, export=False):
             means = held.groupby(["symbol", "h", "method"]).mae.mean().unstack()
             covered = held[held.method == "kronos"].groupby(["symbol", "h"]).coverage.mean()
             wins = int((means.kronos < means.flat).sum())
-            page += (f'<p class="warning"><b>保留期結果</b>　從 {HOLDOUT} 起，{len(means)} 組市場與期限中，'
+            page += (f'<details class="warning"><summary>模擬區間曾低估波動 · 保留期實際覆蓋 {covered.min():.1f}% 至 {covered.max():.1f}%</summary><p>從 {HOLDOUT} 起，{len(means)} 組市場與期限中，'
                      f'Kronos 有 {wins} 組的平均誤差低於收盤不變。模型中間 80% 的抽樣區間實際涵蓋了 '
-                     f'{covered.min():.1f}% 至 {covered.max():.1f}% 的期末結果。樣本有限，請同時參考各組的筆數與誤差範圍。</p>')
+                     f'{covered.min():.1f}% 至 {covered.max():.1f}% 的期末結果。樣本有限，請同時參考各組的筆數與誤差範圍。</p></details>')
     page += "".join(f'<p class="warning">{escape(w)}</p>' for w in warnings) + body
     page += """<h2 id="method">怎麼讀這份報告</h2><div class="method">
+<p class="note">中間 80% 的模擬區間曾明顯低估波動，請勿把它當作保證範圍。回測中藍色為模型誤差，綠色為收盤不變基準，越小越好。再看區間分數與覆蓋率。歷史回測和事先封存的逐日預測分開計分。</p>
 <p><b>資料和時間</b>　Yahoo Finance 兩個指數自 2016 年 12 月起的未調整開高低收。每次用 40 根日 K 抽樣 64 條未來 12 日收盤路徑，所有報酬相對起點收盤。圖上垂直虛線為預測起點。分位帶呈現模型樣本的中間 80%，實際覆蓋率須另外驗證。</p>
 <p><b>基準</b>　收盤不變預測報酬為 0，僅參加點預測。另兩組用當時已走完的歷史 12 日路徑，一組全取，另一組挑選之前 20 日日報酬波動最接近的 252 次。每組採用各自的中位數與第 10 和 90 百分位。</p>
 <p><b>誤差與區間</b>　誤差是期末報酬的平均絕對誤差。覆蓋率是期末落在區間內的比例。區間分數取區間寬度加上超出上下界的距離乘以 10，再求平均。誤差、寬度與區間分數都用百分點表示。區間分數越小越好。</p>
 <p><b>風險事件</b>　從起點到第 5 或 12 個交易日，任一天收盤較起點下跌至少 5% 就算一次。Brier 為預測機率與事件結果（0 或 1）的平均平方差，越低越好。事件很少時無法可靠判斷優劣。</p>
 <p><b>限制</b>　回測每 12 個交易日取一個起點，使用事後已知的交易日期。日期臨時異動可能影響結果。保留期依起點劃分，未用來調參。以相鄰 3 個起點為一區塊，循環重抽 2,000 次估計誤差差距。樣本小，且未獨立查證權重的訓練截止日。逐日紀錄使用當時日曆，遇日期不符暫停該筆計分。研究用途，無法保證未來報酬。</p>
 <p><a href="https://github.com/shiyu-coder/Kronos">官方程式</a> · <a href="https://huggingface.co/NeoQuasar/Kronos-small">模型</a> · <a href="https://arxiv.org/abs/2508.02739">研究論文</a></p></div></main></body></html>"""
-    target = Path(__file__).resolve().parent / "published" if export else BASE
+    page = page.replace("</body>", CLOCK + "</body>")
+    target = KS.PUBLISHED if export is True else Path(export) if export else BASE
     target.mkdir(parents=True, exist_ok=True)
     if scores:
         tmp = target / "scores.tmp"
         data.to_csv(tmp, index=False, lineterminator="\n")
         tmp.replace(target / "scores.csv")
+    if KS.valid(snapshot) and not warnings:
+        tmp = target / "shadow.tmp"
+        tmp.write_text(json.dumps(snapshot, allow_nan=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        tmp.replace(target / "shadow.json")
     tmp = target / "report.tmp"
-    tmp.write_text(page, encoding="utf-8")
+    tmp.write_bytes(page.encode("utf-8"))
     tmp.replace(target / "report.html")
     print(target / "report.html")
     if len(warnings) > len(errors):

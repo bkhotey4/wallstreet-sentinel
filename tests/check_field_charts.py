@@ -46,6 +46,17 @@ def main():
         assert original == page.locator("table").all_text_contents()
         assert page.locator('a[href="#original"]').count() == 5
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        # Added quantitative columns still reject mixed currency, codes and dates.
+        headers = ["代碼", "回補天數", "分析師數", "加速（百分點）", "空單餘額", "回測 Brier", "規模", "日期"]
+        extra = '<section class="card"><div class="scroll"><table class="mini"><thead><tr>' + ''.join(
+            f"<th>{name}</th>" for name in headers) + '</tr></thead><tbody>'
+        for i in (1, 2, 3):
+            extra += (f'<tr><td>{100+i}</td><td>{i}</td><td>{i+1}</td><td>{i-2}</td><td>{i} 億股</td>'
+                      f'<td>0.{i}</td><td>{i} {"億美元" if i==2 else "億元"}</td><td>2026120{i}</td></tr>')
+        page.set_content(extra + "</tbody></table></div></section>")
+        page.add_script_tag(content=viz.JS)
+        sel.wait_for(timeout=3000)
+        assert sel.locator("option").all_text_contents() == headers[1:6] + ["只看數字"]
         assert not errors, errors
         browser.close()
         print("Field chart interactions passed")

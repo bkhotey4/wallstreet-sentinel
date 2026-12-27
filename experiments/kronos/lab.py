@@ -87,7 +87,7 @@ def init_model():
     return KronosPredictor(model, tokenizer, device="cpu", max_context=512)
 
 
-def sample(predictor, history, future, seed):
+def sample(predictor, history, future, seed, *, candles=False):
     import torch
     frame = history.iloc[-LOOKBACK:].copy()
     if len(frame) != LOOKBACK or len(future) != STEPS or future[0] <= frame.index[-1]:
@@ -101,7 +101,29 @@ def sample(predictor, history, future, seed):
     paths = np.stack([p.close.to_numpy(dtype=float) for p in predictions])
     if paths.shape != (PATHS, STEPS) or not np.isfinite(paths).all() or paths.min() <= 0 or np.unique(paths, axis=0).shape[0] < 2:
         raise ValueError("Unusable paths")
+    if candles:
+        ohlc = np.median(np.stack([p[FIELDS].to_numpy(dtype=float) for p in predictions]), axis=0)
+        # Component medians need not form a valid candle. Never invent a wick or change a close.
+        bars = [row.tolist() if np.isfinite(row).all() and min(row) > 0 and row[1] == max(row)
+                and row[2] == min(row) else None for row in ohlc]
+        return paths, bars
     return paths
+
+
+def candles_for(record):
+    """Reproduce only the chart data for an existing close-only record. Never rewrite the original."""
+    if record.get("candles"):
+        return record["candles"]
+    from io import StringIO
+    path = BASE / "chart" / record["symbol"] / (record["asof"] + ".json")
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))["candles"]
+    history = pd.read_csv(StringIO(record["input"]), parse_dates=["Date"], index_col="Date")
+    paths, bars = sample(init_model(), history, pd.DatetimeIndex(record["future"]), record["seed"], candles=True)
+    if not np.array_equal(paths / record["close"] - 1, record["paths"]):
+        raise ValueError("Replay does not match the frozen closes")
+    freeze({"candles": bars}, path)
+    return bars
 
 
 def baselines(history):
@@ -126,9 +148,10 @@ def make_record(model, symbol, history, future):
     day = str(history.index[-1].date())
     seed = int(day.replace("-", "")) + (100000000 if symbol == "TWII" else 0)
     close = float(history.close.iloc[-1])
-    preds = sample(model, history, future, seed) / close - 1
+    paths, bars = sample(model, history, future, seed, candles=True)
+    preds = paths / close - 1
     return {"symbol": symbol, "asof": day, "close": close, "seed": seed,
-            "created_utc": datetime.now(timezone.utc).isoformat(), "paths": preds.tolist(),
+            "created_utc": datetime.now(timezone.utc).isoformat(), "paths": preds.tolist(), "candles": bars,
             "model_revision": REV, "weights": {k: v[0] for k, v in MODELS.items()},
             "input": history.iloc[-LOOKBACK:].to_csv(date_format="%Y-%m-%d"),
             "future": future.strftime("%Y-%m-%d").tolist(),
