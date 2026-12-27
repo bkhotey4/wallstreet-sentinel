@@ -2741,11 +2741,17 @@ def register_commands(bot: Sentinel) -> None:
             for ch in chunks:
                 await it.followup.send(ch, ephemeral=True)
 
-    @tree.command(name="kronos", description="台美指數 5、12 日影子預測、模擬區間與到期成績（正式權重 0%）")
-    @app_commands.describe(market="留空同時查看台灣加權與標普 500")
+    @tree.command(name="kronos", description="台美個股模擬 K 線或指數影子預測，正式權重 0%")
+    @app_commands.describe(market="選擇指數，兩欄都留空則查看兩大指數",
+                           symbol="個股代號，例如 2330、6488、NVDA 或 BRK.B，查個股時請留空 market")
     @app_commands.choices(market=[app_commands.Choice(name="台灣加權", value="TWII"),
                                   app_commands.Choice(name="標普 500", value="GSPC")])
-    async def kronos(it: discord.Interaction, market: Optional[str] = None):
+    async def kronos(it: discord.Interaction, market: Optional[str] = None, symbol: Optional[str] = None):
+        if symbol is not None:
+            if market is not None:
+                return await it.response.send_message("請擇一填入個股 symbol 或指數 market。", ephemeral=True)
+            from ..data import kronos_stock
+            return await kronos_stock.lookup(it, symbol)
         from ..data import kronos_shadow as KS
         if market is not None and market not in KS.MARKETS:
             await it.response.send_message("請選台灣加權或標普 500。", ephemeral=True)
@@ -2757,7 +2763,7 @@ def register_commands(bot: Sentinel) -> None:
             return
         link = KS.URL + ("#" + market + "-candles" if market else "")
         card = discord.Embed(title="Kronos 影子預測 · 查看模擬 K 線 ↗", url=link, color=0x196AC3,
-                             description="每個市場各抽樣 64 條路徑。報酬以起點收盤為準，區間曾低估波動。")
+                             description="每個市場各抽樣 64 條路徑。報酬以起點收盤為準，區間曾低估波動。\n查個股請輸入 `/kronos symbol:2330` 或 `/kronos symbol:NVDA`。")
         for symbol, name in KS.MARKETS.items():
             if not market or market == symbol:
                 row = max((src["markets"][symbol] for src in (local, published) if src), key=lambda r: r["asof"])

@@ -47,6 +47,7 @@ class ShadowTest(unittest.IsolatedAsyncioTestCase):
         self.assertIn("正式權重 0%", html)
         self.assertIn("P10–P90", html)
         self.assertEqual(html.count('class="ks-chart"'), 2)
+        self.assertIn('action="./kronos/stocks/"', html)
         self.assertIn('href="./kronos/#TWII-candles"', html)
         self.assertIn('href="./kronos/#GSPC-candles"', html)
         self.assertEqual(before, json.dumps(t))
@@ -54,11 +55,12 @@ class ShadowTest(unittest.IsolatedAsyncioTestCase):
             p = Path(temp)
             site_kronos.publish(p)
             d = p / "kronos"
-            self.assertEqual({f.name for f in d.iterdir()}, {"index.html", "scores.csv", "shadow.json"})
+            self.assertEqual({f.name for f in d.iterdir()}, {"index.html", "scores.csv", "shadow.json", "stocks"})
             self.assertEqual(ks.load(d), ks.load())
             report = (d / "index.html").read_text(encoding="utf-8")
             for m in ks.load()["markets"].values():
                 self.assertIn("預測起點 " + m["asof"], report)
+            self.assertIn('action="./stocks/"', report)
             self.assertIn("模擬日 K", report)
             self.assertIn("逐日預測和實際收盤報酬", report)
             self.assertNotIn("持倉總值", report)

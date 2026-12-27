@@ -1,6 +1,8 @@
 """One-time provisioning for the standalone Kronos lab. No bot imports, no credentials."""
 from hashlib import sha256
 from pathlib import Path
+import argparse
+import json
 import subprocess
 
 import requests
@@ -28,7 +30,11 @@ def provision():
         subprocess.run(["git", "clone", "--no-checkout", "https://github.com/shiyu-coder/Kronos.git", str(SOURCE)], check=True)
         subprocess.run(["git", "-C", str(SOURCE), "checkout", "--detach", REV], check=True)
     check_code()
-    for name, (revision, digest) in MODELS.items():
+    download(MODELS)
+
+
+def download(models):
+    for name, (revision, digest) in models.items():
         path = CACHE / name
         path.mkdir(exist_ok=True)
         for filename in ("config.json", "model.safetensors"):
@@ -50,4 +56,10 @@ def provision():
 
 
 if __name__ == "__main__":
-    provision()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--stocks", action="store_true", help="Only provision the on-demand stock models")
+    if parser.parse_args().stocks:
+        manifest = json.loads((Path(__file__).parent / "stocks" / "manifest.json").read_text(encoding="utf8"))
+        download({m["name"]: (m["revision"], m["sha256"]) for m in manifest["models"].values()})
+    else:
+        provision()

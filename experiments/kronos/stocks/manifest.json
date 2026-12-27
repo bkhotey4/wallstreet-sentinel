@@ -1,0 +1,20 @@
+{
+  "models": {
+    "mini": {
+      "name": "Kronos-mini",
+      "revision": "f4e68697d9d5aed55cef5c96aabc3376bcad9f81",
+      "sha256": "a7d5f37e2e9fbd9891f7d7d4f72574512dd1f704fee14223e0a8cd0fbf54197c"
+    },
+    "token": {
+      "name": "Kronos-Tokenizer-2k",
+      "revision": "26966d0035065a0cae0ebad7af8ece35bc1fb51c",
+      "sha256": "b97ec46b3b72160509e289183eaf7bdf5f0dac5bb9b49522f6d46638a99a8717"
+    }
+  },
+  "graphs": {
+    "encode": "49f3910849f3597d5136313e385788e516ea42558cf28539f2d75a18291c3f02",
+    "decode": "5191f12c1f2d4d55be9817ba464ece50ecca9c3376e82f26f2b0586073d6da63",
+    "first": "56514a9d4fcb8212cebb1ede2d9bccca9afa8df96374c33eb22d59e56c3003c0",
+    "second": "a9e476cc3a678f6e29fd99490b6e43161c685a4160a04918b6c7c19cca96b43c"
+  }
+}

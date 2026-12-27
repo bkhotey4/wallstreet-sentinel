@@ -87,18 +87,23 @@ def banner(eng=None):
 #kronos-lab .ks-off div{display:flex;height:7px;border-radius:6px;overflow:hidden;margin-top:5px}
 #kronos-lab .ks-off i{background:#bd744a}#kronos-lab .ks-off i+i{background:#849aae}#kronos-lab .ks-off i+i+i{background:#20897b}
 </style>"""
+    from tools.site_stock_calendar import form
     return ('<aside class="card wide" id="kronos-lab">' + css
             + '<a href="./kronos/"><b>' + T("Kronos 影子預測 ↗", "Kronos shadow forecasts ↗") + '</b></a>　'
-            + T("正式權重 0% · 不觸發警報", "0% weight · no alerts") + '<div class="ks-grid">' + "".join(cards)
+            + T("正式權重 0% · 不觸發警報", "0% weight · no alerts")
+            + form("./kronos/stocks/", T("台美個股代號", "TW/US ticker"), T("查個股模擬 K 線", "View stock candles"))
+            + '<div class="ks-grid">' + "".join(cards)
             + '</div><small>' + T("上方數字為收盤報酬中位數。模擬區間曾低估波動。點選指數查看模擬日 K、基準比較及逐日成績。",
                                   "Median returns and simulated ranges. Ranges have understated volatility. Open an index for candles and scores.")
             + '</small></aside>')
 
 
 def publish(out: Path):
+    from tools.site_stock_calendar import publish as publish_stocks
+    dest = out / "kronos"
+    publish_stocks(dest / "stocks")
     if not available():
         return
-    dest = out / "kronos"
     dest.mkdir(exist_ok=True, parents=True)
     for name, output in FILES.items():
         (dest / output).write_bytes((PUBLISHED / name).read_bytes())

@@ -251,10 +251,15 @@ def build(errors=(), *, export=False):
     if export:
         if warnings or not scores or not KS.valid(snapshot):
             raise ValueError("Resolve missing forecasts or warnings before publishing")
+        from tools.site_stock_calendar import form
+        page += form("./stocks/")
+        # An exported report can also be opened directly from disk, outside the built site.
+        page += ('<script>if(location.protocol==="file:")document.getElementById("ks-symbol").form.action='
+                 '"https://wallstreet-sentinel.pages.dev/kronos/stocks/";</script>')
         page += ('<div class="links"><nav><a href="../#forecast">← 回預測中心</a>'
                  '<a href="scores.csv" download>逐筆計分 CSV</a>'
                  '<a href="https://github.com/bkhotey4/wallstreet-sentinel/tree/main/experiments/kronos">實驗程式與版本</a></nav>'
-                 '<p class="caption">Discord　/kronos · 收盤後更新，休市或失敗時保留前一版。</p></div>')
+                 '<p class="caption">Discord　/kronos 查指數，/kronos symbol:2330 查個股 · 指數收盤後更新，休市或失敗時保留前一版。</p></div>')
     if scores:
         data = pd.DataFrame(scores)
         held = data[(data["mode"] == "backtest") & (data["asof"] >= HOLDOUT)]

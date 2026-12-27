@@ -1,4 +1,23 @@
-# 台美指數 Kronos 實驗
+# Kronos 台美股影子預測
+
+## 台美個股查詢
+
+[個股模擬日 K](https://wallstreet-sentinel.pages.dev/kronos/stocks/?symbol=2330)與 Discord 的 `/kronos symbol:NVDA` 共用 `stocks/market.mjs` 和 `stocks/engine.mjs`。純數字先查上市再查上櫃，也能明確指定 `2330.TW` 或 `6488.TWO`。美股類別股可用 `BRK.B`。Discord 個股結果只有提問者可見。兩欄都不填仍顯示兩大指數。
+
+- 只取 Yahoo Finance 已收盤的 40 根日 K，不傳持股或帳戶。台北 14 時、美東 17 時後才納入當日。用網站建置時的交易日曆檢查缺資料、重複、過期和異常價格。日曆不足會停算。
+- 個股用 [Kronos-mini](https://huggingface.co/NeoQuasar/Kronos-mini) 和 [Kronos-Tokenizer-2k](https://huggingface.co/NeoQuasar/Kronos-Tokenizer-2k)。輸入開高低收，量額通道設為零。以股票代號和起始日期固定抽樣種子，T=1、top-p=0.9，抽 64 條路徑。逐日顯示四價中位數、收盤 P10–P90。若中位數不合 K 線關係，只標收盤點。這些分位數沒有做個股校準。
+- 按查詢計算，不併入指數歷史分數、每日封存或任何正式模型、警報。首次網頁載入約 45 MB。Cloudflare 的 `/api/kronos` 只回單一公開代號的行情，GitHub Pages 也使用此端點。瀏覽器用 Web Worker 執行運算，可快取通過雜湊檢查的權重。
+- Discord 主機使用 Node.js 22 和同一套 WebAssembly。從本目錄執行下列指令，模型和執行環境都留在忽略的資料目錄。只查指數無須額外安裝。
+
+```powershell
+.\.venv\Scripts\python.exe -X utf8 prepare.py --stocks
+npm install --prefix ..\..\data_cache\kronos_lab\webengine --no-save --no-audit --no-fund --ignore-scripts onnxruntime-web@1.22.0
+'{"input":"2330"}' | node stock_cli.mjs
+```
+
+`stocks/manifest.json` 記錄模型版本和檔案 SHA-256。庫內只放未內嵌權重的 ONNX 計算圖和 MIT 授權。升版時先以 `prepare.py` 取得固定版本原始碼，使用實驗環境和 onnx 1.17.0 執行 `export_stock.py` 重建，再核對編碼、解碼及端對端樣本。公開庫可用 `node tests_js/kronos.test.mjs` 離線測試行情與模型檢查。
+
+## 台美指數定期實驗
 
 以影子模式追蹤台股加權和標普 500 的短期預測。正式權重 0%，不修改個股評分或警報。Discord 以 `/kronos` 查詢，選填市場，不自動推播。[公開報告](https://bkhotey4.github.io/wallstreet-sentinel/kronos/)及[逐筆分數](published/scores.csv)每日隨新收盤更新。執行時將行情、官方程式、權重和結果寫入專案的 `data_cache/kronos_lab/`，無需讀取帳戶、持股或機器人憑證。模型和套件使用自己的 Python 3.10 環境，網站不需安裝 PyTorch。
 
@@ -37,7 +56,7 @@ uv pip install --python .\.venv\Scripts\python.exe -r requirements.txt
 
 ## 發布範圍
 
-執行 `report.py --export` 可在 `published/` 產生公開報告、計分 CSV 和 `shadow.json` 摘要。網站與 Discord 只讀通過欄位檢查的摘要，無須匯入模型。Discord 會選用本機或隨程式附帶的較新資料，網站建置期間可能有短暫時間差。正式預測中心另列既有 3、12 個月情境，不會把短期模型混入正式計算。
+執行 `report.py --export` 可在 `published/` 產生公開報告、計分 CSV 和 `shadow.json` 摘要。指數查詢時網站與 Discord 只讀通過欄位檢查的摘要，無須匯入模型。Discord 會選用本機或隨程式附帶的較新資料，網站建置期間可能有短暫時間差。正式預測中心另列既有 3、12 個月情境，不會把短期模型混入正式計算。
 
 `daily.py --publish` 使用隔離的暫存目錄和 Git 工作區，僅在收盤起點改變時推送三份公開檔案到公開倉庫 `main`，由既有網站工作流程部署。任一市場失敗、日期倒退、舊預測變動或計分列缺漏就停止發布。若碰上其他推送，保留遠端版本並在下一次重試。原始 K 線檔、模型權重、本機日誌和個別模擬路徑皆保留在本機。
 

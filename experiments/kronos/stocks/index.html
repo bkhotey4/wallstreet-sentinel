@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<title>個股模擬 K 線｜Kronos · Wallstreet Sentinel</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#122e49;--muted:#516a80;--rule:#dce5ed;--blue:#105ca9;--pale:#eaf4ff;--up:#bf3648;--down:#087b68}
+body{margin:0;background:#f3f6fa;color:var(--ink);font:16px/1.6 system-ui,"Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1080px;margin:auto;padding:24px 28px 56px}
+nav,header,.row,form,.examples{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+nav,header,.row{justify-content:space-between}
+nav{margin-bottom:22px;font-size:14px}nav strong{letter-spacing:.08em;font-size:13px}
+a{color:var(--blue);text-underline-offset:3px}
+header{margin-bottom:16px}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,4vw,34px);letter-spacing:-.02em}
+h2{font-size:24px}h3{font-size:16px}
+.sub,small,.note{color:var(--muted);font-size:14px}
+.tag{background:#e0eee9;color:#116552;padding:4px 11px;border-radius:6px;font-size:14px;font-weight:600}
+section{padding:20px 24px;background:white;border:1px solid var(--rule);border-radius:14px;margin-top:14px}
+form input,button{font:inherit;border-radius:8px}
+input{min-width:120px;flex:1;border:1px solid #a1b6c7;padding:10px 12px;color:var(--ink)}
+button{border:0;background:var(--blue);color:white;cursor:pointer;padding:11px 18px;font-weight:600}
+button:hover{filter:brightness(.93)}:focus-visible{outline:3px solid #eaa63b;outline-offset:2px}
+.examples{margin-top:12px;font-size:14px;color:var(--muted);gap:8px}
+.examples button{font-weight:500;color:var(--blue);background:var(--pale);padding:4px 10px;border-radius:5px}
+#status{margin-top:12px;color:var(--muted);font-size:14px}#status.bad{color:#a32a3c}
+progress{width:100%;accent-color:var(--blue);height:8px}
+#chart svg{width:100%;display:block}#chart{margin:14px -6px 0}#chart g[data-i]{cursor:crosshair;outline:0}
+#chart g[data-i]:is(:focus,:hover) .hit{fill:#446aaa17;stroke:#87a5c6}
+.inspect{padding:8px 12px;background:#eff5fa;border-radius:6px;font-size:15px}
+.legend{font-size:14px;margin:10px 0;color:var(--muted)}
+.up{color:var(--up)}.down{color:var(--down)}.band{display:inline-block;width:16px;height:11px;background:#c6def9;margin-right:5px}
+#horizons{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:18px}
+#horizons article{padding:15px 18px;border:1px solid var(--rule);border-radius:10px}
+#horizons strong{font-size:23px}#horizons b{margin-left:8px}
+#horizons p{font-size:14px;color:var(--muted)}
+summary{cursor:pointer;color:var(--blue);font-weight:600;margin:14px 0}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}
+th,td{text-align:right;padding:8px;border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{position:sticky;left:0;text-align:left;background:white}
+tr:nth-child(5),tr:nth-child(12){background:var(--pale)}
+.note{margin:18px 4px 0}.note p{margin:7px 0}code{color:var(--ink);font-size:14px}
+@media(max-width:660px){
+main{padding:16px 10px 34px}section{padding:14px}form label{width:100%}button{padding:11px 13px}
+#horizons{grid-template-columns:1fr;gap:8px}nav{margin-bottom:14px}#horizons article{padding:10px 13px}
+.inspect,.legend{font-size:13px}.examples{gap:5px}.examples button{padding:4px 7px}
+}
+</style>
+</head>
+<body>
+<main>
+<nav><strong>WALLSTREET SENTINEL</strong><span><a href="../">台美指數</a>　<a href="../../#forecast">預測中心</a></span></nav>
+<header><div><h1>Kronos 個股模擬 K 線</h1>
+<p class="sub">台股上市、上櫃與美股 · 以最近 40 個完整交易日模擬未來 12 日</p></div>
+<span class="tag">影子模式 · 正式權重 0%</span></header>
+<section aria-label="查詢個股">
+<form id="lookup" method="get">
+<label for="symbol"><b>股票代號</b></label>
+<input id="symbol" name="symbol" placeholder="輸入 2330 或 NVDA" maxlength="16" required autocomplete="off" spellcheck="false" autocapitalize="characters">
+<button>查詢 K 線</button>
+</form>
+<div class="examples">直接試試
+<button>2330</button><button>6488</button><button>NVDA</button><button>BRK.B</button>
+<span>台股可指定 .TW 或 .TWO</span></div>
+<div id="status" role="status">首次使用需下載約 45 MB 的模型與運算檔。可在本機快取。</div>
+<progress max="100" hidden aria-label="模擬進度"></progress>
+</section>
+<noscript>請開啟 JavaScript，或使用 Discord 的 /kronos 指令。</noscript>
+<section id="result" hidden>
+<div class="row"><h2 id="title"></h2><div id="basis"></div></div>
+<div id="chart"></div>
+<div class="inspect" id="detail" aria-live="polite"></div>
+<p class="legend"><b class="up">紅漲</b>　<b class="down">綠跌</b>　<span class="band"></span>模擬收盤 P10–P90　可點選或用 Tab 查看每根日 K。</p>
+<div id="horizons"></div>
+<details open><summary>未來 12 個交易日的開高低收中位數</summary>
+<div class="scroll"><table><thead><tr><th>交易日</th><th>開盤</th><th>最高</th><th>最低</th><th>收盤</th><th>收盤 P10</th><th>收盤 P90</th><th>累計報酬</th></tr></thead><tbody></tbody></table></div></details>
+</section>
+<div class="note">
+<p>個股由 Kronos-mini 即時計算。每次抽樣 64 條路徑，分別取每天開、高、低、收的中位數。若四價不合 K 線關係，圖上只標收盤點。藍帶表示模擬分布中間 80%，實際價格可能超出範圍。</p>
+<p>依 Yahoo Finance 日 K，台北 14 時、美東 17 時後才納入當日收盤。資料不足或尚未更新時暫停預測。個股成效尚未驗證，不計入正式評分、指數成績或警報。</p>
+<p>Discord 輸入 <code>/kronos symbol:2330</code> 或 <code>/kronos symbol:NVDA</code>。網站只送出查詢代號取得公開行情，模型在你的裝置上執行。</p>
+<p><a href="https://huggingface.co/NeoQuasar/Kronos-mini">Kronos-mini</a> · <a href="https://huggingface.co/NeoQuasar/Kronos-Tokenizer-2k">Tokenizer</a> · <a href="./LICENSE-Kronos.txt">MIT 授權</a></p>
+</div>
+</main>
+<script type="module" src="./lookup.mjs"></script>
+</body></html>
