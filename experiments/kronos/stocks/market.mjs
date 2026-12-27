@@ -14,10 +14,10 @@ const clocks={};
 function local(ts, market) {
   const timeZone = market === "tw" ? "Asia/Taipei" : "America/New_York";
   clocks[market] ??= new Intl.DateTimeFormat("en-CA", {timeZone, year:"numeric", month:"2-digit", day:"2-digit",
-    hour:"2-digit", hourCycle:"h23"});
+    hour:"2-digit", minute:"2-digit", hourCycle:"h23"});
   const parts=clocks[market].formatToParts(new Date(ts));
   const d = Object.fromEntries(parts.map(x=>[x.type,x.value]));
-  return {day:d.year+"-"+d.month+"-"+d.day, hour:+d.hour};
+  return {day:d.year+"-"+d.month+"-"+d.day, hour:+d.hour, minute:+d.minute};
 }
 
 export function readChart(json, symbol) {
@@ -63,11 +63,33 @@ export function tradingWindow(calendar, market, now=Date.now()) {
   return dates;
 }
 
-export function prepare(raw, input, calendar, now=Date.now()) {
+// A dated forecast must have been produced before its very first target opened.
+export function afterClose(market, origin, when) {
+  const {day,hour}=local(when,market);
+  return day>origin || (day===origin && hour>=(market==="tw"?14:17));
+}
+
+export function beforeOpen(market, target, when) {
+  const {day,hour,minute}=local(when,market);
+  return day<target || (day===target && hour*60+minute<(market==="tw"?540:570));
+}
+
+export function prepare(raw, input, calendar, now=Date.now(), replay=false) {
   const {symbol, market, rows}=raw || {};
   if (!candidates(input).includes(symbol) || market!==board(symbol) || !Array.isArray(rows)) throw new Error("FEED");
-  const days=tradingWindow(calendar, market, now);
-  const complete=rows.filter(r=>Array.isArray(r) && r[0]<=days[39]).slice(-40);
+  let days=tradingWindow(calendar, market, now);
+  if (replay) {
+    const end=calendar[market].indexOf(days[39])+1;
+    if (end<52) throw new Error("SHORT");
+    days=calendar[market].slice(end-52,end);
+  }
+  // Providers may return a zero-volume placeholder on an exchange closure.
+  const sessions=new Set(calendar[market]);
+  const ended=rows.filter(r=>Array.isArray(r) && r[0]<=days[39]);
+  const valid=ended.filter(r=>sessions.has(r[0]));
+  if (ended.length>=40 && valid.at(-1)?.[0]!==days[39]) throw new Error("STALE");
+  if (valid.filter(r=>r[0]>=days[0]).length>40) throw new Error("GAP");
+  const complete=valid.slice(-40);
   if (complete.length<40) throw new Error("SHORT");
   if (complete[39][0]!==days[39]) throw new Error("STALE");
   for (const [i,r] of complete.entries()) {

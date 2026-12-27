@@ -2741,17 +2741,21 @@ def register_commands(bot: Sentinel) -> None:
             for ch in chunks:
                 await it.followup.send(ch, ephemeral=True)
 
-    @tree.command(name="kronos", description="台美個股模擬 K 線或指數影子預測，正式權重 0%")
+    @tree.command(name="kronos", description="台美個股預測、實際 K 線疊圖與命中率，或指數影子預測（權重 0%）")
     @app_commands.describe(market="選擇指數，兩欄都留空則查看兩大指數",
-                           symbol="個股代號，例如 2330、6488、NVDA 或 BRK.B，查個股時請留空 market")
+                           symbol="個股代號，例如 2330、6488、NVDA 或 BRK.B，查個股時請留空 market",
+                           origin="選填個股預測起點，格式 YYYY-MM-DD，或輸入 replay 查歷史回放")
     @app_commands.choices(market=[app_commands.Choice(name="台灣加權", value="TWII"),
                                   app_commands.Choice(name="標普 500", value="GSPC")])
-    async def kronos(it: discord.Interaction, market: Optional[str] = None, symbol: Optional[str] = None):
+    async def kronos(it: discord.Interaction, market: Optional[str] = None, symbol: Optional[str] = None,
+                     origin: Optional[str] = None):
+        if origin and not symbol:
+            return await it.response.send_message("查詢預測起點時請填入個股代號 symbol。", ephemeral=True)
         if symbol is not None:
             if market is not None:
                 return await it.response.send_message("請擇一填入個股 symbol 或指數 market。", ephemeral=True)
             from ..data import kronos_stock
-            return await kronos_stock.lookup(it, symbol)
+            return await kronos_stock.lookup(it, symbol, origin)
         from ..data import kronos_shadow as KS
         if market is not None and market not in KS.MARKETS:
             await it.response.send_message("請選台灣加權或標普 500。", ephemeral=True)

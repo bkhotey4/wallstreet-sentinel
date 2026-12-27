@@ -1,17 +1,45 @@
 import fs from "node:fs";
-import {prepare, getQuotes, messages} from "./stocks/market.mjs";
-import {createEngine} from "./stocks/engine.mjs";
+import {prepare,getQuotes,messages} from "./stocks/market.mjs";
+import {loadBook,compare,replayBook,frozenForecast,previous} from "./stocks/tracking.mjs";
+import {engine,json} from "./stock_engine.mjs";
 
-const read=name=>new Uint8Array(fs.readFileSync(new URL(name,import.meta.url)));
-const json=name=>JSON.parse(new TextDecoder().decode(read("./stocks/"+name+".json")));
+async function query({input,calendar=json("sessions"),origin=""}) {
+  let raw,data,now;
+  try {
+    raw=await getQuotes(input);
+    now=Date.now();
+    data=prepare(raw,input,calendar,now);
+  } catch(e) {
+    const old=await previous(input).catch(()=>null);
+    if (!old) throw e;
+    return attach(old.result,old.book,origin);
+  }
+  let archiveError=false,forecast;
+  let book=await loadBook(data.symbol).catch(()=>{archiveError=true;return null;});
+  const run=async x=>{
+    forecast??=await engine();
+    return forecast(x);
+  };
+  const result=frozenForecast(book,data) || await run(data);
+  if (!book) {
+    result.archiveError=archiveError;
+    try {
+      const past=prepare(raw,input,calendar,now,true);
+      book=replayBook(await run(past),data);
+    } catch { /* A new listing may have only 40–51 valid sessions. */ }
+  }
+  return attach(result,book,origin);
+}
+
+function attach(result,book,origin) {
+  if (origin && (origin==="replay" ? !book?.replay : !book?.records.some(r=>r.asof===origin)))
+    return {error:"查無此預測起點。請選已有事前封存的日期，或留空取得預設疊圖。"};
+  if (book) result.tracking=compare(book,origin);
+  return result;
+}
+
 try {
-  const {input,calendar}=JSON.parse(fs.readFileSync(0,"utf8"));
-  const data=prepare(await getQuotes(input),input,calendar || json("sessions"));
-  const cached="../../data_cache/kronos_lab/";
-  const ort=await import(cached+"webengine/node_modules/onnxruntime-web/dist/ort.wasm.min.mjs");
-  const forecast=await createEngine(ort,json("manifest"),(name,model)=>
-    read(model?cached+name+"/model.safetensors":"./stocks/"+name));
-  console.log(JSON.stringify(await forecast(data)));
+  console.log(JSON.stringify(await query(JSON.parse(fs.readFileSync(0,"utf8")))));
 } catch (e) {
   console.log(JSON.stringify({error:messages[e.message] || messages.MODEL}));
 }

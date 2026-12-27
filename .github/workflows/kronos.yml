@@ -1,0 +1,72 @@
+name: Kronos 個股每日追蹤
+
+on:
+  schedule:
+    # Taiwan 14:37 and 16:37. US after 17:00 New York in both summer and winter.
+    - cron: '37 6,8 * * 1-5'
+    - cron: '37 22 * * 1-5'
+    - cron: '37 0 * * 2-6'
+  workflow_dispatch:
+    inputs:
+      symbol:
+        description: 新增公開追蹤代號（留空只更新原清單，例如 2330 或 NVDA）
+        type: string
+        required: false
+
+concurrency:
+  group: kronos-daily-ledger
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 核對行情、封存及計分規則
+        run: |
+          node tests_js/kronos.test.mjs
+          node --test experiments/kronos/test_tracking.mjs
+      - name: 準備模型與日曆
+        run: |
+          python -m pip install requests --quiet
+          python experiments/kronos/prepare.py --stocks
+          npm install --prefix data_cache/kronos_lab/webengine --no-save --no-audit --no-fund --ignore-scripts onnxruntime-web@1.22.0
+          curl -fsSL --max-time 30 --retry 2 https://wallstreet-sentinel.pages.dev/kronos/stocks/sessions.json -o /tmp/calendar.json || cp experiments/kronos/stocks/sessions.json /tmp/calendar.json
+      - uses: actions/checkout@v4
+        with:
+          ref: kronos-history
+          path: history
+      - name: 更新個股預測與實際日 K
+        id: daily
+        continue-on-error: true
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          SYMBOL: ${{ inputs.symbol }}
+        run: |
+          case "$SCHEDULE" in
+            '37 6,8 * * 1-5') market=tw ;;
+            '37 22 * * 1-5'|'37 0 * * 2-6') market=us ;;
+            *) market=all ;;
+          esac
+          node experiments/kronos/stock_daily.mjs history "$market" /tmp/calendar.json "$SYMBOL"
+      - name: 僅提交已核對的個股檔
+        working-directory: history
+        run: |
+          git add -- '*.json'
+          if git diff --cached --quiet; then echo '沒有新的已收盤交易日'; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Kronos 個股封存 $(date -u +%F)"
+          git push origin HEAD:kronos-history
+      - name: 回報個別失敗，保留前次紀錄
+        if: steps.daily.outcome == 'failure'
+        run: exit 1

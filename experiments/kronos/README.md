@@ -1,12 +1,22 @@
 # Kronos 台美股影子預測
 
+## 每日封存與實際 K 線核對
+
+[台積電疊圖](https://wallstreet-sentinel.pages.dev/kronos/stocks/?symbol=2330#tracking)與 [NVDA 疊圖](https://wallstreet-sentinel.pages.dev/kronos/stocks/?symbol=NVDA#tracking)可選擇預測起點。藍框為預測，紅綠實心為實際。Discord 的 `/kronos symbol:2330` 同時顯示最新預測和疊圖，可選填 `origin:2026-12-24` 指定已封存日期或 `origin:replay` 檢視回放。回覆僅本人可見。
+
+- 公開追蹤從 [stock_watch.json](stock_watch.json) 的 22 檔開始。[每日排程](https://github.com/bkhotey4/wallstreet-sentinel/actions/workflows/kronos.yml)每個交易日依市場分批執行。台北時間 14:37 與 16:37 更新台股，06:37 與 08:37 更新前一晚美股，後一趟檢查漏單。GitHub Actions 可能延遲。維護者可在此工作流程按 Run workflow，填一個代號加入公開追蹤，成功封存後續跑。查詢其他代號仍會計算即時預測，有 52 根完整日 K 時另提供回放，查詢本身不會公開搜尋紀錄。
+- [kronos-history 分支](https://github.com/bkhotey4/wallstreet-sentinel/tree/kronos-history)只儲存追蹤代號、市場交易日、公開四價、模型識別與模擬摘要。與網站及 Discord 共用相同推論程式，保留每次產生的 UTC 時間。僅在起點完整收盤後、首個目標開盤前封存。重跑沿用原值，漏跑不補造，實際收盤價格基準不一致時暫停該檔。歷史回放僅用起點以前含當日 40 根 K 線預測，後續 12 日行情只用於核對，回放與事前封存分開。
+- 第 1、5、12 個交易日各自統計。方向命中率比較預測收盤及實際收盤相對起點收盤的漲、跌、平。K 棒顏色則比較各自開收盤方向。收盤百分比誤差為預測與實際差額的絕對值除以實際收盤，顯示各筆平均。區間涵蓋率是實際收盤落在 P10 到 P90（含邊界）的比例。未到期、缺報價不列入分母。僅有收盤點時，照常核對收盤但排除該日的 K 棒顏色。
+- 疊圖優先顯示最近一筆已完整核對的起點，沒有時顯示已經部分到期的起點，完全沒有到期樣本時單獨展示回放。個股保持影子模式，不影響正式分數或警報。
+- 離線測試可在此目錄跑 `node --test test_tracking.mjs`。在獨立的資料目錄用 `node stock_daily.mjs <資料目錄> all` 產生追蹤檔。日曆來自網站建置，無法取得時退回程式隨附的日曆。排程只會更新資料分支。
+
 ## 台美個股查詢
 
 [個股模擬日 K](https://wallstreet-sentinel.pages.dev/kronos/stocks/?symbol=2330)與 Discord 的 `/kronos symbol:NVDA` 共用 `stocks/market.mjs` 和 `stocks/engine.mjs`。純數字先查上市再查上櫃，也能明確指定 `2330.TW` 或 `6488.TWO`。美股類別股可用 `BRK.B`。Discord 個股結果只有提問者可見。兩欄都不填仍顯示兩大指數。
 
 - 只取 Yahoo Finance 已收盤的 40 根日 K，不傳持股或帳戶。台北 14 時、美東 17 時後才納入當日。用網站建置時的交易日曆檢查缺資料、重複、過期和異常價格。日曆不足會停算。
 - 個股用 [Kronos-mini](https://huggingface.co/NeoQuasar/Kronos-mini) 和 [Kronos-Tokenizer-2k](https://huggingface.co/NeoQuasar/Kronos-Tokenizer-2k)。輸入開高低收，量額通道設為零。以股票代號和起始日期固定抽樣種子，T=1、top-p=0.9，抽 64 條路徑。逐日顯示四價中位數、收盤 P10–P90。若中位數不合 K 線關係，只標收盤點。這些分位數沒有做個股校準。
-- 按查詢計算，不併入指數歷史分數、每日封存或任何正式模型、警報。首次網頁載入約 45 MB。Cloudflare 的 `/api/kronos` 只回單一公開代號的行情，GitHub Pages 也使用此端點。瀏覽器用 Web Worker 執行運算，可快取通過雜湊檢查的權重。
+- 優先讀取同一收盤日的封存，尚無封存時才執行個股模型。計算時首次網頁載入約 45 MB。Cloudflare 的 `/api/kronos` 只回單一公開代號的行情，GitHub Pages 也使用此端點。瀏覽器用 Web Worker 執行運算，可快取通過雜湊檢查的權重。
 - Discord 主機使用 Node.js 22 和同一套 WebAssembly。從本目錄執行下列指令，模型和執行環境都留在忽略的資料目錄。只查指數無須額外安裝。
 
 ```powershell

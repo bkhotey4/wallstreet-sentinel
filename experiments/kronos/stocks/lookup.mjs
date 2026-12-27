@@ -1,3 +1,5 @@
+import {loadBook,frozenForecast,replayBook,previous,historyRoot} from "./tracking.mjs";
+import {present,resetTracking} from "./overlay.mjs";
 import {candidates,messages,prepare} from "./market.mjs";
 const $=selector=>document.querySelector(selector);
 const form=$("#lookup"), input=$("#symbol"), result=$("#result"), status=$("#status"), progress=$("progress");
@@ -59,7 +61,7 @@ function render(data) {
     return '<article><h3>第 '+n+' 個交易日 · '+r.day+'</h3><strong>'+price(r.med)+'</strong>'+delta(r.med)+
       '<p>收盤 P10–P90　'+price(r.lo)+' – '+price(r.hi)+'</p><p>期間收盤曾較起點跌至少 5% 的路徑占 '+pct(r.risk)+'</p></article>';
   }).join("");
-  $("tbody").innerHTML=points.map(r=>'<tr><td>'+r.day+'</td>'+
+  $("#result tbody").innerHTML=points.map(r=>'<tr><td>'+r.day+'</td>'+
     [...(r.bar||[null,null,null,r.med]),r.lo,r.hi].map(p=>'<td>'+price(p)+'</td>').join("")+
     '<td>'+delta(r.med)+'</td></tr>').join("");
   current=data;
@@ -86,6 +88,7 @@ async function lookup(value,update=true) {
   const id=++request;
   if(!progress.hidden) stop();
   current=null;
+  resetTracking();
   result.hidden=true;
   status.className="";
   try {
@@ -101,21 +104,68 @@ async function lookup(value,update=true) {
     }));
     if (id!==request) return;
     if (quotes.error) throw new Error(quotes.error);
-    const data=prepare(quotes,value,dates);
+    const now=Date.now();
+    let book=null, warning="";
+    try {book=await loadBook(quotes.symbol);}
+    catch {warning="封存檔暫時無法讀取，事前統計暫停顯示。";}
+    if (id!==request) return;
+    if (book) present(book);
+    const data=prepare(quotes,value,dates,now);
+    const frozen=frozenForecast(book,data);
+    function showTracking(){
+      if (location.hash==="#tracking") $("#tracking").scrollIntoView();
+    }
+    if(frozen) {
+      progress.hidden=true;
+      render(frozen);
+      status.textContent="已載入 "+frozen.symbol+" 的事前封存與實際行情。";
+      showTracking();
+      return;
+    }
+    let past=null;
+    if(!book) {
+      try {past=prepare(quotes,value,dates,now,true);} catch { /* A replay requires twelve more candles. */ }
+    }
     worker??=new Worker(new URL("./worker.mjs",import.meta.url),{type:"module"});
+    let replaying=false;
     worker.onerror=()=>fail("MODEL");
-    worker.onmessage=({data})=>{
+    worker.onmessage=({data:message})=>{
       if (id!==request) return;
-      if(data.error) fail(data.error);
-      else if(data.result) {
+      if(message.error) fail(message.error);
+      else if(message.result) {
+        if(replaying) present(replayBook(message.result,data),warning);
+        else {
+          render(message.result);
+          if(past) {
+            replaying=true;
+            worker.postMessage(past);
+            busy("正在另算前 12 日的歷史回放…",25);
+            return;
+          }
+        }
         progress.hidden=true;
-        status.textContent="已完成 "+data.result.symbol+" 的 64 條模擬路徑。";
-        render(data.result);
-      } else busy(data.message,data.progress);
+        status.textContent="已完成 "+data.symbol+" 的 64 條模擬路徑。"+
+          (!book && !past ? (warning || "尚無事前封存。回放須有連續 52 個交易日。"):"");
+        showTracking();
+      } else busy(replaying?"正在另算前 12 日的歷史回放…":message.message,message.progress);
     };
     worker.postMessage(data);
   } catch(e) {
-    if(id===request) fail(e.message in messages ? e.message : "FEED");
+    if (id!==request) return;
+    if (e.message!=="SYMBOL") {
+      const old=await previous(value).catch(()=>null);
+      if(id!==request) return;
+      if(old) {
+        progress.hidden=true;
+        render(old.result);
+        present(old.book);
+        status.className="bad";
+        status.textContent="最新行情未通過檢查，目前僅顯示 "+old.result.asof+" 的封存預測。";
+        if(location.hash==="#tracking") $("#tracking").scrollIntoView();
+        return;
+      }
+    }
+    fail(e.message in messages ? e.message : "FEED");
   }
 }
 
@@ -124,3 +174,14 @@ for(const b of document.querySelectorAll(".examples button")) b.onclick=()=>look
 window.addEventListener("resize",()=>{if(current) draw(current);});
 const symbol=new URLSearchParams(location.search).get("symbol");
 if (symbol!=null) lookup(symbol,false);
+
+fetch(historyRoot+"_watch.json",{credentials:"omit",signal:AbortSignal.timeout(6000)})
+  .then(r=>r.json()).catch(()=>fetch("./watch.json").then(r=>r.json())).then(symbols=>{
+  for(const s of symbols) {
+    if (candidates(s)[0]!==s) continue;
+    const a=document.createElement("a");
+    a.textContent=s;
+    a.href="?symbol="+encodeURIComponent(s)+"#tracking";
+    $("#watchlist").append(a);
+  }
+}).catch(()=>$("#watchlist").textContent="清單暫時無法讀取，仍可使用代號查詢。");

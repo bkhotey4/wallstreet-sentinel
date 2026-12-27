@@ -29,6 +29,9 @@ class StockTest(unittest.IsolatedAsyncioTestCase):
             dest = Path(tmp) / "stocks"
             assets.publish(dest)
             self.assertIn("Kronos", (dest / "index.html").read_text("utf8"))
+            self.assertIn("K 線疊圖", (dest / "index.html").read_text("utf8"))
+            for name in ("tracking.mjs", "overlay.mjs", "watch.json"):
+                self.assertTrue((dest / name).is_file())
             self.assertFalse(any(p.suffix in {".safetensors", ".py"} for p in dest.iterdir()))
             for graph, digest in json.loads((dest / "manifest.json").read_text())["graphs"].items():
                 self.assertEqual(hashlib.sha256((dest / (graph + ".onnx")).read_bytes()).hexdigest(), digest)
@@ -40,6 +43,29 @@ class StockTest(unittest.IsolatedAsyncioTestCase):
         sessions = assets.sessions({"tw": {"2026": [{"date": "2026-02-17", "open": False}]}}, {"2026-01-01"}, 2026)
         self.assertNotIn("2026-02-17", sessions["tw"])
         self.assertNotIn("2026-01-01", sessions["us"])
+
+    def test_daily_chart_preserves_forecast_and_distinguishes_replay(self):
+        from PIL import Image
+        data = sample()
+        s = dict(n=0, hits=0, covered=0, mape=None, pending=1, missing=0)
+        data["tracking"] = {
+            "f": data.copy(), "through": data["asof"], "replay": True, "count": 1,
+            "scores": [dict(s, h=h) for h in (1, 5, 12)],
+            "summary": dict(n=12, hits=6, covered=8, mape=.043, colors=4, colorN=11),
+            "rows": [dict(actual=r["bar"]) for r in data["history"]],
+        }
+        card, file = stock.response(data)
+        self.assertEqual(Image.open(file.fp).size, (1060, 940))
+        self.assertIn("歷史回放", card.fields[-1].name)
+        self.assertIn("6/12", card.fields[-1].value)
+        self.assertIn("待到期 1", card.fields[-2].value)
+        self.assertIn("—（0 筆）", card.fields[-2].value)
+        self.assertIn("12 個交易日", card.fields[1].name)
+        data["tracking"]["replay"] = False
+        data["tracking"]["rows"] = [{}] * 12
+        data["tracking"]["summary"] = s
+        card, _ = stock.response(data)
+        self.assertIn("尚無到期樣本", card.fields[-1].value)
 
     def test_node_isolated(self):
         with patch.object(stock.shutil, "which", return_value="node"), \
@@ -57,7 +83,7 @@ class StockTest(unittest.IsolatedAsyncioTestCase):
         tree = discord.app_commands.CommandTree(client)
         app.register_commands(NS(tree=tree, engine=None))
         cmd = tree.get_command("kronos")
-        self.assertEqual([p.name for p in cmd.parameters], ["market", "symbol"])
+        self.assertEqual([p.name for p in cmd.parameters], ["market", "symbol", "origin"])
         self.assertFalse(cmd.parameters[1].required)
         it = NS(command=cmd, response=NS(send_message=AsyncMock(), defer=AsyncMock()), followup=NS(send=AsyncMock()))
         self.assertTrue(await tree.interaction_check(it))
@@ -66,7 +92,7 @@ class StockTest(unittest.IsolatedAsyncioTestCase):
             model.assert_not_called()
             self.assertTrue(it.response.send_message.await_args.kwargs["ephemeral"])
             await cmd.callback(it, symbol="2330")
-            model.assert_called_once_with("2330")
+            model.assert_called_once_with("2330", None)
             it.response.defer.assert_awaited_once_with(thinking=True, ephemeral=True)
             reply = it.followup.send.await_args.kwargs
             self.assertTrue(reply["ephemeral"])
@@ -75,6 +101,10 @@ class StockTest(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(reply["file"].fp.read(8), b"\x89PNG\r\n\x1a\n")
             self.assertIn("P10", reply["embed"].fields[0].value)
             self.assertIn("12 個交易日", reply["embed"].fields[1].name)
+            await cmd.callback(it, symbol="2330", origin="2026-13-50")
+            self.assertIn("YYYY-MM-DD", it.response.send_message.await_args.args[0])
+            await cmd.callback(it, symbol="2330", origin="2026-12-24")
+            model.assert_called_with("2330", "2026-12-24")
             model.return_value = {"error": "缺少行情"}
             await cmd.callback(it, symbol="NVDA")
             it.followup.send.assert_awaited_with(content="缺少行情", ephemeral=True)

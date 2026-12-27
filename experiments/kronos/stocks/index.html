@@ -49,6 +49,36 @@ main{padding:16px 10px 34px}section{padding:14px}form label{width:100%}button{pa
 #horizons{grid-template-columns:1fr;gap:8px}nav{margin-bottom:14px}#horizons article{padding:10px 13px}
 .inspect,.legend{font-size:13px}.examples{gap:5px}.examples button{padding:4px 7px}
 }
+#tracking{scroll-margin-top:12px}
+#tracking .row{gap:8px}
+#tracking h2{font-size:22px}
+#tracking select,.switch{color:var(--ink);font:inherit;font-size:14px;border:1px solid #bccddd;border-radius:7px;background:white;padding:7px}
+#tracking .sub{margin-top:5px}
+#scorecards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+#scorecards article{border:1px solid var(--rule);border-radius:9px;background:#f7fafc;padding:12px 14px}
+#scorecards strong{font-size:22px;display:block;font-weight:650}
+#scorecards .trackbar{background:#dfe8ef;border-radius:5px;height:5px;overflow:hidden;margin:8px 0}
+.trackbar div{background:#137b73;height:100%}
+#scorecards p{font-size:13px;color:var(--muted)}
+#comparebody{border-top:1px solid var(--rule);padding-top:16px;margin-top:16px}
+#kind{padding:3px 8px;color:#825308;background:#fff2d7;border-radius:5px;font-weight:600}
+#kind.live{background:#e0eee9;color:#116552}
+#overlay svg{display:block;width:100%}
+#overlay g[data-i]{cursor:crosshair;outline:0}
+#overlay g[data-i]:is(:focus,:hover) .hit{fill:#446aaa10;stroke:#87a5c6}
+#overlay.read-actual .predicted,#overlay.read-forecast .observed{display:none}
+#comparison{font-size:14px;line-height:1.8}
+#comparison b{display:inline-block;min-width:44px}
+#overlayStats{font-size:14px;margin-top:8px}
+#jump{display:inline-block;color:#165d9c;font-weight:600}
+#watchlist{margin:4px 0;font-size:14px}
+#watchlist a{display:inline-block;margin:0 10px 4px 0}
+#tracking[hidden],#jump[hidden]{display:none}
+@media(max-width:680px){
+#scorecards{gap:5px}#scorecards article{padding:8px 6px}#scorecards p{font-size:12px}
+#scorecards strong{font-size:16px}#scorecards b{font-size:13px}#comparison{font-size:13px}
+#tracking h2{font-size:19px}#tracking select{max-width:100%}
+}
 </style>
 </head>
 <body>
@@ -66,7 +96,10 @@ main{padding:16px 10px 34px}section{padding:14px}form label{width:100%}button{pa
 <div class="examples">直接試試
 <button>2330</button><button>6488</button><button>NVDA</button><button>BRK.B</button>
 <span>台股可指定 .TW 或 .TWO</span></div>
-<div id="status" role="status">首次使用需下載約 45 MB 的模型與運算檔。可在本機快取。</div>
+<details><summary>查看每日自動追蹤的個股</summary><div id="watchlist"></div>
+<p class="sub">公開清單每天收盤後自動封存。一般查詢不會公開你的搜尋代號。<a href="https://github.com/bkhotey4/wallstreet-sentinel/actions/workflows/kronos.yml">管理員新增追蹤</a></p></details>
+<div id="status" role="status">有封存的個股可直接看圖。即時計算首次需下載約 45 MB，可在本機快取。</div>
+<a id="jump" href="#tracking" hidden>查看預測與實際 K 線疊圖、命中率 ↓</a>
 <progress max="100" hidden aria-label="模擬進度"></progress>
 </section>
 <noscript>請開啟 JavaScript，或使用 Discord 的 /kronos 指令。</noscript>
@@ -79,10 +112,27 @@ main{padding:16px 10px 34px}section{padding:14px}form label{width:100%}button{pa
 <details open><summary>未來 12 個交易日的開高低收中位數</summary>
 <div class="scroll"><table><thead><tr><th>交易日</th><th>開盤</th><th>最高</th><th>最低</th><th>收盤</th><th>收盤 P10</th><th>收盤 P90</th><th>累計報酬</th></tr></thead><tbody></tbody></table></div></details>
 </section>
+<section id="tracking" hidden>
+<div class="row"><h2 id="trackTitle">預測追蹤</h2><a href="#lookup">返回查詢 ↑</a></div>
+<div id="trackInfo" class="sub"></div>
+<div id="scorecards"></div>
+<div class="sub">方向命中率以預測與實際收盤相對起點收盤的漲、跌、平是否一致計算。第 1、5、12 日各自計分，未到期和缺報價不列入分母。收盤誤差為平均絕對百分比誤差。</div>
+<div id="comparebody">
+<div class="row"><h3>預測與實際 K 線疊圖</h3><label>預測起點　<select id="origin"></select></label></div>
+<div class="row legend"><span id="kind"></span>
+<label>顯示　<select id="layers"><option value="">疊合</option><option value="read-forecast">僅預測</option><option value="read-actual">僅實際</option></select></label></div>
+<div class="legend"><b style="color:#2355c1">▯ 藍框預測</b>　<b class="up">▮ 實際漲</b>　<b class="down">▮ 實際跌</b>　<span class="band"></span>收盤 P10–P90</div>
+<div id="overlay"></div><div id="comparison" class="inspect" aria-live="polite"></div>
+<div id="overlayStats"></div>
+<p class="sub">點選日 K 可查看四價。K 棒顏色以各自開盤與收盤比較，平盤獨立計算。預測僅有收盤點時不計該日 K 棒顏色。</p>
+<details><summary>逐日核對收盤、方向及區間</summary>
+<div class="scroll"><table><thead><tr><th>交易日</th><th>預測收盤</th><th>實際收盤</th><th>絕對誤差率</th><th>方向</th><th>K 棒顏色</th><th>P10–P90</th></tr></thead><tbody id="auditRows"></tbody></table></div></details>
+</div>
+</section>
 <div class="note">
 <p>個股由 Kronos-mini 即時計算。每次抽樣 64 條路徑，分別取每天開、高、低、收的中位數。若四價不合 K 線關係，圖上只標收盤點。藍帶表示模擬分布中間 80%，實際價格可能超出範圍。</p>
-<p>依 Yahoo Finance 日 K，台北 14 時、美東 17 時後才納入當日收盤。資料不足或尚未更新時暫停預測。個股成效尚未驗證，不計入正式評分、指數成績或警報。</p>
-<p>Discord 輸入 <code>/kronos symbol:2330</code> 或 <code>/kronos symbol:NVDA</code>。網站只送出查詢代號取得公開行情，模型在你的裝置上執行。</p>
+<p>依 Yahoo Finance 日 K，台北 14 時、美東 17 時後才納入當日收盤。資料不足或尚未更新時暫停預測。個股仍在追蹤驗證，不計入正式評分、指數成績或警報。</p>
+<p>Discord 輸入 <code>/kronos symbol:2330</code> 或 <code>/kronos symbol:NVDA</code>。選填 <code>origin:YYYY-MM-DD</code> 查指定封存，或用 <code>origin:replay</code> 查歷史回放。網站依股票代號讀取公開行情與追蹤檔，尚無封存時在你的裝置上運算。</p>
 <p><a href="https://huggingface.co/NeoQuasar/Kronos-mini">Kronos-mini</a> · <a href="https://huggingface.co/NeoQuasar/Kronos-Tokenizer-2k">Tokenizer</a> · <a href="./LICENSE-Kronos.txt">MIT 授權</a></p>
 </div>
 </main>
