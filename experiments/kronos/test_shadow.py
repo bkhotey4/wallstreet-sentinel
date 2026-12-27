@@ -27,6 +27,8 @@ class ShadowPublishTests(unittest.TestCase):
         repo = self.root / "remote.git"
         repo.mkdir()
         pub.git(repo, "init", "--quiet", "--bare", "--initial-branch=main")
+        pub.git(repo, "config", "uploadpack.allowFilter", "true")
+        remote = repo.resolve().as_uri()  # use real Git transport and partial clone, even for a local fixture
         seed = self.root / "seed"
         seed.mkdir()
         pub.git(seed, "init", "--quiet", "--initial-branch=main")
@@ -38,7 +40,7 @@ class ShadowPublishTests(unittest.TestCase):
             pub.git(seed, "commit", "--quiet", "-m", "initial fixture")
             pub.git(seed, "push", "--quiet", str(repo), "HEAD:main")
             before = pub.git(repo, "rev-parse", "HEAD")
-            self.assertFalse(pub.publish(self.fixture, str(repo)))
+            self.assertFalse(pub.publish(self.fixture, remote))
             self.assertEqual(before, pub.git(repo, "rev-parse", "HEAD"))
             (self.fixture / "local.json").write_text("private")
             data = pub.KS.load(self.fixture)
@@ -51,13 +53,13 @@ class ShadowPublishTests(unittest.TestCase):
             (self.fixture / "shadow.json").write_text(json.dumps(data), encoding="utf-8")
             page = self.fixture / "report.html"
             page.write_text(page.read_text("utf-8").replace("預測起點 " + old, "預測起點 " + row["asof"], 1), encoding="utf-8")
-            self.assertTrue(pub.publish(self.fixture, str(repo)))
-            self.assertFalse(pub.publish(self.fixture, str(repo)))
+            self.assertTrue(pub.publish(self.fixture, remote))
+            self.assertFalse(pub.publish(self.fixture, remote))
             self.assertEqual(set(pub.git(repo, "diff", "--name-only", before, "HEAD").splitlines()),
                              {(pub.DIR / f).as_posix() for f in ("report.html", "shadow.json")})
             self.assertEqual(pub.git(repo, "show", "HEAD:keep.txt"), "unrelated data")
             with self.assertRaises(ValueError):
-                pub.publish(pub.KS.PUBLISHED, str(repo))
+                pub.publish(pub.KS.PUBLISHED, remote)
 
     def test_bad_data_never_reaches_git(self):
         for mode in ("private", "extra", "missing", "empty"):

@@ -66,6 +66,10 @@ def publish(folder, remote=REMOTE):
             "--branch", "main", "--no-tags", remote, ".")
         # Materialise only the published directory. No application code runs from this checkout.
         git(repo, "read-tree", "HEAD")
+        # On Git for Windows a path checkout can skip lazy downloads in a partial clone.
+        # Request the three blobs explicitly before checking out the public files.
+        for name in FILES:
+            git(repo, "cat-file", "-s", "HEAD:" + (DIR / name).as_posix())
         git(repo, "checkout", "HEAD", "--", DIR.as_posix())
         dest = repo / DIR
         if dest.is_symlink() or not dest.resolve().is_relative_to(repo.resolve()) or any((dest / f).is_symlink() for f in FILES):
