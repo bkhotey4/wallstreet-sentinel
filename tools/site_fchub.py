@@ -48,13 +48,37 @@ def _wtxt(w: Dict[str, float]) -> str:
                     if v >= 0.005)
 
 
+def _brier_gain(bt: Dict) -> Optional[float]:
+    base, mix = (bt.get("own") or {}).get("base"), bt.get("mix")
+    return (1 - mix / base) * 100 if mix is not None and base is not None and base > 0 else None
+
+
 def _skill(bt: Dict) -> str:
-    own, mix = bt.get("own") or {}, bt.get("mix")
-    if mix is None or not own.get("base"):
+    d = _brier_gain(bt)
+    if d is None:
         return '<span class="muted">回測資料不足，先平均分配</span>'
-    d = (1 - mix / own["base"]) * 100
+    own, mix = bt["own"], bt["mix"]
     word = f"比一律報平均準 {d:.0f}%" if d >= 0.5 else "跟一律報平均差不多" if d > -0.5 else f"比一律報平均差 {-d:.0f}%"
     return f'{mix:.3f} vs {own["base"]:.3f}（{word}，{bt.get("n", 0)} 個月）'
+
+
+def _backtest_chart(targets) -> str:
+    bars = []
+    for t in targets:
+        bt = t["bt"]
+        gain = _brier_gain(bt)
+        if gain is None:
+            continue
+        label = f'{t["name"]} {t["hz"]}'
+        n = bt.get("n", 0)
+        tip = f'{label}|組合 {bt["mix"]:.4f}，歷史平均 {bt["own"]["base"]:.4f}|{n} 個月'
+        bars.append((esc(label), gain, tip, f'<b>{gain:+.1f}%</b> <span class="muted">· {n} 個月</span>'))
+    chart = VZ.divbars(bars, unit="%", fmt="+.1f")
+    if not chart:
+        return ""
+    return ('<h4>回測誤差比一律報歷史平均減少多少？</h4>'
+            '<p class="small muted">同一目標的 Brier 分數降幅＝1 − 組合分數 ÷ 歷史平均分數。正值代表誤差減少，負值代表誤差增加。'
+            '這批資料也用來選權重，上線後的成績另列。</p>' + chart)
 
 
 def ens_lead(v: Dict) -> str:
@@ -85,8 +109,8 @@ def sec_fc_ensemble(eng) -> str:
             e = t["ens"]
             rng = f'±{t["hi"] * 100:.0f}%'
             rows.append(f'<tr><td><b>{esc(t["name"])}</b> {t["hz"]}<div class="small muted">漲跌超過 {rng} 算樂觀／悲觀</div></td>'
-                        f'<td class="r dn"><b>{_p(e["bear"])}</b></td><td class="r"><b>{_p(e["base"])}</b></td><td class="r up"><b>{_p(e["bull"])}</b></td>'
-                        f'<td class="small">{esc(_wtxt(t["w"]))}{src}</td><td class="small">{_skill(t["bt"])}</td></tr>')
+                        f'<td class="r dn" data-col="悲觀"><b>{_p(e["bear"])}</b></td><td class="r" data-col="基本"><b>{_p(e["base"])}</b></td><td class="r up" data-col="樂觀"><b>{_p(e["bull"])}</b></td>'
+                        f'<td class="small" data-col="各方權重">{esc(_wtxt(t["w"]))}{src}</td><td class="small" data-col="回測 Brier（越低越準）">{_skill(t["bt"])}</td></tr>')
             legs = "".join(f'<tr><td>{esc(LEG_ZH.get(k, k))}</td>' + "".join(f'<td class="r">{_p(p.get(c))}</td>' for c in ("bear", "base", "bull"))
                            + f'<td class="r">{t["w"].get(k, 0) * 100:.0f}%</td><td class="r muted">{(t["bt"].get("own") or {}).get(k, "—")}</td></tr>'
                            for k in LEG_ORDER if (p := t["legs"].get(k)))
@@ -96,8 +120,8 @@ def sec_fc_ensemble(eng) -> str:
         else:
             e = t["ens"]
             rows.append(f'<tr><td><b>{esc(t["name"])}</b> {t["hz"]}<div class="small muted">現在 {t["ref"]:.2f}%（{t["ref_day"][5:].replace("-", "/")}）</div></td>'
-                        f'<td class="r dn"><b>{_p(1 - e)}</b></td><td class="r muted">—</td><td class="r up"><b>{_p(e)}</b></td>'
-                        f'<td class="small">{esc(_wtxt(t["w"]))}{src}</td><td class="small">{_skill(t["bt"])}</td></tr>')
+                        f'<td class="r dn" data-col="下降"><b>{_p(1 - e)}</b></td><td class="r muted" data-col="基本">—</td><td class="r up" data-col="上升"><b>{_p(e)}</b></td>'
+                        f'<td class="small" data-col="各方權重">{esc(_wtxt(t["w"]))}{src}</td><td class="small" data-col="回測 Brier（越低越準）">{_skill(t["bt"])}</td></tr>')
             legs = "".join(f'<tr><td>{esc(LEG_ZH.get(k, k))}</td><td class="r">{_p(1 - p)}</td><td class="r">{_p(p)}</td>'
                            f'<td class="r">{t["w"].get(k, 0) * 100:.0f}%</td><td class="r muted">{(t["bt"].get("own") or {}).get(k, "—")}</td></tr>'
                            for k in LEG_ORDER if (p := t["legs"].get(k)) is not None)
@@ -114,8 +138,9 @@ def sec_fc_ensemble(eng) -> str:
             sub = f'現在 {t["ref"]:.2f}%（{t["ref_day"][5:].replace("-", "/")}）'
         bars.append((f'{esc(t["name"])} {t["hz"]}<div class="vz-sub">{sub}</div>', VZ.seg(parts, f'{t["name"]} {t["hz"]}')))
     body = (f'<p class="rimp big2"><b>{esc(ens_lead(v))}</b></p>'
-            + VZ.legend([("dn", "box", "▼ 悲觀／下降"), ("mid", "box", "基本"), ("up", "box", "▲ 樂觀／上升")]) + VZ.rows(bars))
-    table = (f'<div class="scroll"><table class="mini"><thead>{head}</thead><tbody>{"".join(rows)}</tbody></table></div>'
+            + VZ.legend([("dn", "box", "▼ 悲觀／下降"), ("mid", "box", "基本"), ("up", "box", "▲ 樂觀／上升")]) + VZ.rows(bars)
+            + _backtest_chart(v["targets"]))
+    table = (f'<div class="scroll"><table class="mini vz-probs v-ensemble"><thead>{head}</thead><tbody>{"".join(rows)}</tbody></table></div>'
              f'<h3>每一方各自怎麼說</h3>{"".join(detail)}')
     sc = v.get("score") or {}
     live = [(k, o) for k, o in sc.items() if o["n"] >= 5]
@@ -123,7 +148,7 @@ def sec_fc_ensemble(eng) -> str:
         names = {t["k"]: f'{t["name"]} {t["hz"]}' for t in v["targets"]}
         lr = "".join(f'<tr><td>{esc(names.get(k, k))}</td><td class="r">{o["n"]}</td><td class="r">{o["hits"] / o["n"] * 100:.0f}%</td>'
                      f'<td class="r"><b>{o["brier"].get("ens", "—")}</b></td><td class="r">{o["brier"].get("base", "—")}</td></tr>' for k, o in live)
-        body += ('<h3>上線後對答案</h3><div class="scroll"><table class="mini"><thead><tr><th>目標</th><th class="r">已到期</th>'
+        body += ('<h3>上線後對答案</h3><div class="scroll"><table class="mini vz-live"><thead><tr><th>目標</th><th class="r">已到期</th>'
                  '<th class="r">最高機率命中</th><th class="r">本站總預測 Brier</th><th class="r">一律報平均</th></tr></thead>'
                  f'<tbody>{lr}</tbody></table></div>')
     else:
@@ -1420,9 +1445,13 @@ def sec_fc_weekly(eng) -> str:
     cands = v.get("cands") or []
     if cands:
         head = '<tr><th>候選句子</th><th class="r">機率</th><th class="r">歷史平均</th><th class="r">多幾點</th><th>來源</th></tr>'
-        trs = [f'<tr><td>{esc(_nolvl(c["text"]))}</td><td class="r">{_p(c["p"])}</td><td class="r">{_p(c["base"])}</td>'
-               f'<td class="r">{c["edge"] * 100:+.0f}</td><td class="small">{esc(c["src"])}</td></tr>' for c in cands]
-        body += '<p class="small"><b>這週其他候選</b></p>' + fold_rows(trs, 5, head, "句")
+        trs = [f'<tr><td>{esc(_nolvl(c["text"]))}</td>'
+               f'<td class="r" data-col="機率">{_p(c["p"])}{VZ.probability(c["p"], c["base"])}</td>'
+               f'<td class="r" data-col="歷史平均">{_p(c["base"])}</td>'
+               f'<td class="r" data-col="多幾點">{c["edge"] * 100:+.0f}</td><td class="small">{esc(c["src"])}</td></tr>' for c in cands]
+        body += ('<p class="small"><b>這週其他候選</b></p>'
+                 + VZ.legend([("ac", "box", "模型機率"), ("mid", "tick", "歷史平均")])
+                 + fold_rows(trs, len(trs), head, "句", "mini vz-probs v-weekly"))
     past = sorted(((k, e) for k, e in (v.get("log") or {}).items() if e.get("hit") is not None), reverse=True)[:6]
     if past:
         body += ('<p class="small"><b>最近到期的</b>：' + "；".join(f'{_md(e["day"])} {esc(_nolvl(e["text"]))}（{_p(e["p"])}）{"✓" if e["hit"] else "✗"}' for _k, e in past) + "。</p>")

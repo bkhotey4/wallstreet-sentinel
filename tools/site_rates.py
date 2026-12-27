@@ -80,6 +80,28 @@ def readings(r: Dict) -> List[Dict]:
     return sorted(out, key=lambda x: order[x["lv"]])
 
 
+def _rate_map(rows, window):
+    from tools import viz as VZ
+    from math import isfinite
+    rows = [r for r in rows if r.get("beta") is not None and isfinite(r["beta"])]
+    if not rows:
+        return ""
+    moves = (-20, -10, 10, 20)
+    scale = max(abs(r["beta"]) * 2 for r in rows) or 1.0
+    data = []
+    for r in rows:
+        ticker = r.get("t") or r["zh"]
+        cells = []
+        for bp in moves:
+            change = r["beta"] * bp / 10
+            value = f"{change:+.2f}%" if abs(change) >= 0.005 else "0.00%"
+            cells.append((value, change / scale, f"{ticker} · {bp:+} bp|{value}"))
+        data.append((esc(ticker), cells))
+    return (f'<p class="small">{T(f"美國 10 年債殖利率變動時，股價通常怎麼走？近 {window} 個交易日的線性估算，顏色越深代表幅度越大。", f"Estimated co-movement with US 10Y yields over {window} trading days. Darker shading means a larger move.")}</p>'
+            + VZ.heat([f"{x:+} bp" for x in moves], data, "vz-compact", first="10Y")
+            + f'<p class="small muted">{T("只描述歷史連動，無法單靠利率預測股價。下表保留原始係數與歷史排名。", "Historical sensitivity only. Benchmark coefficients and ranks follow.")}</p>')
+
+
 def sec_rates_radar(eng) -> str:
     r = getattr(eng, "rates_radar", None) or {}
     if not r.get("available"):
@@ -110,12 +132,15 @@ def sec_rates_radar(eng) -> str:
                  f'<p class="small muted">{T("盈餘殖利率＝非金融企業稅後盈餘 ÷ 其股票市值（官方 Z.1 與 BEA 季資料，市值用標普漲跌推到今天）", "Earnings yield = non-financial corporate after-tax profits ÷ their equity value (Z.1/BEA, rolled forward with the S&P)")}'
                  f'・{T("盈餘季度", "profits quarter")} {esc(g.get("ey_q", ""))}</p>')
     bt = r.get("beta") or []
+    rate_map = _rate_map(bt + (r.get("ai_beta") or []), r.get("beta_window", 126))
     if bt:
         rows = "".join(f'<tr><td>{T(b["zh"], b["en"])}</td><td class="r"><b class="{cls(b["beta"])}">{num(b["beta"], 2, sign=True)}%</b></td>'
                        f'<td class="r">{num(b.get("beta_pct"), 0)}</td><td class="r">{num(b.get("corr"), 2)}</td></tr>' for b in bt)
-        body += (f'<h3>{T("3. 科技股對利率有多敏感", "3. How rate-sensitive tech is")}</h3><div class="scroll"><table class="mini"><thead><tr><th></th>'
+        body += (f'<h3>{T("3. 科技股對利率有多敏感", "3. How rate-sensitive tech is")}</h3>{rate_map}<div class="scroll"><table class="mini"><thead><tr><th></th>'
                  f'<th class="r">{T("殖利率每 +10bp", "per +10bp")}</th><th class="r">{T("歷史百分位", "pctile")}</th><th class="r">{T("相關係數", "corr")}</th></tr></thead>'
                  f'<tbody>{rows}</tbody></table></div>')
+    elif rate_map:
+        body += rate_map
     wl = r.get("watch") or []
     if wl:
         rows = "".join(f'<tr><td>{T(w["zh"], w["en"])}</td><td class="r"><b>{num(w["now"], 2)}</b></td><td class="r">{w["line"]}（{T("向上" if w["side"] == "above" else "向下", w["side"])}）</td>'

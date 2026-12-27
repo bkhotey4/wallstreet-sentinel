@@ -3,11 +3,10 @@
 靜態內容：由 AI 依官方資料撰寫後提交 JSON，網站照原樣顯示。"""
 from __future__ import annotations
 
-from datetime import date
 from pathlib import Path
 from typing import Dict
 
-from tools.site_forecast import _e, _json, _rows, _score, _src, _table, _why, crossed, tw_now
+from tools.site_forecast import _e, _json, _path_bars, _rows, _score, _src, _table, _title, _why, crossed, tw_now
 from tools.sitekit import card, tpe_today
 
 FILE = Path(__file__).resolve().parents[1] / "research_feed" / "tw_forecast.json"   # public repo only
@@ -68,7 +67,7 @@ def _hyp(h) -> str:
 
 def sec_tw_forecast(eng) -> str:
     d = load()
-    calls = _rows(d.get("calls"), "name", "call")
+    calls = _rows(d.get("calls"), "call")
     if not calls or not d.get("one"):
         return ""
     today = tpe_today().isoformat()
@@ -76,15 +75,16 @@ def sec_tw_forecast(eng) -> str:
     overdue = [x for x in calls if not x.get("result") and str(x.get("by") or "9999")[:10] < today]
     paths = _rows(d.get("paths") or d.get("scenarios"), "name")
     chain = d.get("chain") or []
-    pline = "｜".join(f'{_e(p["name"])} <b>{_e(p.get("prob"))}%</b>' for p in paths)
     ch = _chain(chain)
     more = (("<h3>全球到台灣的因果鏈</h3>" + ch if ch else "") + _hyp(d.get("hypothesis"))
             + "".join(f'<p class="small"><b>{_e(p["name"])}</b>：{_e(p.get("what"))}</p>' for p in paths)
             + _why(live) + (f'<p class="small muted">來源：{_src(d.get("sources"))}</p>' if d.get("sources") else ""))
     one = str(d.get("one") or "").removeprefix("一句話看懂：")
-    body = (f'<p class="rimp big2"><b>一句話看懂：{_e(one)}</b></p>'
-            + (f'<p class="small">三種走法：{pline}</p>' if pline else "") + crossed(paths, tw_now(eng), str(d.get("updated") or "")) + _table(live)
-            + (f'<p class="small muted">另有 {len(overdue)} 題已到期、等對答案：{"、".join(_e(x["name"]) for x in overdue)}。</p>' if overdue else "")
+    lead, stop, rest = one.partition("。")
+    body = (f'<p class="rimp big2"><b>一句話看懂：{_e(lead + stop)}</b></p>'
+            + _path_bars(paths) + crossed(paths, tw_now(eng), str(d.get("updated") or ""))
+            + (f'<p data-dz="off">{_e(rest)}</p>' if rest else "") + _table(live)
+            + (f'<p class="small muted">另有 {len(overdue)} 題已到期、等對答案：{"、".join(_title(x) for x in overdue)}。</p>' if overdue else "")
             + _score(calls) + f'<details class="sgx"><summary>看因果鏈、三種走法與依據</summary>{more}</details>'
             + f'<p class="note">AI 依央行、主計總處、國發會、財政部、證交所的公開資料撰寫；因果鏈每一環標明「事實」或「假設」。'
               f'機率是主觀判斷，{_e(d.get("updated"))} 更新，到期公開對答案。不構成投資建議。</p>')

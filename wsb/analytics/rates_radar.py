@@ -104,12 +104,15 @@ def yield_gap(get, spx: Optional[pd.Series]) -> Optional[Dict]:
     return out
 
 
-def tech_beta(px: Dict[str, pd.Series], tnx: pd.Series, window: int) -> List[Dict]:
+def tech_beta(px: Dict[str, pd.Series], tnx: pd.Series, window: int, assets=None) -> List[Dict]:
     y = tnx.dropna()
     y = y / 10 if len(y) and y.median() > 20 else y
     dy = y.diff() * 100                                       # bp
     out = []
-    for t, zh, en in (("QQQ", "那斯達克 100（QQQ）", "Nasdaq 100 (QQQ)"), ("^SOX", "費城半導體", "Semiconductors (SOX)"), ("SPY", "標普 500（SPY）", "S&P 500 (SPY)")):
+    if assets is None:
+        assets = (("QQQ", "那斯達克 100（QQQ）", "Nasdaq 100 (QQQ)"),
+                  ("^SOX", "費城半導體", "Semiconductors (SOX)"), ("SPY", "標普 500（SPY）", "S&P 500 (SPY)"))
+    for t, zh, en in assets:
         s = px.get(t)
         if s is None or len(s.dropna()) < window + 60:
             continue
@@ -267,6 +270,16 @@ def build(eng) -> Dict:
     out = {"available": True, "decomp": decompose(get), "gap": yield_gap(get, m.series("^GSPC")),
            "beta": tech_beta(px, m.series("^TNX"), int(c["beta_window"])), "watch": watch_lines(m.series, c["watch"]),
            "fiscal": fiscal(get), "auctions": long_auctions(eng), "joint": joint_shock(get("DGS10"), px["^SOX"])}
+    stocks = getattr(eng, "stockprices", None)
+    if stocks is not None and hasattr(stocks, "series"):
+        from .sector_health import AI_LEDGER
+        series = {sym: stocks.series(sym) for sym in AI_LEDGER}
+        # Ignore stale names and keep the existing benchmark universe unchanged.
+        rates = m.series("^TNX")
+        last = rates.dropna().index.max()
+        names = [(t, t, t) for t, s in series.items() if s is not None and last in s.dropna().index]
+        out["ai_beta"] = tech_beta(series, rates, int(c["beta_window"]), names)
+    out["beta_window"] = int(c["beta_window"])
     gy = getattr(eng, "global_yields", None)
     jgb = gy.get if gy is not None else (lambda t: pd.Series(dtype=float))  # noqa: E731
     out["global"] = global_long(get, jgb, float(c["global_hot_pct"]), int(c["global_step"]))

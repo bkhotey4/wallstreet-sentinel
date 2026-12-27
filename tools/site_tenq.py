@@ -35,15 +35,20 @@ def latest_items(fd: Dict) -> List[Dict]:
     return out
 
 
+def _company_note(text: str) -> str:
+    # Keep issuer commentary distinct from personal account labels. Quotes and sources are verbatim.
+    return esc(text.replace("未實現損失", "尚未變現的帳面損失"))
+
+
 def _item(x: Dict) -> str:
     icon = VERDICT.get(str(x.get("verdict") or ""), ("⚪", 1))[0]
     fs = []
     for f in (x.get("findings") or [])[:5]:
         if isinstance(f, dict) and f.get("text"):
             q = f' <span class="muted small">（{esc(f.get("where") or "")}{"：" + esc(f["quote"]) if f.get("quote") else ""}）</span>' if (f.get("where") or f.get("quote")) else ""
-            fs.append(f'<li><b>{esc(f.get("area") or "")}</b>：{esc(f["text"])}{q}</li>')
-    ch = "".join(f"<li>{esc(c)}</li>" for c in (x.get("changes") or [])[:4] if isinstance(c, str))
-    rs = "".join(f'<li>{esc(r.get("text") or "")} <span class="small">{_a(r.get("url") or "", r.get("src") or "來源")}</span></li>'
+            fs.append(f'<li><b>{esc(f.get("area") or "")}</b>：{_company_note(f["text"])}{q}</li>')
+    ch = "".join(f"<li>{_company_note(c)}</li>" for c in (x.get("changes") or [])[:4] if isinstance(c, str))
+    rs = "".join(f'<li>{_company_note(r.get("text") or "")} <span class="small">{_a(r.get("url") or "", r.get("src") or "來源")}</span></li>'
                  for r in (x.get("research") or [])[:3] if isinstance(r, dict) and r.get("text"))
     fc = "".join(f'<li>{esc(r.get("flag") or "")}：{esc(r.get("read") or "")}</li>' for r in (x.get("flags_check") or [])[:4] if isinstance(r, dict))
     det = ""

@@ -1063,11 +1063,37 @@ def scenario_block(b: dict) -> str:
     check = (f"<b>{T('關鍵檢查點：' + lv['check_date'] + '（3 個月後）', '')}</b><ul class='small'>"
              + "".join(f"<li>{T(x, '')}</li>" for x in lis) + "</ul>"
              + (f"<p class='small muted'>{T(_crash_split(u, d), '')}</p>" if u.get("crash") is not None and d.get("crash") is not None else ""))
-    head = (f"{name}：2 年漲超過一倍、已從 {lv['high_d']} 的高點 {lv['high']:,.0f} 跌了 {-lv['off']:.0f}%。"
-            f"歷史上 {sc['n']} 次類似情況（{sc['since']} 年起，2 年漲 ≥100%、已從高點跌 ≥15%），接下來 2 年先發生哪一件事：")
+    from wsb.analytics import bubble as BB
+    basket = next((r for r in b.get("now") or [] if r.get("sym") == lv["sym"]), None)
+    run = f'按月資料計算的 2 年漲幅為 {basket["run"]:+.1f}%，' if basket else ""
+    matches = basket and basket["run"] >= 100 * BB.SCEN_RUN and basket["off"] <= 100 * BB.SCEN_OFF
+    status = ("目前符合歷史情境。" if matches else "目前未達相同條件，以下僅供對照。" if basket else "目前缺少月資料，以下僅供對照。")
+    head = f"{name}{run}從 {lv['high_d']} 的日收盤高點 {lv['high']:,.0f} 回落 {-lv['off']:.0f}%。"
+    head += (f"{status}歷史上 {sc['n']} 次符合條件（{sc['since']} 年起，2 年漲 ≥100%、已從月資料高點跌 ≥15%），接下來 2 年先發生哪一件事？")
     return (f'<p class="rimp big2"><b>{T(head, "")}</b></p>{bar}'
             f'<div class="g2"><div><b>{T("最深可能跌到哪（從高點算的最大跌幅）", "")}</b><div class="scroll"><table class="mini"><tbody>{lad}</tbody></table></div></div>'
             f'<div class="aiwatch">{check}</div></div>' + credit_block(sc))
+
+
+def _bubble_maps(b, lead, group, rows, base):
+    from tools import viz as VZ
+    from wsb.analytics import bubble as BB
+    current, periods = [], []
+    for r in b.get("now") or []:
+        fields = [(f'{r["run"]:+.1f}%', r["run"] >= 100), (f'{r["off"]:+.1f}%', r["off"] <= -20),
+                  (f'{r["volup"]:.2f}×', r["volup"] >= 1.3)]
+        current.append((esc(r["name"]), [(("● " if hit else "") + val, -0.65 if hit else None, "") for val, hit in fields]))
+    for label, rec in [(p, rows.get(p)) for p in BB.PERIODS] + [("對照 1946", base.get("1946"))]:
+        if rec:
+            cells = [(f'{rec[k]:.0f}%', -rec[k] / 100, f'{label} · n={rec["n"]}|{rec[k]:.1f}%') for k in ("p6", "p12", "p24")]
+            periods.append((f'{label} <span class="muted">· {rec["n"]:,} 次</span>', cells))
+    left = ('<h3>按月資料看，哪些條件已達門檻？</h3><p class="small muted">每月取最後一筆已知收盤。● 表示兩年漲幅 ≥100%、距一年高點 ≤−20% 或波動放大 ≥1.3 倍。</p>'
+            + VZ.heat(["兩年漲幅", "距高點", "波動"], current, "vz-compact", first="族群")) if current else ""
+    ref = (esc(lead["name"]) + " 同組" if lead else "無族群符合，僅供參考")
+    right = ('<h3>歷史上多久內跌了至少 40%？</h3>'
+             + f'<p class="small muted">{ref}（{esc(BB.GROUP_ZH.get(group, ""))}）。對照涵蓋所有產業與時點。顏色越深，歷史比例越高。</p>'
+             + VZ.heat(["6 個月", "12 個月", "24 個月"], periods, "vz-compact", first="起算年")) if periods else ""
+    return f'<div class="vz-bubble"><div>{left}</div><div>{right}</div></div>' if left or right else ""
 
 
 @_anchor("ai-bubble")
@@ -1104,6 +1130,7 @@ def sec_ai_bubble(eng) -> str:
              "Greenwood, Shleifer & You (2019) on Ken French 49 industries since 1926. Historical frequencies, not a forecast.")
     top = scenario_block(b)
     body = ((top if top else f'<p class="rimp big2"><b>{T(lead_txt, "")}</b></p>' + (f'<p>{T(when, "")}</p>' if when else ""))
+            + _bubble_maps(b, lead, grp, rows_g, base)
             + _fold(f'<p><b>{T("依條件分組的破裂比例（三個起算年份）", "")}</b>：{T(lead_txt, "")}</p>'
             + f'<div class="scroll"><table class="mini"><thead><tr><th>{T("期間", "Since")}</th><th class="r">{T("次數", "Cases")}</th>'
             f'<th class="r">{T("6 個月內破裂", "≤6m")}</th><th class="r">{T("12 個月內", "≤12m")}</th><th class="r">{T("24 個月內", "≤24m")}</th>'

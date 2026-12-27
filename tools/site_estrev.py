@@ -47,6 +47,20 @@ def _hz_row(lab: str, en: str, h: Dict) -> str:
             f'<td class="r">{num(h.get("med"), 2, sign=True, pct=True)}</td><td class="r">{h["n"]}</td></tr>')
 
 
+def _revision_share(a, b):
+    from tools import viz as VZ
+    keys = (("up", "up", "上修", "Up"), ("flat", "mid", "沒變", "Flat"), ("dn", "dn", "下修", "Down"))
+    bars = []
+    for days, h in ((7, a), (30, b)):
+        if not h or not h.get("n"):
+            continue
+        parts = [(h[k], color, f"{zh} / {en}", f'{h[k] / h["n"]:.1%}') for k, color, zh, en in keys]
+        bars.append((T(f'{days} 天 · {h["n"]} 家', f'{days} days · {h["n"]} names'), VZ.seg(parts, f"{days}d")))
+    if not bars:
+        return ""
+    return VZ.legend([(c, "box", f"{z} / {e}") for _, c, z, e in keys]) + VZ.rows(bars, "vz-revisions")
+
+
 def sec_est_rev(eng) -> str:
     from wsb.data import est_revisions as ER
     try:
@@ -108,6 +122,6 @@ def sec_est_rev(eng) -> str:
     src_note = (T("資料：Alpha Vantage 的分析師 EPS 預估。Nasdaq 從 12-17 起擋所有程式讀取（本站不繞過），所以改用這個來源；Nasdaq 恢復後會自動換回去。預估會變，也可能全錯；只描述分析師怎麼改數字，不是投資建議。",
                   "Source: Alpha Vantage analyst EPS estimates (Nasdaq blocks automated reads since 12-17; we switch back when it returns). Estimates change and can be wrong; a description only, not advice.") if av else
                 T("資料：Nasdaq 公開的分析師預估（Zacks 提供）。預估會變，也可能全錯；只描述分析師怎麼改數字，不是投資建議。", "Source: Nasdaq public analyst data (Zacks). Estimates change and can be wrong; a description only, not advice."))
-    body = ((f'<p class="warn"><b>{fz}</b></p>' if fz else "") + f'<p class="rimp big2"><b>{lead}</b></p>{tbl}{mv}{how}{stamp}'
+    body = ((f'<p class="warn"><b>{fz}</b></p>' if fz else "") + f'<p class="rimp big2"><b>{lead}</b></p>{_revision_share(a, b)}{tbl}{mv}{how}{stamp}'
             f'<p class="note">{src_note}</p>')
     return card("分析師預期修正趨勢", "Analyst estimate revisions", body, "wide", sub=T("下一季獲利預估往哪邊修、修得多快", "Which way next-quarter EPS estimates are moving, and how fast"))

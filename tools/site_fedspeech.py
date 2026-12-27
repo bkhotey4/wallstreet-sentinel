@@ -160,6 +160,33 @@ def big_move_line(policy: List[Dict]) -> str:
             "同一天可能還有其他消息，不能直接說是演講造成，但代表市場那天在重新定價聯準會的路徑。")
 
 
+def _speech_chart(speeches):
+    from tools import viz as VZ
+    from wsb.data import fed_speeches as FS
+    stance = {"tight": "收緊", "ease": "放寬", "hold": "觀望", "unknown": "方向未明"}
+    bars = []
+    by_day = lambda r: speech_day(r) or pd.Timestamp.min
+    reported = [s for s in sorted(speeches, key=by_day, reverse=True) if (s.get("_mv") or {}).get("bp") is not None]
+    clear = [s for s in reported if s.get("key_dir") in stance][:10]
+    other = [s for s in reported if s.get("key_dir") not in stance and FS.lean(s) != "—"]
+    for s in sorted(clear + other[:10 - len(clear)], key=by_day, reverse=True):
+        key = s.get("key_dir")
+        bp = (s.get("_mv") or {}).get("bp")
+        if key not in stance:
+            key = "unknown"
+        who = f"{_dtxt(s)} {_who(s)}"
+        lab = f'{esc(who)} <span class="vz-direction v-{key}">{stance[key]}</span>'
+        bars.append((lab, bp, f'{who} · {stance[key]}|{bp:+.0f} bp'))
+    chart = VZ.divbars(bars, unit=" bp", cls_="vz-talks")
+    if not chart and bars:
+        chart = VZ.rows([(lab, "0 bp") for lab, _, _ in bars])
+    if not chart:
+        return ""
+    return ('<h3>重點句方向與當日美債反應</h3>'
+            '<p class="small muted">優先列出重點句方向明確的演講，再補上近期談經濟的場次，最多 10 場。橫條為美東當天 2 年期殖利率的變化，1 bp 等於 0.01 個百分點。同日演講共用行情，無法判定因果。</p>'
+            + chart)
+
+
 def sec_fed_speeches(eng) -> str:
     try:
         from wsb.data import fed_speeches as FS
@@ -219,6 +246,7 @@ def sec_fed_speeches(eng) -> str:
             + (f'；FRED 還沒更新的 {", ".join(x.strftime("%m/%d") for x in sorted(from_ust))} 先用<a href="{FS.UST_PAGE}" target="_blank" rel="noopener">美國財政部當天公布的殖利率曲線</a>補上（FRED 之後刊登的是同一個數字）'
                if from_ust else "") + '。')
     body = (f'<p class="rimp big2"><b>{lead}</b></p>'
+            + _speech_chart(sp)
             + (f'<ul>{"".join(quotes)}</ul>' if quotes else "")
             + (f'<h3>沒談利率、但講到風險的演講</h3><ul>{risk_html}</ul>' if risk_html else "")
             + (f'<h3>接下來兩週誰要講</h3><ul class="small">{up_html}</ul>' if up_html else _no_talks(d))

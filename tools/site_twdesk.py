@@ -93,6 +93,48 @@ def flow_lead(v: Dict) -> str:
     return s
 
 
+def _flow_timeline(v):
+    dates, months = {}, {}
+
+    def add(day, tag, description, dest=dates):
+        if day:
+            dest.setdefault(day, {}).setdefault(tag, []).append(str(description))
+
+    for e in v.get("index") or []:
+        add(e["date"], "指數", KIND_ZH.get(e["kind"], e["kind"]))
+    for e in v.get("etf") or []:
+        event = e["next"]
+        if event.get("date"):
+            add(event["date"], "ETF", e["code"])
+        else:
+            add(event.get("month"), "ETF", e["code"], months)
+    for e in (v.get("seed") or {}).get("items") or []:
+        add(e.get("date"), "已公告", e.get("what", ""))
+    for e in v.get("exdiv") or []:
+        add(e["date"], "除權息", e["code"])
+    for e in v.get("punish") or []:
+        add(e.get("from"), "處置起", e["code"])
+        add(e.get("to"), "處置迄", e["code"])
+    for e in v.get("deadlines") or []:
+        add(e["date"], "期限", e["what"])
+    q = v.get("quarter") or {}
+    for key, lab in (("from", "起"), ("to", "迄")):
+        add(q.get(key), "季底", "作帳期" + lab)
+
+    def render(events):
+        rows = []
+        for day, groups in sorted(events.items()):
+            chips = []
+            for tag, records in groups.items():
+                tone = "risk" if tag.startswith("處置") else "cash" if tag == "除權息" else "event"
+                chips.append(f'<span class="v-{tone}"><b>{tag}</b> {esc("、".join(records))}</span>')
+            rows.append(f'<li><time>{esc(day)}</time><div>{"".join(chips)}</div></li>')
+        return '<ol class="vz-events">' + "".join(rows) + '</ol>' if rows else ""
+
+    return ('<h3>台股事件時間軸</h3><p class="small muted">依日期排列，指數與 ETF 的推算日期以正式公告為準。</p>'
+            + render(dates) + ('<b class="small">只知道月份，生效日待公告</b>' + render(months) if months else ""))
+
+
 def sec_tw_flowcal(eng=None, v: Optional[Dict] = None) -> str:
     if v is None:
         try:
@@ -103,6 +145,7 @@ def sec_tw_flowcal(eng=None, v: Optional[Dict] = None) -> str:
     if not (v.get("index") or v.get("etf") or v.get("exdiv") or v.get("punish")):
         return ""
     body = f'<p class="rimp big2"><b>{T(esc(flow_lead(v)), "")}</b></p>'
+    body += _flow_timeline(v)
     # A. index + ETF reviews
     rows = []
     for e in v.get("index") or []:

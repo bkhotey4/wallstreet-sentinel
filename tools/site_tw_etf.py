@@ -39,6 +39,20 @@ def _yi(x, d=0, sign=False) -> str:
 
 
 # ------------------------------------------------------------------ 資金流向與折溢價
+def _net_flow_chart(kinds):
+    from tools import viz as VZ
+    bars = []
+    for name in KIND_ORDER:
+        g = kinds.get(name)
+        if not g or not g.get("n_flow") or g.get("flow") is None:
+            continue
+        label = T(name, KIND_EN[name]) + f'<div class="vz-sub">{g["n_flow"]} / {g["n"]} 檔</div>'
+        bars.append((label, g["flow"], f'{name}|{g["flow"]:+,.2f} 億元'))
+    chart = VZ.divbars(bars, unit=" 億", fmt="+,.1f")
+    return ('<h3>各類 ETF 最新一日淨申贖</h3><p class="small muted">正數為淨申購，負數為淨贖回。每類下方列出有申贖資料的檔數與總檔數。</p>'
+            + chart) if chart else ""
+
+
 def sec_etf_flow(eng) -> str:
     from wsb.analytics import tw_etf as E
     r = _r(eng)
@@ -75,7 +89,7 @@ def sec_etf_flow(eng) -> str:
            "正數＝有人拿錢向投信申購（新的錢進來），負數＝贖回（錢流出）。規模＝單位數 × 淨值。"
            "市值型只列台灣 50 類（0050、006208），其他追蹤指數的股票 ETF（科技、海外、台灣 TOP50 等）歸在「其他股票型」。"
            "資金大量流進高股息 ETF 時，這些 ETF 定期換股會讓成分股出現大量買賣，是台股的二階效應之一。")
-    body = (_lead("一句話看懂：" + E.headline(r)) + tab + f'<p class="small muted">{T(hist_note, "")}</p>' + pblock + _how(how))
+    body = (_lead("一句話看懂：" + E.headline(r)) + _net_flow_chart(k) + tab + f'<p class="small muted">{T(hist_note, "")}</p>' + pblock + _how(how))
     return card("台灣 ETF：錢往哪裡去", "Taiwan ETFs: where the money goes", body, "wide")
 
 
@@ -96,10 +110,10 @@ def sec_etf_table(eng) -> str:
             f'<td class="r">{"<b class=dn>" if pw else ""}{num(x.get("prem"), 2, sign=True)}{"%</b>" if pw else ("%" if x.get("prem") is not None else "")}</td>'
             f'<td class="r">{num(x.get("aum"), 0)}</td><td class="r">{_yi(x.get("flow"), 1, True)}</td>'
             f'<td class="r">{_yi(x.get("tr1y"), 1, True)}</td><td class="r">{_yi(x.get("tr3y"), 0, True)}</td>'
-            f'<td class="r">{num(x.get("yld"), 1)}{"%" if x.get("yld") is not None else ""}'
+            f'<td class="r"><span data-vz-primary>{num(x.get("yld"), 1)}{"%" if x.get("yld") is not None else ""}</span>'
             f'{ndv}</td>'
             f'<td class="r">{_yi(x.get("dd1y"), 1, True)}</td>'
-            f'<td class="r">{num((x.get("holders") or 0) / 1e4, 1) if x.get("holders") else "—"}'
+            f'<td class="r"><span data-vz-primary>{num((x.get("holders") or 0) / 1e4, 1) if x.get("holders") else "—"}</span>'
             f'{"<div class=small>" + _yi(h1w / 1e4, 1, True) + "</div>" if h1w is not None else ""}</td></tr>')
     head = "".join(f'<th class="r">{T(a, b)}</th>' for a, b in (
         ("價格", "Price"), ("折溢價", "Prem."), ("規模（億）", "Size"), ("今天申贖（億）", "Today net"), ("近 1 年含息", "1y total"),

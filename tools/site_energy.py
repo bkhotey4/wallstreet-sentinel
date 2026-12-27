@@ -107,6 +107,27 @@ def tw_fuel_block(eng) -> str:
             + f'<p class="small muted">中油每週日公布、週一生效（<a href="{TF.PAGE}" target="_blank" rel="noopener">中油歷史牌價</a>）；本站自動抓取，不是預測下週油價。</p>')
 
 
+def _chain_chart(chain, fmt):
+    data = {r["key"]: r for r in chain}
+    stages = [
+        ("布蘭特原油", "Brent", [("brent", "", "")]),
+        ("柴油", "Diesel", [("diesel_fut", "期貨", "Futures"), ("diesel_retail", "零售", "Retail")]),
+        ("5 年通膨預期", "5Y breakeven", [("be5", "", "")]),
+        ("2 年美債殖利率", "US 2Y yield", [("y2", "", "")]),
+    ]
+    nodes = []
+    for zh, en, series in stages:
+        values = []
+        for key, z, e in series:
+            x = data.get(key)
+            label = f'<small>{T(z, e)}</small> ' if z else ""
+            val = f'<b class="{cls(x["d3m"])}">{fmt(x)}</b>' if x and x.get("d3m") is not None else "—"
+            values.append(f'<div>{label}{val}</div>')
+        nodes.append(f'<li><strong>{T(zh, en)}</strong>{"".join(values)}</li>')
+    return ('<ol class="vz-chain">' + "".join(nodes) + '</ol>'
+            + f'<p class="small muted">{T("箭頭是可能的傳導順序。各環節的更新日見下表，未必同時或同向變動。", "Possible transmission order. Dates and directions may differ across links.")}</p>')
+
+
 def sec_energy_chain(eng) -> str:
     r = getattr(eng, "energy_chain", None) or {}
     if not r.get("available"):
@@ -122,17 +143,17 @@ def sec_energy_chain(eng) -> str:
             return num(x["d3m"], 1, sign=True, pct=True) if x["unit"] == "%" else num(x["d3m"], 0, sign=True) + " bp"
         rows = "".join(f'<tr><td>{T(x["zh"], x["en"])}</td><td class="r"><b>{num(x["now"], 2)}{"%" if x["unit"] == "bp" else ""}</b></td>'
                        f'<td class="r {cls(x["d3m"])}">{d3(x)}</td><td class="small muted">{esc(x["asof"])}</td></tr>' for x in ch)
-        body += (f'<h3>{T("1. 傳導鏈：每一環過去 3 個月的變化", "1. The chain: 3-month change of each link")}</h3><table class="mini"><thead><tr><th></th>'
+        body += (f'<h3>{T("1. 傳導鏈：每一環過去 3 個月的變化", "1. The chain: 3-month change of each link")}</h3>{_chain_chart(ch, d3)}<div class="scroll"><table class="mini"><thead><tr><th></th>'
                  f'<th class="r">{T("目前", "Now")}</th><th class="r">{T("3 個月變化", "3-month change")}</th><th>{T("資料日", "As of")}</th></tr></thead>'
-                 f'<tbody>{rows}</tbody></table>')
+                 f'<tbody>{rows}</tbody></table></div>')
     cr = r.get("cracks") or []
     if cr:
         rows = "".join(f'<tr><td>{T(x["zh"], x["en"])}</td><td class="r"><b>{num(x["now"], 1)}</b></td>'
                        f'<td class="r">{num(x.get("pct"), 0)}</td><td class="r {cls(x.get("d3m"))}">{num(x.get("d3m"), 1, sign=True)}</td>'
                        f'<td class="small muted">{esc(x["since"])}–</td></tr>' for x in cr)
-        body += (f'<h3>{T("2. 煉油價差：缺的是原油還是柴油", "2. Crack spreads: crude or refined products?")}</h3><table class="mini"><thead><tr><th></th>'
+        body += (f'<h3>{T("2. 煉油價差：缺的是原油還是柴油", "2. Crack spreads: crude or refined products?")}</h3><div class="scroll"><table class="mini"><thead><tr><th></th>'
                  f'<th class="r">{T("美元／桶", "$/bbl")}</th><th class="r">{T("歷史百分位", "pctile")}</th><th class="r">{T("3 個月變化", "3m chg")}</th>'
-                 f'<th>{T("資料起點", "Since")}</th></tr></thead><tbody>{rows}</tbody></table>'
+                 f'<th>{T("資料起點", "Since")}</th></tr></thead><tbody>{rows}</tbody></table></div>'
                  f'<p class="small muted">{T("期貨每加侖報價 × 42 換成每桶，再減原油。價差越大＝煉油端越緊。", "Product futures ($/gal) × 42 minus crude.")}</p>')
     st = r.get("stocks") or {}
     p = r.get("pass") or {}

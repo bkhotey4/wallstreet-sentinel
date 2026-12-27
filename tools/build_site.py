@@ -150,6 +150,7 @@ CFG_BY_ID = {c.get("id"): c for c in SETTINGS.get("stress_components", []) or []
 from tools import site_outlook as SO
 from tools import site_portfolio as SP
 from tools import viz as VZ                          # 共用小圖表（12-22 卡片圖表化）
+from tools import site_kronos
 from tools.sitekit import (WORD_EN, T, _CHARTS, card, cls, esc, line_chart, nice_ticks, num, spark,  # noqa: F401
                            tick_label)
 
@@ -1575,6 +1576,8 @@ def render(eng, ai_text: str = "", ai_engine: str = "") -> str:
                     log.exception("stamp failed for %s", getattr(f, "__name__", f))
             return h
         html_ = "".join(_one(f) for f in fs)
+        if key == "forecast":
+            html_ = site_kronos.banner() + html_
         if not html_.strip():
             html_ = f'<section class="card wide"><p class="muted">{T("這一頁的資料暫時取不到", "No data for this page right now")}</p></section>'
         names[key], bodies[key] = (zh, en), html_
@@ -2271,6 +2274,7 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
     from tools.sitekit import tidy_zero
     page_html = tidy_zero(page_html)        # no '+0.0%' / '-0.0%' anywhere in the shown text (11-17 full check)
     (out / "index.html").write_text(page_html, encoding="utf-8")
+    site_kronos.publish(out)
     try:                                           # 給朋友的一週重點簡報（11-29）：即時頁每次重算，故事頁讀 research_feed/deck.json
         from tools import site_deck as SDK
         dk = SDK.build(eng, page_html)

@@ -77,6 +77,26 @@ def cal_block(c: Dict) -> str:
             f'50% 區間內 {c["in50"]} 筆（應約 {c["n"] * 0.5:.0f}）、低於市場中位數 {c["below_med"]} 筆（應約一半）。連續日子的紀錄會重疊，筆數多了才有意義。</p>')
 
 
+def _contract_ranges(v):
+    from tools import viz as VZ
+    rows = []
+    for r in v.get("show") or []:
+        a, b = r["q"]["0.05"], r["q"]["0.95"]
+        if a is None or b is None or a >= b:
+            continue
+        label = f'{_md(r["day"])} · {r["sessions"]} 日'
+        rows.append((label, a, b, 0.65, f'{r["code"]} · {label}|{a:,.0f} – {b:,.0f} 點', ""))
+    if not rows:
+        return ""
+    ref = v["ref"]
+    lo, hi = min(ref, min(x[1] for x in rows)), max(ref, max(x[2] for x in rows))
+    pad = (hi - lo) * 0.04
+    return '<div class="vz-contracts">' + VZ.ranges([{"title": "到期日與市場隱含 90% 區間", "now": ref,
+                       "now_txt": f'台指期約 {ref:,.0f}', "now_tip": f'參考點位|{ref:,.0f}',
+                       "lo": lo-pad, "hi": hi+pad, "lo_txt": f"{lo-pad:,.0f}", "hi_txt": f"{hi+pad:,.0f}",
+                       "rows": rows}]) + "</div>"
+
+
 def sec_txo(eng=None) -> str:
     try:
         from wsb.analytics import txo_implied as TX
@@ -86,6 +106,7 @@ def sec_txo(eng=None) -> str:
     if not v or not v.get("show"):
         return ""
     body = f'<p class="rimp big2"><b>{esc(lead(v))}</b></p>'
+    body += _contract_ranges(v)
     body += f'<div class="scroll"><table class="mini"><thead>{HEAD}</thead><tbody>{"".join(_row(r) for r in v["show"])}</tbody></table></div>'
     body += ('<p class="small muted">下檔偏斜：同樣價外程度（約 25 delta）的賣權波動率減買權波動率，單位百分點；越大代表跌的保險相對越貴。'
              f'資料：期交所選擇權每日行情 {esc(v["day"])}（讀取 {esc(_read_at(v))}）。</p>')

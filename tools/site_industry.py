@@ -15,6 +15,25 @@ def _flagchips(fl) -> str:
     return "".join(f'<span class="pill warn">{esc(lab[k])}</span> ' for k in fl) or '<span class="muted small">—</span>'
 
 
+def _spending_chart(ledger):
+    from tools import viz as VZ
+    bars = []
+    for r in ledger:
+        m, sym = r["m"], r["sym"]
+        ratio, prev = m.get("capex_ocf"), m.get("capex_ocf_prev")
+        if ratio is None or ratio < 0 or (m.get("ocf") is not None and m["ocf"] <= 0):
+            continue
+        previous = f"一年前 {prev:.2f}×" if prev is not None else "一年前 —"
+        bars.append({"label": esc(sym), "sub": previous, "v": ratio, "base": 1.0,
+                     "kind": "a2" if ratio > 1 else "ac", "text": f"<b>{ratio:.2f}×</b>",
+                     "tip": f"{sym}|支出 ÷ 營運現金流 {ratio:.2f}× · {previous}"})
+    if not bars:
+        return ""
+    return ('<h3>資本支出占營運現金流多少？</h3>'
+            '<p class="small muted">直線為 1 倍。橘色代表支出超過營運現金流。比值無法解讀的公司保留在下表。</p>'
+            + VZ.hbars(bars))
+
+
 def sec_ai_ledger(eng) -> str:
     sh = getattr(eng, "sector_health", None) or {}
     led = sh.get("ledger") or []
@@ -36,7 +55,7 @@ def sec_ai_ledger(eng) -> str:
              "負債年增與利息佔營業利益比例，顯示這些支出有多少靠借錢、利率上升時壓力多大。數據描述現況，不是預測。",
              "TTM capex vs operating cash flow from SEC filings; >1× = spending more than the business generates. Construction in progress = "
              "bought but not yet in service. Descriptive, not a forecast.")
-    body = (f'<div class="scroll"><table class="mini"><thead><tr><th>{T("公司", "Company")}</th><th class="r">{T("資本支出", "Capex")}</th>'
+    body = (_spending_chart(led) + f'<div class="scroll"><table class="mini"><thead><tr><th>{T("公司", "Company")}</th><th class="r">{T("資本支出", "Capex")}</th>'
             f'<th class="r">{T("營運現金流", "Op. cash flow")}</th><th class="r">{T("支出／現金流", "Capex / OCF")}</th>'
             f'<th class="r">{T("在建工程比例", "Not yet in service")}</th><th class="r">{T("負債年增", "Debt y/y")}</th>'
             f'<th class="r">{T("利息／營業利益", "Interest / EBIT")}</th><th>{T("財報期", "Period")}</th></tr></thead><tbody>{rows}</tbody></table></div>'
@@ -76,14 +95,16 @@ def sec_themes_health(eng) -> str:
         for k, *_ in FU.RULES:
             n, c = t["flags"][k], t["cover"][k]
             tip = "、".join(t["names"][k][:8])
-            cells += (f'<td class="r" title="{esc(tip)}">' + (f'<b class="{"dn" if n else ""}">{n}</b><span class="muted small">/{c}</span>' if c else '<span class="muted">—</span>') + "</td>")
+            attrs = f'class="r vz-h v-dn" style="--h:{0.6 * n / c:.3f}"' if n and c else 'class="r"'
+            cells += (f'<td {attrs} title="{esc(tip)}">' + (f'<b class="{"dn" if n else ""}">{n}</b><span class="muted small">/{c}</span>' if c else '<span class="muted">—</span>') + "</td>")
         rows += f'<tr><td>{esc(t["theme"])} <span class="muted small">({t["n"]})</span></td>{cells}</tr>'
     defs = "".join(f"<li>{T(zh, en)}</li>" for _k, zh, en, _f in FU.RULES)
     p = sh.get("periods")
     note = T(f"每格＝符合該項的公司數／有揭露該項數據的公司數（滑鼠移上去看是哪幾家）。每家公司都和自己一年前比。財報期間 {p[0] if p else '—'} ～ {p[1] if p else '—'}；"
              "本站追蹤名單，不是全市場。這是規則掃描，不是投資建議。",
              "Cell = companies flagged / companies that disclose the metric (hover for names). Each company vs its own year-ago figures.")
-    body = (f'<div class="scroll"><table class="mini"><thead><tr><th>{T("族群", "Theme")}</th>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
+    body = ('<p class="small muted">顏色越深，代表有揭露該項的公司中，觸及壓力條件的比例越高。破折號表示沒有可用資料。</p>'
+            f'<div class="scroll"><table class="mini vz-heat"><thead><tr><th>{T("族群", "Theme")}</th>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
             f'<details class="sgx"><summary>{T("六項規則的定義", "Rule definitions")}</summary><ul class="small">{defs}</ul></details><p class="note">{note}</p>')
     return card("族群體質：哪些產業的財報開始出現壓力", "Sector health: where filings show strain", body, "wide")
 

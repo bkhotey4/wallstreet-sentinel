@@ -12,6 +12,7 @@ from typing import Dict, List, Optional
 
 import pandas as pd
 
+from tools import viz as VZ
 from tools.sitekit import T, card, esc, line_chart, tpe_today
 
 log = logging.getLogger(__name__)
@@ -81,12 +82,19 @@ def sec_forecast_trust(eng) -> str:
         body += (f'<p class="rimp"><b>過去成績：{cal["n"]} 題對 {cal["hits"]} 題（{cal["hit_rate"] * 100:.0f}%），當時平均估 {cal["avg_prob"]:.0f}%。</b>'
                  + (f' Brier 分數 {cal["brier"]:.2f}（0 最好；永遠報 50% 是 0.25）。' if cal.get("brier") is not None else "")
                  + (f' 其中 {cal["auto_n"]} 題由程式自動對答案。' if cal.get("auto_n") else "") + "</p>")
-        rows = "".join(f'<tr><td>{b["lo"]}～{b["hi"] - 1}%</td><td class="r">{b["n"]}</td><td class="r">{b["avg_prob"] * 100:.0f}%</td>'
-                       f'<td class="r {"dn" if b["gap"] < -0.1 else "up" if b["gap"] > 0.1 else ""}">{b["hit"] * 100:.0f}%</td>'
-                       f'<td>{"" if b["enough"] else "樣本太少"}</td></tr>' for b in cal.get("bins") or [])
+        rows = []
+        for b in cal.get("bins") or []:
+            # The final bucket is inclusive at 100, unlike the other upper bounds.
+            upper = b["hi"] if b["hi"] == 100 else b["hi"] - 1
+            kind = "dn" if b["gap"] < -0.1 else "up" if b["gap"] > 0.1 else ""
+            rows.append(f'<tr><td>{b["lo"]}～{upper}%</td><td class="r">{b["n"]}</td>'
+                        f'<td class="r">{_pct(b["avg_prob"])}</td>'
+                        f'<td class="r {kind}" data-col="實際命中">{_pct(b["hit"])}{VZ.probability(b["hit"], b["avg_prob"])}</td>'
+                        f'<td class="muted">{"" if b["enough"] else "樣本太少"}</td></tr>')
         if rows:
-            body += ('<div class="scroll"><table class="mini"><thead><tr><th>估的機率</th><th class="r">題數</th><th class="r">平均估</th>'
-                     f'<th class="r">實際命中</th><th></th></tr></thead><tbody>{rows}</tbody></table></div>'
+            body += (VZ.legend([("ac", "box", "實際命中率"), ("mid", "tick", "平均預估機率")])
+                     + '<div class="scroll"><table class="mini vz-probs v-cal"><thead><tr><th>估的機率</th><th class="r">題數</th><th class="r">平均估</th>'
+                     f'<th class="r">實際命中</th><th></th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
                      '<p class="small muted">機率估得準的話，「平均估」和「實際命中」會很接近；命中明顯較低代表太有自信。</p>')
     else:
         body += '<p class="small">還沒有可判定對錯的題目。</p>'
@@ -101,13 +109,19 @@ def sec_forecast_trust(eng) -> str:
             flag = ' <span class="pill warn">分歧</span>' if gap is not None and abs(gap) >= 0.2 else ""
             # 12-16: calls written after 12-08 carry only "call" (no "name"); esc(None) broke the whole card in the build
             title, sub = (x.get("name") or x.get("call") or ""), (x.get("call") if x.get("name") else "")
-            rows += (f'<tr><td>{esc(title)}{flag}<div class="small muted">{esc(sub or "")}</div></td><td class="r"><b>{_pct(x.get("ai"))}</b></td>'
-                     f'<td class="r">{_pct(x.get("mkt"))}<div class="small muted">{esc(x.get("mkt_src") or "")}</div></td><td class="r">{_pct(x.get("model"))}</td>'
-                     f'<td class="r">{esc(str(x.get("by") or "")[5:])}</td></tr>')
-        body += ('<h3>三方對照：同一題，三種機率</h3><div class="scroll"><table class="mini"><thead><tr><th>題目</th><th class="r">AI</th>'
+            ai, mkt, model = x.get("ai"), x.get("mkt"), x.get("model")
+            rows += (f'<tr><td>{esc(title)}{flag}<div class="small muted">{esc(sub or "")}</div></td>'
+                     f'<td class="r" data-col="AI"><b>{_pct(ai)}</b>{VZ.probability(ai)}</td>'
+                     f'<td class="r" data-col="市場定價">{_pct(mkt)}{VZ.probability(mkt, kind="a2")}'
+                     f'<div class="small muted">{esc(x.get("mkt_src") or "")}</div></td>'
+                     f'<td class="r" data-col="歷史模型">{_pct(model)}{VZ.probability(model, kind="a3")}</td>'
+                     f'<td class="r" data-col="到期">{esc(str(x.get("by") or "")[5:])}</td></tr>')
+        body += ('<h3>三方對照：同一題，三種機率</h3>'
+                 '<p class="small muted">每格滿格為 100%，「—」表示該方沒有估計。AI 與其他有資料各方的平均相差至少 20 個百分點時標示分歧。</p>'
+                 '<div class="scroll"><table class="mini vz-probs v-three"><thead><tr><th>題目</th><th class="r">AI</th>'
                  f'<th class="r">市場定價</th><th class="r">歷史模型</th><th class="r">到期</th></tr></thead><tbody>{rows}</tbody></table></div>'
                  '<p class="small muted">市場定價：標普與 VIX 題目有到期日相近（3 天內）的選擇權時，用整條報價曲線（含下跌比上漲貴的偏斜）算「到期時落在範圍內」的機率；'
-                 '其他用選擇權的隱含波動率（標普看 VIX、原油看 OVX、美債看 MOVE）或聯邦基金期貨換算，假設沒有漂移。歷史模型：過去 10 年同樣天數的實際漲跌，套在今天的價位上，有幾成會落在範圍內。差 20 個百分點以上標「分歧」。</p>')
+                 '其他用選擇權的隱含波動率（標普看 VIX、原油看 OVX、美債看 MOVE）或聯邦基金期貨換算，假設沒有漂移。歷史模型：過去 10 年同樣天數的實際漲跌，套在今天的價位上，有幾成會落在範圍內。</p>')
     sb = fb.get("scoreboard") or {}
     if (sb.get("ai") or {}).get("n"):
         parts = [f'{zh} {sb[k]["n"]} 題 Brier {sb[k]["brier"]:.2f}' for k, zh in (("ai", "AI"), ("mkt", "市場定價"), ("model", "歷史模型"))
@@ -198,7 +212,6 @@ def sec_predmkt(eng) -> str:
     pm = MI.predmkt(_intel(), tpe_today())
     if not pm["kalshi"] and not pm["poly"]:
         return ""
-    from tools import viz as VZ
     body = ""
     for g in pm["kalshi"]:
         bars = VZ.hbars([{"label": esc(str(r.get("sub") or r.get("title") or r.get("ticker"))), "v": r["p"] * 100, "kind": "ac", "text": f'{r["p"] * 100:.0f}%',

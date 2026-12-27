@@ -1,9 +1,9 @@
 """Small charts for cards (2026-12-22, SK: 「有哪些可以做優化跟做成圖表？或許這樣不用那麼多文字」，選「三批全部做」).
 
-Every chart here is plain HTML rows with % widths: nothing to lay out in script, it follows the theme variables, and it
-fits a phone.  Rules the cards keep:
+Card-specific charts render directly as responsive HTML. Optional column bars are added lazily to comparable numeric
+tables in the browser. All original tables remain usable without JavaScript. Rules the cards keep:
   * the numbers stay readable as text (a label on the mark, or the tooltip in `data-vt`), never colour alone;
-  * the card's original table is not deleted, it moves into a fold right under the chart (11-17: 「希望能有全部的資料」);
+  * the card's original table stays in place or in its existing fold (11-17: 「希望能有全部的資料」);
   * green / red follow the site's own `up` / `dn` meaning, grey is the neutral middle, blue is "this site's reading".
 `CSS` and `JS` are added to the page once by tools/build_site.py."""
 from __future__ import annotations
@@ -59,6 +59,16 @@ def rows(items: Sequence[Tuple[str, str]], cls_: str = "") -> str:
 
 
 # ---------------------------------------------------------------- simple bars
+def probability(p: Optional[float], base: Optional[float] = None, kind: str = "ac") -> str:
+    """Inline 0–1 bar for a table cell. The table keeps the numbers, including any reference value."""
+    if p is None or not 0 <= p <= 1:
+        return ""
+    tick = (f'<i class="vz-tick" style="left:{base * 100:.1f}%"></i>'
+            if base is not None and 0 <= base <= 1 else "")
+    return (f'<span class="vz-prob" aria-hidden="true"><i class="vz-b v-{esc(kind)}" '
+            f'style="width:{p * 100:.1f}%"></i>{tick}</span>')
+
+
 def hbars(items: Sequence[Dict], mx: Optional[float] = None, cls_: str = "") -> str:
     """[{label, v, text, kind?, base?, tip?, sub?, note?}] — one bar per row from a shared zero; `base` draws a reference tick.
     A row with no number shows its `note` (plain words) where the bar would be, so a rule-based reading can sit in the same list."""
@@ -123,7 +133,7 @@ def strip(items: Sequence[Dict], lo: float, hi: float, ticks: Sequence[Tuple[flo
         if i.get("bar") and i["bar"][0] is not None:
             bv, bk, bt = (list(i["bar"]) + ["ac", ""])[:3]
             x0, x1 = _x(zero or 0.0, lo, hi), _x(float(bv), lo, hi)
-            tr += (f'<i class="vz-b vz-bar v-{esc(bk)}{" v-l" if x1 < x0 else ""}" style="left:{min(x0, x1):.2f}%;width:{max(abs(x1 - x0), 0.6):.2f}%"'
+            tr += (f'<i class="vz-b vz-bar v-{esc(bk)}{" v-l" if x1 < x0 else ""}" style="left:{min(x0, x1):.2f}%;width:{max(abs(x1 - x0), 0.6) if x1 != x0 else 0:.2f}%"'
                    f'{_tip(bt, True)}></i>')
         for d in i.get("dots") or []:
             v, t, k = (list(d) + [""])[:3]
@@ -333,6 +343,43 @@ def fold(summary: str, body: str) -> str:
 
 
 CSS = """
+.g2>*{min-width:0}
+@media(max-width:480px){
+ .card .egrid,.card .expg,.card .debg,.card .olg,.card .geog{grid-template-columns:minmax(0,1fr)}
+ .card .dtbp,.card>table.olt{display:block;max-width:100%;overflow-x:auto}
+ .card summary .pill{max-width:100%;white-space:normal;overflow-wrap:anywhere;border-radius:12px}
+ .card p{overflow-wrap:anywhere}
+}
+.vz-field{display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px;margin:10px 0 4px;color:var(--mu);font-size:12px}
+.vz-field label{display:inline-flex;align-items:center;gap:6px;max-width:100%;font-weight:600;color:var(--tx2)}
+.vz-field select{min-width:0;max-width:min(42vw,260px);padding:5px 7px;color:var(--tx);font:inherit;border-radius:6px;background:var(--card2);border:1px solid var(--bd)}
+.vz-field select:focus-visible{outline:2px solid var(--ac)}
+td.vz-cell{--vz-zero:0%;--vz-tone:var(--ac)}
+td.vz-cell.vz-center{--vz-zero:50%}
+td.vz-cell::after{content:"";display:block;min-width:36px;height:5px;margin-top:4px;border-radius:2px;background:linear-gradient(90deg,transparent 0 var(--vz-zero),var(--vz-tone) var(--vz-zero) calc(var(--vz-zero) + var(--vz-size)),transparent 0),linear-gradient(90deg,transparent 0 var(--vz-zero),var(--mu) var(--vz-zero) calc(var(--vz-zero) + 1px),transparent 0),var(--grid)}
+td.vz-cell.vz-neg::after{transform:scaleX(-1);--vz-tone:var(--va2)}
+@media print{.vz-field{display:none}}
+.vz-chain,.vz-events{list-style:none;padding:0;margin:12px 0}
+.vz-chain{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.vz-chain li{position:relative;display:grid;align-content:center;justify-items:center;border:1px solid var(--bd);border-radius:10px;background:var(--card2);padding:12px 5px;text-align:center;font-size:13px}
+.vz-chain li+li:before{content:"→";position:absolute;left:-24px;width:24px;top:50%;transform:translateY(-50%);color:var(--ac);font-size:18px}
+.vz-chain b{font-size:18px;white-space:nowrap}.vz-chain small{color:var(--mu);font-size:12px}
+.vz-events li{display:grid;grid-template-columns:95px minmax(0,1fr);font-size:13px}
+.vz-events time{font-variant-numeric:tabular-nums;font-weight:600;padding:5px 0}
+.vz-events li>div{position:relative;display:flex;flex-wrap:wrap;gap:6px;border-left:2px solid var(--bd);padding:1px 0 7px 16px}
+.vz-events li>div:before{content:"";position:absolute;left:-5px;top:11px;background:var(--ac);width:8px;height:8px;border-radius:50%}
+.vz-events span,.vz-direction{display:inline-block;font-size:12px;background:var(--card2);border-radius:6px;padding:3px 8px;overflow-wrap:anywhere}
+.vz-events b,.vz-direction.v-hold{color:var(--ac)}.vz-events .v-risk b,.vz-direction.v-tight{color:var(--va2)}.vz-events .v-cash b,.vz-direction.v-ease{color:var(--va3)}
+.vz-bubble{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));margin-bottom:14px}
+.vz-bubble>div{min-width:0}.vz-rows.v-st.vz-talks{--lw:218px;--rw:72px}.vz-rows.vz-revisions{--lw:122px}
+.vz-revisions .vz-seg{gap:0}.vz-revisions .vz-seg .vz-s{padding:0;min-width:0;border-radius:0;display:flex;justify-content:center}
+.vz-revisions .vz-seg{border-radius:5px;overflow:hidden}
+@media(max-width:700px){
+ .vz-chain{grid-template-columns:1fr;gap:18px}.vz-chain li{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap;padding:7px 10px}
+ .vz-chain li+li:before{content:"↓";left:calc(50% - 12px);top:-10px;font-size:15px}.vz-chain b{font-size:15px}
+ .vz-events li{grid-template-columns:82px minmax(0,1fr);font-size:12px}.vz-events li>div{padding-left:10px}
+ table.vz-compact td,table.vz-compact th{font-size:11px;padding:6px 3px;white-space:normal}
+}
 :root{--vup:#1f8a53;--vdn:#c9383d;--vmid:#66655f;--va2:#e76624;--va3:#00a888}
 :root[data-theme="light"]{--vup:#127a3e;--vdn:#c9302c;--vmid:#77756e;--va2:#f47230;--va3:#00b894}
 .vz-lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--tx2);margin:8px 0}
@@ -349,6 +396,36 @@ CSS = """
 .vz-k.v-na,.vz-s.v-na{background:var(--grid)}.vz-seg .vz-s.v-na{color:var(--mu)}.vz-seg .vz-s{color:#fff}.vz-seg .vz-s.v-warn{background:var(--warn);color:#1c1c1c}.vz-k.v-up2,.vz-s.v-up2{background:color-mix(in srgb,var(--vup) 62%,var(--vmid))}.vz-s.v-nl{min-width:3px;padding:0}
 .vz-hb,.vz-zb{display:flex;align-items:center;gap:8px}.vz-tr{position:relative;flex:1;height:12px;background:var(--card2);border-radius:0 4px 4px 0;min-width:0}
 .vz-b{display:block;height:100%;border-radius:0 4px 4px 0}.vz-tick{position:absolute;top:-3px;width:2px;height:18px;background:var(--tx);border-radius:1px;transform:translateX(-1px)}
+.vz-prob{display:block;position:relative;height:7px;margin:5px 0 3px;background:var(--grid);border-radius:3px}
+.vz-prob .vz-b{border-radius:3px}.vz-prob .vz-tick{height:13px}
+.vz-probs:not(.v-ensemble) td[data-col]{width:15%;min-width:76px;vertical-align:top}
+.vz-probs:not(.v-ensemble) td[data-col="到期"]{width:7%;min-width:54px}
+.vz-probs.v-ensemble th,.vz-live th,.vz-wrap-head th{white-space:normal}
+.vz-crises .vz-colname{display:none}
+@media(max-width:800px){
+ .vz-crises,.vz-crises tbody{display:block}
+ .vz-crises thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .vz-crises tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;padding:10px 0;border-bottom:1px solid var(--bd)}
+ .vz-crises tr td{border:0;padding:0;text-align:left;white-space:normal}
+ .vz-crises td:first-child,.vz-crises td:nth-child(2){grid-column:1/-1}
+ .vz-crises td:first-child{font-weight:700}.vz-crises .vz-colname{display:block;color:var(--mu);font-size:11px}
+ .vz-wrap-head td,.vz-wrap-head th{padding:6px 3px}
+}
+.vz-probs td[data-col="到期"]{white-space:nowrap}
+.vz-probs.v-cal td[data-col]{width:38%;vertical-align:middle}
+@media(max-width:640px){
+ table.vz-probs:not(.v-cal),.vz-probs:not(.v-cal) tbody{display:block}
+ .vz-probs:not(.v-cal) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .vz-probs:not(.v-cal) tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:start;gap:5px 10px;padding:10px 0;border-bottom:1px solid var(--bd)}
+ .vz-probs:not(.v-cal) tr td[data-col],.vz-probs:not(.v-cal) tr td{padding:0;border:0;width:auto;min-width:0;text-align:left;overflow-wrap:anywhere}
+ .vz-probs:not(.v-cal) td:first-child{grid-column:1/-1}
+ .vz-probs:not(.v-cal) td[data-col]::before{content:attr(data-col);display:block;font-size:11px;color:var(--mu)}
+ .vz-probs.v-calls tr{grid-template-columns:1fr auto}.vz-probs.v-calls td:nth-child(2):not([data-col]){grid-column:1/-1}
+ .vz-probs.v-weekly tr,.vz-probs.v-ensemble tr{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .vz-probs.v-ensemble td:nth-child(n+5){grid-column:1/-1}
+ .vz-probs.v-weekly td:last-child{grid-column:1/-1;color:var(--mu)}
+ .vz-probs.v-cal th,.vz-probs.v-cal td{padding:5px 3px;font-size:12px}
+}
 .vz-v{font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:56px;text-align:right;color:var(--tx)}
 .vz-rows.v-zb .vz-v{min-width:118px}
 .vz-ztr{position:relative;flex:1;height:14px;min-width:0}.vz-zone{position:absolute;top:0;bottom:0;left:33.33%;width:33.33%;background:var(--card2);border-radius:3px}
@@ -366,14 +443,15 @@ CSS = """
 .vz-link{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--axis)}
 .vz-db .vz-st{height:18px;background:linear-gradient(var(--grid),var(--grid)) center/100% 1px no-repeat}
 .vz-ends{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mu);flex:1;min-width:0}
+.vz-contracts{--vz-label:105px}.vz-contracts .vz-gr{height:25px}.vz-contracts .vz-gh{flex-wrap:wrap}
 .vz-grp{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px 26px;margin:10px 0}
 .vz-gh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:13px;margin-bottom:4px}.vz-gh span{color:var(--tx2);font-size:12.5px;white-space:nowrap}
-.vz-gb{position:relative}.vz-gr{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:center;height:20px}
+.vz-gb{position:relative}.vz-gr{display:grid;grid-template-columns:var(--vz-label,42px) minmax(0,1fr);align-items:center;height:20px}
 .vz-gl{font-size:11.5px;color:var(--mu);font-variant-numeric:tabular-nums}.vz-gt{position:relative;height:12px}
 .vz-rb{position:absolute;top:0;height:12px;border-radius:4px;background:var(--ac)}.vz-rb.v-weak{background:repeating-linear-gradient(135deg,var(--ac) 0 4px,transparent 4px 7px)}
 .vz-rb.v-ol{border-radius:0 4px 4px 0;-webkit-mask:linear-gradient(90deg,transparent,#000 40%);mask:linear-gradient(90deg,transparent,#000 40%)}
 .vz-rb.v-or{border-radius:4px 0 0 4px;-webkit-mask:linear-gradient(270deg,transparent,#000 40%);mask:linear-gradient(270deg,transparent,#000 40%)}
-.vz-now{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;border-radius:1px;background:var(--warn);left:calc(42px + (100% - 42px)*var(--x))}
+.vz-now{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;border-radius:1px;background:var(--warn);left:calc(var(--vz-label,42px) + (100% - var(--vz-label,42px))*var(--x))}
 .vz-ga{height:16px}
 .vz-heat td.vz-h.v-up{background:color-mix(in srgb,var(--up) calc(var(--h)*100%),transparent)}.vz-heat td.vz-h.v-dn{background:color-mix(in srgb,var(--dn) calc(var(--h)*100%),transparent)}
 .vz-heat td,.vz-heat th{border-bottom:2px solid var(--card);border-right:2px solid var(--card)}.vz-heat td.vz-h{color:var(--tx);border-radius:4px}.vz-heat td:first-child{white-space:nowrap}.vz-heat.v-wrap{width:100%;min-width:640px;table-layout:fixed}.vz-heat.v-wrap th,.vz-heat.v-wrap td,.vz-heat.v-wrap td:first-child{white-space:normal}.vz-heat.v-wrap th:first-child{width:21%}.vz-heat.v-wrap th{vertical-align:bottom}
@@ -487,7 +565,88 @@ function secs(c){if(c.offsetParent===null||c.offsetHeight<1500)return;var ks=[].
 function sopen(h,on){if(!h._dz)return;var o=on===undefined?!h.classList.contains('dz-so'):on;h.classList.toggle('dz-so',o);h.setAttribute('aria-expanded',o?'true':'false');h._dz.forEach(function(x){x.classList.toggle('dz-s',!o);});}
 function undiet(c){c.querySelectorAll('.dz-btn').forEach(function(b){b.click();});c.querySelectorAll('.dz-c:not(.dz-o)').forEach(open);c.querySelectorAll('.dz-sh').forEach(function(h){sopen(h,true);});
  c.querySelectorAll('details[data-dzd]').forEach(function(x){x.open=true;});}
+/* One comparable column per table. Keep each original cell intact for search, translation and copy. */
+function fieldCharts(card){
+ function original(el){
+   if(!el.querySelector('[data-zh]'))return (el.dataset.zh||el.textContent).trim();
+   var copy=el.cloneNode(true);
+   copy.querySelectorAll('[data-zh]').forEach(function(s){s.textContent=s.dataset.zh;});
+   return copy.textContent.trim();
+ }
+ function word(el,zh,en){
+   el.dataset.zh=zh;el.dataset.en=en;el.textContent=R.lang==='en'?en:zh;
+ }
+ function parseColumn(rows,th,index){
+   var name=original(th).replace(/\s+/g,' '),unit=null,low=Infinity,high=-Infinity,cells=[];
+   if(!name||/日期|序號|代碼|代號|編號|時間|年度|年份|排名|門檻值|^(?:#|期間|之後|期限|何時|月份|到期|距今|股號|股票|代碼|樣本期間)$/.test(name))return null;
+   var plain=/^(?:歷史百分位|百分位|百分等級|歷史排名百分位|占比|樣本外 AUC|AUC|相關係數|下跌連動度|連動倍數|題數|家數|次數|檔數|人數|天數|季數|月數|近 [13] 年含息|1 年最大回落|事件天數|樣本數|受益人（萬）|本益比|股價淨值比|P\/S|PEG|警示數|改善中|轉弱中|票數|每次分鐘|一週分鐘|一週幾次)$/.test(name)||/（(?:億|億元|億美元|十億美元|百萬美元|元|萬元|股|張|萬張|萬人|人|bp|基點|倍|%|％)）$/.test(name);
+   for(var row of rows){
+     var td=row.cells[index],primary=td.querySelector('[data-vz-primary]');
+     if(!primary&&td.querySelector('div,br,small,sup,sub'))return null;
+     var s=(primary||td).textContent.trim().replace(/−/g,'-').replace(/％/g,'%');
+     if(!s||/^(?:—|–|-|N\/A|NA|無資料|暫缺|未揭露|未單獨揭露)$/i.test(s))continue;
+     var m=s.match(/^([+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s*(%|bp|倍|×|σ|億美元|億元|億|萬張|張|家|檔|次|人|天|個月)?$/i);
+     if(!m||(!m[2]&&!plain))return null;
+     if((m[2]==='天'||m[2]==='個月')&&!/天數|月數|平均|中位數/.test(name))return null;
+     var u=m[2]||'',v=Number(m[1].replace(/,/g,''));
+     if(!Number.isFinite(v)||(unit!==null&&unit!==u))return null;
+     unit=u;low=Math.min(low,v);high=Math.max(high,v);cells.push([td,v]);
+   }
+   if(cells.length<3||low===high)return null;
+   var fixed=low>=0&&high<=100&&/機率|比例|比率|百分位|占比|命中率|勝率|覆蓋率|上漲率|下跌率/.test(name);
+   var en=th.querySelector('[data-en]');
+   return {name:name,en:(th.dataset.en||(en&&en.dataset.en)||name),index:index,cells:cells,
+           max:fixed?100:Math.max(Math.abs(low),Math.abs(high)),signed:low<0,fixed:fixed};
+ }
+ function enhance(t){
+   if(t.dataset.vzFields||t.id||t.closest('.before,[data-no-fields]')||t.className.indexOf('vz-')!==-1||
+      !t.tHead||t.tHead.rows.length!==1||t.tBodies.length!==1||t.querySelector('table,svg,button,input,select,[rowspan],[colspan],[data-vt]'))return;
+   var head=Array.from(t.tHead.rows[0].cells),box=t.parentElement;
+   if(!box.classList.contains('scroll')||head.length<2)return;
+   var tables=[t],next=box.nextElementSibling;
+   // fold_rows renders one logical dataset across two tables. They need one common scale.
+   if(next&&next.matches('details.sgx')&&next.querySelector('summary')&&/^看其餘 /.test(next.querySelector('summary').textContent)){
+     var extra=next.querySelector('table.mini');
+     if(extra&&extra.tHead&&extra.tHead.textContent===t.tHead.textContent&&extra.tBodies.length===1&&!extra.querySelector('[colspan],[rowspan]'))tables.push(extra);
+   }
+   tables.forEach(function(table){table.dataset.vzFields='1';});
+   var rows=tables.flatMap(function(table){return Array.from(table.tBodies[0].rows);});
+   if(rows.length<3||rows.some(function(r){return r.cells.length!==head.length||r.querySelector('th');}))return;
+   var fields=[];
+   head.forEach(function(th,i){if(i){var f=parseColumn(rows,th,i);if(f)fields.push(f);}});
+   if(!fields.length)return;
+   var ctrl=D.createElement('div'),label=D.createElement('label'),title=D.createElement('span'),
+       select=D.createElement('select'),hint=D.createElement('span'),shown=null;
+   ctrl.className='vz-field';word(title,'圖表欄位','Chart column');
+   label.append(title,select);ctrl.append(label,hint);
+   fields.forEach(function(f,i){
+     var o=D.createElement('option');o.value=String(i);word(o,f.name,f.en);select.appendChild(o);
+   });
+   var off=D.createElement('option');off.value='off';word(off,'只看數字','Numbers only');select.appendChild(off);
+   function paint(){
+     if(shown)shown.cells.forEach(function(p){p[0].classList.remove('vz-cell','vz-neg','vz-center');p[0].style.removeProperty('--vz-size');});
+     var f=shown=fields[select.value];
+     ctrl.classList.toggle('vz-signed',!!(f&&f.signed));
+     if(!f){word(hint,'','');return;}
+     f.cells.forEach(function(p){
+       var td=p[0];td.classList.add('vz-cell');td.classList.toggle('vz-neg',p[1]<0);td.classList.toggle('vz-center',f.signed);
+       td.style.setProperty('--vz-size',(Math.abs(p[1])/f.max*(f.signed?50:100)).toFixed(3)+'%');
+     });
+     word(hint,f.signed?'左負、右正，中央為 0':f.fixed?'固定刻度 0 至 100':'從 0 到本欄最大值',
+               f.signed?'Negative left, positive right · zero in the middle':f.fixed?'Fixed scale · 0 to 100':'Zero to column maximum');
+   }
+   select.addEventListener('change',function(){
+     paint();
+     if(!shown){box.scrollLeft=0;return;}
+     var r=head[shown.index].getBoundingClientRect(),b=box.getBoundingClientRect();
+     if(r.left<b.left||r.right>b.right)box.scrollLeft+=r.left-b.left-(b.width-r.width)/2;
+   });
+   box.before(ctrl);paint();
+ }
+ card.querySelectorAll('table.mini').forEach(enhance);
+}
 function card(c){if(c.dataset.dz)return;c.dataset.dz='1';
+ fieldCharts(c);
  if(FOLD_DATA){dets(c);blocks(c);
   c.querySelectorAll('ul,ol').forEach(function(l){if(!inSkip(l,c))list(l);});
   c.querySelectorAll('table').forEach(function(t){if(!inSkip(t,c)&&!t.classList.contains('vz-heat'))table(t);});}
@@ -497,7 +656,7 @@ D.addEventListener('click',function(ev){var t=ev.target;if(t.id==='dietBtn'){var
  var sh=t.closest&&t.closest('.dz-sh');if(sh&&!R.classList.contains('dz-off')&&!t.closest('a,button,input,select')){sopen(sh);return;}
  if(t.closest&&t.closest('a,button,input,select,summary,label'))return;var e=t.closest&&t.closest('.dz-c:not(.dz-o)');
  if(e&&!R.classList.contains('dz-off')){var sel=window.getSelection&&String(window.getSelection());if(!sel)open(e);}});
-function used(ev){var t=ev.target;if(!t.matches||!t.matches('input[type=search],input[type=text],select'))return;var c=t.closest('section.card');if(c){card(c);undiet(c);}}
+function used(ev){var t=ev.target;if(t.closest('.vz-field')||!t.matches||!t.matches('input[type=search],input[type=text],select'))return;var c=t.closest('section.card');if(c){card(c);undiet(c);}}
 D.addEventListener('input',used,true);D.addEventListener('change',used,true);
 D.addEventListener('keydown',function(ev){if((ev.key==='Enter'||ev.key===' ')&&ev.target.classList&&ev.target.classList.contains('dz-sh')&&!R.classList.contains('dz-off')){ev.preventDefault();sopen(ev.target);return;}
  if((ev.key==='Enter'||ev.key===' ')&&ev.target.classList&&ev.target.classList.contains('dz-c')&&!ev.target.classList.contains('dz-o')){ev.preventDefault();open(ev.target);}});

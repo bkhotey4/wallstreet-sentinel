@@ -119,6 +119,27 @@ def _view(eng):
     return v, r, rm, st
 
 
+def _reserves_chart(t, c):
+    from tools import viz as VZ
+    bars = []
+    for issuer, rec, keys, color in (
+            ("泰達", t, [("bills", "美國短債"), ("repo", "附買回"), ("gold", "黃金"), ("loans", "擔保放款"),
+                       ("btc", "比特幣"), ("other", "其他投資"), ("equities", "股票")], "ac"),
+            ("Circle", c, [("fund", "準備金基金"), ("tsy", "直接持有公債")], "a3")):
+        for key, name in keys:
+            if rec.get(key) is None or rec[key] < 0:
+                continue
+            amount = rec[key] * 10
+            label = f"{issuer} · {name}"
+            bars.append({"label": label, "v": amount, "kind": color, "text": f"{amount:,.1f} 億",
+                         "tip": f'{label} · {rec.get("asof", "")}|{amount:,.1f} 億美元'})
+    if not bars:
+        return ""
+    dates = " · ".join(f'{issuer} {esc(r["asof"])}' for issuer, r in (("泰達", t), ("Circle", c)) if r.get("asof"))
+    return ('<h3>各項準備金規模（億美元）</h3>'
+            + f'<p class="small muted">{dates}。採各自揭露的分類與報告日，同一刻度比較金額。</p>' + VZ.hbars(bars))
+
+
 def sec_stablecoins(eng=None) -> str:
     v, r, rm, st = _view(eng)
     if not v:
@@ -171,7 +192,7 @@ def sec_stablecoins(eng=None) -> str:
            '短債餘額：美國財政部 MSPD。燈號：30 天變化排在歷史最低 5% 為黃、1% 為紅；泰達幣偏離 1 美元超過 0.5%（或比 95% 的日子大）為黃、超過 1% 為紅；'
            '重估後安全墊不到原本一半為黃、變成負的為紅。描述現況，不是預測。'
            f'整理時間：{esc(r.get("updated", ""))}。</p>')
-    body = (f'<p class="rimp big2"><b>{T("一句話看懂：" + lead(v, st, rm, bills, t.get("buffer", 0.0)), "")}</b></p>' + lights + stale
+    body = (f'<p class="rimp big2"><b>{T("一句話看懂：" + lead(v, st, rm, bills, t.get("buffer", 0.0)), "")}</b></p>' + lights + stale + _reserves_chart(t, c)
             + f'<details class="sgx"><summary>{T("看各幣種、準備金放在哪、壓力怎麼傳", "Details")}</summary>'
             + f'<div class="scroll"><table class="mini"><thead><tr><th>幣種</th><th class="r">流通量（億美元）</th><th class="r">一個月</th>'
               f'<th class="r">市價</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>'

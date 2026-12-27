@@ -254,6 +254,10 @@ def test_dispersion():
                                             "cboe": {"COR1M": {"now": 8.35, "pct": 2.1, "pct_3y": 12.6, "since": "2006", "asof": "2026-10-20"}}, "readings": rd})
     html = SQ.sec_index_vs_stocks(eng)
     assert "指數 vs 個股" in html and "8.35" in html and "中位數個股" in html
+    assert html.count('class="vz-band"') == 3 and html.count("vz-d v-a2") == html.count("vz-d v-ac") == 3
+    assert "近 3 個月" in html and "近 3 年百分位" in html and "少數大型股撐住" in html
+    both = SQ._index_comparison({"us": g, "tw": {**g, "index_dd": None, "med_3m": float("nan")}})
+    assert both.count('class="vz-band"') == 4 and "台股" in both and "nan" not in both
 
 
 def main():

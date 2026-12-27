@@ -814,6 +814,130 @@ def test_batch10_charts():
     assert SCN._mix_chart({"rows": []}) == "" and RB.fail_chart([], {"by": {k: {"yes": (0, 0), "no": (0, 0)} for k, _l, _f in RB.CHECKS}}) == ""
 
 
+def test_forecast_cards_keep_unnamed_calls_and_zeroes():
+    from datetime import date
+    from unittest.mock import patch
+    from tools import site_forecast as F, site_twforecast as TW
+
+    d = {"one": "第一句。後面的說明仍在。", "paths": [{"name": "甲", "prob": 0}, {"name": "乙", "prob": 100}, {"name": "丙"}],
+         "calls": [{"call": "未命名題 <x>", "prob": 0, "by": "2027-01-01", "now": "查無", "why": "保留原因", "wrong": "風險", "measure": "核對方法"},
+                   {"call": "待核對", "by": "2026-10-30"}, {"call": "答錯的舊題", "prob": 60, "result": "錯", "note": "舊題說明"},
+                   {"name": "有標題", "call": "舊題", "prob": 80, "result": "對"},
+                   {"call": "不計分題", "result": "無法判定", "note": "官方未公布"}],
+         "sources": [{"name": "官方", "url": "https://example.org/data"}]}
+    for mod, fn in ((F, F.sec_forecast), (TW, TW.sec_tw_forecast)):
+        with patch.object(mod, "load", return_value=d), patch.object(mod, "tpe_today", return_value=date(2026, 12, 1)):
+            h = fn(None)
+        for word in ("第一句。", "後面的說明仍在。", "未命名題 &lt;x&gt;", "保留原因", "風險", "核對方法", F.NOBASE_TXT,
+                     "待核對", "答錯的舊題", "舊題說明", "2 題對 1 題", "不計分題", "官方未公布", "https://example.org/data",
+                     "三種走法", "<b>0%</b>", "width:0.0%", "width:100.0%", "未提供機率"):
+            assert word in h, word
+        assert "<x>" not in h and "name" not in d["calls"][0]
+    assert "平均估 0%" not in F._score([{"call": "沒有機率", "result": "錯"}])
+    assert "未提供機率" in F._path_bars([{"name": "缺資料", "prob": "NaN"}])
+    assert VZ.probability(None) == VZ.probability(-0.1) == VZ.probability(1.01) == ""
+    assert 'width:0.0%' in VZ.probability(0) and 'left:0.0%' in VZ.probability(1, 0)
+
+
+def test_forecast_ranges_without_a_quote_are_not_inside():
+    from unittest.mock import patch
+    from tools import site_forecast as F
+
+    d = {"calls": [{"call": "VIX 在 15 到 20 之間", "prob": 65, "by": "2099-01-01"},
+                   {"call": "VIX 在 17 到 23 之間", "by": "2099-02-01"}]}
+    with patch.object(F, "load", return_value=d):
+        h = F.sec_forecast(None)
+    assert "都還在區間裡" not in h and "1 題缺少可顯示的報價" in h
+    assert h.count('class="vz-rb') == 1 and "VIX 在 17 到 23 之間" in h and "全部 2 題" in h
+
+
+def test_probability_tables_preserve_sources_and_benchmarks():
+    from unittest.mock import patch
+    from tools import site_macro_intel as M, site_fchub as H
+    from wsb.analytics.forecast_score import calibration
+
+    fb = {"calibration": calibration([{"prob": 100, "result": "錯"}]), "lessons": ["要保留的檢討"],
+          "live": [{"call": "原始題目", "by": "2027-01-15", "ai": 0.0, "model": None, "mkt": 0.25, "gap": -0.25, "mkt_src": "來源<甲>"}]}
+    with patch.object(M, "feedback", return_value=fb):
+        h = M.sec_forecast_trust(None)
+    assert h.count('class="vz-prob"') == 3 and "85～100%" in h and "left:100.0%" in h
+    assert all(t in h for t in ("樣本太少", "要保留的檢討", "原始題目", "01-15", "來源&lt;甲&gt;", "分歧", "<b>0%</b>", "25%", "—"))
+    assert "來源<甲>" not in h
+    cands = [{"text": f"題目{i}", "p": 0.61, "base": 0.32, "edge": 0.29, "src": "本站總預測"} for i in range(8)]
+    weekly = {"this_week": {**cands[0], "day": "2026-12-21"}, "stats": {"pending": 1}, "cands": cands}
+    with patch.object(H, "_memo", return_value=weekly):
+        h = H.sec_fc_weekly(None)
+    assert h.count("left:32.0%") == h.count("width:61.0%") == h.count("+29") == 8 and "題目7" in h
+    assert "看其餘" not in h and "本站總預測" in h
+
+
+def test_ensemble_chart_compares_same_target_and_retains_sample_size():
+    from tools import site_fchub as H
+
+    items = [{"name": name, "hz": "3 個月", "bt": {"n": 70, "mix": mix, "own": {"base": base}}}
+             for name, mix, base in (("甲", 0.30, 0.40), ("乙", 0.55, 0.5), ("丙", 0.3, 0.3), ("缺資料", None, 0.5), ("基準零", 0.2, 0.0))]
+    h = H._backtest_chart(items)
+    assert "+25.0%" in h and "-10.0%" in h and "70 個月" in h and "組合 0.3000，歷史平均 0.4000" in h
+    assert "width:0.00%" in h and "缺資料" not in h and "基準零" not in h and H._backtest_chart(items[-2:]) == ""
+
+
+def test_market_rates_energy_revisions():
+    from tools import site_rates as rates, site_energy as energy, site_estrev as est
+
+    heat = rates._rate_map([{"t": "TEST", "beta": -0.75}, {"t": "bad", "beta": float("nan")}], 126)
+    assert "TEST" in heat and "bad" not in heat and "+1.50%" in heat and "-0.75%" in heat
+    assert rates._rate_map([], 100) == ""
+    seq = energy._chain_chart([{"key": "brent", "d3m": 0}, {"key": "y2", "d3m": None}], lambda x: "0.0%")
+    assert "0.0%" in seq and seq.count("—") == 4 and seq.count("<li>") == 4
+    rev = est._revision_share({"up": 0, "flat": 1, "dn": 3, "n": 4}, None)
+    assert "25.0%" in rev and "75.0%" in rev and "30 天" not in rev
+    assert est._revision_share(None, None) == ""
+
+
+def test_market_calendar_speech_bubble():
+    from tools import site_twdesk as tw, site_fedspeech as fed, site_ai as ai
+
+    timeline = tw._flow_timeline({"exdiv": [{"date": "2027-01-08", "code": "0001"}],
+                                  "punish": [{"from": "2026-12-30", "to": "2027-01-08", "code": "<X>"}],
+                                  "etf": [{"next": {"month": "2027-02"}, "code": "0050"}]})
+    assert timeline.index("2026-12-30") < timeline.index("2027-01-08") < timeline.index("生效日待公告")
+    assert "2027-02-" not in timeline and timeline.count("2027-01-08") == 1 and "&lt;X&gt;" in timeline
+    talks = [{"day": "2026-05-11", "who": "A", "key_dir": "ease", "_mv": {"bp": -5}},
+             {"day": "2026-05-15", "who": "B", "key_dir": "tight", "_mv": None},
+             {"day": "2026-05-13", "who": "C", "infl": 8, "_mv": {"bp": 4}}]
+    bars = fed._speech_chart(talks)
+    assert bars.index("方向未明") < bars.index("放寬") and "收緊" not in bars and "-5" in bars
+    assert fed._speech_chart(talks[1:2]) == ""
+    hist = {"1946": {"n": 5, "p6": 0, "p12": 20, "p24": 40}}
+    b = {"now": [{"name": "A", "run": 99.8, "off": -20, "volup": 1.3}]}
+    html = ai._bubble_maps(b, None, "hot", hist, {})
+    assert "僅供參考" in html and "● -20.0%" in html and "● 1.30×" in html and "● +99" not in html
+
+
+def test_extra_market_charts_distinguish_missing_from_zero():
+    from types import SimpleNamespace
+    from tools import site_tw_etf as funds, site_industry as industry, site_stablecoins as sc, site_txo as opt
+
+    kinds = {"債券": {"n": 8, "n_flow": 6, "flow": -2.5}, "商品期貨": {"n": 3, "n_flow": 0, "flow": 0}}
+    out = funds._net_flow_chart(kinds)
+    assert "6 / 8" in out and "-2.5" in out and "商品期貨" not in out
+    assert funds._net_flow_chart({}) == ""
+    bars = industry._spending_chart([{"sym": "AA", "m": {"capex_ocf": 1.5, "capex_ocf_prev": 0}},
+                                     {"sym": "AB", "m": {"capex_ocf": None}}])
+    assert "1.50×" in bars and "一年前 0.00×" in bars and "AB" not in bars and "vz-tick" in bars
+    keys = [k for k, *_ in industry.FU.RULES]
+    theme = {"theme": "Test", "n": 4, "flags": dict.fromkeys(keys, 1), "cover": dict.fromkeys(keys, 4),
+             "names": {k: ["<name>"] for k in keys}}
+    theme["flags"][keys[-1]] = theme["cover"][keys[-1]] = 0
+    out = industry.sec_themes_health(SimpleNamespace(sector_health={"themes": [theme]}))
+    assert "--h:0.150" in out and "&lt;name&gt;" in out and "—" in out
+    assert "125.0 億" in sc._reserves_chart({"bills": 12.5}, {})
+    assert sc._reserves_chart({}, {}) == ""
+    v = {"ref": 100, "show": [{"code": "AB", "sessions": 5, "day": "2027-01-04", "q": {"0.05": 90, "0.95": 110}}]}
+    out = opt._contract_ranges(v)
+    assert "1/4 · 5 日" in out and "--x:0.5000" in out and "90 – 110" in out
+
+
 def test_no_unformatted_braces_in_site_code():
     """A plain string that holds `{T(...)}` is an f-string that lost its f: the page then prints the code instead of the words
     (12-23: the 大盤警報規則回測 table header, caught on a real-data build)."""

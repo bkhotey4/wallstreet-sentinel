@@ -1,0 +1,11 @@
+torch==2.8.0
+numpy==2.2.6
+pandas==2.2.3
+einops==0.8.1
+huggingface_hub==0.33.1
+safetensors==0.6.2
+tqdm==4.67.1
+holidays==0.107
+requests>=2.32
+tzdata
+yfinance==1.7.0

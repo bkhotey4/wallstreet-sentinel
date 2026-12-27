@@ -68,7 +68,7 @@ def main() -> None:
     assert EO.merge(done, [{"name": "Nonfarm Payrolls", "var": "", "utc": "t", "actual": "170K", "cons": "", "prev": "60K"}])[0]["actual"] == "165K"
 
     # fill: schedule rows for a future day, values for a released day; no key → no-op
-    real = (EO.schedule, EO.values, EO.FRED_API_KEY)
+    real = (EO.schedule, EO.values, EO.minutes_days, EO.FRED_API_KEY)
     NOW = "2026-11-12T20:00:00Z"                     # fixed clock: 11-20 is still in the future
     try:
         EO.FRED_API_KEY = ""
@@ -80,10 +80,16 @@ def main() -> None:
 
         async def vals(day, rid, cache):
             return [dict(r, utc=EO.et_utc(day, 8, 30)) for r in new]
-        EO.schedule, EO.values = sched, vals
+        # Freeze the Fed input too. A live calendar used to change the result of this fixed-date test.
+        async def minutes():
+            return {"2026-11-18": "2026-11-18T19:00:00Z"}
+        EO.schedule, EO.values, EO.minutes_days = sched, vals, minutes
         days = {"2026-11-10": {"ts": 0, "rows": [dict(r) for r in old], "final": False}}
         n = asyncio.run(EO.fill(days, date(2026, 11, 12), 45, ff, now=NOW))
-        assert n == 4, n                                  # 2 FRED days + ISM 12/1 and 12/3 by rule (11-29)
+        assert n == 5, n                                  # 2 FRED days, 2 ISM days and 1 Fed minutes day
+        assert days["2026-11-18"]["rows"][0]["name"] == EO.MINUTES_NAME
+        assert days["2026-11-18"]["src_fallback"] == "fed"
+        assert days["2026-11-18"]["rows"][0]["utc"] == "2026-11-18T19:00:00Z"
         assert days["2026-12-01"]["src_fallback"] == "rule" and days["2026-12-03"]["rows"][0]["name"] == "ISM Non-Manufacturing PMI"
         assert days["2026-11-10"]["rows"][0]["actual"] == "0.4%" and days["2026-11-10"]["src_fallback"] == "fred"
         um = days["2026-11-20"]["rows"]
@@ -95,7 +101,7 @@ def main() -> None:
         got = [r["actual"] for r in days["2026-11-10"]["rows"] if r["name"] == "CPI"]
         assert got == ["0.4%", "3.2%"], got
     finally:
-        EO.schedule, EO.values, EO.FRED_API_KEY = real
+        EO.schedule, EO.values, EO.minutes_days, EO.FRED_API_KEY = real
 
     # the rows feed macro_events unchanged
     from wsb.analytics import macro_events as ME

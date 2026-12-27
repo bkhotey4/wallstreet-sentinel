@@ -349,12 +349,45 @@ def sec_premarket(eng) -> str:
 
 
 # ------------------------------------------------------------------ 指數 vs 個股
+def _index_comparison(d) -> str:
+    """All markets use one percentage scale. A missing index or median stays out of the plot."""
+    from math import isfinite
+    from tools import viz as VZ
+    from tools.sitekit import nice_ticks
+
+    items, values = [], [0.0]
+    for mk in ("us", "tw"):
+        g = d.get(mk)
+        if not g:
+            continue
+        for zh, en, idx, med in (("距 52 週高點", "From 52w high", "index_dd", "median_dd"),
+                                 ("近 1 個月", "1 month", "idx_1m", "med_1m"),
+                                 ("近 3 個月", "3 months", "idx_3m", "med_3m")):
+            a, b = g.get(idx), g.get(med)
+            if any(x is None or not isfinite(x) for x in (a, b)):
+                continue
+            values.extend((a, b))
+            first, second = (num(x, 1, sign=True, pct=True) for x in (a, b))
+            items.append({"label": f'{T(*MKT[mk])} · {T(zh, en)}',
+                          "band": (min(a, b), max(a, b)),
+                          "dots": [(a, f"指數 {first}", "ac"), (b, f"中位數個股 {second}", "a2")],
+                          "right": f'<b>{first}</b> ／ {second}'})
+    if not items:
+        return ""
+    bound = max(1, max(abs(x) for x in values)) * 1.1
+    bound = -nice_ticks(-bound, bound, 5)[0]
+    ticks = [(t, f"{t:g}%") for t in (-bound, -bound / 2, 0, bound / 2, bound)]
+    return (VZ.legend([("ac", "dot", "指數"), ("a2", "dot", "追蹤名單的中位數個股")])
+            + '<p class="small muted">' + T("右側依序為指數／個股中位數，兩點相距越遠代表落差越大。", "Index / median tracked stock. Wider spacing means a larger gap.")
+            + '</p>' + VZ.strip(items, -bound, bound, ticks))
+
+
 def sec_index_vs_stocks(eng) -> str:
     d = getattr(eng, "dispersion", None) or {}
     if not d.get("available"):
         return ""
     MKN = {"us": ("美股（本站追蹤名單）", "US (tracked list)", "標普 500", "S&P 500"), "tw": ("台股（本站追蹤名單）", "Taiwan (tracked list)", "加權指數", "TAIEX")}
-    blocks = ""
+    blocks = _index_comparison(d)
     for mk in ("us", "tw"):
         g = d.get(mk)
         if not g:
@@ -379,7 +412,7 @@ def sec_index_vs_stocks(eng) -> str:
         rows = "".join(f'<tr><td>{T(*lab.get(k, (k, k)))}</td><td class="r"><b>{num(v["now"], 2)}</b></td><td class="r">{num(v.get("pct"), 0)}</td>'
                        f'<td class="r">{num(v.get("pct_3y"), 0)}</td><td class="small muted">{esc(v.get("since") or "")}–{esc((v.get("asof") or "")[5:])}</td></tr>'
                        for k, v in cb.items())
-        blocks += (f'<table class="mini"><thead><tr><th>{T("Cboe 指數", "Cboe index")}</th><th class="r">{T("目前", "Now")}</th>'
+        blocks += (f'<table class="mini vz-wrap-head"><thead><tr><th>{T("Cboe 指數", "Cboe index")}</th><th class="r">{T("目前", "Now")}</th>'
                    f'<th class="r">{T("歷史百分位", "Pctile")}</th><th class="r">{T("近 3 年百分位", "3y pctile")}</th><th>{T("資料期間", "Range")}</th></tr></thead><tbody>{rows}</tbody></table>')
     rd = d.get("readings") or []
     if rd:

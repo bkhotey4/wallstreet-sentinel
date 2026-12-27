@@ -15,10 +15,10 @@ import os
 import logging
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 from tools.sitekit import card, guard_safe, tpe_today
-from tools import feedcheck as FC
+from tools import feedcheck as FC, viz as VZ
 
 log = logging.getLogger(__name__)
 FILE = Path(__file__).resolve().parents[1] / "research_feed" / "forecast.json"   # public repo only
@@ -44,7 +44,7 @@ def voice() -> Dict:
 
 
 def _e(x) -> str:
-    return html.escape(guard_safe(str(x or "")))
+    return html.escape(guard_safe(str(x if x is not None else "")))
 
 
 def _src(xs) -> str:
@@ -224,7 +224,7 @@ def _paths_line(f: Path, label: str, q: Dict = None) -> str:
             stale = f'<span class="muted">（{age} 天前的版本，之後的行情還沒算進去）</span>'
     except ValueError:
         pass
-    return (f'<p class="small"><b>{label}</b>：' + "｜".join(f'{_e(x["name"])} <b>{_e(x.get("prob"))}%</b>' for x in ps)
+    return (f'<p class="small"><b>{label}</b>：' + "｜".join(f'{_e(x["name"])} <b>{_prob_text(x)}</b>' for x in ps)
             + f' <span class="muted small">{_e(when)}</span>{stale}</p>' + (crossed(ps, q, when) if q else ""))
 
 
@@ -309,6 +309,32 @@ def _rows(xs, *keys) -> List[Dict]:
     return [x for x in xs or [] if isinstance(x, dict) and all(x.get(k) for k in keys)]
 
 
+def _title(x: Dict) -> str:
+    # Some editions supply just the full call. Keep the original fields for scoring.
+    return _e(x.get("name") or x["call"])
+
+
+def _prob(x: Dict) -> Optional[float]:
+    try:
+        p = float(x.get("prob"))
+    except (TypeError, ValueError):
+        return None
+    return p if 0 <= p <= 100 else None
+
+
+def _prob_text(x: Dict) -> str:
+    return f'{_e(x["prob"])}%' if _prob(x) is not None else "—"
+
+
+def _path_bars(paths: List[Dict]) -> str:
+    if not paths:
+        return ""
+    bars = [{"label": _e(p["name"]), "v": _prob(p), "text": f'<b>{_prob_text(p)}</b>', "note": "未提供機率"}
+            for p in paths]
+    title = "三種走法" if len(paths) == 3 else "情境機率"
+    return f'<p class="small"><b>{title}</b></p>' + VZ.hbars(bars, mx=100)
+
+
 NOBASE = re.compile(r"查無|查不到|找不到|沒有(?:資料|數字|公布)|尚未公布|無資料")
 
 
@@ -321,29 +347,37 @@ NOBASE_TXT = "⚠️ 寫這題時沒有上一期的實際數字，機率的根�
 
 
 def _table(xs: List[Dict]) -> str:
-    rows = "".join(f'<tr><td><b>{_e(x["name"])}</b></td><td>{_e(x["call"])}' + (f'<div class="small warn">{NOBASE_TXT}</div>' if no_base(x) else "")
-                   + f'</td><td class="r">{_e(x.get("prob"))}%</td><td class="r">{_e(str(x.get("by") or "")[5:])}</td></tr>' for x in xs)
-    return (f'<div class="scroll"><table class="mini"><thead><tr><th>項目</th><th>預判</th><th class="r">機率</th><th class="r">到期</th></tr></thead><tbody>{rows}</tbody></table></div>')
+    rows = []
+    for x in xs:
+        p = _prob(x)
+        flag = f'<div class="small warn">{NOBASE_TXT}</div>' if no_base(x) else ""
+        cells = f'<td><b>{_title(x)}</b></td><td>' if x.get("name") else '<td colspan="2">'
+        rows.append(f'<tr>{cells}{_e(x["call"])}{flag}</td>'
+                    f'<td class="r" data-col="機率">{_prob_text(x)}{VZ.probability(p / 100 if p is not None else None)}</td>'
+                    f'<td class="r" data-col="到期">{_e(str(x.get("by") or "")[5:])}</td></tr>')
+    return (f'<div class="scroll"><table class="mini vz-probs v-calls"><thead><tr><th>項目</th><th>預判</th>'
+            f'<th class="r">機率</th><th class="r">到期</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
 
 
 def _why(xs: List[Dict]) -> str:
-    return "".join(f'<p class="small"><b>{_e(x["name"])}</b>：現在 {_e(x.get("now"))} {_e(x.get("why"))} 可能錯在：{_e(x.get("wrong"))} 算法：{_e(x.get("measure"))}</p>' for x in xs)
+    return "".join(f'<p class="small"><b>{_title(x)}</b>：現在 {_e(x.get("now"))} {_e(x.get("why"))} 可能錯在：{_e(x.get("wrong"))} 算法：{_e(x.get("measure"))}</p>' for x in xs)
 
 
 def _score(xs: List[Dict]) -> str:
     done = [x for x in xs if x.get("result") in ("對", "錯")]
     void = [x for x in xs if x.get("result") and x.get("result") not in ("對", "錯")]   # e.g. 無法判定: shown, never counted
-    vrows = "".join(f'<p class="small"><b>{_e(x["name"])}</b>（估 {_e(x.get("prob"))}%）<b>{_e(x["result"])}</b>（不計入成績）：{_e(x.get("note"))}</p>' for x in void)
+    vrows = "".join(f'<p class="small"><b>{_title(x)}</b>（估 {_prob_text(x)}）<b>{_e(x["result"])}</b>（不計入成績）：{_e(x.get("note"))}</p>' for x in void)
     if not done:
         return (f'<p class="small"><b>過去成績</b>：還沒有可判定對錯的題目。</p><details class="sgx"><summary>看每一題結果</summary>{vrows}</details>') if void else ""
     hit = sum(x["result"] == "對" for x in done)
-    ps = [float(x["prob"]) for x in done if x.get("prob") is not None]
+    ps = [p for x in done if (p := _prob(x)) is not None]
     avg = sum(ps) / len(ps) if ps else 0.0
-    rows = "".join(f'<p class="small"><b>{_e(x["name"])}</b>（估 {_e(x.get("prob"))}%）<b class="{"up" if x["result"] == "對" else "dn"}">{_e(x["result"])}</b>：{_e(x.get("note"))}</p>' for x in done)
-    from tools import viz as VZ
+    rows = "".join(f'<p class="small"><b>{_title(x)}</b>（估 {_prob_text(x)}）<b class="{"up" if x["result"] == "對" else "dn"}">{_e(x["result"])}</b>：{_e(x.get("note"))}</p>' for x in done)
     bars = VZ.hbars([{"label": "實際命中", "v": hit / len(done) * 100, "text": f"<b>{hit / len(done) * 100:.0f}%</b>", "sub": f"{len(done)} 題對 {hit} 題"},
-                     {"label": "當時平均估的機率", "v": avg, "text": f"{avg:.0f}%", "kind": "mid"}], mx=100) if ps else ""
-    return (f'<p class="small"><b>過去成績</b>：{len(done)} 題對 {hit} 題（{hit / len(done) * 100:.0f}%），當時平均估 {avg:.0f}%，兩者越接近代表機率估得越準。</p>{bars}'
+                     {"label": "當時平均估的機率", "v": avg, "text": f"{avg:.0f}%", "kind": "mid"}], mx=100) if len(ps) == len(done) else ""
+    summary = (f"，當時平均估 {avg:.0f}%，兩者越接近代表機率估得越準。" if bars else
+               f"，其中 {len(ps)} 題有預估機率，平均估 {avg:.0f}%。" if ps else "，沒有可比較的預估機率。")
+    return (f'<p class="small"><b>過去成績</b>：{len(done)} 題對 {hit} 題（{hit / len(done) * 100:.0f}%）{summary}</p>{bars}'
             f'<details class="sgx"><summary>看每一題結果</summary>{rows}{vrows}</details>')
 
 
@@ -364,7 +398,7 @@ def range_groups(live: List[Dict], eng) -> tuple:
     rest: List[Dict] = []
     for x in live:
         spec = FS.parse(x)
-        if not spec or (spec["lo"] is None and spec["hi"] is None):
+        if not spec or (spec["lo"] is None and spec["hi"] is None) or _prob(x) is None:
             rest.append(x)
             continue
         by.setdefault(spec["id"], {"spec": spec, "rows": []})["rows"].append((x, spec))
@@ -385,11 +419,8 @@ def range_groups(live: List[Dict], eng) -> tuple:
             due = f'{sp["date"][5:7]}/{sp["date"][8:10]}'
             a, b = sp["lo"], sp["hi"]
             rng = (f"{_num(a, pct)}～{_num(b, pct)}" if a is not None and b is not None else f"{_num(b, pct)} 以下" if b is not None else f"{_num(a, pct)} 以上")
-            try:
-                k = (float(x.get("prob")) - 50) / 40
-            except (TypeError, ValueError):
-                k = 0.5
-            rows.append((due, a, b, k, f'{sp["zh"]}・{due} 到期|{rng}|估 {x.get("prob")}%' + ("|寫這題時沒有上一期的實際數字" if no_base(x) else ""),
+            k = (float(x["prob"]) - 50) / 40
+            rows.append((due, a, b, k, f'{sp["zh"]}・{due} 到期|{rng}|估 {_prob_text(x)}' + ("|寫這題時沒有上一期的實際數字" if no_base(x) else ""),
                          "weak" if no_base(x) else ""))
             if now is not None and not FS.inside(sp, now):
                 low = a is not None and now < a
@@ -409,7 +440,7 @@ def range_groups(live: List[Dict], eng) -> tuple:
 
 def sec_forecast(eng) -> str:
     d = load()
-    calls = _rows(d.get("calls"), "name", "call")
+    calls = _rows(d.get("calls"), "call")
     if not calls:
         return ""
     try:                         # 12-08: past-due level calls (資產某天收在某範圍) are scored from the site's own quotes
@@ -420,18 +451,14 @@ def sec_forecast(eng) -> str:
         log.exception("forecast auto score failed")
     # 2026-11-16 (same root cause as the earnings preview): "live" = not scored AND not yet due.  A past-due call waiting for
     # its result must not keep sitting in the live table and push the newer calls down.
-    from datetime import date
     today = tpe_today().isoformat()
     live = [x for x in calls if not x.get("result") and str(x.get("by") or "9999")[:10] >= today]
     overdue = [x for x in calls if not x.get("result") and str(x.get("by") or "9999")[:10] < today]
     paths = _rows(d.get("paths"), "name")
     nq = _rows((d.get("nextq") or {}).get("groups"), "name", "read")
-    pline = "｜".join(f'{_e(p["name"])} <b>{_e(p.get("prob"))}%</b>' for p in paths)
-    nline = "｜".join(f'{_e(g["name"])} <b class="{TREND.get(g.get("trend"), "")}">{_e(g.get("trend"))}</b>' for g in nq)
     more = ("".join(f'<p class="small"><b>{_e(p["name"])}</b>：{_e(p.get("what"))}</p>' for p in paths)
             + "".join(f'<p class="small"><b>{_e(g["name"])}</b>：{_e(g["read"])} {_e(g.get("evidence"))}</p>' for g in nq)
             + _why(live) + (f'<p class="small muted">來源：{_src(d.get("sources"))}</p>' if d.get("sources") else ""))
-    from tools import viz as VZ
     first, rest_txt, heads = _one_split(d.get("one"))
     groups, others, outside = [], live, []
     try:
@@ -441,15 +468,20 @@ def sec_forecast(eng) -> str:
     chart = ""
     if groups:
         n = sum(len(g["rows"]) for g in groups)
+        unknown = sum(len(g["rows"]) for g in groups if g["now"] is None)
         if outside:
             o = outside[0]
             word = (f'{n} 題區間題裡，現在的價位有 {len(outside)} 題在區間外：{o[0]} 現在 {o[4]}，{"低" if o[2] == "下限" else "高"}於 {o[1]} 到期那題的{o[2]} {o[3]}'
                     + (f"，另 {len(outside) - 1} 題" if len(outside) > 1 else "") + "。到期日的收盤才算答案。")
+        elif unknown:
+            word = f"{n} 題區間題裡，目前有報價可比的 {n - unknown} 題都在區間內。" if unknown < n else f"共 {n} 題區間題。"
+            word += "到期日的收盤才算答案。"
         else:
             word = f"{n} 題區間題，現在的價位都還在區間裡。到期日的收盤才算答案。"
+        if unknown:
+            word += f" 有 {unknown} 題缺少可顯示的報價，暫不比較。"
         chart = (f'<p class="small"><b>{_e(word)}</b></p>'
                  + VZ.legend([("ac", "box", "預測區間（左邊是到期日，顏色越實估的機率越高）"), ("warn", "tick", "現在")]) + VZ.ranges(groups))
-    pbar = VZ.hbars([{"label": _e(p["name"]), "v": float(p.get("prob") or 0), "text": f'<b>{_e(p.get("prob"))}%</b>'} for p in paths], mx=100) if paths else ""
     # the 下一季 paragraph: one sentence on the card (the 「主線…」 one when there is one), the whole paragraph one tap away
     nq_txt = str((d.get("nextq") or {}).get("one") or "")
     nq_s = [x.strip() for x in re.split(r"(?<=。)", nq_txt) if x.strip()]
@@ -461,9 +493,9 @@ def sec_forecast(eng) -> str:
                     f'{"▲ " if g.get("trend") == "上修" else "▼ " if g.get("trend") == "下修" else ""}{_e(g.get("trend"))}</b></span>' for g in nq)
     body = (f'<p class="rimp">{first}</p>'
             + (VZ.fold("看完整解讀" + (f'：{"、".join(heads[:6])}' if heads else ""), f'<p class="small">{rest_txt}</p>') if rest_txt else "")
-            + (f'<p class="small"><b>三種走法</b></p>{pbar}' if pbar else "") + chart
-            + ((f'<p class="small"><b>其他題目</b>（經濟數據、聯準會等，沒有每天的報價可比）</p>' if groups else "") + _table(others) if others else "")
-            + (f'<p class="small muted">另有 {len(overdue)} 題已到期、等對答案：{"、".join(_e(x["name"]) for x in overdue)}。</p>' if overdue else "")
+            + _path_bars(paths) + chart
+            + ((f'<p class="small"><b>其他題目</b>（經濟數據、聯準會等沒有每日報價的題目，或未提供機率）</p>' if groups else "") + _table(others) if others else "")
+            + (f'<p class="small muted">另有 {len(overdue)} 題已到期、等對答案：{"、".join(_title(x) for x in overdue)}。</p>' if overdue else "")
             + (f'<p class="small"><b>下一季</b>：{nq_one}</p><div class="vz-chips">{chips}</div>{nq_more}' if nq else "")
             + _score(calls)
             + f'<details class="sgx"><summary>看依據{f"與全部 {len(live)} 題的文字" if groups else ""}</summary>{_table(live) if groups else ""}{more}</details>'

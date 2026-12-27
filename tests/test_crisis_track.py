@@ -55,6 +55,10 @@ def main():
     h = SCT.sec_crisis_track(e)
     assert "危機預警成績單" in h and "沒先亮" in h and "假警報" in h and "不是預測" in h
     assert "資料到 " in h
+    # SSI 70 never lit. Its 0/2 crisis recall is known, but there is no precision estimate.
+    assert h.count('class="vz-band"') == 3 and h.count("95% CI") == 3
+    assert h.count("· 1/2") == 2 and "· 0/2" in h and "· 0/0" not in h
+    assert h.count("<table") == 2 and a["peak"] in h and b["trough"] in h
     print("all crisis track tests passed")
 
 
