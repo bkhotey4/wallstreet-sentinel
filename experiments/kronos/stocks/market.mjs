@@ -10,6 +10,12 @@ export function candidates(input) {
 
 export function board(symbol) { return /\.TWO?$/.test(symbol) ? "tw" : "us"; }
 
+// Bare Windows device names cannot be checked out even when followed by .json.
+// Prefix only those stems and keep the exchange symbol untouched inside each book.
+export function stockFile(symbol){
+  return (/^(CON|PRN|AUX|NUL)$/.test(symbol)?"_":"")+symbol+".json";
+}
+
 const clocks={};
 function local(ts, market) {
   const timeZone = market === "tw" ? "Asia/Taipei" : "America/New_York";

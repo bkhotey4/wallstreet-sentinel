@@ -12,6 +12,14 @@ from wsb.data import stocks
 
 
 class QuoteCacheTest(unittest.TestCase):
+    def test_windows_device_name(self):
+        from wsb.data.kronos_quotes import store
+        frame = pd.DataFrame({"CON": [10]}, index=pd.to_datetime(["2026-12-23"]))
+        with tempfile.TemporaryDirectory() as tmp:
+            stamp = pd.Timestamp("2026-12-24", tz="America/New_York").timestamp()
+            store(tmp, "us", ["CON"], [frame] * 5, stamp)
+            self.assertEqual(json.loads((Path(tmp) / "_CON.json").read_text())["symbol"], "CON")
+
     def test_split_and_partial(self):
         d = pd.to_datetime(["2026-12-23", "2026-12-24"])
         frame = pd.DataFrame({"Open": [99, 100], "High": [103, 110], "Low": [95, 99],

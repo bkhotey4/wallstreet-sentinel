@@ -97,7 +97,10 @@ function plot(group,h,metric,offset=0,existing=null){
     const desc=r.symbol+" "+label+(range?"，P10 "+signed(r.lo)+"，P90 "+signed(r.hi):
       metric==="accuracy"&&r.value!==null?"，命中率 "+percent(r.value):"");
     button.title=desc;button.setAttribute("aria-label",desc+"，讀取註解");
-    row.addEventListener("pointerenter",()=>inspect(r));
+    // Scrolling the annotation into view can move another row under a stationary pointer.
+    row.addEventListener("pointerenter",e=>{
+      if(e.pointerType==="mouse"&&window.innerWidth>790)inspect(r);
+    });
     row.addEventListener("focusin",()=>inspect(r));
     button.onclick=()=>{
       inspect(r);

@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {pathToFileURL} from "node:url";
-import {beforeOpen,board,candidates,getQuotes,prepare,tradingWindow} from "./stocks/market.mjs";
+import {beforeOpen,board,candidates,getQuotes,prepare,tradingWindow,stockFile} from "./stocks/market.mjs";
 import {validate,freeze,model} from "./stocks/tracking.mjs";
 import {json,engine} from "./stock_engine.mjs";
 
@@ -56,6 +56,24 @@ export function save(file,data) {
   fs.renameSync(tmp,file);
 }
 
+export function historySymbols(dir){
+  const names=[];
+  for(const name of fs.readdirSync(dir)){
+    if(name==="_watch.json"||!name.endsWith(".json"))continue;
+    const s=name.slice(0,-5).replace(/^_/,"");
+    if(candidates(s)[0]!==s)throw Error("WATCH");
+    const safe=stockFile(s);
+    if(name!==safe){
+      if(name!==s+".json"||fs.existsSync(path.join(dir,safe)))throw Error("WATCH");
+      // Rename the verified legacy book in the isolated data checkout, byte for byte.
+      validate(read(path.join(dir,name)),s);
+      fs.renameSync(path.join(dir,name),path.join(dir,safe));
+    }
+    names.push(s);
+  }
+  return names.sort();
+}
+
 async function main(){
   const [dir,market="all",calendarFile,addSymbol]=process.argv.slice(2);
   if (!dir || !["all","tw","us"].includes(market)) throw Error("Expected data directory and market");
@@ -66,9 +84,7 @@ async function main(){
   if (fs.lstatSync(dir).isSymbolicLink()) throw Error("PATH");
   // Only a maintainer can request an additional public symbol via workflow_dispatch.
   // Existing data files keep their symbol enrolled on subsequent scheduled runs.
-  for(const name of fs.readdirSync(dir)) {
-    if (name!=="_watch.json" && name.endsWith(".json") && !symbols.includes(name.slice(0,-5))) symbols.push(name.slice(0,-5));
-  }
+  for(const s of historySymbols(dir))if(!symbols.includes(s))symbols.push(s);
   if (addSymbol) {
     const resolved=(await getQuotes(addSymbol).catch(async ()=>{
       for (const s of candidates(addSymbol)) {
@@ -83,7 +99,7 @@ async function main(){
   for(const s of symbols) {
     if (market!=="all" && market!==board(s)) continue;
     try {
-      const file=path.join(dir,s+".json");
+      const file=path.join(dir,stockFile(s));
       const prior=fs.existsSync(file)?validate(read(file),s):null;
       const dates=tradingWindow(calendar,board(s));
       if (prior?.replay && prior.through===dates[39] && prior.records.at(-1)?.asof===dates[39]) {
@@ -102,7 +118,7 @@ async function main(){
       console.error(s,/^[A-Z_]{2,20}$/.test(e.message)?e.message:"UPDATE_FAILED");
     }
   }
-  const available=symbols.filter(s=>fs.existsSync(path.join(dir,s+".json"))).sort();
+  const available=symbols.filter(s=>fs.existsSync(path.join(dir,stockFile(s)))).sort();
   const catalog=path.join(dir,"_watch.json");
   if (!fs.existsSync(catalog) || JSON.stringify(read(catalog))!==JSON.stringify(available)) save(catalog,available);
   if (failed) process.exitCode=1;

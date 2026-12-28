@@ -29,7 +29,8 @@ def store(directory, market, tickers, frames, started):
             bars.append([date.date().isoformat(), *map(float, values[:4])])
         if not bars:
             continue
-        p = target / (symbol + ".json")
+        stem = "_" + symbol if symbol in {"CON", "AUX", "PRN", "NUL"} else symbol
+        p = target / (stem + ".json")
         payload = dict(symbol=symbol, market=market, at=int(started * 1000), rows=bars)
         tmp = p.with_suffix(f".{os.getpid()}.tmp")
         tmp.write_text(json.dumps(payload, allow_nan=False, separators=(",", ":")), encoding="ascii")

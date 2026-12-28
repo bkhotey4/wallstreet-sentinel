@@ -2,17 +2,17 @@
 import fs from "node:fs";
 import path from "node:path";
 import {pathToFileURL} from "node:url";
-import {board,candidates,prepare,beforeOpen,tradingWindow,getQuotes} from "./stocks/market.mjs";
+import {board,candidates,prepare,beforeOpen,tradingWindow,getQuotes,stockFile} from "./stocks/market.mjs";
 import {validate,horizons,compare,evaluate} from "./stocks/tracking.mjs";
 import {snapshots,supplement} from "./tw_quotes.mjs";
 import {engine,json} from "./stock_engine.mjs";
-import {advance,read,save,quotes} from "./stock_daily.mjs";
+import {advance,read,save,quotes,historySymbols} from "./stock_daily.mjs";
 
 const markets=["tw","us"], site="https://wallstreet-sentinel.pages.dev/";
 const seed=read(new URL("./stock_watch.json",import.meta.url));
 const symbols=s=>typeof s==="string" && candidates(s)[0]===s;
 const text=x=>typeof x==="string"?x.trim().slice(0,80):"";
-const file=(dir,s)=>path.join(dir,s+".json");
+const file=(dir,s)=>path.join(dir,stockFile(s));
 const optional=(p,other=null)=>fs.existsSync(p)?read(p):other;
 const failures=new Set(["FEED","NOT_FOUND","SHORT","GAP","STALE","BASIS","OUTPUT","CALENDAR","ARCHIVE","ROLLBACK","LATE","MODEL","MISSING"]);
 const code=e=>failures.has(e.message)?e.message:"MODEL";
@@ -288,7 +288,7 @@ export function reducePlan(task,history,parts,now=Date.now()){
     console.log(mk,m.asof,"current",items.filter(x=>!x.status).length,"of",items.length);
   }
   save(file(screen,"manual"),task.manual);
-  const names=fs.readdirSync(history).filter(n=>n.endsWith(".json")&&n!=="_watch.json").map(n=>n.slice(0,-5)).sort();
+  const names=historySymbols(history);
   if(!names.every(symbols))throw Error("SYMBOL");
   save(file(history,"_watch"),names);
   console.log("updated",updated,"archived",names.length,"unavailable",errors);
@@ -297,6 +297,7 @@ export function reducePlan(task,history,parts,now=Date.now()){
 
 async function main(){
   const [action,dir,market,add]=process.argv.slice(2);
+  if(action==="plan"||action==="merge")historySymbols(dir);
   if(action==="plan"){
     const p=await plan(dir,market,add);
     const dir=process.env.KRONOS_TW_DIR;

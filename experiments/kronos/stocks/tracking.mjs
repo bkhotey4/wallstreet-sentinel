@@ -1,5 +1,5 @@
 // Both clients evaluate the same frozen forecasts. No price from an unfinished session is used.
-import {afterClose,beforeOpen,board,candidates,tradingWindow} from "./market.mjs";
+import {afterClose,beforeOpen,board,candidates,tradingWindow,stockFile} from "./market.mjs";
 export const historyRoot="https://raw.githubusercontent.com/bkhotey4/wallstreet-sentinel/kronos-history/";
 export const horizons=[1,5,12];
 export const model="Kronos-mini/40x64/v1";
@@ -90,8 +90,12 @@ export function addReplay(book,prediction,input){
 
 export async function loadBook(symbol,fetcher=fetch) {
   if (candidates(symbol)[0]!==symbol) throw Error("SYMBOL");
-  const res=await fetcher(historyRoot+symbol+".json",{credentials:"omit",referrerPolicy:"no-referrer",
+  const get=name=>fetcher(historyRoot+name,{credentials:"omit",referrerPolicy:"no-referrer",
     signal:AbortSignal.timeout(8000)});
+  const name=stockFile(symbol);
+  let res=await get(name);
+  // Also read the legacy URL during the move and while CDN copies expire.
+  if(res.status===404&&name!==symbol+".json")res=await get(symbol+".json");
   if (res.status===404) return null;
   if (!res.ok) throw Error("ARCHIVE");
   return validate(await res.json(),symbol);

@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import {advance,read,save} from "./stock_daily.mjs";
-import {tradingWindow} from "./stocks/market.mjs";
+import {advance,read,save,historySymbols} from "./stock_daily.mjs";
+import {tradingWindow,stockFile} from "./stocks/market.mjs";
 import {json} from "./stock_engine.mjs";
 import {assigned,jobs,cached,mergeBook,compact,universe,reducePlan,plan} from "./universe.mjs";
-import {addReplay,compare,isCurrent,previous} from "./stocks/tracking.mjs";
+import {addReplay,compare,isCurrent,previous,loadBook} from "./stocks/tracking.mjs";
 import {parseDaily,supplement} from "./tw_quotes.mjs";
 import {prepare} from "./stocks/market.mjs";
 import {decode} from "./stocks/screen.mjs";
@@ -23,6 +23,29 @@ function tmp(t){
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
   return dir;
 }
+
+test("reserved Windows stems round-trip without changing the exchange symbol",async t=>{
+  const dir=tmp(t);
+  assert.equal(stockFile("CON"),"_CON.json");
+  assert.equal(stockFile("CONE"),"CONE.json");
+  const q={symbol:"CON",market:"us",rows:tradingWindow(cal,"us",time).map(d=>[d,98,103,97,100])};
+  const book=await fresh(time,q),safe=path.join(dir,"_CON.json");
+  save(process.platform==="win32"?safe:path.join(dir,"CON.json"),book);
+  assert.deepEqual(historySymbols(dir),["CON"]);
+  assert.deepEqual(read(safe),book);
+  assert.deepEqual(historySymbols(dir),["CON"]);
+  const calls=[];
+  const result=await loadBook("CON",async url=>{
+    calls.push(url.split("/").at(-1));
+    return calls.length===1?{status:404}:{ok:true,json:async()=>book};
+  });
+  assert.deepEqual(result,book);
+  assert.deepEqual(calls,["_CON.json","CON.json"]);
+  assert.deepEqual(await loadBook("CON",async url=>{
+    assert.ok(url.endsWith("/_CON.json"));
+    return {ok:true,json:async()=>book};
+  }),book);
+});
 
 test("official daily candles require board, day, positive volume and valid high and low",()=>{
   const data={date:"20261221",stat:"OK",tables:[{},{
