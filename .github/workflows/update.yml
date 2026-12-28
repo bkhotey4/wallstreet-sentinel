@@ -87,8 +87,14 @@ jobs:
             git fetch -q --depth=1 origin data 2>/dev/null && git archive FETCH_HEAD snap | tar -x -C data_cache && echo "已從舊 data 分支搬入 $(ls data_cache/snap | wc -l) 份快照" || echo "沒有舊快照可搬"
           fi
 
+      - uses: actions/cache/restore@v4
+        with:
+          path: data_cache/kronos_quotes
+          key: kronos-ohlc-v1-${{ github.run_id }}
+          restore-keys: kronos-ohlc-v1-
       - name: 產生網站
         env:
+          KRONOS_OHLC_DIR: data_cache/kronos_quotes
           WSS_FIREBASE_CONFIG: ${{ vars.WSS_FIREBASE_CONFIG }}
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -101,6 +107,14 @@ jobs:
           if [ "${{ inputs.no_ai }}" = "true" ]; then FLAG="--no-ai"; fi
           FM="--fullmarket"; if [ "${{ inputs.fast }}" = "true" ]; then FM=""; fi
           python -m tools.build_site --out site --snapdir data_cache/snap $FM $FLAG
+
+      # Share only public OHLC rows, never the site database or private cache.
+      - uses: actions/cache/save@v4
+        if: success() && hashFiles('data_cache/kronos_quotes/*.json') != ''
+        continue-on-error: true
+        with:
+          path: data_cache/kronos_quotes
+          key: kronos-ohlc-v1-${{ github.run_id }}
 
       - name: 儲存資料快取
         if: ${{ !cancelled() }}

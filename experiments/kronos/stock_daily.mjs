@@ -6,7 +6,7 @@ import {beforeOpen,board,candidates,getQuotes,prepare,tradingWindow} from "./sto
 import {validate,freeze,model} from "./stocks/tracking.mjs";
 import {json,engine} from "./stock_engine.mjs";
 
-export async function advance(prior,raw,calendar,forecast,clock=()=>Date.now()) {
+export async function advance(prior,raw,calendar,forecast,clock=()=>Date.now(),withReplay=true) {
   const now=clock(), {symbol,market}=raw;
   const input=prepare(raw,symbol,calendar,now);
   const {asof,days,history}=input;
@@ -25,7 +25,7 @@ export async function advance(prior,raw,calendar,forecast,clock=()=>Date.now()) 
     const when=new Date(clock());
     if (beforeOpen(market,days[40],when.getTime())) book.records.push(freeze(prediction,when));
   }
-  if (!book.replay) {
+  if (withReplay && !book.replay) {
     // One separately labeled example to inspect before enough real predictions mature.
     let earlier;
     try { earlier=prepare(raw,symbol,calendar,now,true); } catch { /* fewer than 52 valid sessions */ }
@@ -34,7 +34,7 @@ export async function advance(prior,raw,calendar,forecast,clock=()=>Date.now()) 
   return validate(book,symbol);
 }
 
-async function quotes(symbol) {
+export async function quotes(symbol) {
   try { return await getQuotes(symbol); }
   catch {
     const r=await fetch("https://wallstreet-sentinel.pages.dev/api/kronos?symbol="+encodeURIComponent(symbol),
@@ -46,12 +46,12 @@ async function quotes(symbol) {
   }
 }
 
-function read(file) {
+export function read(file) {
   if (fs.lstatSync(file).isSymbolicLink()) throw Error("LINK");
   return JSON.parse(fs.readFileSync(file,"utf8"));
 }
-function save(file,data) {
-  const tmp=file+".new";
+export function save(file,data) {
+  const tmp=file+"."+process.pid+".new";
   fs.writeFileSync(tmp,JSON.stringify(data)+"\n",{flag:"wx"});
   fs.renameSync(tmp,file);
 }

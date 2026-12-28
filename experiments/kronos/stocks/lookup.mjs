@@ -1,4 +1,4 @@
-import {symbols} from "./watch.mjs";
+import {symbols,fallback} from "./watch.mjs";
 import {loadBook,frozenForecast,replayBook,previous} from "./tracking.mjs";
 import {present,resetTracking} from "./overlay.mjs";
 import {candidates,messages,prepare} from "./market.mjs";
@@ -190,10 +190,24 @@ const symbol=new URLSearchParams(location.search).get("symbol");
 if (symbol!=null) lookup(symbol,false);
 
 symbols.then(list=>{
-  for(const s of list) {
-    const a=document.createElement("a");
-    a.textContent=s;
-    a.href="?symbol="+encodeURIComponent(s)+"#tracking";
-    $("#watchlist").append(a);
+  const field=$("#watchSearch"),box=$("#watchlist");
+  let count=60;
+  function show(){
+    box.replaceChildren();
+    const visible=list.filter(s=>s.includes(field.value.trim().toUpperCase()));
+    $("#watchCount").textContent=(fallback?"備援清單 · ":"已封存 · ")+visible.length+" / "+list.length+" 檔";
+    for(const s of visible.slice(0,count)){
+      const a=document.createElement("a");
+      a.textContent=s;
+      a.href="?symbol="+encodeURIComponent(s)+"#tracking";
+      box.append(a);
+    }
+    if(count<visible.length){
+      const next=document.createElement("button");
+      next.textContent="再顯示 60 檔";next.className="kn-more";
+      next.onclick=()=>{count+=60;show();};box.append(next);
+    }
   }
+  field.oninput=()=>{count=60;show();};
+  show();
 }).catch(()=>$("#watchlist").textContent="清單暫時無法讀取，仍可使用代號查詢。");

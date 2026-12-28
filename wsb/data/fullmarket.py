@@ -372,7 +372,8 @@ def refresh_prices(mk: str, syms: List[str], ref_date: Optional[pd.Timestamp], d
                 break
             part = queue[i:i + chunk]
             try:
-                cl, vo = _download(part, period)
+                cl, vo = (_download(part, period, capture=mk) if mk in ("us", "tw") and os.getenv("KRONOS_OHLC_DIR")
+                          else _download(part, period))
             except Exception as e:  # noqa: BLE001
                 log.warning("full-market %s download failed: %s", mk, e)
                 time.sleep(3)

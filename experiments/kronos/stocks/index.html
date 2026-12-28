@@ -128,6 +128,40 @@ main{padding:16px 10px 34px}section{padding:14px}form label{width:100%}button{pa
  .kn-scale,.kn-line em{font-size:11px}#compare>summary{font-size:16px}
  .kn-line b,.kn-line em{overflow-wrap:anywhere}
 }
+#compare .kn-filter{align-items:end;gap:8px 13px}
+#compare .kn-filter label{display:grid;gap:4px;max-width:100%;min-width:0}
+#compare .kn-filter :is(input,select){margin:0;min-width:0;max-width:100%;min-height:39px;font:inherit;box-sizing:border-box;padding:6px 9px;color:var(--ink);background:white;border:1px solid #aabecf;border-radius:7px}
+#compare .kn-filter input{width:200px}
+#compare .kn-filter #minSamples{width:95px}
+#compare .kn-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:14px;margin:14px 0}
+.kn-market{border-radius:10px;background:#f7fafc;border:1px solid var(--rule);padding:14px;min-width:0}
+.kn-market h3{font-size:16px}
+.kn-market p,.kn-market summary{font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.kn-market p{margin:5px 0}
+.kn-market .kn-stack{height:11px;display:flex;overflow:hidden;border-radius:4px;margin:10px 0}
+.kn-sector{display:grid;grid-template-columns:minmax(60px,1.5fr) 2fr minmax(68px,1fr);align-items:center;gap:8px;font-size:13px;border-bottom:1px solid var(--rule);padding:5px 0}
+.kn-sector button,.kn-pager button,.kn-more{color:var(--blue);border:1px solid var(--rule);background:white;font-size:13px;padding:4px 8px}
+.kn-sector button{text-align:left;overflow-wrap:anywhere}
+.kn-sector i{height:9px;display:block;background:#a9c8e6;border-radius:2px}
+.kn-sector span{text-align:right}
+.kn-heat{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:4px;margin:10px 0}
+.kn-heat span{padding:7px 2px;text-align:center;font-size:12px;border-radius:5px}
+.kn-heat b{display:block;font-size:16px}
+.kn-market summary{margin:9px 0 3px}
+.kn-market canvas{width:100%;height:205px;display:block;touch-action:pan-y}
+.kn-market .kn-read{color:var(--blue);font-size:13px;min-height:22px;overflow-wrap:anywhere}
+.kn-pager{display:flex;gap:10px;align-items:center;margin:12px 0;font-size:13px;flex-wrap:wrap}
+.kn-pager button:disabled{opacity:.45}
+#comparePanels .kn-note{overflow-wrap:anywhere}
+#watchSearch{width:min(225px,100%);font-size:15px;padding:6px 9px}
+#watchCount{font-size:14px;margin:7px 0}
+#coverageStatus{font-size:14px}
+@media(max-width:660px){
+ #compare .kn-filter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #compare .kn-filter .kn-wide{grid-column:span 2}
+ #compare .kn-filter :is(input,select),#compare .kn-filter #minSamples{width:100%;font-size:15px;min-height:43px}
+ .kn-market{padding:10px}.kn-market .kn-sector{gap:5px}
+}
 </style>
 </head>
 <body>
@@ -145,21 +179,26 @@ main{padding:16px 10px 34px}section{padding:14px}form label{width:100%}button{pa
 <div class="examples">直接試試
 <button>2330</button><button>6488</button><button>NVDA</button><button>BRK.B</button>
 <span>台股可指定 .TW 或 .TWO</span></div>
-<details><summary>查看每日自動追蹤的個股</summary><div id="watchlist"></div>
-<p class="sub">公開清單每天收盤後自動封存。一般查詢不會公開你的搜尋代號。<a href="https://github.com/bkhotey4/wallstreet-sentinel/actions/workflows/kronos.yml">管理員新增追蹤</a></p></details>
+<details id="watch"><summary>查看每日自動追蹤的個股</summary><input id="watchSearch" type="search" placeholder="篩選封存代號" aria-label="篩選封存代號"><p id="watchCount" role="status"></p><div id="watchlist"></div>
+<p class="sub">每日收盤後依本站台美股名單分批封存，含台股 ETF。未滿 40 個交易日或有缺價的股票待資料完整再計算。一般查詢不會公開你的搜尋代號。<a href="https://github.com/bkhotey4/wallstreet-sentinel/actions/workflows/kronos.yml">管理員新增追蹤</a></p></details>
 <div id="status" role="status">有封存的個股可直接看圖。即時計算首次需下載約 45 MB，可在本機快取。</div>
 <a id="jump" href="#tracking" hidden>查看預測與實際 K 線疊圖、命中率 ↓</a>
 <progress max="100" hidden aria-label="模擬進度"></progress>
 </section>
 <section aria-label="追蹤股橫向比較">
-<details id="compare"><summary>台美股比較圖</summary>
-<div class="row">
+<details id="compare"><summary>台美股比較圖 · 全市場追蹤</summary>
+<p class="sub">依本站台美股名單分批更新。只比較同市場、同起點的事前預測，回放不計成績。點選代號可看 K 線與原始數字。</p>
+<div class="row kn-filter">
 <label>市場 <select id="groupMarket"><option value="all">台股與美股</option><option value="tw">台股</option><option value="us">美股</option></select></label>
 <label>期間 <select id="groupHorizon"><option value="1">第 1 日</option><option value="5" selected>第 5 日</option><option value="12">第 12 日</option></select></label>
-<label>指標 <select id="groupMetric"><option value="range">模擬報酬與區間</option><option value="risk">期間曾跌至少 5% 的路徑比例</option><option value="accuracy">事前方向命中率</option></select></label>
+<label class="kn-wide">指標 <select id="groupMetric"><option value="range">模擬報酬與區間</option><option value="risk">期間曾跌至少 5% 的路徑比例</option><option value="accuracy">事前方向命中率</option><option value="error">收盤平均絕對誤差率</option><option value="coverage">P10–P90 涵蓋率</option></select></label>
+<label>產業 <select id="sector"><option value="">全部產業</option></select></label>
+<label>排序 <select id="order"><option value="desc">由高到低</option><option value="asc">由低到高</option><option value="symbol">依代號</option></select></label>
+<label>至少核對幾筆 <input id="minSamples" type="number" min="0" max="100000" value="0" step="1"></label>
+<label class="kn-wide">搜尋 <input type="search" id="squery" placeholder="代號或公司名稱"></label>
 </div>
 <div id="compareStatus" class="sub" role="status"></div>
-<div id="compareLegend" class="sub"></div><div id="comparePanels"></div>
+<div id="coverageStatus"></div><div id="summaries" class="kn-overview"></div><div id="compareLegend" class="sub"></div><div id="comparePanels"></div>
 </details></section>
 <noscript>請開啟 JavaScript，或使用 Discord 的 /kronos 指令。</noscript>
 <section id="result" hidden>

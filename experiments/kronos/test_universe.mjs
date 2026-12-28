@@ -1,0 +1,95 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import {advance,read,save} from "./stock_daily.mjs";
+import {tradingWindow} from "./stocks/market.mjs";
+import {json} from "./stock_engine.mjs";
+import {assigned,jobs,cached,mergeBook,compact,universe,reducePlan,plan} from "./universe.mjs";
+import {decode} from "./stocks/screen.mjs";
+
+const cal=json("sessions");
+const time=Date.parse("2026-12-27T22:00:00Z"),next=Date.parse("2026-12-28T07:00:00Z");
+const days=tradingWindow(cal,"tw",time),sym="2330.TW";
+const raw={symbol:sym,market:"tw",rows:days.map(d=>[d,98,103,97,100])};
+const fake=async d=>({asof:d.asof,ref:100,points:d.days.slice(40).map(day=>({day,bar:[100,103,98,101],med:101,hi:105,lo:93,risk:.25}))});
+const fresh=async (at=time,r=raw)=>advance(null,r,cal,fake,()=>at,false);
+function tmp(t){
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),"kronos-check-"));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  return dir;
+}
+
+test("all entries assigned once, even on a one-symbol retry",()=>{
+  for(const count of [0,1,2,14,293,4984,6201]){
+    const queue=Array.from({length:count},(_,i)=>i);
+    const got=jobs(queue).flatMap(i=>[0,1,2].flatMap(lane=>assigned(queue,i,lane,3)));
+    assert.deepEqual(got.sort((a,b)=>a-b),queue);
+  }
+});
+
+test("full lists, split boards, class shares and invalid input",async t=>{
+  const data={available:true,cols:["name","ind","sym"],rows:[["A","B","BRK.B"]]};
+  assert.ok(universe(data,"us").has("BRK-B"));
+  assert.throws(()=>universe(data,"tw"));
+  assert.throws(()=>universe({...data,rows:[["a","b","../X"]]},"us"));
+  const dir=tmp(t);
+  const rows=Array.from({length:1300},(_,i)=>["x","z",(2000+i)+".TW"]);
+  save(path.join(dir,sym+".json"),await fresh());
+  const source=async p=>p.startsWith("market/")?{...data,rows,asof:days[39]}:cal;
+  const p=await plan(dir,"tw","",time,source,async()=>"above");
+  assert.ok(!p.queue.includes(sym));
+  assert.ok(p.queue.includes("6488.TWO"));
+  assert.ok(p.queue.length>=1299);
+  assert.equal(p.markets.tw.tags[days[39]],"above");
+  const late=await plan(dir,"tw","",Date.parse("2026-12-28T03:00:00Z"),source);
+  assert.equal(late.queue.length,0);
+});
+
+test("merge preserves old forecasts, excludes replay, rejects wrong session and price changes",async()=>{
+  const old=await advance(null,raw,cal,fake,()=>time);
+  const latest=await fresh(next);
+  const b=mergeBook(old,latest,sym,cal,days[40],next);
+  assert.equal(b.records.length,2);
+  assert.deepEqual(b.replay,old.replay);
+  assert.deepEqual(b.records[0],old.records[0]);
+  assert.deepEqual(mergeBook(b,latest,sym,cal,days[40],next),b);
+  const bad=structuredClone(latest);bad.actual[days[39]][3]=99;
+  assert.throws(()=>mergeBook(old,bad,sym,cal,days[40],next),/BASIS/);
+  assert.throws(()=>mergeBook(old,latest,sym,cal,days[39],next),/ARCHIVE/);
+  assert.throws(()=>mergeBook(old,latest,sym,cal,days[40],time),/ARCHIVE/);
+  const c=compact(b,{[days[39]]:"above"}),row=decode({s:sym,...c},1);
+  assert.equal(row.s.n,1);assert.equal(row.s.hits,0);assert.equal(row.s.pending,1);
+  assert.equal(row.s.upTotal,1);assert.equal(row.s.downTotal,0);
+  assert.equal(row.s.mape,.01);assert.equal(row.s.covered,1);
+  assert.equal(decode({s:sym,...c},12).s.n,0);
+});
+
+test("interrupted workers preserve successful shards and mark missing, stale and late cases",async t=>{
+  const dir=tmp(t);
+  const q=[sym,"2454.TW","2317.TW","2603.TW"];
+  const list=q.map(s=>({s,name:s,ind:"other"}));
+  const task={queue:q,manual:[],calendar:cal,markets:{tw:{asof:days[39],list,tags:{},roster:days[39]}}};
+  const parts=[[sym,await fresh()],["2317.TW","GAP"]];
+  assert.throws(()=>reducePlan(task,dir,[[sym,"GAP"],...parts],time),/UNPLANNED/);
+  assert.throws(()=>reducePlan(task,dir,[["BAD","GAP"]],time),/UNPLANNED/);
+  const a=reducePlan(task,dir,parts,time);
+  assert.deepEqual(a,{updated:1,errors:{MISSING:2,GAP:1}});
+  assert.deepEqual(read(path.join(dir,"_watch.json")),[sym]);
+  assert.equal(read(path.join(dir,"screen/tw.json")).items.length,4);
+  const res=reducePlan(task,dir,parts,time);
+  assert.equal(res.updated,0);
+  const late=Date.parse("2026-12-28T02:00:00Z");
+  assert.equal(mergeBook(null,await fresh(late),sym,cal,days[39],late),null);
+});
+
+test("raw cache requires same ticker, completed session and sound basis across overlaps",async t=>{
+  const dir=tmp(t),records=tmp(t),p=path.join(dir,sym+".json");
+  save(path.join(records,sym+".json"),await fresh());
+  const q={...raw,at:next,rows:raw.rows.slice(22,41)};
+  save(p,q);assert.equal(cached(sym,cal,dir,next,records).rows.length,41);
+  save(p,{...q,at:time});assert.equal(cached(sym,cal,dir,next,records),null);
+  save(p,{...q,symbol:"2454.TW"});assert.equal(cached(sym,cal,dir,next,records),null);
+  q.rows[1][4]=99;save(p,q);assert.equal(cached(sym,cal,dir,next,records),null);
+});

@@ -62,15 +62,24 @@ def _extract(df: pd.DataFrame, field: str, tickers: List[str]) -> pd.DataFrame:
     return out[~out.index.duplicated(keep="last")].astype(float)
 
 
-def _download(tickers: List[str], period: str):
+def _download(tickers: List[str], period: str, *, capture=None):
     import yfinance as yf
     closes, vols = [], []
     for i in range(0, len(tickers), 40):
         chunk = tickers[i:i + 40]
-        df = yf.download(chunk, period=period, interval="1d", auto_adjust=True, progress=False, threads=True,
+        started = time.time()
+        df = yf.download(chunk, period=period, interval="1d", auto_adjust=not capture, progress=False, threads=True,
                          group_by="column")
-        closes.append(_extract(df, "Close", chunk))
+        # auto_adjust=True substitutes Adj Close. Keep that same series for all existing scores.
+        closes.append(_extract(df, "Adj Close" if capture else "Close", chunk))
         vols.append(_extract(df, "Volume", chunk))
+        if capture and df is not None and not df.empty:
+            try:
+                from .kronos_quotes import store
+                store(os.environ["KRONOS_OHLC_DIR"], capture, chunk,
+                      [_extract(df, k, chunk) for k in ("Open", "High", "Low", "Close")] + [vols[-1]], started)
+            except Exception as e:
+                log.warning("Skipping optional OHLC cache: %s", e)
         time.sleep(0.5)
     cl = pd.concat([c for c in closes if not c.empty], axis=1) if any(not c.empty for c in closes) else pd.DataFrame()
     vo = pd.concat([v for v in vols if not v.empty], axis=1) if any(not v.empty for v in vols) else pd.DataFrame()
