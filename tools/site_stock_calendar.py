@@ -47,14 +47,15 @@ def active_calendar():
         if len(days) < 52 or days[40] > today or days[-13] <= today or any(
                 (date.fromisoformat(b) - date.fromisoformat(a)).days > 30 for a, b in zip(days, days[1:])):
             active[key] = fallback[key]
-    return active
+    # Keep the checked-in HKEX and JPX schedules independent of TW and US holidays.
+    return {**fallback, **active}
 
 
 
-def form(action, label="台美個股代號", button="查個股模擬 K 線"):
+def form(action, label="台、美、港、日個股代號", button="查個股模擬 K 線"):
     return (f'<form method="get" action="{action}" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0">'
             f'<label for="ks-symbol"><b>{label}</b></label>'
-            '<input name="symbol" id="ks-symbol" required maxlength="16" placeholder="2330、6488、NVDA、BRK.B" '
+            '<input name="symbol" id="ks-symbol" required maxlength="16" placeholder="2330、NVDA、0700.HK、7203.T" '
             'style="flex:1;min-width:min(100%,220px);border:1px solid #8ba1b6;border-radius:7px;padding:9px;font-size:16px">'
             '<button type="submit" style="border:none;border-radius:7px;background:#145ca9;color:white;'
             f'font:inherit;font-weight:600;cursor:pointer;padding:9px 15px">{button}</button></form>')

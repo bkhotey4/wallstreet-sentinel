@@ -1,5 +1,5 @@
 // Small, market-level files. Fetch individual OHLC books only when opening a ticker.
-import {board,candidates} from "./market.mjs";
+import {board,candidates,venues} from "./market.mjs";
 import {historyRoot,horizons} from "./tracking.mjs";
 
 export function decode(entry,h){
@@ -20,7 +20,7 @@ export async function fetchScreen(market){
 
 const label={SHORT:"日 K 不足",STALE:"尚無最新收盤",GAP:"缺價或報價異常",BASIS:"價格基準變動",FEED:"行情失敗",NOT_FOUND:"無行情",
   LATE:"已過封存時間",MISSING:"待補批次",OUTPUT:"未通過輸出檢查",ARCHIVE:"歷史核對失敗",MODEL:"模型失敗",ROLLBACK:"資料回退",CALENDAR:"日曆不足"};
-const mk=k=>k==="tw"?"台股":"美股";
+const mk=k=>venues[k].label;
 const pct=n=>(100*n).toFixed(1)+"%";
 const signed=n=>(n>0?"+":"")+pct(n);
 const ratio=(a,b)=>b?pct(a/b)+"（"+a+"/"+b+"）":"尚無樣本";
@@ -30,33 +30,74 @@ const el=(parent,tag,cls,t)=>{
   parent.append(node);return node;
 };
 
-export function coverage(root,sets){
+// All rates refer to these tickers only. Never pool currencies or treat pending results as misses.
+export function coverage(root,sets,choose,filter){
   root.replaceChildren();
+  const {market,sector,query}=filter;
   for(const b of sets){
-    const ready=b.items.filter(x=>!x.status).length;
-    el(root,"p","sub",mk(b.market)+" · "+b.asof+" 已封存 "+ready+" / "+b.items.length+" 檔 · 名單資料日 "+(b.roster||"未提供"));
-    if(ready===b.items.length)continue;
-    const d=el(root,"details",""),counts=new Map();
-    const pending=b.items.filter(x=>x.status);
-    for(const x of pending)counts.set(x.status,(counts.get(x.status)||0)+1);
-    el(d,"summary","","未完成 "+pending.length+" 檔 · "+Array.from(counts,([k,n])=>(label[k]||k)+" "+n).join("　"));
-    const field=el(d,"input","","");
+    if(market!=="all"&&market!==b.market)continue;
+    const list=b.items.filter(x=>(!sector||x.ind===sector)&&(!query||(x.s+" "+x.name).toUpperCase().includes(query)));
+    if(!list.length)continue;
+    const ready=list.filter(x=>!x.status),pending=list.filter(x=>x.status);
+    const box=el(root,"article","kn-cover"),title=el(box,"h3","");
+    el(title,"span","",mk(b.market)+" · 已封存 "+ready.length+" / "+list.length+" 檔");
+    el(title,"strong","",pct(ready.length/list.length));
+    el(box,"p","sub","收盤 "+b.asof+"　名單 "+(b.roster||"未提供")+"　"+venues[b.market].currency);
+    const track=el(box,"div","kn-track");
+    const groups=new Map();
+    for(const x of pending)groups.set(x.status,(groups.get(x.status)||0)+1);
+    for(const [code,count] of [["ok",ready.length],...groups]){
+      const bar=el(track,"i","");
+      bar.style.width=(count/list.length*100)+"%";
+      bar.style.background=code==="ok"?"#187a79":code==="SHORT"?"#8195c4":code==="GAP"?"#ebb577":"#b77372";
+      bar.title=(code==="ok"?"已封存":label[code]||code)+" "+count+" 檔";
+    }
+    if(ready.length){
+      el(box,"p","sub","事前方向命中率 · 點日數查看排行");
+      horizons.forEach((h,i)=>{
+        let hits=0,n=0,waiting=0,missing=0;
+        for(const row of ready){
+          const v=row.h[i];hits+=v[6];n+=v[5];waiting+=v[7];missing+=v[8];
+        }
+        const line=el(box,"div","kn-rate"),button=el(line,"button","","第 "+h+" 日");
+        button.setAttribute("aria-label","查看"+mk(b.market)+"第 "+h+" 日命中率");
+        button.onclick=()=>choose(b.market,h);
+        const slot=el(line,"div","");
+        if(n)el(slot,"i","").style.width=100*hits/n+"%";
+        const status=n?ratio(hits,n):waiting?"待到期 "+waiting+" 筆":"尚無樣本";
+        el(line,"span","",status);
+        line.title="已命中 "+hits+" / "+n+" 筆，待到期 "+waiting+" 筆，缺價 "+missing+" 筆";
+      });
+    }
+    if(!pending.length)continue;
+    const d=el(box,"details","");
+    el(d,"summary","","未完成 "+pending.length+" 檔 · "+Array.from(groups,([k,n])=>(label[k]||k)+" "+n).join("　"));
+    d.open=!!query;
+    const reason=el(d,"select","");
+    reason.setAttribute("aria-label",mk(b.market)+"未完成原因");
+    reason.add(new Option("全部原因",""));
+    for(const [code,n] of groups)reason.add(new Option((label[code]||code)+" ("+n+")",code));
+    const field=el(d,"input","");
     field.placeholder="查未完成代號或名稱";field.type="search";field.setAttribute("aria-label",field.placeholder);
-    const out=el(d,"p","sub");
-    function missing(){
-      const rows=pending.filter(x=>(x.s+" "+x.name).toUpperCase().includes(field.value.trim().toUpperCase()));
+    const out=el(d,"div",""),pager=el(d,"div","kn-missing-pages");
+    const prev=el(pager,"button","","前 15 檔"),count=el(pager,"span",""),next=el(pager,"button","","後 15 檔");
+    function missing(offset=0){
+      const key=field.value.trim().toUpperCase();
+      const rows=pending.filter(x=>(!reason.value||x.status===reason.value)&&(x.s+" "+x.name).toUpperCase().includes(key));
       out.replaceChildren();
-      for(const x of rows.slice(0,40)){
-        const a=el(out,"a","",x.s+" "+(label[x.status]||x.status)+"　");
+      for(const x of rows.slice(offset,offset+15)){
+        const a=el(out,"a","",x.s+" "+x.name+" · "+(label[x.status]||x.status));
         a.href="?symbol="+encodeURIComponent(x.s)+"#tracking";
       }
-      if(rows.length>40)out.append("共 "+rows.length+" 檔，顯示前 40 檔，請輸入代號縮小範圍。");
-      else if(!rows.length)out.append("查無符合項目。");
+      if(!rows.length)out.append("查無符合項目。");
+      pager.style.display=rows.length>15?"flex":"none";
+      prev.disabled=!offset;next.disabled=offset+15>=rows.length;
+      count.textContent=(offset+1)+"–"+Math.min(offset+15,rows.length)+" / "+rows.length;
+      prev.onclick=()=>missing(offset-15);next.onclick=()=>missing(offset+15);
     }
-    field.oninput=missing;missing();
+    field.oninput=reason.onchange=()=>missing();missing();
   }
 }
-
 function distribution(box,rows,key,limits,labels,colors){
   const heat=el(box,"div","kn-heat");
   const buckets=Array(labels.length).fill(0);
@@ -148,7 +189,7 @@ export function overview(root,groups,h,choose){
       rate("全體",hit,count);
       rate("均線上",total("upN"),total("upTotal"));
       rate("均線下",total("downN"),total("downTotal"));
-      el(stat,"p","sub","以預測當日"+(b.market==="tw"?"台灣加權":"標普 500")+"收盤與 20 日均線分組，線上含持平。缺大盤資料的樣本僅計入全體。");
+      el(stat,"p","sub","以預測當日"+venues[b.market].benchmark+"收盤與 20 日均線分組，線上含持平。缺大盤資料的樣本僅計入全體。");
     }else el(box,"p","sub","到期後才顯示誤差分布和大盤環境比較，缺價與回放不計。");
     const sectors=new Map();
     for(const r of rows){
@@ -158,7 +199,8 @@ export function overview(root,groups,h,choose){
       v.sort((a,b)=>a-b);const k=Math.floor(v.length/2);
       return {name,n:v.length,m:(v[k]+v[Math.floor((v.length-1)/2)])/2};
     }).sort((a,b)=>b.m-a.m);
-    el(box,"p","sub","產業報酬中位數 · 點名稱篩選 · 各檔等權");
+    el(box,"p","sub",b.market==="hk"&&sectors.size===1&&sectors.has("港股")?
+      "港股主板名單未分產業，顯示所選個股的報酬中位數。":"產業報酬中位數 · 點名稱篩選 · 各檔等權");
     const max=Math.max(.0001,...all.map(r=>Math.abs(r.m)));
     let other;
     for(const [i,r] of all.entries()){

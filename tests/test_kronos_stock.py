@@ -36,13 +36,24 @@ class StockTest(unittest.IsolatedAsyncioTestCase):
             for graph, digest in json.loads((dest / "manifest.json").read_text())["graphs"].items():
                 self.assertEqual(hashlib.sha256((dest / (graph + ".onnx")).read_bytes()).hexdigest(), digest)
             dates = json.loads((dest / "sessions.json").read_text())
-            for market in ("tw", "us"):
+            for market in ("tw", "us", "hk", "jp"):
                 self.assertEqual(dates[market], sorted(set(dates[market])))
                 self.assertGreater(len(dates[market]), 200)
             self.assertNotIn("2026-12-25", dates["us"])
         sessions = assets.sessions({"tw": {"2026": [{"date": "2026-02-17", "open": False}]}}, {"2026-01-01"}, 2026)
         self.assertNotIn("2026-02-17", sessions["tw"])
         self.assertNotIn("2026-01-01", sessions["us"])
+
+    def test_asia_cards(self):
+        for sym, mk, ccy in [("0700.HK", "hk", "HKD"), ("7203.T", "jp", "JPY")]:
+            card, image = stock.response({**sample(), "symbol": sym, "market": mk})
+            try:
+                self.assertIn(ccy, card.description)
+                self.assertNotIn("USD", card.description)
+                self.assertIn(sym, card.url)
+                self.assertEqual(image.fp.read(8), b"\x89PNG\r\n\x1a\n")
+            finally:
+                image.close()
 
     def test_daily_chart_preserves_forecast_and_distinguishes_replay(self):
         from PIL import Image

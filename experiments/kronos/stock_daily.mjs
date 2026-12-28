@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {pathToFileURL} from "node:url";
-import {beforeOpen,board,candidates,getQuotes,prepare,tradingWindow,stockFile} from "./stocks/market.mjs";
+import {beforeOpen,board,markets,candidates,getQuotes,prepare,tradingWindow,stockFile} from "./stocks/market.mjs";
 import {validate,freeze,model} from "./stocks/tracking.mjs";
 import {json,engine} from "./stock_engine.mjs";
 
@@ -34,8 +34,8 @@ export async function advance(prior,raw,calendar,forecast,clock=()=>Date.now(),w
   return validate(book,symbol);
 }
 
-export async function quotes(symbol) {
-  try { return await getQuotes(symbol); }
+export async function quotes(symbol,proof) {
+  try { return await getQuotes(symbol,fetch,proof); }
   catch {
     const r=await fetch("https://wallstreet-sentinel.pages.dev/api/kronos?symbol="+encodeURIComponent(symbol),
       {signal:AbortSignal.timeout(20000)});
@@ -76,7 +76,7 @@ export function historySymbols(dir){
 
 async function main(){
   const [dir,market="all",calendarFile,addSymbol]=process.argv.slice(2);
-  if (!dir || !["all","tw","us"].includes(market)) throw Error("Expected data directory and market");
+  if (!dir || !["all",...markets].includes(market)) throw Error("Expected data directory and market");
   const calendar=calendarFile?read(calendarFile):json("sessions");
   const symbols=read(new URL("./stock_watch.json",import.meta.url));
 

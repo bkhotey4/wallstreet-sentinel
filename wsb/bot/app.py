@@ -2741,9 +2741,9 @@ def register_commands(bot: Sentinel) -> None:
             for ch in chunks:
                 await it.followup.send(ch, ephemeral=True)
 
-    @tree.command(name="kronos", description="台美個股預測、實際 K 線疊圖與命中率，或指數影子預測（權重 0%）")
+    @tree.command(name="kronos", description="台、美、港、日個股預測、實際 K 線疊圖與命中率，或指數影子預測（權重 0%）")
     @app_commands.describe(market="選擇指數，兩欄都留空則查看兩大指數",
-                           symbol="個股代號，例如 2330、6488、NVDA 或 BRK.B，查個股時請留空 market",
+                           symbol="個股代號，例如 2330、NVDA、0700.HK、7203.T 或 285A.T，請留空 market",
                            origin="選填個股預測起點，格式 YYYY-MM-DD，或輸入 replay 查歷史回放")
     @app_commands.choices(market=[app_commands.Choice(name="台灣加權", value="TWII"),
                                   app_commands.Choice(name="標普 500", value="GSPC")])

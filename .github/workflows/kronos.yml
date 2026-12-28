@@ -1,9 +1,12 @@
 name: Kronos 個股每日追蹤
+run-name: Kronos · ${{ inputs.market || github.event.schedule }}
 
 on:
   schedule:
     # Primary runs and catch-up after each market's close.
     - cron: '37 6,8 * * 1-5'
+    - cron: '17 7,10 * * 1-5'
+    - cron: '47 8,11 * * 1-5'
     - cron: '37 22 * * 1-5'
     - cron: '37 0 * * 2-6'
   workflow_dispatch:
@@ -11,7 +14,7 @@ on:
       market:
         description: 更新市場
         type: choice
-        options: [all, tw, us]
+        options: [all, tw, us, hk, jp]
         default: all
       symbol:
         description: 額外納入公開追蹤的代號（可留空，請選相應市場或 all）
@@ -57,7 +60,7 @@ jobs:
           key: kronos-ohlc-v1-${{ github.run_id }}
           restore-keys: kronos-ohlc-v1-
       - uses: actions/cache@v4
-        if: github.event.schedule == '37 6,8 * * 1-5' || (github.event_name == 'workflow_dispatch' && inputs.market != 'us')
+        if: github.event.schedule == '37 6,8 * * 1-5' || (github.event_name == 'workflow_dispatch' && (inputs.market == 'all' || inputs.market == 'tw'))
         with:
           path: data_cache/kronos_tw_daily
           key: kronos-tw-daily-v1-${{ github.run_id }}
@@ -72,6 +75,8 @@ jobs:
         run: |
           case "$SCHEDULE" in
             '37 6,8 * * 1-5') market=tw ;;
+            '17 7,10 * * 1-5') market=jp ;;
+            '47 8,11 * * 1-5') market=hk ;;
             '37 22 * * 1-5'|'37 0 * * 2-6') market=us ;;
             *) market=${MARKET:-all} ;;
           esac

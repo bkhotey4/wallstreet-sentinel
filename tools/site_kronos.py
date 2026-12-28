@@ -91,8 +91,8 @@ def banner(eng=None):
     return ('<aside class="card wide" id="kronos-lab">' + css
             + '<a href="./kronos/"><b>' + T("Kronos 影子預測 ↗", "Kronos shadow forecasts ↗") + '</b></a>　'
             + T("正式權重 0% · 不觸發警報", "0% weight · no alerts")
-            + '　<a href="./kronos/stocks/#compare">' + T("台美個股比較圖 ↗", "Compare TW/US stocks ↗") + '</a>'
-            + form("./kronos/stocks/", T("台美個股代號", "TW/US ticker"), T("查個股模擬 K 線", "View stock candles"))
+            + '　<a href="./kronos/stocks/#compare">' + T("台、美、港、日個股比較圖 ↗", "Compare TW/US/HK/JP stocks ↗") + '</a>'
+            + form("./kronos/stocks/", T("四市場個股代號", "TW/US/HK/JP ticker"), T("查個股模擬 K 線", "View stock candles"))
             + '<div class="ks-grid">' + "".join(cards)
             + '</div><small>' + T("上方數字為收盤報酬中位數。模擬區間曾低估波動。點選指數查看模擬日 K、基準比較及逐日成績。",
                                   "Median returns and simulated ranges. Ranges have understated volatility. Open an index for candles and scores.")
@@ -107,4 +107,9 @@ def publish(out: Path):
         return
     dest.mkdir(exist_ok=True, parents=True)
     for name, output in FILES.items():
-        (dest / output).write_bytes((PUBLISHED / name).read_bytes())
+        data = (PUBLISHED / name).read_bytes()
+        if name == "report.html":
+            # Upgrade the query form on earlier index reports without regenerating any forecast.
+            data = data.replace("台美個股代號".encode(), "台、美、港、日個股代號".encode())
+            data = data.replace("2330、6488、NVDA、BRK.B".encode(), "2330、NVDA、0700.HK、7203.T".encode())
+        (dest / output).write_bytes(data)

@@ -8,10 +8,11 @@ import path from "node:path";
 import {advance,read,save,historySymbols} from "./stock_daily.mjs";
 import {tradingWindow,stockFile} from "./stocks/market.mjs";
 import {json} from "./stock_engine.mjs";
-import {assigned,jobs,cached,mergeBook,compact,universe,reducePlan,plan} from "./universe.mjs";
+import {hkBulletin,assigned,jobs,cached,mergeBook,compact,universe,reducePlan,plan} from "./universe.mjs";
 import {addReplay,compare,isCurrent,previous,loadBook} from "./stocks/tracking.mjs";
 import {parseDaily,supplement} from "./tw_quotes.mjs";
-import {prepare,readChart} from "./stocks/market.mjs";
+import {dueMarkets,missingMarket} from "./catchup.mjs";
+import {prepare,readChart,matchHK,candidates,board,resolveInput,beforeOpen,qualityNote} from "./stocks/market.mjs";
 import {decode} from "./stocks/screen.mjs";
 
 const cal=json("sessions");
@@ -25,6 +26,79 @@ function tmp(t){
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
   return dir;
 }
+
+test("HKEX two-line bulletin and secondary half-session candles never substitute bids or zero-volume days",()=>{
+  const proof=hkBulletin('DATE: 24 DEC 2026\n<a name = "quotations">\n*  700 TENCENT HKD 100 103 106 12,000\n      104 99 97 1,256,733\n',"2026-12-24");
+  assert.deepEqual(proof["0700.HK"],[100,106,97,104,12000]);
+  const days=["2026-12-21","2026-12-22","2026-12-23","2026-12-24"];
+  const raw={market:"hk",symbol:"0700.HK",rows:days.map(d=>[d,99,101,98,100])};
+  raw.rows[3]=[days[3],null,102,102,102];
+  const quote=days.map(d=>[d,99,100,101,98,150]);
+  quote[3]=[days[3],101,104,106,97,12000];
+  const ref={[days[3]]:proof};
+  assert.deepEqual(matchHK(raw,quote,ref).rows[3],[days[3],101,106,97,104]);
+  assert.equal(matchHK(raw,quote,{[days[3]]:{}}),raw);
+  quote[3][5]=0;assert.equal(matchHK(raw,quote,ref),raw);
+  quote[3][5]=10;assert.equal(matchHK(raw,quote,ref),raw);
+  quote[3][5]=12000;quote[1][2]=99;assert.equal(matchHK(raw,quote,ref),raw);
+  quote[1][2]=100;raw.rows[3][1]=102;assert.equal(matchHK(raw,quote,ref),raw);
+});
+
+test("HK and JP require unambiguous inputs and the exchange's own timezone and currency",()=>{
+  assert.deepEqual(candidates(" ００７００.hk "),["0700.HK"]);
+  assert.deepEqual(candidates("700.hk"),["0700.HK"]);
+  assert.deepEqual(candidates("285a.jp"),["285A.T"]);
+  assert.deepEqual(candidates("7203"),["7203.TW","7203.TWO"]);
+  assert.equal(resolveInput("7203","jp"),"7203.T");
+  assert.equal(resolveInput("700","hk"),"0700.HK");
+  assert.equal(resolveInput("BRK.B","us"),"BRK-B");
+  assert.equal(board("T"),"us");
+  assert.throws(()=>resolveInput("0700.HK","tw"),/MARKET/);
+  for(const bad of ["0000.HK","../0700.HK","ABC.HK","7.T","ABCD.JP","7203.T.HK"])assert.throws(()=>candidates(bad));
+  const q={open:[55],high:[57],low:[54],close:[56],volume:[500]};
+  for(const [symbol,market,currency,zone] of [["0700.HK","hk","HKD","Asia/Hong_Kong"],["285A.T","jp","JPY","Asia/Tokyo"]]){
+    const info={symbol,currency,exchangeTimezoneName:zone,instrumentType:"EQUITY"};
+    const chart=meta=>readChart({chart:{result:[{meta,timestamp:[1798074000],indicators:{quote:[q]}}]}},symbol);
+    assert.equal(chart(info).market,market);
+    assert.equal(chart({...info,currency:"USD"}),null);
+    assert.equal(chart({...info,exchangeTimezoneName:"Asia/Taipei"}),null);
+  }
+});
+
+test("local close and next opening gate, Christmas, half days and New Year differ by exchange",async()=>{
+  const d=(mk,t)=>tradingWindow(cal,mk,Date.parse(t))[39];
+  assert.equal(d("hk","2026-12-28T08:29:59Z"),"2026-12-24");
+  assert.equal(d("jp","2026-12-28T06:59:59Z"),"2026-12-25");
+  assert.equal(d("hk","2026-12-28T08:30Z"),"2026-12-28");
+  assert.equal(d("jp","2026-12-28T07:00Z"),"2026-12-28");
+  assert.equal(d("hk","2027-01-03T14:00Z"),"2026-12-31");
+  assert.equal(d("jp","2027-01-03T14:00Z"),"2026-12-30");
+  for(const [market,symbol,opens] of [["jp","7203.T","2026-12-29T00:00Z"],["hk","0700.HK","2026-12-29T01:00Z"]]){
+    const open=Date.parse(opens),days=tradingWindow(cal,market,open-1);
+    assert.equal(beforeOpen(market,days[40],open-1),true);
+    assert.equal(beforeOpen(market,days[40],open),false);
+    const q={market,symbol,rows:days.map(d=>[d,98,103,97,100])};
+    const b=await fresh(open-1,q);
+    assert.equal(b.records[0].asof,"2026-12-28");
+    assert.equal((await fresh(open,q)).records.length,0);
+    q.rows[33][1]=null;
+    assert.ok(qualityNote(q,cal,"GAP",open).includes("39/40"));
+    assert.ok(qualityNote(q,cal,"GAP",open).includes(days[33]));
+  }
+});
+
+test("missed schedules only catch up after the local close on real sessions and never overlap",async()=>{
+  const now=Date.parse("2026-12-28T10:02:00Z");
+  assert.deepEqual(dueMarkets(cal,now).map(x=>x.mk),["tw","jp","hk"]);
+  assert.deepEqual(dueMarkets(cal,Date.parse("2026-12-26T10:02Z")),[]);
+  const state=async market=>({market,asof:market==="tw"?"2026-12-28":"2026-12-24",items:[]});
+  assert.equal(await missingMarket(cal,[],state,now),"jp");
+  assert.equal(await missingMarket(cal,[{status:"queued"}],state,now),null);
+  const r={display_title:"Kronos · jp",status:"completed",created_at:"2026-12-28T09:22Z"};
+  assert.equal(await missingMarket(cal,[r],state,now),"hk");
+  assert.equal(await missingMarket(cal,[],async market=>({market,asof:"2026-12-28",items:[]}),now),null);
+  assert.deepEqual(dueMarkets(cal,Date.parse("2026-12-28T23:15Z")).map(x=>x.mk),["us"]);
+});
 
 test("reserved Windows stems round-trip without changing the exchange symbol",async t=>{
   const dir=tmp(t);

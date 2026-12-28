@@ -1,7 +1,7 @@
 import {fetchScreen,decode,overview,coverage} from "./screen.mjs";
 // Load only public, precomputed summaries when comparison is requested. Never run a model here.
 import {compare,loadBook} from "./tracking.mjs";
-import {board} from "./market.mjs";
+import {board,venues,markets} from "./market.mjs";
 import {symbols} from "./watch.mjs";
 
 const $=id=>document.getElementById(id);
@@ -32,7 +32,7 @@ function plot(group,h,metric,offset=0,existing=null){
   const rows=all.slice(offset,offset+25);
   const good=all.filter(r=>r.value!==null);
   const ref=rows[0];
-  const market=ref.market==="tw"?"台股":"美股";
+  const market=venues[ref.market].label;
   const panel=existing||node($("comparePanels"),"div","kn-panel");
   panel.replaceChildren();
   node(panel,"h3","",market+" · "+(accuracy?"核對至 "+ref.through:"起點 "+ref.asof+" → "+ref.day)+" · "+all.length+" 檔");
@@ -142,6 +142,11 @@ function render(){
         s:{...score,upN:0,upTotal:0,downN:0,downTotal:0}});
     }else if(!x.status)take(decode(x,h));
   }
+  coverage($("coverageStatus"),screens,(mk,days)=>{
+    $("groupMarket").value=mk;$("groupHorizon").value=String(days);
+    $("groupMetric").value="accuracy";$("order").value="desc";
+    render();$("comparePanels").scrollIntoView({block:"start"});
+  },{market,query,sector});
   overview($("summaries"),aggregate,h,name=>{$("sector").value=name;render();});
   $("comparePanels").replaceChildren();
   $("compareLegend").innerHTML=metric==="range"?
@@ -149,7 +154,7 @@ function render(){
     metric==="risk"?"從 0% 到 100% 比較模擬期間曾跌至少 5% 的路徑比例。":
     metric==="error"?"收盤平均絕對誤差率越低，預測越接近實際。缺價與未到期不列入。":
     metric==="coverage"?"涵蓋率為實際收盤落在 P10 到 P90 之間的比例。":"方向依收盤相對起點的漲、跌、平計算。缺報價及未到期都不列入分母。";
-  if(!groups.size)node($("comparePanels"),"p","sub","此篩選條件尚無可讀取的封存。");
+  if(!groups.size)node($("comparePanels"),"p","sub","此篩選條件尚無可排名的封存。未完成的個股可在上方查看原因。");
   for(const key of [...groups.keys()].sort())plot(groups.get(key),h,metric);
 }
 
@@ -161,7 +166,6 @@ async function show(){
   status.textContent="讀取已封存的個股資料…";
   const books=[],failed=[];
   try {
-    const markets=["tw","us"];
     const states=await Promise.allSettled(markets.map(fetchScreen));
     screens=states.filter(x=>x.status==="fulfilled").map(x=>x.value);
     const list=await symbols.catch(()=>[]);
@@ -189,15 +193,14 @@ async function show(){
     if(options.includes(old))$("sector").value=old;
     const total=screens.reduce((n,b)=>n+b.items.length,0)+legacy.length;
     const count=loaded.filter(r=>!r.status).length;
-    status.textContent="已讀取 "+count+" / "+total+" 檔。點橫條讀註解，點代號看 K 線。";
-    if(missing.length)status.textContent+=" "+missing.map(m=>m==="tw"?"台股":"美股").join("、")+"摘要暫無資料。"+(books.length?"另顯示可讀取的歷史封存。":"");
+    status.textContent="已讀取 "+count+" / "+total+" 檔。下方顯示市場、產業與搜尋範圍內的封存比例。至少核對筆數只篩選排行及圖表，點代號看 K 線。";
+    if(missing.length)status.textContent+=" "+missing.map(m=>venues[m].label).join("、")+"摘要暫無資料。"+(books.length?"另顯示可讀取的歷史封存。":"");
     if(failed.length)status.textContent+=" 暫無資料的代號為 "+failed.join("、")+"。";
-    coverage($("coverageStatus"),screens);
     render();
   }catch{
     loaded=null;status.textContent="追蹤清單暫時無法讀取，請重試。";
   }finally{
-    if(!loaded || failed.length||screens.length<2){
+    if(!loaded || failed.length||screens.length<markets.length){
       const retry=node(status,"button","","重試");
       retry.onclick=()=>{loaded=null;show();};
     }

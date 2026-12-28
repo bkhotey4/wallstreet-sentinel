@@ -1,7 +1,7 @@
 import {symbols,fallback} from "./watch.mjs";
 import {loadBook,frozenForecast,replayBook,previous,addReplay,isCurrent} from "./tracking.mjs";
 import {present,resetTracking} from "./overlay.mjs";
-import {candidates,messages,prepare} from "./market.mjs";
+import {resolveInput,venues,messages,prepare,qualityNote} from "./market.mjs";
 const $=selector=>document.querySelector(selector);
 const form=$("#lookup"), input=$("#symbol"), result=$("#result"), status=$("#status"), progress=$("progress");
 const api=location.hostname.endsWith(".github.io")?"https://wallstreet-sentinel.pages.dev/api/kronos":"/api/kronos";
@@ -67,8 +67,8 @@ function draw(data) {
 
 function render(data) {
   const {symbol,market,asof,ref,points}=data;
-  $("#title").textContent=symbol+" · "+(market==="tw"?"台股":"美股");
-  $("#basis").textContent=asof+" 收盤 "+price(ref)+" "+(market==="tw"?"TWD":"USD");
+  $("#title").textContent=symbol+" · "+venues[market].label;
+  $("#basis").textContent=asof+" 收盤 "+price(ref)+" "+venues[market].currency;
   const delta=p=>'<b class="'+(p>=ref?"up":"down")+'">'+percent(p/ref-1)+'</b>';
   $("#horizons").innerHTML=[5,12].map(n=>{
     const r=points[n-1];
@@ -107,15 +107,13 @@ async function lookup(value,update=true) {
   $("#pastStatus").textContent="";
   result.hidden=true;
   status.className="";
-  let dates;
+  let dates,quotes;
   try {
-    candidates(value);
-    value=value.normalize("NFKC").trim().toUpperCase();
+    value=resolveInput(value,$("#venue").value);
     input.value=value;
     const suffix="?symbol="+encodeURIComponent(value);
     if(update) history.replaceState(null,"",suffix);
     busy("核對 "+value+" 的行情與交易日…",5);
-    let quotes;
     [quotes,dates]=await Promise.all([api+suffix,"./sessions.json"].map(async url=>{
       const r=await fetch(url,{credentials:"omit",signal:AbortSignal.timeout(40000)});
       return r.json();
@@ -200,7 +198,7 @@ async function lookup(value,update=true) {
     worker.postMessage(data);
   } catch(e) {
     if (id!==request) return;
-    if (e.message!=="SYMBOL") {
+    if (!["SYMBOL","MARKET"].includes(e.message)) {
       const old=await previous(value).catch(()=>null);
       if(id!==request) return;
       if(old) {
@@ -216,13 +214,15 @@ async function lookup(value,update=true) {
       }
     }
     fail(e.message in messages ? e.message : "FEED");
+    status.textContent+=qualityNote(quotes,dates,e.message);
   }
 }
 
 form.addEventListener("submit",e=>{e.preventDefault();lookup(input.value);});
-for(const b of document.querySelectorAll(".examples button")) b.onclick=()=>lookup(b.textContent);
+for(const b of document.querySelectorAll(".examples button")) b.onclick=()=>{$("#venue").value="";lookup(b.textContent);};
 window.addEventListener("resize",()=>{if(current) draw(current);});
-const symbol=new URLSearchParams(location.search).get("symbol");
+const params=new URLSearchParams(location.search),symbol=params.get("symbol");
+if(Object.hasOwn(venues,params.get("market")))$("#venue").value=params.get("market");
 if (symbol!=null) lookup(symbol,false);
 
 symbols.then(list=>{

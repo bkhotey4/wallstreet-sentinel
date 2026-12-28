@@ -11,6 +11,7 @@ from .kronos_shadow import ROOT, URL
 
 LAB = ROOT / "experiments" / "kronos"
 _gate = asyncio.Lock()
+CURRENCIES = {"tw": "TWD", "us": "USD", "hk": "HKD", "jp": "JPY"}
 
 
 def run_model(symbol, origin=None):
@@ -58,7 +59,7 @@ def chart(data):
         return 48 + i * 38, int(370 - 268 * (price - low) / spread)
 
     label(30, 29, data["symbol"] + "    /    Kronos-mini", 25, ink)
-    label(1020, 29, "As of " + data["asof"] + "    |    " + ("TWD" if data["market"] == "tw" else "USD"), anchor="rm")
+    label(1020, 29, "As of " + data["asof"] + "    |    " + CURRENCIES[data["market"]], anchor="rm")
     label(30, 69, "12 daily candles")
     label(500, 69, "12 simulated candles   /   P10-P90 close", color="#1755aa")
     draw.rectangle((485, 86, 941, 387), fill="#f1f7ff")
@@ -141,7 +142,7 @@ def response(data):
     symbol, ref = data["symbol"], data["ref"]
     card = discord.Embed(title=f"{symbol} · Kronos-mini 模擬日 K ↗", color=0x196AC3,
                          url=URL + "stocks/?symbol=" + symbol,
-                         description=f'{data["asof"]} 收盤 {ref:,.2f} {"TWD" if data["market"] == "tw" else "USD"}'
+                         description=f'{data["asof"]} 收盤 {ref:,.2f} {CURRENCIES[data["market"]]}'
                                      " ｜ 40 日行情，64 條模擬路徑\n左側 12 根實際日 K，右側為模擬中位數。紅漲綠跌，藍帶為收盤 P10–P90。")
     for i in (5, 12):
         row = data["points"][i-1]
@@ -194,7 +195,7 @@ async def lookup(it, symbol, origin=None):
         except ValueError:
             return await it.response.send_message("請填入 YYYY-MM-DD 或 replay。", ephemeral=True)
     if len(symbol) > 16 or not symbol.strip():
-        return await it.response.send_message("請輸入台美股代號，例如 2330 或 NVDA。", ephemeral=True)
+        return await it.response.send_message("請輸入個股代號，例如 2330、NVDA、0700.HK 或 7203.T。", ephemeral=True)
     if _gate.locked():
         return await it.response.send_message("個股模型使用中，請稍後再試，或直接查詢 " + URL + "stocks/", ephemeral=True)
     async with _gate:

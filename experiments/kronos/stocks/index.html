@@ -161,7 +161,24 @@ main{padding:16px 10px 34px}section{padding:14px}form label{width:100%}button{pa
 #comparePanels .kn-note{overflow-wrap:anywhere}
 #watchSearch{width:min(225px,100%);font-size:15px;padding:6px 9px}
 #watchCount{font-size:14px;margin:7px 0}
-#coverageStatus{font-size:14px}
+#venue{font:inherit;padding:9px;color:var(--ink);background:white;border-radius:8px;border:1px solid #a1b6c7}
+#coverageStatus{font-size:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px;margin-top:12px;align-items:start}
+.kn-cover{border:1px solid var(--rule);border-radius:10px;padding:12px 14px;min-width:0}
+.kn-cover p{margin:5px 0;font-size:13px}
+.kn-cover h3{font-size:15px;display:flex;align-items:baseline;gap:10px;justify-content:space-between;flex-wrap:wrap;margin:0}
+.kn-cover h3 strong{color:var(--down);font-size:20px}
+.kn-cover .kn-track{display:flex;height:9px;overflow:hidden;border-radius:4px;margin:7px 0 10px;background:#e1e8ef}
+.kn-cover summary{margin:7px 0;font-size:13px}
+.kn-cover details :is(input,select){font:inherit;width:100%;border:1px solid #b6c6d8;border-radius:6px;padding:7px;color:var(--ink);background:white;margin-top:4px}
+.kn-cover details a{display:block;font-size:13px;overflow-wrap:anywhere;padding:4px;border-bottom:1px solid #eef2f6}
+.kn-missing-pages{margin:8px 0 0;font-size:13px;align-items:center;gap:6px;flex-wrap:wrap}
+.kn-missing-pages button{padding:5px;font-size:12px;color:var(--blue);background:var(--pale)}
+.kn-missing-pages button:disabled{opacity:.5}
+.kn-cover .kn-rate{grid-template-columns:60px minmax(20px,1fr) auto}
+.kn-cover .kn-rate div:empty{height:1px;border-top:1px dashed #cedce8}
+.kn-cover .kn-rate button{white-space:nowrap;font-size:12px;padding:3px;color:var(--blue);background:var(--pale);border-radius:4px}
+.kn-cover .kn-rate span{font-size:12px}
+@media(max-width:480px){#lookup{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}#lookup input,#lookup button{grid-column:1/-1;width:100%;min-width:0}#venue{width:100%}}
 @media(max-width:660px){
  #compare .kn-filter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  #compare .kn-filter .kn-wide{grid-column:span 2}
@@ -175,28 +192,29 @@ main{padding:16px 10px 34px}section{padding:14px}form label{width:100%}button{pa
 <main>
 <nav><strong>WALLSTREET SENTINEL</strong><span><a href="../">台美指數</a>　<a href="../../#forecast">預測中心</a></span></nav>
 <header><div><h1>Kronos 個股模擬 K 線</h1>
-<p class="sub">台股上市、上櫃與美股 · 以最近 40 個完整交易日模擬未來 12 日</p></div>
+<p class="sub">台股上市與上櫃、美股、港股、日股 · 以最近 40 個完整交易日模擬未來 12 日</p></div>
 <span class="tag">影子模式 · 正式權重 0%</span></header>
 <section aria-label="查詢個股">
 <form id="lookup" method="get">
 <label for="symbol"><b>股票代號</b></label>
-<input id="symbol" name="symbol" placeholder="輸入 2330 或 NVDA" maxlength="16" required autocomplete="off" spellcheck="false" autocapitalize="characters">
+<select id="venue" aria-label="查詢市場"><option value="">自動辨識</option><option value="tw">台股</option><option value="us">美股</option><option value="hk">港股</option><option value="jp">日股</option></select>
+<input id="symbol" name="symbol" placeholder="2330、NVDA、0700.HK、7203.T" maxlength="16" required autocomplete="off" spellcheck="false" autocapitalize="characters">
 <button>查詢 K 線</button>
 </form>
 <div class="examples">直接試試
-<button>2330</button><button>6488</button><button>NVDA</button><button>BRK.B</button>
-<span>台股可指定 .TW 或 .TWO</span></div>
+<button>2330</button><button>6488</button><button>NVDA</button><button>BRK.B</button><button>0700.HK</button><button>7203.T</button><button>285A.T</button>
+<span>自動辨識時，純數字預設台股，可指定 .TW 或 .TWO。選擇港股或日股後可直接輸入當地代號。</span></div>
 <details id="watch"><summary>查看每日自動追蹤的個股</summary><input id="watchSearch" type="search" placeholder="篩選封存代號" aria-label="篩選封存代號"><p id="watchCount" role="status"></p><div id="watchlist"></div>
-<p class="sub">每日收盤後依本站台美股名單分批封存，含台股 ETF。未滿 40 個交易日或有缺價的股票待資料完整再計算。一般查詢不會公開你的搜尋代號。<a href="https://github.com/bkhotey4/wallstreet-sentinel/actions/workflows/kronos.yml">管理員新增追蹤</a></p></details>
+<p class="sub">每日收盤後依本站四市場名單分批封存，含台股 ETF。未滿 40 個交易日或有缺價的股票待資料完整再計算。一般查詢不會公開你的搜尋代號。<a href="https://github.com/bkhotey4/wallstreet-sentinel/actions/workflows/kronos.yml">管理員新增追蹤</a></p></details>
 <div id="status" role="status">有封存的個股可直接看圖。即時計算首次需下載約 45 MB，可在本機快取。</div>
 <a id="jump" href="#tracking" hidden>查看預測與實際 K 線疊圖、命中率 ↓</a>
 <progress max="100" hidden aria-label="模擬進度"></progress>
 </section>
 <section aria-label="追蹤股橫向比較">
-<details id="compare"><summary>台美股比較圖 · 全市場追蹤</summary>
-<p class="sub">依本站台美股名單分批更新。只比較同市場、同起點的事前預測，回放不計成績。點選代號可看 K 線與原始數字。</p>
+<details id="compare"><summary>台美港日個股比較圖</summary>
+<p class="sub">依本站四市場名單分批更新。只比較同市場、同起點的事前預測，回放不計成績。點選代號可看 K 線與原始數字。</p>
 <div class="row kn-filter">
-<label>市場 <select id="groupMarket"><option value="all">台股與美股</option><option value="tw">台股</option><option value="us">美股</option></select></label>
+<label>市場 <select id="groupMarket"><option value="all">全部市場</option><option value="tw">台股</option><option value="us">美股</option><option value="hk">港股</option><option value="jp">日股</option></select></label>
 <label>期間 <select id="groupHorizon"><option value="1">第 1 日</option><option value="5" selected>第 5 日</option><option value="12">第 12 日</option></select></label>
 <label class="kn-wide">指標 <select id="groupMetric"><option value="range">模擬報酬與區間</option><option value="risk">期間曾跌至少 5% 的路徑比例</option><option value="accuracy">事前方向命中率</option><option value="error">收盤平均絕對誤差率</option><option value="coverage">P10–P90 涵蓋率</option></select></label>
 <label>產業 <select id="sector"><option value="">全部產業</option></select></label>
@@ -240,7 +258,7 @@ main{padding:16px 10px 34px}section{padding:14px}form label{width:100%}button{pa
 </section>
 <div class="note">
 <p>個股由 Kronos-mini 即時計算。每次抽樣 64 條路徑，分別取每天開、高、低、收的中位數。若四價不合 K 線關係，圖上只標收盤點。藍帶表示模擬分布中間 80%，實際價格可能超出範圍。</p>
-<p>採用 Yahoo Finance 日 K，台北 14 時、美東 17 時後才納入當日收盤。台股每日追蹤遇單日缺價，僅在前後交易日四價吻合且當天確有成交時，採用證交所或櫃買中心日 K。資料不足或尚未更新時暫停預測。個股仍在追蹤驗證，不計入正式評分、指數成績或警報。</p>
+<p>採用 Yahoo Finance 日 K，依各地時間，台股 14:00、日股 16:00、港股 16:30、美股 17:00 後才納入當日收盤。台股每日追蹤遇單日缺價，僅在前後交易日四價吻合且當天確有成交時，採用證交所或櫃買中心日 K。港股半日市遇零量占位資料時，以騰訊財經或東方財富未復權行情核對先前交易日。每日批次取得港交所報表時，再核對前收、高低收與成交量。資料不足或尚未更新時暫停預測。個股仍在追蹤驗證，不計入正式評分、指數成績或警報。</p>
 <p>Discord 輸入 <code>/kronos symbol:2330</code> 或 <code>/kronos symbol:NVDA</code>。選填 <code>origin:YYYY-MM-DD</code> 查指定封存，或用 <code>origin:replay</code> 查歷史回放。網站依股票代號讀取公開行情與追蹤檔，尚無封存時在你的裝置上運算。</p>
 <p><a href="https://huggingface.co/NeoQuasar/Kronos-mini">Kronos-mini</a> · <a href="https://huggingface.co/NeoQuasar/Kronos-Tokenizer-2k">Tokenizer</a> · <a href="./LICENSE-Kronos.txt">MIT 授權</a></p>
 </div>

@@ -4,8 +4,8 @@
 
 [台積電疊圖](https://wallstreet-sentinel.pages.dev/kronos/stocks/?symbol=2330#tracking)與 [NVDA 疊圖](https://wallstreet-sentinel.pages.dev/kronos/stocks/?symbol=NVDA#tracking)可選擇預測起點。藍框為預測，紅綠實心為實際。Discord 的 `/kronos symbol:2330` 同時顯示最新預測和疊圖，可選填 `origin:2026-12-24` 指定已封存日期或 `origin:replay` 檢視回放。回覆僅本人可見。
 
-- [全市場比較](https://wallstreet-sentinel.pages.dev/kronos/stocks/#compare)依公開站當期的 `market/tw.json` 和 `market/us.json` 擴充。台股包含上市、上櫃與名單中的 ETF。美股依本站市值篩選，預設門檻 10 億美元。母體、當期成功封存與所有歷史封存分別計數。退場標的保留歷史檔。查詢不會更動公開名單。
-- [每日排程](https://github.com/bkhotey4/wallstreet-sentinel/actions/workflows/kronos.yml)於台北時間 14:37 和 16:37 更新台股，06:37 和 08:37 更新前一晚美股，第二次重試缺漏。GitHub Actions 可能延遲。維護者可選市場執行 Run workflow，另填代號可加入長期追蹤。原有 24 檔列為優先和備援。
+- [全市場比較](https://wallstreet-sentinel.pages.dev/kronos/stocks/#compare)依公開站當期的 `market/tw.json` 、`market/us.json`、`market/hk.json` 與 `market/jp.json` 擴充。台股包含上市、上櫃與名單中的 ETF。美股依本站市值篩選，預設門檻 10 億美元。母體、當期成功封存與所有歷史封存分別計數。退場標的保留歷史檔。查詢不會更動公開名單。
+- [每日排程](https://github.com/bkhotey4/wallstreet-sentinel/actions/workflows/kronos.yml)於台北時間 14:37 和 16:37 更新台股，15:17 和 18:17 更新日股，16:47 和 19:47 更新港股，06:37 和 08:37 更新前一晚美股，第二次重試缺漏。GitHub Actions 可能延遲。維護者可選市場執行 Run workflow，另填代號可加入長期追蹤。原有 24 檔列為優先和備援。
 - `universe.mjs plan` 固定本輪名單與日曆，只安排待更新的檔案。工作量最多分成 12 批，每批三個獨立 Node 程序。每個程序各載入一次模型，按代號與日期固定抽樣。工作階段沒有推送權限。最後由單一程序重新核對行情、日期、舊紀錄與價基，合併成功項目。逾時、行情失敗、日 K 不足、價基異動與個別批次缺漏各自標記，不能覆蓋舊預測。錯過開盤時間不補造。
 - 台股排程另按已收盤日期快取 證交所每日收盤行情及櫃買中心上櫃行情。僅用來補連續 40 根日 K 中間的單日缺口。代號、板別與交易日須相符，當日必須有成交，前後兩日四價差異須在萬分之一內。資料商標為零成交量且四價完全相同的占位列視為缺價，實際有量的一價成交則保留。若部分價格已知，也必須一致。缺首尾、連續缺價與價格衝突都不補，原始封存不改寫。
 - 網站掃描可將未調整股息的 Yahoo 日 K 寫入獨立快取 `data_cache/kronos_quotes`。只共用日期、股票代號、市場、取樣時間及四價。還原時重驗資料日和完整性，短序列必須與歷史至少重疊三天且收盤一致。失效就另取報價。既有分析繼續使用調整後收盤價。
@@ -15,7 +15,15 @@
 - 疊圖優先顯示最近一筆已完整核對的起點，沒有時顯示已經部分到期的起點，沒有到期樣本時標示等待中或顯示已存在的歷史回放。新納入股票可在有 52 根完整日 K 時按鈕試算回放，Discord 可指定 `origin:replay`。回放只用前 40 根模擬後 12 根，與正式統計分開。個股保持影子模式，不影響正式分數或警報。
 - 離線測試可在此目錄跑 `node --test test_tracking.mjs test_universe.mjs`。舊的 `stock_daily.mjs` 命令僅適用於小型隔離測試，正式更新請用上述工作流程。日曆來自網站建置，無法取得時退回程式隨附的日曆。排程只會更新資料分支。
 
-## 台美個股查詢
+## 台、美、港、日個股查詢
+
+網站可選市場，直接輸入港股 700 或日股 7203。自動辨識與 Discord 請用 `0700.HK`、`7203.T`、`285A.T`。純數字仍按台股上市、上櫃的次序查。個股按 TWD、USD、HKD、JPY 計價。指數影子實驗仍為台灣加權及標普 500。
+
+港股採用本站港交所主板名單，日股為東證 Prime、Standard、Growth。港股名單沒有細分產業。日曆核對 [港交所 2026](https://www.hkex.com.hk/-/media/HKEX-Market/Services/Circulars-and-Notices/Participant-and-Members-Circulars/SEHK/2025/cc_SEHK_CT_075_2025.pdf)、[2027](https://www.hkex.com.hk/-/media/HKEX-Market/Services/Circulars-and-Notices/Participant-and-Members-Circulars/SEHK/2026/cc_SEHK_CT_077_2026.pdf) 與 [JPX 休市表](https://www.jpx.co.jp/english/corporate/about-jpx/calendar/)。新增年度應先更新 sessions.json 與半日市清單，未來交易日不足 12 天時停算。日股當地 16 時、港股 16 時 30 分才採當日行情。港股封存在下一交易日 9 時開市前時段開始前截止。
+
+港股半日市的零量占位 K 線用騰訊財經或東方財富未復權日 K 補缺，須有成交且前三個可用交易日的四價一致。排程能讀到港交所報表時加驗前收、高低收與成交量。報表裡的買賣報價不能當開盤價。
+
+雲端心跳每十分鐘檢查交易日與最近封存。達行情採計時間滿一小時、沒有進行中批次且摘要尚未更新才可補跑。每個市場單日最多兩次手動或心跳觸發的補跑嘗試，正在執行的批次與已更新的日期跳過。
 
 [個股模擬日 K](https://wallstreet-sentinel.pages.dev/kronos/stocks/?symbol=2330)與 Discord 的 `/kronos symbol:NVDA` 共用 `stocks/market.mjs` 和 `stocks/engine.mjs`。純數字先查上市再查上櫃，也能明確指定 `2330.TW` 或 `6488.TWO`。美股類別股可用 `BRK.B`。Discord 個股結果只有提問者可見。兩欄都不填仍顯示兩大指數。
 

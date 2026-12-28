@@ -2,13 +2,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import {pathToFileURL} from "node:url";
-import {board,candidates,prepare,beforeOpen,tradingWindow,getQuotes,stockFile} from "./stocks/market.mjs";
+import {board,hkHalfDays,markets,venues,candidates,resolveInput,prepare,beforeOpen,tradingWindow,getQuotes,stockFile} from "./stocks/market.mjs";
 import {validate,horizons,compare,evaluate} from "./stocks/tracking.mjs";
 import {snapshots,supplement} from "./tw_quotes.mjs";
 import {engine,json} from "./stock_engine.mjs";
 import {advance,read,save,quotes,historySymbols} from "./stock_daily.mjs";
 
-const markets=["tw","us"], site="https://wallstreet-sentinel.pages.dev/";
+const site="https://wallstreet-sentinel.pages.dev/";
 const seed=read(new URL("./stock_watch.json",import.meta.url));
 const symbols=s=>typeof s==="string" && candidates(s)[0]===s;
 const text=x=>typeof x==="string"?x.trim().slice(0,80):"";
@@ -44,7 +44,7 @@ async function published(part){
 
 // Label market regimes only with the benchmark available at each origin, never the outcome.
 async function regime(mk,window){
-  const sym=mk==="tw"?"^TWII":"^GSPC";
+  const sym=venues[mk].index;
   for(const host of ["query1","query2"]){
     try{
       const r=await fetch("https://"+host+".finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(sym)+"?range=3mo&interval=1d",
@@ -52,7 +52,7 @@ async function regime(mk,window){
       const data=await r.json(),result=data.chart.result[0];
       if(result.meta.symbol!==sym||result.meta.instrumentType!=="INDEX")continue;
       const q=result.indicators.quote[0].close;
-      const fmt=new Intl.DateTimeFormat("sv-SE",{timeZone:mk==="tw"?"Asia/Taipei":"America/New_York"});
+      const fmt=new Intl.DateTimeFormat("sv-SE",{timeZone:venues[mk].zone});
       const prices=new Map(result.timestamp.map((t,i)=>[fmt.format(t*1000),q[i]]));
       const values=window.slice(20,40).map(d=>prices.get(d));
       if(values.every(x=>Number.isFinite(x)&&x>0))return values[19]>=values.reduce((a,b)=>a+b,0)/20?"above":"below";
@@ -86,11 +86,13 @@ export function selectUniverse(data,mk,history,manual=[],prev=null){
 
 export async function plan(history,market,add="",now=Date.now(),source=published,tag=regime){
   if(![...markets,"all"].includes(market))throw Error("MARKET");
-  const calendar=await source("kronos/stocks/sessions.json").catch(()=>json("sessions"));
+  const bundled=json("sessions");
+  const live=await source("kronos/stocks/sessions.json").catch(()=>null);
+  const calendar={...bundled,...live};
   const manual=optional(path.join(history,"screen/manual.json"),[]);
   let requested="";
   if(add){
-    requested=(await getQuotes(add)).symbol;
+    requested=(await getQuotes(resolveInput(add,market==="all"?"":market))).symbol;
     if(market!=="all"&&board(requested)!==market)throw Error("MARKET");
     if(!manual.includes(requested))manual.push(requested);
   }
@@ -162,6 +164,43 @@ export function cached(s,calendar,dir,now,history){
   }catch{return null;}
 }
 
+// Parse the two-line HKEX quotation table only. Its ask and bid are not opening prices.
+export function hkBulletin(html,day){
+  const date=new Date(day+"T00:00:00Z");
+  const tag=date.getUTCDate()+" "+date.toLocaleString("en-US",{timeZone:"UTC",month:"short"}).toUpperCase()+" "+date.getUTCFullYear();
+  if(!html.slice(0,2000).replace(/\s+/g," ").includes("DATE: "+tag))throw Error("HK_DATE");
+  const start=html.indexOf('name = "quotations"');
+  if(start<0)throw Error("HK_TABLE");
+  const lines=html.slice(start).split(/<a name/i,1)[0].split(/\r?\n/);
+  const results={};
+  for(let i=0;i+1<lines.length;i++){
+    const row=/^[*\s]*(\d{1,4})\s+.+?\s+HKD\s+([\d.]+)\s+\S+\s+([\d.]+)\s+([\d,]+)\s*$/.exec(lines[i]);
+    if(!row)continue;
+    const next=/^\s+([\d.]+)\s+\S+\s+([\d.]+)\s+[\d,]+\s*$/.exec(lines[i+1]);
+    if(!next)continue;
+    const s=row[1].padStart(4,"0")+".HK";
+    const values=[+row[2],+row[3],+next[2],+next[1],Number(row[4].replaceAll(",",""))];
+    if(values.every(v=>Number.isFinite(v)&&v>0)&&!results[s])results[s]=values;
+  }
+  return results;
+}
+
+async function hongKongDaily(days){
+  const proof={};
+  for(const day of days.filter(d=>hkHalfDays.includes(d))){
+    try{
+      const url="https://www.hkex.com.hk/eng/stat/smstat/dayquot/d"+day.slice(2).replaceAll("-","")+"e.htm";
+      const r=await fetch(url,{signal:AbortSignal.timeout(22000)});
+      if(!r.ok)throw Error("HK_HTTP");
+      const prices=hkBulletin(await r.text(),day);
+      if(Object.keys(prices).length<300)throw Error("HK_PARTIAL");
+      proof[day]=prices;
+      console.log("HKEX",day,"verified quotations",Object.keys(prices).length);
+    }catch{console.warn("::warning::HKEX bulletin unavailable for "+day);}
+  }
+  return proof;
+}
+
 export async function worker(task,out,part,lane,lanes,limit=80*60*1000){
   const end=Date.now()+limit;
   let forecast,hit=0,repaired=0;
@@ -179,7 +218,7 @@ export async function worker(task,out,part,lane,lanes,limit=80*60*1000){
       const days=tradingWindow(task.calendar,mk);
       if(days[39]!==m.asof)throw Error("LATE");
       const reused=task.quotes?.[s];
-      const raw=reused||await quotes(s);
+      const raw=reused||await quotes(s,task.hkDaily);
       if(raw.symbol!==s)throw Error("FEED");
       if(reused)hit++;
       const data=mk==="tw"&&!reused?supplement(raw,days.slice(0,40),task.exchange?.[s]):raw;
@@ -309,6 +348,9 @@ async function main(){
         p.exchange=Object.fromEntries(p.queue.filter(s=>bars[s]&&!p.quotes[s]).map(s=>[s,bars[s]]));
       }
       catch{console.warn("::warning::TW exchange backup unavailable, keeping primary quotes");}
+    }
+    if(p.queue.some(s=>board(s)==="hk"&&!p.quotes[s])){
+      p.hkDaily=await hongKongDaily(tradingWindow(p.calendar,"hk").slice(0,40));
     }
     save("plan.json",p);
     const matrix=jobs(p.queue);

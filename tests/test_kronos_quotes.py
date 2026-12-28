@@ -20,6 +20,18 @@ class QuoteCacheTest(unittest.TestCase):
             store(tmp, "us", ["CON"], [frame] * 5, stamp)
             self.assertEqual(json.loads((Path(tmp) / "_CON.json").read_text())["symbol"], "CON")
 
+    def test_asian_session_cutoffs(self):
+        from wsb.data.kronos_quotes import store
+        for market, sym, time in [("hk", "0700.HK", "08:30"), ("jp", "285A.T", "07:00")]:
+            frame = pd.DataFrame({sym: [10]}, index=pd.to_datetime(["2026-12-28"]))
+            with tempfile.TemporaryDirectory() as tmp:
+                stamp = pd.Timestamp("2026-12-28 " + time, tz="UTC").timestamp()
+                target = Path(tmp) / (sym + ".json")
+                store(tmp, market, [sym], [frame] * 5, stamp - 1)
+                self.assertFalse(target.exists())
+                store(tmp, market, [sym], [frame] * 5, stamp)
+                self.assertEqual(json.loads(target.read_text())["market"], market)
+
     def test_split_and_partial(self):
         d = pd.to_datetime(["2026-12-23", "2026-12-24"])
         frame = pd.DataFrame({"Open": [99, 100], "High": [103, 110], "Low": [95, 99],

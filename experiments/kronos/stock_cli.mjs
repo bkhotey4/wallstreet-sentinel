@@ -1,5 +1,5 @@
 import fs from "node:fs";
-import {prepare,getQuotes,messages} from "./stocks/market.mjs";
+import {prepare,getQuotes,messages,qualityNote} from "./stocks/market.mjs";
 import {loadBook,compare,addReplay,frozenForecast,previous,isCurrent} from "./stocks/tracking.mjs";
 import {engine,json} from "./stock_engine.mjs";
 
@@ -15,7 +15,11 @@ async function query({input,calendar=json("sessions"),origin=""}) {
     data=prepare(raw,input,calendar,now);
   } catch(e) {
     const old=archive;
-    if (!old) throw e;
+    if (!old) {
+      const note=qualityNote(raw,calendar,e.message);
+      if(note)return {error:messages[e.message]+note};
+      throw e;
+    }
     return attach(old.result,old.book,origin);
   }
   let archiveError=false,forecast;

@@ -32,8 +32,8 @@ jobs:
       HAS_DC: ${{ secrets.DISCORD_BOT_TOKEN != '' && secrets.OWNER_USER_ID != '' }}   # step 的 if 不能直接讀 secrets，先轉成旗標
     steps:
       # 下面四步只給警報備援用；任何一步失敗都不影響網站心跳（最後那個迴圈照跑）
+      # The Kronos catch-up check needs only the public calendar and Node modules, even without Discord.
       - uses: actions/checkout@v4
-        if: ${{ env.HAS_DC == 'true' }}
         continue-on-error: true
 
       - uses: actions/setup-python@v5
@@ -110,6 +110,12 @@ jobs:
           n=0
           while [ "$(date +%s)" -lt "$end" ]; do
             t0=$(date +%s)
+
+            # Every ten minutes check for a missed forecast run. Keep Discord credentials out of the check.
+            if [ $((n % 4)) -eq 0 ] && [ -f experiments/kronos/catchup.mjs ]; then
+              env -i PATH="$PATH" GH_TOKEN="$GH_TOKEN" REPO="$REPO" GITHUB_ACTIONS=true \
+                timeout 22 node experiments/kronos/catchup.mjs --dispatch || echo "Kronos 補跑檢查本輪未完成"
+            fi
 
             # ---- 網站心跳：每兩圈（5 分鐘）看一次
             if [ $((n % 2)) -eq 0 ]; then
