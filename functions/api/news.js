@@ -83,7 +83,7 @@ export const TAGS = [
   ["黃金", ["黃金", "金價", "gold"]],
   ["科技", ["AI", "人工智慧", "輝達", "晶片", "半導體", "Nvidia", "chip", "chips", "semiconductor", "TSMC", "credit limit", "credit limits", "neocloud", "CoreWeave",
             "資料中心", "算力", "data center", "data centers", "data centre", "data centres", "computing power"]],
-  ["地緣", ["關稅", "制裁", "戰爭", "飛彈", "台海", "伊朗", "以色列", "中東", "荷姆茲", "烏克蘭", "俄羅斯", "tariff", "tariffs", "sanction",
+  ["地緣", ["關稅", "制裁", "戰爭", "飛彈", "台海", "古巴", "哈瓦那", "委內瑞拉", "Cuba", "Havana", "Venezuela", "伊朗", "以色列", "中東", "荷姆茲", "烏克蘭", "俄羅斯", "tariff", "tariffs", "sanction",
             "sanctions", "war", "missile", "invasion", "strike", "strikes", "airstrike", "ceasefire", "Iran", "Iranian", "Israel", "Middle East", "Hormuz", "Ukraine", "Russia"]],
   // 11-21: one week, three stories of the same thread (BIS rule on remote chip use, TSMC curbing Chinese designers, Cursor and
   // Chinese AI models) — US–China tech decoupling gets its own tag
@@ -229,7 +229,11 @@ export function merge(lists, nowSec) {
 //   * 事件：標題同時出現下面兩個主題，其中至少一個是「發生了什麼」（e）；只有「誰」加「哪個市場」（例如 聯準會＋美債）每天都有，不算
 // 對得上只代表很多家同時在報，不代表消息是真的，也不代表市場一定會動。
 export const TOPICS = [
-  ["攻擊", "e", ["空襲", "飛彈", "開戰", "襲擊", "轟炸", "airstrike", "airstrikes", "missile", "missiles", "attack", "attacks", "invasion", "invades", "bombing", "strikes on"]],
+  ["攻擊", "e", ["空襲", "飛彈", "開戰", "襲擊", "轟炸", "airstrike", "airstrikes", "missile", "missiles", "attack", "attacks", "invasion", "invades", "bombing", "strikes on",
+    // 12-28: the US strike on Havana ran in ten newsrooms and no burst fired: Cuba was not a topic, and "strike on" (singular), "US strikes",
+    // 「美攻古巴」 were not attack words. Not bare "strike": labour strikes.
+    "strike on", "strike against", "strikes against", "military strike", "military strikes", "precision strike", "precision strikes",
+    "air strike", "air strikes", "US strikes", "U.S. strikes", "US strike", "U.S. strike", "精準打擊", "軍事打擊", "美軍打擊", "美打擊", "美攻", "動武"]],
   ["停火", "e", ["停火", "和談", "ceasefire", "truce", "peace deal", "peace talks"]],
   ["關稅", "e", ["關稅", "tariff", "tariffs"]],
   ["制裁", "e", ["制裁", "出口管制", "sanction", "sanctions", "export controls", "export curbs"]],
@@ -251,6 +255,9 @@ export const TOPICS = [
   ["台灣", "a", ["台灣", "臺灣", "台海", "Taiwan"]],
   ["日本", "a", ["日本", "日銀", "Japan", "Japanese", "BOJ"]],
   ["北韓", "a", ["北韓", "North Korea"]],
+  ["古巴", "a", ["古巴", "哈瓦那", "Cuba", "Havana"]],                       // not "Cuban": Mark Cuban
+  ["委內瑞拉", "a", ["委內瑞拉", "Venezuela", "Venezuelan", "Caracas"]],
+  ["葉門", "a", ["葉門", "胡塞", "青年運動", "Yemen", "Houthi", "Houthis"]],
   ["川普", "a", ["川普", "白宮", "Trump", "White House"]],
   ["聯準會", "a", ["聯準會", "鮑爾", "Fed", "Federal Reserve", "Powell", "FOMC"]],
   ["歐洲央行", "a", ["歐洲央行", "ECB", "Lagarde"]],

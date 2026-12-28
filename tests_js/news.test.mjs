@@ -130,6 +130,12 @@ const war = [it("Iran fires missiles at Israel", "cnbc", 0), it("伊朗向以色
 assert.equal(bursts(war.slice(0, 2), T0 + 15 * 60, NAMES, LAB).length, 0);
 bs = bursts(war, T0 + 15 * 60, NAMES, LAB);
 assert.ok(bs.length === 1 && bs[0].kind === "topic" && bs[0].n === 3 && bs[0].tags.includes("地緣"), JSON.stringify(bs));
+// 12-28: the US strike on Cuba, real headlines of that afternoon, must give one burst; Mark Cuban and a labour strike must not
+const cuba = [it("Trump says US has launched ‘precision strike’ on Cuba", "ft", 0), it("US strikes Cuba: The Caribbean island explained in maps and charts", "aj", 8),
+  it("美攻古巴首都哈瓦那 中俄與伊朗齊聲譴責", "cna", 20, "zh"), it("Oil Rises After U.S. Strike on Cuba", "wsj", 25)];
+bs = bursts(cuba, T0 + 30 * 60, NAMES, LAB);
+assert.ok(bs.length === 1 && bs[0].key === "攻擊+古巴" && bs[0].n === 4 && bs[0].tags.includes("地緣"), JSON.stringify(bs));
+assert.deepEqual(sigs("Mark Cuban warns on AI stocks after dock workers strike", mm), []);
 // central banks: an unscheduled or emergency release is flagged; routine ones and a statement on a meeting day are not
 import { cbSurprise } from "../functions/api/news.js";
 const cb = (t, o, ts) => ({ t, o, off: true, ts: ts || Date.parse("2026-11-16T15:00:00Z") / 1000 });

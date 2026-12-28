@@ -99,7 +99,9 @@ THREADS = [
      [("MU", "美光"), ("^SOX", "費城半導體"), ("^TWII", "台股加權")],
      "AI 伺服器吃掉大量高頻寬記憶體，記憶體價格的循環常是台股記憶體族群與韓國出口的領先指標。"),
     ("energy_geo", "能源與地緣衝突",
-     ["油價", "原油", "荷姆茲", "伊朗", "以色列", "烏克蘭", "俄羅斯", "OPEC", "oil", "crude", "Hormuz", "Iran", "Israel", "Ukraine", "Russia"],
+     ["油價", "原油", "荷姆茲", "伊朗", "以色列", "烏克蘭", "俄羅斯", "OPEC", "oil", "crude", "Hormuz", "Iran", "Israel", "Ukraine", "Russia",
+      # 12-28: the US strike on Havana moved futures and the dollar and no thread caught it (not "Cuban": Mark Cuban)
+      "古巴", "哈瓦那", "Cuba", "Havana", "委內瑞拉", "Venezuela"],
      [("BZ=F", "布蘭特原油"), ("GC=F", "黃金"), ("^VIX", "VIX")],
      "戰爭與能源供給，經由油價傳到通膨與利率。"),
     # 11-25: 美國依 301 條款對 14 個經濟體（含台灣）提議加關稅，主線裡沒有「關稅」這條，網站沒把它串起來

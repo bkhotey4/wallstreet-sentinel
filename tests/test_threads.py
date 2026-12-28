@@ -7,6 +7,8 @@ from wsb.analytics import threads as T
 def test_match_and_view():
     assert T.match("Joint Investigation Report: China is Trying to Get U.S. Companies Addicted to Chinese AI Models") == ["uscn_tech"]
     assert T.match("Could Iran reverse its stated policy of a civil-only nuclear program?") == ["energy_geo"]   # geopolitics, not AI power
+    assert T.match("Trump says U.S. launched a ‘precision strike’ against Cuba") == ["energy_geo"]                 # 12-28
+    assert T.match("Mark Cuban Compared a Stock With No Dividend to a Baseball Card") == []
     assert T.match("Here's Why CoreWeave Faces Heavy Short Selling") == ["ai_capex"]
     assert T.match("金管會宣布全面禁止平盤以下放空") == ["tw_leverage"] and T.match("Amazon signs nuclear power deal for data centers") == ["ai_capex", "ai_power"]
     assert T.match("BIS annual report on bank capital") == [] and T.match("日銀總裁暗示12月升息") == ["japan_yen"]
@@ -181,7 +183,7 @@ SHORT_ZH_REVIEWED = {
     "華為", "中芯", "中共", "美中", "雲端", "輝達", "鮑爾", "日銀", "日圓", "日元", "斷頭", "追繳", "限空", "放空", "融券", "借券",
     "當沖", "權證", "人行", "降準", "刺激", "陸股", "港股", "恆生", "恒生", "台海", "共軍", "海警", "立委", "罷免", "公投", "稀土",
     "鎵", "鍺", "銻", "電網", "核能", "核電", "電價", "油價", "原油", "伊朗", "關稅", "經貿", "駭客", "遭駭", "資安", "網攻", "盜轉",
-    "國會", "白宮", "撥款", "幣安", "挖礦", "礦商", "星鏈",
+    "國會", "白宮", "撥款", "古巴", "幣安", "挖礦", "礦商", "星鏈",
 }
 
 
