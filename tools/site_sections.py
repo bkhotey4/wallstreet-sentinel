@@ -1499,6 +1499,7 @@ function tag(o){return o.tier||(o.st!=='signal'&&o.inz?'R':null);}
 function pass(o,tv){if(tv==='ALL')return true;if(tv==='IN')return !!o.inz;if(tv==='EX')return !!o.ex;return !!o.tier&&tv.indexOf(o.tier)>=0;}
 function card(o,lbl){var d=el('div','fmcard'),h=el('div','fmh');if(tag(o))h.appendChild(tb(tag(o)));if(o.pk)h.appendChild(el('span','pill pickp','★ '+(en()?'All conditions met':'條件最齊全')+' '));h.appendChild(el('b',null,o.name+' '));h.appendChild(el('span','tk',o.code));
  h.appendChild(el('span','thc',lbl+(o.board?' '+o.board:'')+' · '+(o.ind||'')));d.appendChild(h);
+ if(o.sym){var hub=el('a','thc',en()?'Company intelligence ↗':'個股情報與事件 ↗');hub.href='./intel/?symbol='+encodeURIComponent(o.sym);h.appendChild(hub);}
  d.appendChild(el('div','small',(en()?'Tech score ':'技術分數 ')+f(o.tech,0)+(en()?' — rank ':'（全市場第 ')+o.rank+' / '+o.N+(en()?'':' 名）')
   +'　1M '+sg(o.r1m,1)+'　6M '+sg(o.r6,0)+'　RSI '+f(o.rsi,0)+'　'+(en()?'Price ':'現價 ')+f(o.px,2)));
  if(o.source)d.appendChild(el('div','small muted',o.source+' '+(o.quote_asof||'—')+' · '+(en()?'Technical data: ':'技術資料：')+(o.history_asof||'—')));

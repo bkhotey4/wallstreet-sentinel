@@ -1578,6 +1578,10 @@ def render(eng, ai_text: str = "", ai_engine: str = "") -> str:
         html_ = "".join(_one(f) for f in fs)
         if key == "forecast":
             html_ = site_kronos.banner(eng) + html_
+        if key in ("overview", "scores", "forecast"):
+            html_ = ('<div class="card wide"><a href="./intel/"><b>四市場個股情報中心 ↗</b></a>　'
+                     '台、美、港、日股　<a href="./intel/#events">重大事件時間線</a>　'
+                     '<a href="./intel/#quality">資料缺漏地圖</a></div>') + html_
         if not html_.strip():
             html_ = f'<section class="card wide"><p class="muted">{T("這一頁的資料暫時取不到", "No data for this page right now")}</p></section>'
         names[key], bodies[key] = (zh, en), html_
@@ -2437,6 +2441,10 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
     for src, name in ((TE.OUT_US, "ustech.json"), (TE.OUT_TW, "twrev.json"), (GR.OUT_US, "growth_us.json"), (GR.OUT_TW, "growth_tw.json")):
         if src.exists():
             (out / "market" / name).write_text(GR.clean_text(src.read_text(encoding="utf-8")), encoding="utf-8")
+    from tools import site_company
+    from wsb.config import DATA_DIR as public_cache
+    site_company.publish(out, getattr(eng, "scores", None), getattr(getattr(eng, "stocknews", None), "items", {}),
+                         cache=public_cache if snapdir is not None else None)
     if snapdir is not None:
         try:
             w = update_snapshots(eng, snapdir, out, ai_text)

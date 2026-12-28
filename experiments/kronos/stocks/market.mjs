@@ -9,7 +9,7 @@ export const venues={
 export const markets=Object.keys(venues);
 export function candidates(input) {
   const s = String(input ?? "").normalize("NFKC").trim().toUpperCase();
-  const hk=/^(\d{1,5})\.HK$/.exec(s);
+  const hk=/^(\d{1,5})\.HK$/.exec(s)||/^(\d{1,3})$/.exec(s);
   if(hk&&Number(hk[1])>0)return [String(Number(hk[1])).padStart(4,"0")+".HK"];
   const jp=/^(\d[A-Z0-9]\d[A-Z0-9])\.(T|JP)$/.exec(s);
   if(jp)return [jp[1]+".T"];

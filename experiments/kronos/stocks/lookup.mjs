@@ -67,6 +67,7 @@ function draw(data) {
 
 function render(data) {
   const {symbol,market,asof,ref,points}=data;
+  $("#companyHub").href="../../intel/?symbol="+encodeURIComponent(symbol);
   $("#title").textContent=symbol+" · "+venues[market].label;
   $("#basis").textContent=asof+" 收盤 "+price(ref)+" "+venues[market].currency;
   const delta=p=>'<b class="'+(p>=ref?"up":"down")+'">'+percent(p/ref-1)+'</b>';

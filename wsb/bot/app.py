@@ -1936,7 +1936,7 @@ def _ticker_stats(s: pd.Series, spy: pd.Series) -> dict:
 
 
 # commands anyone in the server may use; everything else (holdings, AI briefs, control) is owner-only
-PUBLIC_COMMANDS = {"kronos", "dashboard", "risk", "crash", "market", "macro", "gamma", "news", "calendar", "quote",
+PUBLIC_COMMANDS = {"company", "kronos", "dashboard", "risk", "crash", "market", "macro", "gamma", "news", "calendar", "quote",
                    "scorecard", "earnings_week", "shock", "intel", "outlook", "alert", "alerts", "alert_remove", "status"}
 
 
@@ -2224,17 +2224,53 @@ def register_commands(bot: Sentinel) -> None:
             return
         await it.followup.send(embed=EP.tech_embed(r))
 
-    @tree.command(name="stock", description="查任一檔個股的評分、排名與技術面狀態（不在評分池的也可以，例如 NU、2330、0700.HK）")
-    @app_commands.describe(ticker="美股代號（NU、AAPL）、台股代號（2330）或港股（0700.HK）")
-    async def stock_cmd(it: discord.Interaction, ticker: str):
-        await it.response.defer(thinking=True)
-        if not await ready_or_wait(it):
-            return
+    @tree.command(name="company", description="查台美港日的公開個股情報、事件與資料缺漏（僅本人可見）")
+    @app_commands.describe(ticker="代號如 2330、NVDA、0700.HK、7203.T、285A.T、BRK.B", market="純數字可指定市場")
+    @app_commands.choices(market=[app_commands.Choice(name=n, value=k) for k, n in
+                                  (("tw", "台股"), ("us", "美股"), ("hk", "港股"), ("jp", "日股"))])
+    async def company_cmd(it: discord.Interaction, ticker: str, market: Optional[str] = None):
+        from ..data import company as hub
+        from ..data.stock_id import identify, resolve
+        try:
+            _, mk = identify(ticker, market or "")
+        except ValueError:
+            return await it.response.send_message("代號或市場不符。請輸入 2330、NVDA、0700.HK 或 7203.T。", ephemeral=True)
+        await it.response.defer(thinking=True, ephemeral=True)
+        data, screen = await hub.feeds(mk)
+        sym, _ = resolve(ticker, (data or {}).get("stocks", {}), market or "")
+        return await it.followup.send(embed=hub.standalone(sym, mk, data, screen), ephemeral=True,
+                                      allowed_mentions=discord.AllowedMentions.none())
+
+    @tree.command(name="stock", description="台美港日個股情報、技術排名、財報、重大事件與資料缺漏")
+    @app_commands.describe(ticker="例如 2330、NVDA、0700.HK、7203.T、285A.T、BRK.B", market="選填市場，輸入純數字時可指定港股或日股")
+    @app_commands.choices(market=[app_commands.Choice(name=n, value=k) for k, n in
+                                  (("tw", "台股"), ("us", "美股"), ("hk", "港股"), ("jp", "日股"))])
+    async def stock_cmd(it: discord.Interaction, ticker: str, market: Optional[str] = None):
         from ..analytics import lookup as LK
-        res = await LK.lookup(eng, ticker)
+        from ..data import company as hub
+        from ..data.stock_id import identify, resolve
+        try:
+            _, mk = identify(ticker, market or "")
+        except ValueError:
+            return await it.response.send_message("代號或市場不符。請輸入 2330、NVDA、0700.HK 或 7203.T。", ephemeral=True)
+        await it.response.defer(thinking=True, ephemeral=True)
+        data, screen = await hub.feeds(mk)
+        sym, _ = resolve(ticker, (data or {}).get("stocks", {}), market or "")
+        baseline = (data or {}).get("stocks", {}).get(sym)
+        res = {}
+        if mk != "jp":
+            if not baseline and not await ready_or_wait(it):
+                return
+            try:
+                res = await LK.lookup(eng, sym)
+            except Exception:
+                logging.getLogger(__name__).exception("Individual score unavailable, retaining public screen")
+        mentions = discord.AllowedMentions.none()
         if not res.get("ok"):
-            await it.followup.send(f"⚠️ {res.get('error')}")
-            return
+            if baseline or (screen or {}).get(sym):
+                return await it.followup.send(embed=hub.standalone(sym, mk, data, screen), ephemeral=True, allowed_mentions=mentions)
+            message = res.get("error") or ("本期名單未收錄此代號" if data else "個股資料暫時無法連線")
+            return await it.followup.send(f"⚠️ {message} ｜ {hub.url(sym)}", ephemeral=True, allowed_mentions=mentions)
         r, sg, st = res["row"], res.get("signal"), res.get("status") or {}
         e = discord.Embed(title=f"🔎 {r['name']}（{res['sym']}）", color=0x3987E5,
                           description=f"{res['label']}評分池 {res['n']} 檔中排第 **{r['rank']}** 名｜綜合 **{r['score']:.0f}**"
@@ -2256,8 +2292,9 @@ def register_commands(bot: Sentinel) -> None:
             e.add_field(name="目前狀態", value=f"{st.get('label')}：{st.get('why', '')}\n▶ 型態成立條件：{st.get('when') or '—'}{ref}"[:1024], inline=False)
         g = lambda v, f: "—" if v is None else format(v, f)  # noqa: E731
         e.add_field(name="報酬", value=f"今日 {g(r['r1d'], '+.1f')}%｜1 月 {g(r['r1m'], '+.1f')}%｜6 月 {g(r['r6'], '+.0f')}%｜RSI {g(r['rsi'], '.0f')}", inline=False)
-        e.set_footer(text="規則化量化篩選，不是買賣建議")
-        await it.followup.send(embed=e)
+        e.set_footer(text="規則化量化篩選 · Kronos 正式權重 0%")
+        hub.add_public(e, sym, mk, data, screen)
+        await it.followup.send(embed=e, ephemeral=True, allowed_mentions=mentions)
 
     @tree.command(name="themes", description="族群強弱：半導體、AI 伺服器、國防軍工…（美股／台股／港股）")
     async def themes_cmd(it: discord.Interaction):

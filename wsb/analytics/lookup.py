@@ -7,30 +7,19 @@ from __future__ import annotations
 
 import asyncio
 import copy
-import re
 import types
 from typing import Dict, Optional, Tuple
 
 import pandas as pd
 
 from ..data import stocks as ST
+from ..data.stock_id import identify
 from . import signals as SG
 from . import stockscore as SS
 
 
 def normalise(t: str) -> Tuple[str, str]:
-    """User input → (Yahoo symbol, market key).  2330 → 2330.TW · 700 / 0700 → 0700.HK · brk.b → BRK-B."""
-    s = (t or "").strip().upper()
-    if re.fullmatch(r"\d{4,6}[A-Z]?", s):
-        return s + ".TW", "tw"
-    if s.endswith((".TW", ".TWO")):
-        return s, "tw"
-    m = re.fullmatch(r"(\d{1,5})(\.HK)?", s)
-    if m and (m.group(2) or len(m.group(1)) <= 3):         # 4+ bare digits are Taiwan codes (0050, 2330); HK needs .HK or ≤3 digits
-        return m.group(1).zfill(4) + ".HK", "hk"
-    if s.endswith(".HK"):
-        return s, "hk"
-    return s.replace(".", "-"), "us"
+    return identify(t)
 
 
 class _Prices:
@@ -50,7 +39,10 @@ def _find(res: Dict, mk: str, sym: str, key: str = "rows") -> Optional[Dict]:
 
 
 async def lookup(eng, ticker: str) -> Dict:
-    sym, mk = normalise(ticker)
+    try:
+        sym, mk = normalise(ticker)
+    except ValueError:
+        return {"ok": False, "error": "請確認代號，例如 2330、NVDA、0700.HK 或 7203.T。"}
     uni = ST.universe()
     if mk not in uni:
         return {"ok": False, "error": f"不支援的市場：{ticker}"}
@@ -64,7 +56,7 @@ async def lookup(eng, ticker: str) -> Dict:
         except Exception as e:  # noqa: BLE001
             return {"ok": False, "error": f"抓不到 {sym} 的價格：{e}"}
         if cl.empty or sym not in cl.columns or cl[sym].dropna().shape[0] < 60:
-            return {"ok": False, "error": f"Yahoo 找不到 {sym} 的足夠價格資料（代號是否正確？台股請用 2330，港股用 0700）"}
+            return {"ok": False, "error": f"Yahoo 找不到 {sym} 的足夠價格資料（代號是否正確？台股請用 2330，港股用 0700.HK）"}
         prices = _Prices(sp.close.join(cl[[sym]], how="outer"), sp.volume.join(vo[[sym]] if sym in vo else pd.DataFrame(), how="outer"))
         u2 = {mk: copy.deepcopy(uni[mk])}
         u2[mk]["symbols"][sym] = (sym, sym)

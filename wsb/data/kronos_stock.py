@@ -154,6 +154,9 @@ def response(data):
         card.add_field(name="圖表說明", value="開高低收中位數不合 K 線關係的日期，僅標示收盤點。")
     if data.get("stale"):
         card.description = "最新行情未通過檢查，下方僅顯示先前封存。\n" + card.description
+    from .company import url
+    card.add_field(name="個股情報中心", inline=False,
+                   value=f"[財報與同業]({url(symbol)}) ｜ [重大事件]({url(symbol)}#events) ｜ [資料缺漏]({url(symbol)}#quality)")
     tracking = data.get("tracking")
     if tracking:
         lines = []
