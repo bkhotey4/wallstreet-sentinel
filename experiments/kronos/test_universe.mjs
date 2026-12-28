@@ -7,6 +7,8 @@ import {advance,read,save} from "./stock_daily.mjs";
 import {tradingWindow} from "./stocks/market.mjs";
 import {json} from "./stock_engine.mjs";
 import {assigned,jobs,cached,mergeBook,compact,universe,reducePlan,plan} from "./universe.mjs";
+import {addReplay,compare} from "./stocks/tracking.mjs";
+import {prepare} from "./stocks/market.mjs";
 import {decode} from "./stocks/screen.mjs";
 
 const cal=json("sessions");
@@ -82,6 +84,19 @@ test("interrupted workers preserve successful shards and mark missing, stale and
   assert.equal(res.updated,0);
   const late=Date.parse("2026-12-28T02:00:00Z");
   assert.equal(mergeBook(null,await fresh(late),sym,cal,days[39],late),null);
+});
+
+test("on-demand replay does not mutate the archive or its scores",async()=>{
+  const book=await fresh(),snap=structuredClone(book),idx=cal.tw.indexOf(days[39]);
+  const sample={...raw,rows:cal.tw.slice(idx-51,idx+1).map(d=>[d,98,103,97,100])};
+  const data=prepare(sample,sym,cal,time);
+  const forecast=await fake(prepare(sample,sym,cal,time,true));
+  const replay=addReplay(book,forecast,data);
+  assert.equal(compare(replay,"replay").summary.n,12);
+  assert.deepEqual(compare(book).scores,compare(replay).scores);
+  assert.deepEqual(book,snap);
+  data.history[0][3]=101;
+  assert.throws(()=>addReplay(book,forecast,data),/BASIS/);
 });
 
 test("raw cache requires same ticker, completed session and sound basis across overlaps",async t=>{

@@ -4,11 +4,15 @@
 
 [台積電疊圖](https://wallstreet-sentinel.pages.dev/kronos/stocks/?symbol=2330#tracking)與 [NVDA 疊圖](https://wallstreet-sentinel.pages.dev/kronos/stocks/?symbol=NVDA#tracking)可選擇預測起點。藍框為預測，紅綠實心為實際。Discord 的 `/kronos symbol:2330` 同時顯示最新預測和疊圖，可選填 `origin:2026-12-24` 指定已封存日期或 `origin:replay` 檢視回放。回覆僅本人可見。
 
-- 公開追蹤從 [stock_watch.json](stock_watch.json) 的 22 檔開始。[每日排程](https://github.com/bkhotey4/wallstreet-sentinel/actions/workflows/kronos.yml)每個交易日依市場分批執行。台北時間 14:37 與 16:37 更新台股，06:37 與 08:37 更新前一晚美股，後一趟檢查漏單。GitHub Actions 可能延遲。維護者可在此工作流程按 Run workflow，填一個代號加入公開追蹤，成功封存後續跑。查詢其他代號仍會計算即時預測，有 52 根完整日 K 時另提供回放，查詢本身不會公開搜尋紀錄。
-- [kronos-history 分支](https://github.com/bkhotey4/wallstreet-sentinel/tree/kronos-history)只儲存追蹤代號、市場交易日、公開四價、模型識別與模擬摘要。與網站及 Discord 共用相同推論程式，保留每次產生的 UTC 時間。僅在起點完整收盤後、首個目標開盤前封存。重跑沿用原值，漏跑不補造，實際收盤價格基準不一致時暫停該檔。歷史回放僅用起點以前含當日 40 根 K 線預測，後續 12 日行情只用於核對，回放與事前封存分開。
+- [全市場比較](https://wallstreet-sentinel.pages.dev/kronos/stocks/#compare)依公開站當期的 `market/tw.json` 和 `market/us.json` 擴充。台股包含上市、上櫃與名單中的 ETF。美股依本站市值篩選，預設門檻 10 億美元。母體、當期成功封存與所有歷史封存分別計數。退場標的保留歷史檔。查詢不會更動公開名單。
+- [每日排程](https://github.com/bkhotey4/wallstreet-sentinel/actions/workflows/kronos.yml)於台北時間 14:37 和 16:37 更新台股，06:37 和 08:37 更新前一晚美股，第二次重試缺漏。GitHub Actions 可能延遲。維護者可選市場執行 Run workflow，另填代號可加入長期追蹤。原有 24 檔列為優先和備援。
+- `universe.mjs plan` 固定本輪名單與日曆，只安排待更新的檔案。工作量最多分成 12 批，每批三個獨立 Node 程序。每個程序各載入一次模型，按代號與日期固定抽樣。工作階段沒有推送權限。最後由單一程序重新核對行情、日期、舊紀錄與價基，合併成功項目。逾時、行情失敗、日 K 不足、價基異動與個別批次缺漏各自標記，不能覆蓋舊預測。錯過開盤時間不補造。
+- 網站掃描可將未調整股息的 Yahoo 日 K 寫入獨立快取 `data_cache/kronos_quotes`。只共用日期、股票代號、市場、取樣時間及四價。還原時重驗資料日和完整性，短序列必須與歷史至少重疊三天且收盤一致。失效就另取報價。既有分析繼續使用調整後收盤價。
+- [kronos-history 分支](https://github.com/bkhotey4/wallstreet-sentinel/tree/kronos-history)的個股檔存公開四價、模型識別、預測摘要和 UTC 時間。每個預測只能在起點收盤後、第一個目標開盤前產生。網站和 Discord 使用相同的推論與核對邏輯。個股查詢與持股、帳戶資料分離。
+- `screen/tw.json` 與 `screen/us.json` 提供市場與產業篩選、散點圖及分頁排行。各期限的摘要順序為目標日、收盤報酬中位數、P10、P90、期間下跌風險、樣本、命中、待到期、缺價、平均絕對百分比誤差、區間涵蓋筆數、均線上命中與樣本、均線下命中與樣本。環境以預測當日加權或標普 500 收盤相對 20 日均線分組，等於均線算線上，未知不分組。產業使用本輪名單，按個股等權計算報酬中位數。市場命中率按已核對筆數加總。
 - 第 1、5、12 個交易日各自統計。方向命中率比較預測收盤及實際收盤相對起點收盤的漲、跌、平。K 棒顏色則比較各自開收盤方向。收盤百分比誤差為預測與實際差額的絕對值除以實際收盤，顯示各筆平均。區間涵蓋率是實際收盤落在 P10 到 P90（含邊界）的比例。未到期、缺報價不列入分母。僅有收盤點時，照常核對收盤但排除該日的 K 棒顏色。
-- 疊圖優先顯示最近一筆已完整核對的起點，沒有時顯示已經部分到期的起點，完全沒有到期樣本時單獨展示回放。個股保持影子模式，不影響正式分數或警報。
-- 離線測試可在此目錄跑 `node --test test_tracking.mjs`。在獨立的資料目錄用 `node stock_daily.mjs <資料目錄> all` 產生追蹤檔。日曆來自網站建置，無法取得時退回程式隨附的日曆。排程只會更新資料分支。
+- 疊圖優先顯示最近一筆已完整核對的起點，沒有時顯示已經部分到期的起點，沒有到期樣本時標示等待中或顯示已存在的歷史回放。新納入股票可在有 52 根完整日 K 時按鈕試算回放，Discord 可指定 `origin:replay`。回放只用前 40 根模擬後 12 根，與正式統計分開。個股保持影子模式，不影響正式分數或警報。
+- 離線測試可在此目錄跑 `node --test test_tracking.mjs test_universe.mjs`。舊的 `stock_daily.mjs` 命令僅適用於小型隔離測試，正式更新請用上述工作流程。日曆來自網站建置，無法取得時退回程式隨附的日曆。排程只會更新資料分支。
 
 ## 台美個股查詢
 

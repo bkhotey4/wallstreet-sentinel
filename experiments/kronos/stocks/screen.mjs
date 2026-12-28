@@ -129,14 +129,26 @@ export function overview(root,groups,h,choose){
     el(box,"p","sub",b.asof+" → "+b.day+"　收盤報酬中位數分布");
     distribution(box,rows,r=>r.value,[-.05,0,.05],["< −5%","−5% 至 <0","0 至 <5%","≥ 5%"],["#e09859","#ffd4a0","#a6d7f8","#68aadc"]);
     const hit=rows.reduce((a,r)=>a+r.s.hits,0),count=rows.reduce((a,r)=>a+r.s.n,0);
-    el(box,"p","","事前方向命中 "+ratio(hit,count)+" · 按已到期筆數加總");
+    const stat=el(box,"div","kn-score");
+    el(stat,"p","",count?"事前方向命中 "+ratio(hit,count)+" · 按已核對筆數加總":"事前方向命中 · 尚無到期樣本");
+    function rate(name,n,d){
+      if(!d)return;
+      const line=el(stat,"div","kn-rate");
+      el(line,"span","",name);
+      const track=el(line,"div","");
+      const bar=el(track,"i","");
+      bar.style.width=(n/d*100)+"%";
+      el(line,"span","",ratio(n,d));
+    }
     const scores=rows.filter(r=>r.s.n>0);
     if(scores.length){
       el(box,"p","sub","各股收盤平均絕對誤差率 · 有效 "+scores.length+" 檔");
       distribution(box,scores,r=>r.s.mape,[.01,.03,.05],["< 1%","1 至 <3%","3 至 <5%","≥ 5%"],["#8fcacf","#a6d7f8","#ffd4a0","#e09859"]);
       const total=k=>rows.reduce((a,r)=>a+r.s[k],0);
-      el(box,"p","sub","預測起點大盤相對 20 日均線 · 線上含持平 "+ratio(total("upN"),total("upTotal"))+
-        " ｜ 線下 "+ratio(total("downN"),total("downTotal"))+"。未取得大盤資料的樣本不分組。");
+      rate("全體",hit,count);
+      rate("均線上",total("upN"),total("upTotal"));
+      rate("均線下",total("downN"),total("downTotal"));
+      el(stat,"p","sub","以預測當日"+(b.market==="tw"?"台灣加權":"標普 500")+"收盤與 20 日均線分組，線上含持平。缺大盤資料的樣本僅計入全體。");
     }else el(box,"p","sub","到期後才顯示誤差分布和大盤環境比較，缺價與回放不計。");
     const sectors=new Map();
     for(const r of rows){

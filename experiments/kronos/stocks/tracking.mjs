@@ -80,6 +80,14 @@ export function replayBook(prediction,input) {
   return validate({schema:1,symbol,model,through:asof,actual,records:[],replay:freeze(prediction)},symbol);
 }
 
+// Attach an on-demand illustration in memory. Do not write it or change any forward scores.
+export function addReplay(book,prediction,input){
+  if(!book)return replayBook(prediction,input);
+  if(book.symbol!==input.symbol||book.through!==input.asof||
+    input.days.slice(0,40).some((d,i)=>book.actual[d]?.[3]!==input.history[i][3]))throw Error("BASIS");
+  return validate({...book,replay:freeze(prediction)},book.symbol);
+}
+
 export async function loadBook(symbol,fetcher=fetch) {
   if (candidates(symbol)[0]!==symbol) throw Error("SYMBOL");
   const res=await fetcher(historyRoot+symbol+".json",{credentials:"omit",referrerPolicy:"no-referrer",

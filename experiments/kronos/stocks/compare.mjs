@@ -18,14 +18,9 @@ function node(parent,tag,cls,text){
   return el;
 }
 
-function point(book,h,metric){
+function point(book,h){
   const f=book.records.at(-1), p=f.points[h-1];
   const info={symbol:book.symbol,day:p.day,asof:f.asof,through:book.through,market:board(book.symbol)};
-  if(metric==="accuracy"){
-    const s=compare(book).scores.find(s=>s.h===h);
-    return {...info,s,value:s.n ? s.hits/s.n:null};
-  }
-  if(metric==="risk") return {...info,value:p.risk};
   return {...info,value:p.med/f.ref-1,lo:p.lo/f.ref-1,hi:p.hi/f.ref-1};
 }
 
@@ -138,7 +133,7 @@ function render(){
   };
   for(const x of loaded){
     if(x.records){
-      const r=point(x,h,"range");
+      const r=point(x,h);
       const score=compare(x).scores.find(a=>a.h===h);
       take({...r,name:"",ind:"未分類",risk:x.records.at(-1).points[h-1].risk,
         s:{...score,upN:0,upTotal:0,downN:0,downTotal:0}});
@@ -208,7 +203,10 @@ async function show(){
 }
 details.addEventListener("toggle",show);
 for(const id of ["groupMarket","groupHorizon","groupMetric","sector","order","minSamples","squery"]){
-  $(id).addEventListener(["squery","minSamples"].includes(id)?"input":"change",()=>{if(loaded)render();});
+  $(id).addEventListener(["squery","minSamples"].includes(id)?"input":"change",()=>{
+    if(id==="groupMetric"&&$("order").value!=="symbol")$("order").value=$("groupMetric").value==="error"?"asc":"desc";
+    if(loaded)render();
+  });
 }
 function deepLink(){
   if(location.hash==="#compare"){details.open=true;details.scrollIntoView();}

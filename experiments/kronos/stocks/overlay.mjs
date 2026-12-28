@@ -86,7 +86,7 @@ export function resetTracking() {
   $("tracking").hidden=$("jump").hidden=true;
   $("layers").value=$("overlay").className="";
 }
-export function present(book,warning="") {
+export function present(book,warning="",selected="") {
   const {scores,through,count}=compare(book);
   $("tracking").hidden=$("jump").hidden=false;
   $("trackTitle").textContent=book.symbol+" · 事前預測命中率";
@@ -102,6 +102,6 @@ export function present(book,warning="") {
   $("origin").replaceChildren(...options);
   $("origin").onchange=()=>display(book,$("origin").value);
   $("layers").onchange=()=>$("overlay").className=$("layers").value;
-  display(book);
+  display(book,selected);
 }
 window.addEventListener("resize",()=>{if(showing?.f) draw();});

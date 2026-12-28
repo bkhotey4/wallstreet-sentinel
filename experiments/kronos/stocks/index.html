@@ -131,7 +131,11 @@ main{padding:16px 10px 34px}section{padding:14px}form label{width:100%}button{pa
 #compare .kn-filter{align-items:end;gap:8px 13px}
 #compare .kn-filter label{display:grid;gap:4px;max-width:100%;min-width:0}
 #compare .kn-filter :is(input,select){margin:0;min-width:0;max-width:100%;min-height:39px;font:inherit;box-sizing:border-box;padding:6px 9px;color:var(--ink);background:white;border:1px solid #aabecf;border-radius:7px}
-#compare .kn-filter input{width:200px}
+#compare .kn-filter input{width:180px}
+@media(min-width:1050px){#compare .kn-filter{display:grid;grid-template-columns:repeat(2,minmax(94px,1fr)) 2fr 1.28fr 1fr 1fr 1.45fr;gap:8px}
+ #compare .kn-filter label{font-size:13px}
+ #compare .kn-filter :is(input,select){width:100%;padding:5px}
+}
 #compare .kn-filter #minSamples{width:95px}
 #compare .kn-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:14px;margin:14px 0}
 .kn-market{border-radius:10px;background:#f7fafc;border:1px solid var(--rule);padding:14px;min-width:0}
@@ -139,12 +143,14 @@ main{padding:16px 10px 34px}section{padding:14px}form label{width:100%}button{pa
 .kn-market p,.kn-market summary{font-size:13px;line-height:1.65;overflow-wrap:anywhere}
 .kn-market p{margin:5px 0}
 .kn-market .kn-stack{height:11px;display:flex;overflow:hidden;border-radius:4px;margin:10px 0}
+.kn-rate{display:grid;grid-template-columns:48px minmax(36px,1fr) auto;font-size:12px;align-items:center;gap:7px;padding:3px 0}
+.kn-rate div{background:#e1eaf2;border-radius:4px}.kn-rate i{display:block;height:8px;background:#187a79;border-radius:4px}
 .kn-sector{display:grid;grid-template-columns:minmax(60px,1.5fr) 2fr minmax(68px,1fr);align-items:center;gap:8px;font-size:13px;border-bottom:1px solid var(--rule);padding:5px 0}
 .kn-sector button,.kn-pager button,.kn-more{color:var(--blue);border:1px solid var(--rule);background:white;font-size:13px;padding:4px 8px}
 .kn-sector button{text-align:left;overflow-wrap:anywhere}
 .kn-sector i{height:9px;display:block;background:#a9c8e6;border-radius:2px}
 .kn-sector span{text-align:right}
-.kn-heat{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:4px;margin:10px 0}
+.kn-heat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:10px 0}
 .kn-heat span{padding:7px 2px;text-align:center;font-size:12px;border-radius:5px}
 .kn-heat b{display:block;font-size:16px}
 .kn-market summary{margin:9px 0 3px}
@@ -160,6 +166,7 @@ main{padding:16px 10px 34px}section{padding:14px}form label{width:100%}button{pa
  #compare .kn-filter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  #compare .kn-filter .kn-wide{grid-column:span 2}
  #compare .kn-filter :is(input,select),#compare .kn-filter #minSamples{width:100%;font-size:15px;min-height:43px}
+ .kn-heat{grid-template-columns:repeat(2,minmax(0,1fr))}
  .kn-market{padding:10px}.kn-market .kn-sector{gap:5px}
 }
 </style>
@@ -214,6 +221,8 @@ main{padding:16px 10px 34px}section{padding:14px}form label{width:100%}button{pa
 <section id="tracking" hidden>
 <div class="row"><h2 id="trackTitle">預測追蹤</h2><a href="#lookup">返回查詢 ↑</a></div>
 <div id="trackInfo" class="sub"></div>
+<button id="previewPast" class="kn-more" type="button" hidden>另算 12 日歷史回放</button>
+<span id="pastStatus" class="sub" role="status"></span>
 <div id="scorecards"></div>
 <div class="sub">方向命中率以預測與實際收盤相對起點收盤的漲、跌、平是否一致計算。第 1、5、12 日各自計分，未到期和缺報價不列入分母。收盤誤差為平均絕對百分比誤差。</div>
 <div id="comparebody">

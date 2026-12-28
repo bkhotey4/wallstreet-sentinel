@@ -1,5 +1,5 @@
 import {symbols,fallback} from "./watch.mjs";
-import {loadBook,frozenForecast,replayBook,previous} from "./tracking.mjs";
+import {loadBook,frozenForecast,replayBook,previous,addReplay} from "./tracking.mjs";
 import {present,resetTracking} from "./overlay.mjs";
 import {candidates,messages,prepare} from "./market.mjs";
 const $=selector=>document.querySelector(selector);
@@ -103,6 +103,8 @@ async function lookup(value,update=true) {
   if(!progress.hidden) stop();
   current=null;
   resetTracking();
+  $("#previewPast").hidden=true;
+  $("#pastStatus").textContent="";
   result.hidden=true;
   status.className="";
   try {
@@ -133,6 +135,36 @@ async function lookup(value,update=true) {
       progress.hidden=true;
       render(frozen);
       status.textContent="已載入 "+frozen.symbol+" 的事前封存與實際行情。";
+      if(!book.replay){
+        let prior=null;
+        try{prior=prepare(quotes,value,dates,now,true);}catch{ /* A replay needs 52 valid bars. */ }
+        if(prior){
+          const button=$("#previewPast"),text=$("#pastStatus");
+          button.hidden=false;
+          button.onclick=()=>{
+            button.hidden=true;
+            text.textContent="正在本機計算回放，首次約下載 45 MB…";
+            stop();
+            worker=new Worker(new URL("./worker.mjs",import.meta.url),{type:"module"});
+            function unavailable(){
+              if(id!==request)return;
+              text.textContent="回放暫時無法計算，保留原有事前預測。";
+              button.hidden=false;
+            }
+            worker.onerror=unavailable;
+            worker.onmessage=({data:msg})=>{
+              if(id!==request)return;
+              if(msg.error)return unavailable();
+              if(!msg.result){text.textContent=msg.message;return;}
+              try{
+                present(addReplay(book,msg.result,data),"","replay");
+                text.textContent="回放只供查看，不列入事前命中率。";
+              }catch{unavailable();}
+            };
+            worker.postMessage(prior);
+          };
+        }
+      }
       showTracking();
       return;
     }

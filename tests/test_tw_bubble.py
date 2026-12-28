@@ -84,7 +84,11 @@ def test_view_lights_and_card():
     assert by["mg"]["z"] is None and by["mg"]["light"] == "⚪"                          # zero spread: no light, no crash
     assert "當沖占成交金額比重" in v["red"] and v["scored"] >= 3
     from tools import site_twbubble as S
-    h = S.sec_tw_bubble(types.SimpleNamespace(_twbubble_view=v))
+    from unittest.mock import patch
+    from wsb.data import tw_bubble_otc as OTC
+    # This fixture is TWSE-only. Do not pull live OTC text from research_feed.
+    with patch.object(OTC, "SEED", B.SEED):
+        h = S.sec_tw_bubble(types.SimpleNamespace(_twbubble_view=v))
     assert 'id="twbubble"' in h and "一句話看懂" in h and "2027 年下半年" in h and "證交所" in h and "2026-10" in h
     assert "不是本站的預測" in h
     for w in ("目標價", "上漲空間", "買進", "賣出", "低估", "高估", "買點", "加碼參考區", "進場參考區", "精選池", "未實現"):

@@ -12,6 +12,7 @@ import tempfile
 import time
 from datetime import date
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 
@@ -96,7 +97,9 @@ def test_failure_keeps_last_good():
         raise TimeoutError("down")
     D.http.get = boom
     try:
-        d = asyncio.run(D.refresh())
+        # This case simulates an outage without an available fallback. The next test covers real seed use.
+        with patch.object(D, "SEED", D.FILE.with_name("no_seed.json")):
+            d = asyncio.run(D.refresh())
     finally:
         D.http.get = orig
     assert len(calls) == len(D.FUNDS)
@@ -167,7 +170,8 @@ def test_one_fund_fails_others_move():
         return _ish(sym, d1=today, d2=date.today().strftime("%Y%m%d"))
     D.http.get = fake
     try:
-        d = asyncio.run(D.refresh())
+        with patch.object(D, "SEED", D.FILE.with_name("no_seed.json")):
+            d = asyncio.run(D.refresh())
     finally:
         D.http.get = orig
     assert set(d["ts_each"]) == {"HYG", "LQD", "TLT"} and "ts" in d and not d["funds"]["SPY"]["rows"]
@@ -183,7 +187,8 @@ def test_one_fund_fails_others_move():
         raise OSError("still blocked")
     D.http.get = no_call
     try:
-        assert asyncio.run(D.refresh())["ts_each"]["HYG"] == t0
+        with patch.object(D, "SEED", D.FILE.with_name("no_seed.json")):
+            assert asyncio.run(D.refresh())["ts_each"]["HYG"] == t0
     finally:
         D.http.get = orig
 
