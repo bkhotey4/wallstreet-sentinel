@@ -9,7 +9,7 @@ import {json} from "./stock_engine.mjs";
 import {assigned,jobs,cached,mergeBook,compact,universe,reducePlan,plan} from "./universe.mjs";
 import {addReplay,compare,isCurrent,previous,loadBook} from "./stocks/tracking.mjs";
 import {parseDaily,supplement} from "./tw_quotes.mjs";
-import {prepare} from "./stocks/market.mjs";
+import {prepare,readChart} from "./stocks/market.mjs";
 import {decode} from "./stocks/screen.mjs";
 
 const cal=json("sessions");
@@ -59,6 +59,15 @@ test("official daily candles require board, day, positive volume and valid high 
   const otc={stat:"ok",date:"20261221",tables:[{fields:["代號","收盤","開盤","最高","最低","成交股數"],
     data:[["1234","33","32","33","31","10,000"]]}]};
   assert.deepEqual(parseDaily(otc,"TWO","2026-12-21").bars,{"1234.TWO":[32,33,31,33]});
+});
+
+test("zero-volume flat TW placeholders contain no observed trade, but positive-volume flat days do",()=>{
+  const meta={symbol:sym,instrumentType:"ETF",exchangeTimezoneName:"Asia/Taipei",currency:"TWD"};
+  const timestamp=[1798074000,1798160400];
+  const q={open:[32,32],high:[32,32],low:[32,32],close:[32,32],volume:[0,9]};
+  const raw=readChart({chart:{result:[{meta,timestamp,indicators:{quote:[q]}}]}},sym);
+  assert.deepEqual(raw.rows[0].slice(1),[null,null,null,null]);
+  assert.deepEqual(raw.rows[1].slice(1),[32,32,32,32]);
 });
 
 test("only replace isolated, uncontested gaps with verified adjacent sessions",()=>{

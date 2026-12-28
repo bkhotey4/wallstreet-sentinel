@@ -35,7 +35,13 @@ export function readChart(json, symbol) {
       (m.exchangeTimezoneName!=="America/New_York" || m.currency!=="USD")) return null;
   const rows = r.timestamp.slice(-86).map((t,j)=>{
     const i = r.timestamp.length - Math.min(86,r.timestamp.length) + j;
-    return [local(t*1000,market).day, q.volume?.[i] === 0 && q.high?.[i] === q.low?.[i] ? null : q.open?.[i], q.high?.[i], q.low?.[i], q.close?.[i]];
+    const day=local(t*1000,market).day;
+    const flat=q.volume?.[i]===0 && q.high?.[i]===q.low?.[i];
+    // All four identical prices and zero volume carry no traded observation.
+    // Keep the gap unless a verified exchange candle supplies the entire day.
+    if(market==="tw"&&flat&&q.open?.[i]===q.high?.[i]&&q.close?.[i]===q.high?.[i])
+      return [day,null,null,null,null];
+    return [day,flat?null:q.open?.[i],q.high?.[i],q.low?.[i],q.close?.[i]];
   });
   return {symbol,market,rows};
 }
