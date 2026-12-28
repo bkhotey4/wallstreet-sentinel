@@ -1,44 +1,38 @@
 {
- "updated": "2026-12-27 10:54 台北",
+ "updated": "2026-12-28 10:54 台北",
  "week": {
-  "date": "2026-12-21",
-  "one": "本週讀到的申報中，多家公司內控重大缺失拖過數季，另有 CORZ 單一客戶佔 84% 營收、IP 收到司法部傳票。",
+  "date": "2026-12-28",
+  "one": "本週讀的資產管理與銀行季報多為「誤報的風險因子警訊」，真正要留意的是私募信貸贖回與 ARCC 顧問費訴訟。",
   "themes": [
    {
-    "name": "內控缺失拖很久",
-    "read": "JBTM（Marel 缺失滿 5 季）、RGEN（IT 與存貨評價）、TMDX、SEZL、CORZ、QUBT 都寫內控缺失未結案；多數公司說未造成重大錯報，但代表出錯風險較高。",
+    "name": "私募信貸與資產管理的壓力點",
+    "read": "BX 旗下私募信貸基金 BCRED 贖回偏高、淨流出；ARES 績效分潤從 4.65 億掉到 1.62 億，且 ARCC 顧問費代表訴訟合併審理。管理費收入仍增長，壓力主要在績效與資金流向。",
     "who": [
-     "JBTM",
-     "RGEN",
-     "TMDX",
-     "SEZL",
-     "CORZ",
-     "QUBT"
+     "BX",
+     "ARES"
     ]
    },
    {
-    "name": "AI 擴張推高負債與承諾",
-    "read": "ORCL 上半年資本支出 593 億、自由現金流負 298 億；AMZN 前九個月資本支出超過營運現金流；CORZ 84% 營收來自 CoreWeave 且背 33 億擔保票據。",
+    "name": "大型金融與支付公司基本面穩",
+    "read": "MS 流動性覆蓋率（LCR）133%、壞帳下降；ZION 不良資產降至 3.15 億；V 內控有效，但美國 debit 反壟斷案未了、訴訟準備金新增 16 億。",
     "who": [
-     "ORCL",
-     "AMZN",
-     "CORZ"
+     "MS",
+     "ZION",
+     "V"
     ]
    },
    {
-    "name": "併購與再融資",
-    "read": "RGEN 併購 BioLife 並發行新可轉債、DJT 併購 TAE 發行約 2.46 億新股、IRDM 被 Rocket Lab 收購下市；看數字前先看有沒有併購。",
+    "name": "早期核能公司靠現金撐開發期",
+    "read": "OKLO 現金與債券 31.3 億美元，九個月虧 1.23 億，預付資本支出 2.8 億；尚無營收規模，風險在建置進度與 AI 需求假設。",
     "who": [
-     "RGEN",
-     "DJT",
-     "IRDM"
+     "OKLO"
     ]
    }
   ],
   "watch": [
-   "JBTM、RGEN 年度 10-K 是否宣布缺失補救。",
-   "CORZ 對 CoreWeave 的客戶集中與擔保票據。",
-   "IP 司法部傳票後續與商譽減損影響。"
+   "BCRED 贖回與私募信貸基金的資金流向。",
+   "ARCC 顧問費訴訟進展。",
+   "V 的 debit 反壟斷案與訴訟準備金變化。"
   ]
  },
  "items": [
@@ -7131,6 +7125,596 @@
     {
      "name": "Vistra 2026Q3 10-Q",
      "url": "https://www.sec.gov/Archives/edgar/data/1692819/000169281926000025/vistra-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001628280-26-071319",
+   "kind": "10-Q",
+   "sym": "OKLO",
+   "name": "Oklo 核能",
+   "src": "pool",
+   "cik": 1849056,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1849056/000162828026071319/oklo-20260930.htm",
+   "analyzed": "2026-12-28",
+   "verdict": "留意",
+   "one": "現金債券31.3億美元夠撐一年；九個月虧1.23億、預付資本支出2.8億，新增AI需求風險。",
+   "changes": [
+    "前九個月淨損1.23億美元（去年同期6,420萬），研發與管理費用都翻倍。",
+    "營收首次出現：前九個月307萬美元，幾乎全來自6月併購的兩家工程公司，不是反應爐。",
+    "風險因子新增：AI與資料中心電力需求可能不如預期，以及電網併網（接上電網）申請可能被卡，FERC（美國聯邦能源管理委員會）已駁回公司一項申訴。",
+    "資金來自增資：前九個月賣股募得22.5億美元，現金大幅增加。"
+   ],
+   "findings": [
+    {
+     "area": "現金流與流動性",
+     "text": "現金、約當現金與有價債券共31.3億美元，另有受限現金8,190萬。管理層認為足夠撐過未來一年。前九個月營運現金流出1.11億美元，遠小於手上現金。",
+     "quote": "we believe that our existing cash, cash equivalents, and marketable debt securities will be sufficient",
+     "where": "Part I Item 2 MD&A，Liquidity and Capital Resources"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "錢主要來自在市場上陸續賣股（ATM增資）22.5億美元。資本支出預付2.8億美元，用在建置設施。公司仍虧損，靠賣股撐，股數從1.6億增到1.95億股，原股東被稀釋。",
+     "quote": "capital expenditure prepayments of $280.9 million",
+     "where": "Part I Item 2 MD&A，Investing Activities；資產負債表股數"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "營收3個月186萬、9個月307萬美元，主要是工程顧問服務，來自6月併購的ARMEC與CEI。應收帳款僅82.5萬美元。申報未揭露個別客戶集中度。",
+     "quote": "primarily resulted from the June 2026 acquisitions of ARMEC and CEI",
+     "where": "Part I Item 2 MD&A，Results of Operations；Note 2 營收拆分"
+    },
+    {
+     "area": "風險因子",
+     "text": "新增風險：AI與資料中心客戶的電力需求可能低於預期，客戶可能延後、取消或重談合約。這是文件首次把AI需求寫成獨立風險。",
+     "quote": "Growth in artificial intelligence and data-center activity may not result",
+     "where": "Part II Item 1A"
+    },
+    {
+     "area": "風險因子",
+     "text": "併網風險：公司曾向FERC申訴PJM（區域電網營運商）撤回維吉尼亞州某案的併網申請，被駁回。俄亥俄園區同樣要併網，可能延誤。",
+     "quote": "FERC denied our complaint",
+     "where": "Part II Item 1A，interconnection 風險"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "沒有重大承諾或資產負債表外安排。8月開立、用於買濃縮鈾的5,801萬美元信用狀（銀行保證）已在10月13日解除，錢回到可自由使用。",
+     "quote": "We did not have any material commitments or contractual obligations",
+     "where": "Part I Item 2 MD&A；Note 14 期後事項"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "執行長與財務長認定披露控制有效，本季內控無重大變動。法律訴訟：沒有重大案件。",
+     "quote": "were effective and provide reasonable assurance",
+     "where": "Part I Item 4；Part II Item 1"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：Part II Item 1A 新增AI與資料中心需求、市場需求預測、併網與FERC被駁回等風險，其他維持年報內容。"
+    },
+    {
+     "flag": "財務壓力：資金缺口",
+     "read": "誤報：現金與債券31.3億美元，管理層稱足夠未來一年（MD&A Liquidity），沒有繼續經營疑慮。真正的壓力是持續虧損與靠增資，不是缺口。"
+    },
+    {
+     "flag": "DSO 73.1（應收帳款天數）",
+     "read": "確認數字但意義不大：應收82.5萬美元÷9個月營收307萬×273天約73天。營收剛起步且只有一季併購貢獻，基期太小（資產負債表、損益表）。"
+    }
+   ],
+   "research": [
+    {
+     "text": "公司於2026-11-06發布第三季財報與業務更新新聞稿；搜尋摘要的營收、淨損與流動性數字與10-Q一致。未能取得新聞稿全文，只確認其存在。",
+     "src": "Oklo 公司新聞稿",
+     "url": "https://investor.oklo.com/news/news-details/2026/Oklo-Publishes-Third-Quarter-2026-Financial-Results-and-Business-Update/default.aspx",
+     "date": "2026-11-06"
+    },
+    {
+     "text": "Reuters、Bloomberg、CNBC 等對本季財報與申報內容沒有找到相關報導。",
+     "src": "WebSearch 與 wallstreet-sentinel 新聞 API",
+     "url": "https://wallstreet-sentinel.pages.dev/api/news",
+     "date": "2026-12-28"
+    }
+   ],
+   "spill": "沒有明顯連帶影響",
+   "watch": "下一份財報看資本支出預付與營運現金流出是否繼續放大，以及AI資料中心客戶是否簽下有約束力的合約。",
+   "sources": [
+    {
+     "name": "Oklo 10-Q（2026-09-30）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1849056/000162828026071319/oklo-20260930.htm"
+    },
+    {
+     "name": "Oklo 第三季新聞稿",
+     "url": "https://investor.oklo.com/news/news-details/2026/Oklo-Publishes-Third-Quarter-2026-Financial-Results-and-Business-Update/default.aspx"
+    }
+   ]
+  },
+  {
+   "acc": "0001193125-26-451802",
+   "kind": "10-Q",
+   "sym": "BX",
+   "name": "黑石",
+   "src": "pool",
+   "cik": 1393818,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1393818/000119312526451802/d179995d10q.htm",
+   "analyzed": "2026-12-28",
+   "verdict": "留意",
+   "one": "前九個月淨利25.4億美元年增27%，但私募信貸基金BCRED贖回偏高、淨流出，且總負債131億美元。",
+   "changes": [
+    "風險因子只補一段：要讀者參考「市場環境」，提到十年期美債殖利率升到5.28%、高收益債利差擴大41個基點。",
+    "私募信貸（BCRED）贖回申請仍高，申購下滑，第三季呈淨流出，公司說淨流量可能繼續受壓。",
+    "公司說直接放款的違約率從歷史低點回升，預期還會升；也在盯AI衝擊軟體業估值。",
+    "11月2日新發行11億美元優先債券（5.65%與5.90%），肯塔基退休基金訴訟在6月達成新和解。"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "第三季總營收30.6億美元，比去年同期小降1%；前九個月117.2億美元，增16%。管理資產總額（AUM，客戶交給黑石管理的錢）13,683億美元，比6月底多221億。",
+     "quote": "Total Assets Under Management were $1,368.3 billion at September 30, 2026",
+     "where": "Part I Item 2 MD&A，AUM 變動段"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "歸屬黑石的淨利第三季6.62億美元（去年6.25億），前九個月25.4億美元（去年20.0億）。不動產部門第三季費用相關收益（靠固定管理費賺的穩定獲利）4.99億美元，比去年少5,060萬。",
+     "quote": "Fee Related Earnings were $499.2 million for the three months ended September 30, 2026",
+     "where": "MD&A，Real Estate 部門分析"
+    },
+    {
+     "area": "其他",
+     "text": "私募信貸部門：BCRED（面向富裕個人的私募信貸基金）贖回申請偏高，申購減少，造成第三季淨流出。信貸部門第三季流入358億、流出91億，整體仍增加107億。",
+     "quote": "redemption requests in BCRED remain elevated",
+     "where": "MD&A，Credit & Insurance 部門"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "現金30億美元，另有流動性投資約82億美元，對應借款131億美元，其中循環信貸動用7億美元。額度共43.25億美元。",
+     "quote": "$3.0 billion in Cash and Cash Equivalents",
+     "where": "MD&A，Liquidity and Capital Resources"
+    },
+    {
+     "area": "負債與條款",
+     "text": "循環信貸有兩條財務條件：淨槓桿上限與最低收費AUM。11月2日又發行6億美元2031年到期與5億美元2033年到期債券，所得供一般用途。",
+     "quote": "Registered 2031 Notes",
+     "where": "Note 11 Borrowings；Note 期後事項"
+    },
+    {
+     "area": "法律與調查",
+     "text": "肯塔基退休系統（KRS）相關訴訟，公司在2026年6月與KRS及州政府達成新和解，8月法院駁回州政府部分訴訟；仍待州最高法院上訴結果。公司稱無預期重大影響的未決案件。",
+     "quote": "reached a new settlement agreement with KRS",
+     "where": "Note 16 Litigation；Part II Item 1"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "管理層認定揭露控制有效，本季內控無重大變動，沒有內控缺失。",
+     "quote": "are effective at the reasonable assurance level",
+     "where": "Part I Item 4"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "誤報偏輕：Part II Item 1A 只說明「市場環境」段更新了年報中景氣與地緣風險因子，並沒有新增獨立風險條目；內容是美債殖利率5.28%、通膨與地緣不確定。（Part II Item 1A）"
+    }
+   ],
+   "research": [
+    {
+     "text": "沒有找到相關報導",
+     "src": "wallstreet-sentinel.pages.dev/api/news（本日新聞清單，無黑石相關項目）",
+     "url": "https://wallstreet-sentinel.pages.dev/api/news",
+     "date": "2026-12-28"
+    }
+   ],
+   "spill": "BCRED 是大型私募信貸基金，其贖回與違約趨勢可作為私募信貸與軟體業貸款品質的參考。",
+   "watch": "BCRED 贖回申請與淨流出是否縮小，以及信貸部門 Fee Related Performance Revenues 與違約說明有無惡化。",
+   "sources": [
+    {
+     "name": "Blackstone 10-Q（2026-09-30）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1393818/000119312526451802/d179995d10q.htm"
+    },
+    {
+     "name": "SEC 申報索引",
+     "url": "https://www.sec.gov/Archives/edgar/data/1393818/000119312526451802/0001193125-26-451802-index.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001628280-26-071628",
+   "kind": "10-Q",
+   "sym": "ARES",
+   "name": "艾瑞斯",
+   "src": "pool",
+   "cik": 1176948,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1176948/000162828026071628/ares-20260930.htm",
+   "analyzed": "2026-12-28",
+   "verdict": "留意",
+   "one": "Q3 營收 14.3 億美元年減 14%、淨利降 62%，但管理費增 9%、核心獲利增 11%。",
+   "changes": [
+    "績效分潤單季 1.62 億，去年同期 4.65 億，拖累營收與淨利",
+    "管理資產（AUM）達 6,906 億美元，單季增約 193 億",
+    "未出資投資承諾增至 18.7 億美元（年初 11.7 億）",
+    "新增 ARCC 顧問費代表訴訟，10 月 27 日合併"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "總營收 14.33 億美元，年減 14%，主因績效分潤（carried interest，基金賺錢後管理人分到的利潤）從 4.65 億掉到 1.62 億；但管理費（固定收的費用）增 9% 到 10.57 億。前九個月營收仍增 4%。",
+     "quote": "Total revenues 1,433,399 1,657,628",
+     "where": "MD&A 經營成果表"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "最大客戶是自家公開基金 ARCC（Ares Capital），貢獻信貸部門前九個月管理費約 28%，依賴度高。",
+     "quote": "ARCC contributed approximately 28% of the Credit Group’s total management fees",
+     "where": "MD&A Credit Group"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "單季淨利 2.05 億，比去年 5.40 億少 62%；歸屬 Ares 營運集團的淨利 1.28 億，年減 73%。核心的費用相關盈餘（FRE，靠管理費賺的穩定獲利）仍增 11% 到 5.24 億。",
+     "quote": "Fee Related Earnings $ 524,200 $ 471,210",
+     "where": "MD&A 經營成果與分部"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "前九個月公司層級營運現金流 14.4 億，低於去年 17.5 億，因投資相關活動流出 3.88 億。現金 5.98 億。循環信貸額度 5 月擴到 25 億、到期延到 2031 年。管理層稱流動性足夠。",
+     "quote": "We generated meaningful cash flow from operations in each period presented",
+     "where": "MD&A Liquidity；Note 6 債務"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "對基金等的未出資投資承諾（unfunded commitments，已答應但還沒掏的錢）從 11.7 億增到 18.7 億；對基金信貸的擔保最大損失僅 750 萬。債務契約全部遵守。",
+     "quote": "aggregate unfunded commitments to invest in funds it manages",
+     "where": "附註 承諾與或有事項"
+    },
+    {
+     "area": "法律與調查",
+     "text": "ARCC 股東提起代表訴訟，指 Ares 子公司收取過高顧問費，要求返還費用並解除顧問合約。10 月 27 日兩案合併，仍在初期，公司否認，未估損失。",
+     "quote": "We dispute the allegations and intend to vigorously defend against them",
+     "where": "Part II Item 1"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "誤報：Part II Item 1A 只提醒參閱 2025 年 10-K，無新增或改寫內容（Part II Item 1A）。"
+    }
+   ],
+   "research": [
+    {
+     "text": "ARCC 自家 10-Q 也揭露同一代表訴訟：Siegel 案（5 月 26 日）與 Simons 案（8 月 14 日），主張顧問費過高，仍在初期。",
+     "src": "SEC 官方文件（ARCC 10-Q）",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001287750/000162828026067383/arcc-20260930.htm",
+     "date": "2026-09-30（季報期末）"
+    },
+    {
+     "text": "沒有找到相關報導（Reuters、Bloomberg、CNBC、WSJ、FT、AP 與站內新聞 API 皆查無 Ares 本季專題）。",
+     "src": "站內新聞 API",
+     "url": "https://wallstreet-sentinel.pages.dev/api/news",
+     "date": "2026-12-28"
+    }
+   ],
+   "spill": "訴訟針對 ARCC 的顧問合約，ARCC 約占信貸部門管理費 28%，結果會影響該基金與 Ares 的費用安排。",
+   "watch": "ARCC 顧問費訴訟的進展，以及績效分潤是否回升。",
+   "sources": [
+    {
+     "name": "Ares 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/1176948/000162828026071628/ares-20260930.htm"
+    },
+    {
+     "name": "ARCC 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/0001287750/000162828026067383/arcc-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000895421-26-000293",
+   "kind": "10-Q",
+   "sym": "MS",
+   "name": "摩根士丹利",
+   "src": "pool",
+   "cik": 895421,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/895421/000089542126000293/ms-20260930.htm",
+   "analyzed": "2026-12-28",
+   "verdict": "健康",
+   "one": "本季營收203億美元、稅前盈餘65億；流動性資源4399億、LCR 133%，壞帳與逾期下降。",
+   "changes": [
+    "資產負債表變大：總資產從1.42兆增到1.69兆美元，存款4784億（年初4155億），借款3886億（年初3489億）。",
+    "放款3284億（年初2890億）；信用損失準備：放款部分12.44億（年初11.32億），含放款承諾合計20.68億；非應計放款從11.47億降到8.29億。",
+    "核心一級資本比（CET1，衡量銀行抗損失的資本厚度）14.9%（年初15.0%）；槓桿比6.0%、補充槓桿比4.8%，都比年初低。",
+    "現金歸母帳戶（cash sweep）集體訴訟：9月8日法院部分駁回，但契約類主張可繼續。"
+   ],
+   "findings": [
+    {
+     "area": "獲利與毛利",
+     "text": "本季營收203億美元，年增12%；前九個月623億，年增18%。效率比率67%，淨利49億。",
+     "quote": "reported net revenues of $20.3 billion and pre-tax income of $6.5 billion",
+     "where": "MD&A Executive Summary"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "流動性資源（隨時能變現的現金與高品質債券）平均4399億美元，上季4041億；LCR（30天壓力下的流動性覆蓋率）133%，法規最低100%。",
+     "quote": "we maintained sufficient liquidity to meet current and contingent funding obligations",
+     "where": "MD&A Liquidity Risk Management Framework"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "前九個月營運現金流為流出558.7億美元，融資現金流入1060.8億。券商業務的資產負債表變動大，這是銀行常態，但現金流表本身看起來吃緊。",
+     "quote": "Net cash provided by (used for) operating activities",
+     "where": "合併現金流量表"
+    },
+    {
+     "area": "負債與條款",
+     "text": "借款3886億美元，其中一年內到期（原始期限大於一年）294億；母公司借款2151億。評等展望全為穩定。",
+     "quote": "Borrowings of $389 billion as of September 30, 2026 increased",
+     "where": "MD&A Funding Management / Credit Ratings"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "放款與其他承諾合計4579億美元，其中尚未交割的有擔保融資應收1888億，多在三個營業日內交割；企業放款承諾1784億。",
+     "quote": "Forward-starting secured financing receivables",
+     "where": "Note 13 Commitments"
+    },
+    {
+     "area": "法律與調查",
+     "text": "cash sweep訴訟9月8日法院駁回部分主張，違約主張續行；公司另在回覆州證券監管機關詢問。未見新的重大調查或和解金額。",
+     "quote": "the court granted the motion in part",
+     "where": "Note 13 Contingencies—Legal"
+    },
+    {
+     "area": "風險因子",
+     "text": "本季Part II Item 1A沒有列新風險，只指向2025年10-K；程式的風險因子更新警訊是誤報。",
+     "quote": "see “Risk Factors” in Part I, Item 1A of the 2025 Form 10-K",
+     "where": "Part II Item 1A"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "誤報：Part II Item 1A只寫參照2025年10-K，沒有新增或改寫風險因子（Part II Item 1A）。"
+    },
+    {
+     "flag": "財務壓力：資金缺口（來自任務說明，dossier flags 未列）",
+     "read": "誤報：營運現金流-558.7億是券商業務常態，流動性資源4399億、LCR 133%、融資現金流入1060.8億，管理層稱流動性足夠（MD&A Liquidity、現金流量表）。"
+    },
+    {
+     "flag": "quant debt_growth 17.2",
+     "read": "部分確認：借款3886億對3489億約增11.4%，總資產增19%；成長來自非銀行子公司發債，非違約或展延（MD&A Funding Management）。17.2這個數字我無法對到申報原文。"
+    }
+   ],
+   "research": [
+    {
+     "text": "公司公布2026年第三季財報：營收203.38億美元、EPS 3.03美元，與10-Q數字一致。",
+     "src": "Morgan Stanley 新聞稿",
+     "url": "https://www.morganstanley.com/press-releases/morgan-stanley-reports-third-quarter-2026",
+     "date": "2026-10-14"
+    }
+   ],
+   "spill": "沒有明顯連帶影響",
+   "watch": "下一份財報看商業不動產與企業放款的非應計及沖銷是否再增，以及資產負債表擴張後的資本比率（CET1 14.9%、SLR 4.8%）。",
+   "sources": [
+    {
+     "name": "Morgan Stanley 10-Q 2026-09-30",
+     "url": "https://www.sec.gov/Archives/edgar/data/895421/000089542126000293/ms-20260930.htm"
+    },
+    {
+     "name": "Morgan Stanley 第三季新聞稿",
+     "url": "https://www.morganstanley.com/press-releases/morgan-stanley-reports-third-quarter-2026"
+    }
+   ]
+  },
+  {
+   "acc": "0001403161-26-000134",
+   "kind": "10-K",
+   "sym": "V",
+   "name": "Visa（威士）",
+   "src": "pool",
+   "cik": 1403161,
+   "form": "10-K",
+   "period": "2026-09-30",
+   "filed": "2026-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1403161/000140316126000134/v-20260930.htm",
+   "analyzed": "2026-12-28",
+   "verdict": "留意",
+   "one": "營收459億美元增15%，內控有效；但美國debit反壟斷案未了，訴訟準備金本年新增16億。",
+   "changes": [
+    "訴訟準備金餘額從27億降到6.23億，因為本年付出36.8億給拒絕集體和解的商家；本年又新提列16億、存入託管帳戶12.8億。",
+    "託管帳戶（專門用來付訴訟款的專戶）餘額剩6.28億，去年底是29.9億。之後若再有賠款，可能要再補錢。",
+    "美國司法部（DOJ）debit壟斷案：法院去年6月駁回Visa的駁回聲請，案子繼續，文件沒有寫判決或賠償金額。",
+    "2026年8月簽約以24億美元現金買BioCatch（防詐騙公司），2月已花15億買阿根廷Prisma與Newpay。"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "淨營收459.03億美元，比前一年增15%，主因跨境交易量與交易筆數成長；給客戶的獎勵金（client incentives）增到183.2億，增16%，略快於營收。",
+     "quote": "Net revenue increased 15% over the prior year",
+     "where": "Item 7 MD&A，Financial overview"
+    },
+    {
+     "area": "法律與調查",
+     "text": "司法部2024年9月告Visa在美國debit（簽帳金融卡）網路壟斷，要求禁止相關做法。法院去年6月駁回Visa的駁回聲請，案子進入後續程序。文件未估損失。",
+     "quote": "the court denied a motion to dismiss filed by Visa",
+     "where": "Note 20 Legal Matters，U.S. Department of Justice"
+    },
+    {
+     "area": "法律與調查",
+     "text": "跨行手續費（interchange）集體訴訟：「禁令類」和解修訂版2026年6月9日獲初步核准，7月15日聲請最終核准。仍待裁定。Visa 稱未解決的商家求償所涉手續費約159億美元（2026/10/1），5月時是174億。",
+     "quote": "the plaintiffs moved for preliminary approval of the settlement, which was granted on June 9, 2026",
+     "where": "Note 20，Injunctive Relief Class；Item 7 Overview"
+    },
+    {
+     "area": "法律與調查",
+     "text": "準備金與託管帳戶：本年提列16.02億、付出36.77億，期末準備金6.23億。Visa 說若談不成走到審判，無法估計損失範圍。",
+     "quote": "The Company is unable to estimate a potential loss or range of loss",
+     "where": "Note 20，Accrual Summary—U.S. Covered Litigation"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "會計師KPMG（簽證會計師，沒有換）出具標準意見。這份報告把「選擇退出和解的商家求償」準備金列為關鍵查核事項，意思是金額判斷難度高。內控評為有效，無重大缺失。",
+     "quote": "our internal control over financial reporting was effective as of September 30, 2026",
+     "where": "Item 9A；Item 8 會計師報告，Critical Audit Matter"
+    },
+    {
+     "area": "風險因子",
+     "text": "風險因子多為改寫，新增或加重的重點在AI（含代理式AI）帶來的競爭、資料外洩與法規，以及穩定幣（以美元計價的加密貨幣）因美國GENIUS法案可能繞過卡網路，另加強併購風險。",
+     "quote": "including stablecoin payments, that could reduce our role or disintermediate us from transaction processing",
+     "where": "Item 1A，Competitive Risks（與FY2025 10-K比對）"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "營運現金流237.3億，去年230.6億。買回股票204.5億，總債務由253.9億降到225.9億。流動性沒有壓力。",
+     "quote": "Cash provided by operating activities increased in fiscal 2026",
+     "where": "Item 7 Liquidity；Note 債務"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "確認：Note 20 寫司法部2024年9月起訴Visa違反反壟斷法（Sherman Act），並曾在2021與2023年發出調查要求（CID）。是正式訴訟，不是新傳票；法院已駁回Visa的駁回聲請（Note 20）。"
+    },
+    {
+     "flag": "年報（內容最完整）",
+     "read": "確認：這是FY2026 10-K，會計師KPMG，無換所；風險因子節錄無 rf_changed，我自行與FY2025年報逐條比對，多為改寫。"
+    },
+    {
+     "flag": "quant rev_growth 14.8",
+     "read": "確認：淨營收459.03億對400.00億，增約14.8%，MD&A 寫15%（Item 7）。"
+    },
+    {
+     "flag": "quant dso 29.8",
+     "read": "確認但不構成問題：應收帳款37.49億，推算約29.8天；年報稱不提供延長付款期，呆帳準備不重大（資產負債表；附註會計政策）。"
+    },
+    {
+     "flag": "quant debt_growth -12.3",
+     "read": "方向確認，數字略有差：附註總債務由253.92億降為225.86億，約減11%；差異可能來自程式取的欄位不同。減少是因到期償還（Item 7）。"
+    }
+   ],
+   "research": [
+    {
+     "text": "報導指司法部debit案取證期延到2027年，預計2028年審判；雙方互指對方取證要求過廣。非官方文件，僅供參考。",
+     "src": "Payments Dive",
+     "url": "https://www.paymentsdive.com/news/visa-doj-lawyers-clash-ahead-of-trial/828378/",
+     "date": "2026-09"
+    },
+    {
+     "text": "報導指東區紐約法院2026年6月9日初步核准Visa與Mastercard的禁令類和解（改規則與費率、無現金賠償），有商家團體反對。與10-K 一致。",
+     "src": "America's Credit Unions",
+     "url": "https://www.americascreditunions.org/news-media/news/court-grants-preliminary-approval-interchange-lawsuit-settlement",
+     "date": "2026-06"
+    },
+    {
+     "text": "沒有在 Reuters、Bloomberg、CNBC、WSJ、FT、AP 找到相關報導；以上為次級媒體，日期只到月份。",
+     "src": "查無",
+     "url": "https://wallstreet-sentinel.pages.dev/api/news",
+     "date": "查無"
+    }
+   ],
+   "spill": "Mastercard 也被列為跨行手續費訴訟的共同被告，和解條件同樣適用；各發卡銀行也受手續費調整影響。",
+   "watch": "下一份財報看禁令類和解是否獲最終核准，以及託管帳戶餘額（6.28億）與準備金（6.23億）是否再增加。",
+   "sources": [
+    {
+     "name": "Visa FY2026 10-K",
+     "url": "https://www.sec.gov/Archives/edgar/data/1403161/000140316126000134/v-20260930.htm"
+    },
+    {
+     "name": "Visa FY2025 10-K（風險因子比對）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1403161/000140316125000089/v-20250930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000109380-26-000127",
+   "kind": "10-Q",
+   "sym": "ZION",
+   "name": "錫安銀行",
+   "src": "pool",
+   "cik": 109380,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/109380/000010938026000127/zions-20260930.htm",
+   "analyzed": "2026-12-28",
+   "verdict": "健康",
+   "one": "第三季獲利2.62億美元，不良資產降至3.15億，資金充足，法律案僅兩宗民事案。",
+   "changes": [
+    "第三季普通股盈餘2.62億美元，去年同期2.21億；主因壞帳費用減少（本季回沖8百萬，去年提列49百萬）。",
+    "不良資產（已不付息或抓不回的放款加法拍屋）3.15億美元，佔放款0.50%，去年底0.52%。",
+    "辦公室商用不動產（CRE）的不付息放款比率由4.0%降到2.0%。",
+    "7月底併購Basis Multifamily Finance，新增商譽與無形資產2.29億美元，並承接房利美、房地美的損失分擔義務。"
+   ],
+   "findings": [
+    {
+     "area": "其他",
+     "text": "信用品質改善。淨沖銷（正式認列的壞帳）僅3百萬美元，年化0.02%，去年同期56百萬、0.37%。列管放款（classified，有明確弱點的放款）降到21億美元、佔3.40%，去年底3.91%，主要因CRE還清。",
+     "quote": "Classified loans declined to $2.1 billion, or 3.40% of total loans and leases",
+     "where": "Part I Item 2 MD&A，Nonperforming Assets / Classified Loans"
+    },
+    {
+     "area": "其他",
+     "text": "放款損失準備（預留的壞帳緩衝）共6.96億美元，佔放款1.11%，去年底1.20%。準備下降是因模型調整與CRE準備減少，同時管理層因經濟不確定性加了定性部分。準備為不付息放款的224%。",
+     "quote": "lower modeled reserves, primarily driven by loss model enhancements and lower reserves within the CRE portfolio",
+     "where": "MD&A，Allowance for Credit Losses"
+    },
+    {
+     "area": "其他",
+     "text": "商用不動產仍要留意。多戶住宅CRE共41.5億美元，列管比率10.9%（去年底15.0%）；辦公室CRE 15.4億美元，不付息比率2.0%。兩者都在改善，但多戶住宅列管比率仍偏高。",
+     "quote": "Classified loan ratio 10.9 % 15.0 %",
+     "where": "MD&A，Multifamily CRE Loan Portfolio"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "流動性充足。可用流動性486億美元，是無保險存款357億美元的136%（去年底130%）。FHLB借款已清零，去年底20億。CET1資本比率（核心資本厚度）11.8%，去年同期11.3%。",
+     "quote": "Ratio of available liquidity to uninsured deposits 136%",
+     "where": "MD&A，Liquidity Risk Management，Available Liquidity"
+    },
+    {
+     "area": "法律與調查",
+     "text": "旗幟「政府調查／傳票」是制式說明：銀行可能隨時收到傳票。實際重大案只有兩宗民事案（LifeScan/J&J、Roche），指控銀行對某借款人的詐欺負責，預計2027年4月開審。管理層認為已提列足夠。",
+     "quote": "Both cases are currently scheduled for trial in April 2027",
+     "where": "Note 9 Contingencies，Legal Matters"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "管理層認為揭露控制有效，本季內控無重大變動。風險因子無重大更動。本季買回約108萬股。2026年第一季起衍生品改按淨額表達，屬表達方式變更。",
+     "quote": "disclosure controls and procedures were effective as of September 30, 2026",
+     "where": "Part I Item 4"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "誤報：只是Note 9制式文字，稱銀行『可能在回應傳票與文件請求』，未點名任何具體政府調查或司法部案件；重大訴訟只列兩宗民事案（Note 9 Legal Matters）。"
+    }
+   ],
+   "research": [
+    {
+     "text": "沒有找到相關報導",
+     "src": "WebSearch／wallstreet-sentinel 新聞 API",
+     "url": "https://wallstreet-sentinel.pages.dev/api/news",
+     "date": "2026-12-28"
+    }
+   ],
+   "spill": "沒有明顯連帶影響",
+   "watch": "辦公室與多戶住宅CRE的列管與不付息比率是否持續下降，以及放款損失準備比率（1.11%）是否再降。",
+   "sources": [
+    {
+     "name": "Zions 10-Q 2026-09-30",
+     "url": "https://www.sec.gov/Archives/edgar/data/109380/000010938026000127/zions-20260930.htm"
+    },
+    {
+     "name": "EDGAR 申報索引",
+     "url": "https://www.sec.gov/Archives/edgar/data/109380/000010938026000127/0000109380-26-000127-index.htm"
     }
    ]
   }
