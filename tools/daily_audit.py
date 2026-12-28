@@ -73,6 +73,8 @@ def classify(tips: List[Dict], now: float) -> List[Dict]:
         if k:
             lag, max_h = ST.SOURCES[k][3], ST.MAX_AGE_H.get(k, 36)
             x["lag_days"], x["max_hours"] = lag, max_h
+            if t["checked"] == "—":                 # 12-28: 「—」 = this build never stamped the source (a code path that skips the stamp, or
+                x["why"] = "never"                  # every fetch failed); it printed no cause and looked like a rounding case
             try:
                 yr = datetime.fromtimestamp(now).year
                 chk = datetime.strptime(f"{yr}-{t['checked']}", "%Y-%m-%d %H:%M").timestamp()
@@ -973,6 +975,7 @@ def summary(rep: Dict) -> str:
         lines.append("  - " + c["card"] + "｜" + "；".join(
             f"{t['src']}（檢查 {t['checked']}，資料日 {t['data'] or '—'}"
             + ("；⚠ 抓取超過 " + str(t.get("max_hours")) + " 小時" if t.get("why") == "fetch" else "")
+            + ("；⚠ 這次建置完全沒有檢查紀錄：抓取失敗，或程式漏了蓋時間" if t.get("why") == "never" else "")
             + ("；⚠ 資料日晚 " + str(t.get("data_age_d")) + " 天，容許 " + str(t.get("lag_days")) + " 天" if t.get("why") == "date" else "") + "）"
             for t in c["tips"] if t.get("why")) or ("（標記偏舊，但個別來源都在容許內）" if c["tips"] else ""))
     if rep.get("lagging_rows"):

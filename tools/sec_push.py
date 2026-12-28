@@ -1210,14 +1210,17 @@ def house_embed(a: Dict, lines: List[str]) -> Dict:
 def bill_embed(a: Dict, lines: List[str]) -> Dict:
     from wsb.data import bill_watch as BW
     b, step = a["item"], a["step"]
-    head = {"desk": "已送到總統桌上", "eve": "簽署期限只剩一天多", "law": "已經簽署／成為法律", "vetoed": "被總統否決"}[step]
+    head = {"desk": "已送到總統桌上", "eve": "簽署期限只剩一天多", "law": "已經簽署／成為法律", "vetoed": "被總統否決",
+            "said": "：總統的說法變了", "closed": "簽署期限已過"}[step]
     why = {"desk": BW.RULE_ZH + "。", "eve": BW.RULE_ZH + "。",
            "law": "接下來看主管機關的細則：範圍、寬限期、許可怎麼發，常比簽署本身更影響公司。",
-           "vetoed": "國會要兩院各三分之二才能推翻；屆期結束前沒有推翻，就要在新一屆重新提案。"}[step]
-    return {"title": f"🏛️ {BW.name_zh(b)}{head}"[:256], "url": b.get("wh_url") or b["page"], "color": 0xDC2626 if step == "vetoed" else 0x2563EB,
+           "vetoed": "國會要兩院各三分之二才能推翻；屆期結束前沒有推翻，就要在新一屆重新提案。",
+           "said": (f"之前的說法是「{(b.get('said') or {}).get('was')}」。" if (b.get("said") or {}).get("was") else "") + BW.RULE_ZH + "。",
+           "closed": "白宮公告裡沒有看到簽署或否決。等官方紀錄寫出公法編號才算確認。"}[step]
+    return {"title": f"🏛️ {BW.name_zh(b)}{head}"[:256], "url": ((b.get("said") or {}).get("url") if step == "said" else "") or b.get("wh_url") or b["page"], "color": 0xDC2626 if step == "vetoed" else 0x2563EB,
             "description": ("一句話看懂：" + a["line"] + "。" + NL + why + f"主題：{b.get('topic')}，最先會動的通常是{b.get('sym_zh') or '相關資產'}。"
                             + (NL + "**相關行情現在**" + NL + NL.join(lines) if lines else ""))[:4000],
-            "footer": {"text": ("白宮公告" if b.get("wh_url") else "美國國會官方法案狀態（govinfo）") + " · WallStreet Sentinel · 不構成投資建議"}}
+            "footer": {"text": (f"{(b.get('said') or {}).get('n')} 家媒體標題" if step == "said" else "白宮公告" if b.get("wh_url") else "美國國會官方法案狀態（govinfo）") + " · WallStreet Sentinel · 不構成投資建議"}}
 
 
 EARNSOON_EVERY = 1800             # 大公司財報前一晚提醒（市值 5,000 億美元以上；台北 18:00 後，公布前 24 小時內；2026-11-16）

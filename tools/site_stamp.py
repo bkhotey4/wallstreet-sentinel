@@ -359,6 +359,15 @@ def _twpulse():
     return _ts(d.get("ts")), str(min(last))[:7]                    # 11-30: monthly data shows 資料月, not an invented day
 
 
+def _twcash():
+    try:
+        from wsb.data import tw_broker_cash as TBC
+        d = TBC.load()
+    except Exception:  # noqa: BLE001
+        return None, None
+    return _ts(d.get("ts")), max(d.get("m") or {"": 0}) or None
+
+
 def _twbank():
     """(oldest fetch ts, oldest data month) over the four Banking Bureau files."""
     try:
@@ -905,6 +914,7 @@ SOURCES: Dict[str, Tuple[str, str, Callable[[object], Src], int]] = {
     "twbank": ("金管會銀行局（逾放、資產品質、土地放款）", "Taiwan Banking Bureau", lambda e: _twbank(), 150),
     # PMI posts on the 1st working day of the next month, unemployment ~the 22nd: a month-end data date is at most ~52 days old
     "twpulse": ("國發會 PMI／主計總處失業率", "NDC PMI / DGBAS unemployment", lambda e: _twpulse(), 60),
+    "twcash": ("中央銀行證券劃撥存款", "CBC brokerage deposits", lambda e: _twcash(), 60),      # month M is out ~the 23rd of M+1: up to 53 days old just before the next one
     "twbubble": ("臺灣證券交易所（成交、當沖、融資、本益比）", "TWSE trading / day-trade / margin / valuation", lambda e: _twbubble(), 12),
     "twdesk": ("證交所／櫃買 OpenAPI（除權息、處置股）＋ ETF 規模", "TWSE / TPEx OpenAPI desk data", lambda e: _twdesk(), 5),
     "fsr": ("OFR 避險基金、紐約聯準會家庭貸款、FDIC 銀行（季資料）", "OFR / NY Fed / FDIC quarterly", lambda e: _fsr(), 200),
@@ -944,7 +954,7 @@ CARD: Dict[str, List[str]] = {
     "sec_gb_corp": ["fred"], "sec_gb_flows": ["bondflows"], "sec_etf_flows": ["etf_flows"], "sec_gb_rotation": ["fred", "px", "bondflows"], "sec_gb_tic": ["bondflows"], "sec_gb_mof": ["bondflows"],
     "sec_gb_jgb": ["jgb"], "sec_gb_europe": ["fred"], "sec_cb_brief": ["fred"], "sec_cb_us": ["fred"], "sec_cb_eu": ["fred"], "sec_cb_em": ["fred"],
     "sec_tw_brief": ["twmacro"], "sec_tw_calendar": ["twmacro"], "sec_tw_gov": ["twmacro", "fred"], "sec_tw_corp": ["twmacro"], "sec_tw_econ": ["twmacro"], "sec_tw_pulse": ["twpulse"],
-    "sec_tw_money": ["twmacro", "tw"], "sec_tw_bank": ["twbank"], "sec_tw_bubble": ["twbubble"], "sec_tw_flowcal": ["twdesk", "twetf"], "sec_tw_valband": ["twdesk", "twbubble"], "sec_tw_revheat": ["twdesk"], "sec_calib": ["twforecast"], "sec_tw_regime": ["twbubble", "twmacro"], "sec_tw_forecast": ["twforecast"], "sec_tw_life": ["twmacro"],
+    "sec_tw_money": ["twmacro", "tw"], "sec_tw_bank": ["twbank"], "sec_tw_bubble": ["twbubble", "twcash"], "sec_tw_flowcal": ["twdesk", "twetf"], "sec_tw_valband": ["twdesk", "twbubble"], "sec_tw_revheat": ["twdesk"], "sec_calib": ["twforecast"], "sec_tw_regime": ["twbubble", "twmacro"], "sec_tw_forecast": ["twforecast"], "sec_tw_life": ["twmacro"],
     "sec_fomc": ["fedwatch", "econ"], "sec_fomc_drift": ["px", "econ"], "sec_event_react": ["evreact", "px", "tw"], "sec_est_rev": ["estrev"], "sec_econ_week": ["econ"], "sec_nowcast": ["econ", "nowcast"], "sec_rule_sim": ["stocks"], "sec_econ_list": ["econ"],
     "sec_canary": ["canary"], "sec_macro": ["fred"], "sec_quality": ["model"], "sec_regime_split": ["model"], "sec_model_health": ["model"], "sec_analogs": ["fred", "px"],
     "sec_sector_brief": ["px", "fred", "earnings"], "sec_sector_table": ["px", "fred", "earnings"],
@@ -971,11 +981,28 @@ MAX_AGE_H["sessions"] = 72                 # run time still ages as before (2-da
 # nothing new to read — site_routines already calls that 「已跟上」 (every SEC results release has a read).  Same rule here,
 # capped at IDLE_MAX_H so a routine that stopped AND a release feed that also stopped still turns ⚠ within a week.
 IDLE_MAX_H = 7 * 24
-IDLE_OK = {"after", "afterall", "preview"}      # 12-27: same class — 總表 reads the same file, 財報前瞻 has its own idle rule (preview_idle)
+IDLE_OK = {"after", "afterall", "preview", "sessions"}      # 12-27: same class — 總表 reads the same file, 財報前瞻 has its own idle rule (preview_idle)
+
+
+def sessions_idle(day: Optional[str], now: Optional[float] = None) -> bool:
+    """12-28: Thursday close + Christmas + weekend = 76 h without a US session, and the session notes read 偏舊.  They are up to
+    date while no New York session has opened (09:30) after the day they describe."""
+    from wsb.data.exchange_cal import us_open
+    if not day:
+        return False
+    t = datetime.fromtimestamp(time.time() if now is None else now, ZoneInfo("America/New_York"))
+    d = date.fromisoformat(day[:10]) + timedelta(days=1)
+    while d < t.date() or (d == t.date() and (t.hour, t.minute) >= (9, 30)):
+        if us_open(d):
+            return False
+        d += timedelta(days=1)
+    return True
 
 
 def _idle_ok(k: str) -> bool:
     try:
+        if k == "sessions":
+            return sessions_idle(_sessions_day())
         from tools import site_routines as R
         return bool(R.preview_idle() if k == "preview" else R.caught_up(R.FEED_DIR))
     except Exception:  # noqa: BLE001

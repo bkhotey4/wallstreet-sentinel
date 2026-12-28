@@ -124,6 +124,61 @@ def test_said_is_not_signed():
     assert "說會簽" not in BW.line_zh({**b, "signed": "2026-12-28"}, date(2026, 12, 28))
 
 
+NEWS = [("cna", "川普不簽署也不否決 AI晶片管制法案仍將於1/2生效", 7), ("ft", "Trump says China export controls bill will become law without his signature", 6),
+        ("ltn", "拒簽AI晶片管制法案！川普貼文又稱晶片都在「中國（台灣！）」製造", 9), ("jt", "Trump says he won’t sign chip export control bill, but will allow it to become law", 8),
+        ("wsj", "Trump Warns Chinese Invasion of Taiwan ‘Inevitable’ Due to Chip Bill", 9)]             # real headlines, 12-28 Taipei morning
+
+
+def _news(rows):
+    t0 = datetime(2026, 12, 28, tzinfo=BW.TPE).timestamp()
+    return [{"o": o, "s": o, "t": t, "u": "https://n/" + o, "ts": t0 + h * 3600} for o, t, h in rows]
+
+
+def test_statement_changes():
+    """12-28: the tile still said 說會簽 twelve hours after he said he would not sign."""
+    assert BW.stance("Trump To Sign Chip Export Controls Into Law Soon, NBC News Reports") == "sign"
+    assert BW.stance("Trump Won't Sign The Chip Export Bill") == "nosign" and BW.stance("川普擬簽新法收緊晶片出口") == "sign"
+    assert BW.stance("Trump Chip Export Bill: What Happens If He Does Not Sign?") == "" and BW.stance("Senators urge Trump to sign chip bill") == ""
+    assert BW.stance("川普不簽署也不否決 晶片管制法案將自動生效") == "let" and BW.stance("Will Trump veto the chip bill?") == ""
+    note = {"date": "2026-12-24", "zh": "川普對 NBC 說會簽", "src": "路透", "url": "https://x", "read": "2026-12-25 11:00 台北"}
+    b, now = _d()["bills"]["119s6088"], at(2026, 12, 27, 21).timestamp()
+    s = BW.said_shift(b, note, _news(NEWS), now)
+    assert s["stance"] == "let" and s["date"] == "2026-12-27" and s["n"] == 4 and s["was"] == note["zh"]
+    assert BW.said_shift(b, note, _news(NEWS[:1]), now) is None                      # one outlet is not enough
+    assert BW.said_shift(b, {**note, "stance": "let"}, _news(NEWS), now) is None         # already written
+    assert BW.said_shift(b, {**note, "read": "2026-12-28 10:30 台北"}, _news(NEWS), now) is None     # all older than the note
+    assert BW.said_shift({**b, "topic": "國防授權"}, note, _news(NEWS), now) is None
+    d = _d(said=s)
+    a = BW.alerts(d, now)
+    assert [x["step"] for x in a] == ["said"] or [x["step"] for x in a] == ["said", "desk"]
+    from tools import sec_push as P
+    e = P.bill_embed(a[0], ["x"])
+    assert "說法變了" in e["title"] and "不簽，但會讓它自動成為法律" in e["description"] and "川普對 NBC 說會簽" in e["description"] and e["url"].startswith("https://n/")
+    assert "正式結果看官方紀錄" in BW.line_zh(d["bills"]["119s6088"], date(2026, 12, 27))
+    late = at(2027, 1, 2, 1).timestamp()
+    c = BW.alerts({**d, "wh_ts": late - 600}, late)
+    assert [x["step"] for x in c] == ["closed"] and "自動成為法律" in P.bill_embed(c[0], [])["description"]
+
+
+def test_statement_refresh_and_overlay():
+    import json
+    keep = BW.FILE, BW.SEED
+    with tempfile.TemporaryDirectory() as t:
+        BW.FILE, BW.SEED = Path(t) / "a" / "b" / "b.json", Path(t) / "a" / "b" / "c" / "s.json"
+        for p in (BW.FILE.parent, BW.SEED.parent):
+            p.mkdir(parents=True, exist_ok=True)
+        try:
+            (BW.SEED.parent / BW.SAID).write_text(json.dumps({"bills": {"119s6088": {"date": "2026-12-24", "zh": "說會簽", "url": "https://x", "read": "2026-12-25 11:00 台北"}}}), encoding="utf-8")
+            now = at(2026, 12, 27, 21).timestamp()
+            get = lambda u: json.dumps({"items": _news(NEWS)}) if u == BW.NEWS_API else WH if u == BW.WH_FEED else XML       # noqa: E731
+            d = BW.refresh(True, now, get, VOTES)
+            assert d["bills"]["119s6088"]["said"]["stance"] == "let" and d["shift"]
+            d = BW.refresh(False, now + 1000, lambda u: "", VOTES)          # news down: the found statement stays
+            assert d["bills"]["119s6088"]["said"]["stance"] == "let"
+        finally:
+            BW.FILE, BW.SEED = keep
+
+
 def test_cards():
     from tools import site_events as SE
     r = BW.items(at(2026, 12, 24, 10), 10, _d())[0]

@@ -724,12 +724,14 @@ class EarningsData:
         """Nasdaq unreachable: add the companies that filed an 8-K Item 2.02 (results) with the SEC to the past days."""
         from . import earn_official as EO
         from .stocks import universe
+        before = EO.CHECKED
         try:
             cur = list((universe().get("us") or {}).get("symbols", {}))
             n = await EO.fill(self.days, list(dict.fromkeys(tech_syms + cur)), us_today(), int(cfg().get("cal_back", 10)), budget_s)
             if n:
                 _save(F_DAYS, self.days)
-                self.ts = time.time()
+            if EO.CHECKED > before:
+                self.ts = EO.CHECKED
             HEALTH.ok("earnings_official", n, every=3600)
             return n
         except Exception as e:  # noqa: BLE001

@@ -146,6 +146,32 @@ class NasdaqTests(unittest.IsolatedAsyncioTestCase):
                 source.assert_awaited_once()
             self.assertEqual((ed.ts, ec.ts), (123, 123))
 
+    async def test_clean_official_check_without_changes_updates_the_stamp(self):
+        """12-28: seven calendar cards read 偏舊 because a check that found nothing new did not count."""
+        ec = econcal.EconCalendar()
+        ec.days, ec.ts = {}, 123
+        with patch.object(econ_official, "FRED_API_KEY", "k"), patch.object(econ_official, "schedule", return_value={}), \
+             patch.object(econ_official, "minutes_days", return_value={}), patch.object(econ_official, "add_ism", return_value=0):
+            self.assertEqual(await ec.official(), 0)
+            self.assertGreater(ec.ts, 123)
+        ec.ts = 123
+        with patch.object(econ_official, "FRED_API_KEY", "k"), patch.object(econ_official, "schedule", side_effect=TimeoutError()):
+            await ec.official()
+        with patch.object(econ_official, "FRED_API_KEY", ""):
+            await ec.official()
+        self.assertEqual(ec.ts, 123)                        # no answer, no key: still the old stamp
+
+    async def test_failed_official_value_keeps_the_old_stamp(self):
+        ec = econcal.EconCalendar()
+        ec.days, ec.ts = {}, 123
+        rid = next(iter(econ_official.SPECS))
+        day = econcal.us_today().fromordinal(econcal.us_today().toordinal() - 2).isoformat()
+        with patch.object(econ_official, "FRED_API_KEY", "k"), patch.object(econ_official, "schedule", return_value={day: [rid]}), \
+             patch.object(econ_official, "values", side_effect=TimeoutError()), \
+             patch.object(econ_official, "minutes_days", return_value={}), patch.object(econ_official, "add_ism", return_value=0):
+            await ec.official()
+        self.assertEqual(ec.ts, 123)
+
     async def test_brief_rereads_updates_and_uses_cache_on_empty(self):
         key = DAY.isoformat()
         record = {"sym": "ABC", "src": "finnhub", "eps_f": 2}

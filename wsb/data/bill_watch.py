@@ -12,7 +12,11 @@
 
 12-25 加：govinfo 的狀態檔比事情晚 1～3 天（12-25 讀到的還是 12-23 版）。白宮「Briefings & Statements」當天就貼
 「Congressional Bill S. 240 Signed into Law」或「… Vetoed」，內文第一句寫簽署日。有法案在等總統時每 15 分鐘讀一次它的 RSS；
-只認標題點名的法案編號，而且公告日不能早於眾院通過日。總統「說會簽」不是簽署：另放 bill_said.json（附日期與出處），只當註記。"""
+只認標題點名的法案編號，而且公告日不能早於眾院通過日。總統「說會簽」不是簽署：另放 bill_said.json（附日期與出處），只當註記。
+
+12-28 加：川普 12-27 改口「不簽，但讓它成為法律」，10 多家媒體報導，本站倒數磚到隔天上午還寫「說會簽」，也沒有通知。
+手寫的註記會過期，所以有法案在等總統時，每 15 分鐘拿本站即時新聞的標題比一次：比註記新、至少 2 家媒體、說法不同
+才換掉，並推一則通知。標題仍只是「說法」，不是結果；結果只看官方紀錄與白宮公告。"""
 from __future__ import annotations
 
 import json
@@ -182,8 +186,94 @@ def load() -> Dict:
             bills[k] = b
     wh = (d.get("wh") or []) + [w for w in s.get("wh") or [] if w not in (d.get("wh") or [])]
     said = said_notes()
-    return {"ts": max(float(d.get("ts") or 0), float(s.get("ts") or 0)), "wh": wh, "wh_ts": max(float(d.get("wh_ts") or 0), float(s.get("wh_ts") or 0)),
+    for src in (s, d):                                      # a newer statement found in the headlines replaces the hand note
+        for k, v in (src.get("shift") or {}).items():
+            if float(v.get("ts") or 0) > (float(said[k].get("ts") or 0) or _read_ts(said[k]) if k in said else 0):
+                said[k] = v
+    return {"shift": {k: v for k, v in said.items() if v.get("auto")}, "ts": max(float(d.get("ts") or 0), float(s.get("ts") or 0)), "wh": wh, "wh_ts": max(float(d.get("wh_ts") or 0), float(s.get("wh_ts") or 0)),
             "bills": {k: {**overlay(b, wh), **({"said": said[k]} if k in said else {})} for k, b in bills.items()}}
+
+
+# ---- the president's stated intention, read from headlines (pure, tested on the real 12-27/28 headlines)
+NEWS_API = "https://wallstreet-sentinel.pages.dev/api/news"
+SAID_OUTLETS, SAID_MAX_H = 2, 48
+NEWS_TOPIC = {"晶片與出口管制": re.compile(r"(?:chip|semiconductor|export[- ]controls?)\b.*\b(?:bill|act|law|legislation)\b|\b(?:bill|act|law)\b.*(?:chip|export[- ]control)"
+                                    r"|(?:晶片|出口管制|出口).*法案|法案.*(?:晶片|出口管制)", re.I)}
+PRES = re.compile(r"Trump|\bpresident\b|川普|特朗普|總統", re.I)
+LET = re.compile(r"without (?:his |a )?signature|\blets?\b.{0,40}\b(?:pass|become law|take effect)|allows?\b.{0,40}\b(?:become law|take effect)|become law without|不簽署?也不否決|自動(?:生效|成為法律)", re.I)
+NOSIGN = re.compile(r"(?:won[’']?t|will not|refus\w+ to|not going to|declin\w+ to) sign|拒簽|拒絕簽|不簽|不會簽", re.I)
+VETO = re.compile(r"\b(?:will|to|vows? to|plans? to|threatens? to) veto\b|(?:將|會|揚言|打算)否決", re.I)
+SIGN = re.compile(r"\b(?:will|to|going to|plans? to) sign\b|(?:將|會|擬)簽", re.I)
+NOT_SAID = re.compile(r"\?|\bif\b|\bshould\b|\burges?\b|若|如果|是否|呼籲|促", re.I)            # questions, conditions and appeals are not a statement
+STANCE_ZH = {"let": "總統說不簽，但會讓它自動成為法律", "nosign": "總統說不會簽", "veto": "總統說會否決", "sign": "總統說會簽"}
+
+
+def stance(title: str) -> str:
+    """let / nosign / veto / sign / '' from one headline."""
+    t = str(title or "")
+    if not PRES.search(t) or NOT_SAID.search(t):
+        return ""
+    return next((k for k, rx in (("let", LET), ("nosign", NOSIGN), ("veto", VETO), ("sign", SIGN)) if rx.search(t)), "")
+
+
+def _read_ts(n: Dict) -> float:
+    """When the hand note was read (「2026-12-25 11:00 台北」); without it, the end of the note's own day in Washington."""
+    try:
+        return datetime.strptime(str(n.get("read"))[:16], "%Y-%m-%d %H:%M").replace(tzinfo=TPE).timestamp()
+    except ValueError:
+        try:
+            return datetime.fromisoformat(str(n.get("date")) + "T23:59").replace(tzinfo=ET).timestamp()
+        except ValueError:
+            return 0.0
+
+
+def said_shift(b: Dict, note: Optional[Dict], news: List[Dict], now: float) -> Optional[Dict]:
+    """A newer statement than the note on file, carried by at least SAID_OUTLETS outlets → a note of the same shape (auto=True).
+    A plain "won't sign" counts with "lets it become law": most headlines print only half of that statement."""
+    rx = NEWS_TOPIC.get(str(b.get("topic")))
+    since = max(_read_ts(note or {}), now - SAID_MAX_H * 3600)
+    if not rx:
+        return None
+    hits = sorted(((float(i.get("ts") or 0), stance(i.get("t")), i) for i in news or []
+                   if since < float(i.get("ts") or 0) <= now + 600 and rx.search(str(i.get("t") or ""))), key=lambda x: -x[0])
+    side = lambda s: "no" if s in ("let", "nosign") else s          # noqa: E731
+    hits = [h for h in hits if h[1]]
+    for g in dict.fromkeys(side(h[1]) for h in hits):              # the newest statement first
+        mine = [h for h in hits if side(h[1]) == g]
+        if len({h[2].get("o") or h[2].get("s") for h in mine}) < SAID_OUTLETS:
+            continue
+        k = "let" if any(h[1] == "let" for h in mine) else mine[0][1]
+        if note and side(str(note.get("stance") or "sign")) == g:
+            return None                                            # the note already says so
+        first = min((h for h in mine if h[1] == k), key=lambda h: h[0])
+        return {"date": datetime.fromtimestamp(first[0], ET).date().isoformat(), "zh": STANCE_ZH[k], "stance": k, "src": str(first[2].get("s") or "媒體報導"),
+                "url": first[2].get("u"), "ts": first[0], "n": len({h[2].get("o") or h[2].get("s") for h in mine}), "auto": True,
+                "was": (note or {}).get("zh") or ""}
+    return None
+
+
+def refresh_said(now: float, fetch=None) -> None:
+    """Every 15 minutes while a bill waits: does the note on file still match what the president says?"""
+    d = _load(FILE)
+    today = datetime.fromtimestamp(now, ET).date()
+    wait = {k: b for k, b in load()["bills"].items() if status(b, today) == "waiting"}
+    if not wait or now - float(d.get("said_try") or 0) < WH_TTL:
+        return
+    d["said_try"] = now
+    try:
+        news = json.loads((fetch or _get)(NEWS_API) or "{}").get("items") or []
+    except Exception as e:  # noqa: BLE001
+        log.info("bill headlines: %s", e)
+        news = []
+    notes, old = said_notes(), d.get("shift") or {}
+    out = {k: v for k, v in old.items() if k in wait}
+    for k, b in wait.items():
+        cur = max((x for x in (notes.get(k), old.get(k)) if x), key=lambda n: float(n.get("ts") or _read_ts(n)), default=None)
+        s = said_shift(b, cur, news, now)
+        if s:
+            out[k] = s
+    d["shift"] = out
+    _write(d)
 
 
 def said_notes() -> Dict:
@@ -226,6 +316,7 @@ def refresh(force: bool = False, now: Optional[float] = None, fetch=None, votes:
     d = _load(FILE)
     if not force and now - float(d.get("ts_try") or 0) < TTL:
         refresh_wh(now, fetch)
+        refresh_said(now, fetch)
         return load()
     if votes is None:
         from . import house_votes as HV
@@ -243,9 +334,10 @@ def refresh(force: bool = False, now: Optional[float] = None, fetch=None, votes:
             bills[w["key"]] = {**w, **got, "read": now}
         elif w["key"] in old:
             bills[w["key"]] = old[w["key"]]                  # keep the last official copy, with its own read time
-    _write({**{k: d[k] for k in ("wh", "wh_ts", "wh_try") if k in d},
+    _write({**{k: d[k] for k in ("wh", "wh_ts", "wh_try", "shift", "said_try") if k in d},
             "ts_try": now, "ts": now if ok or not bills else float(d.get("ts") or 0), "bills": bills})
     refresh_wh(now, fetch)
+    refresh_said(now, fetch)
     return load()
 
 
@@ -273,7 +365,7 @@ RULE_ZH = f"總統收到後有 {SIGN_DAYS} 天（星期日不算）：簽了就�
 
 def said_zh(b: Dict) -> str:
     n = b.get("said") or {}
-    return f"{int(n['date'][5:7])}/{int(n['date'][8:10])} {n['zh']}（{n.get('src') or '媒體報導'}）；說了不等於簽了" if n else ""
+    return f"{int(n['date'][5:7])}/{int(n['date'][8:10])} {n['zh']}（{n.get('src') or '媒體報導'}）；" + ("這是說法，正式結果看官方紀錄" if n.get("stance") in ("let", "nosign", "veto") else "說了不等於簽了") if n else ""
 
 
 def line_zh(b: Dict, today: date) -> str:
@@ -282,7 +374,8 @@ def line_zh(b: Dict, today: date) -> str:
         e = ends(b)
         return f"{name_zh(b)}：{md(b['presented'])} 已送交總統，等他決定；期限是美東 {e.month}/{e.day} 午夜（台北 {e.astimezone(TPE):%m/%d %H:%M}）" + (f"。{said_zh(b)}" if said_zh(b) else "")
     if s == "overdue":
-        return f"{name_zh(b)}：{md(b['presented'])} 送交總統，期限已過，官方紀錄還沒寫結果（到 {b.get('updated', '')[:10]} 的版本）"
+        return (f"{name_zh(b)}：{md(b['presented'])} 送交總統，期限已過，官方紀錄還沒寫結果（到 {b.get('updated', '')[:10]} 的版本）"
+                + "；沒簽也沒退、而且國會開會中，就會自動成為法律")
     return {"law": f"{name_zh(b)}：{md(b.get('law') or b['latest_date'])} 已成為法律", "vetoed": f"{name_zh(b)}：{md(b.get('vetoed') or b['latest_date'])} 被總統否決",
             "signed": f"{name_zh(b)}：{md(b.get('signed') or b['latest_date'])} 總統已簽署" + ("（白宮公告）" if b.get("wh_url") else "")}.get(
         s, f"{name_zh(b)}：眾議院 {md(b['house'])} 通過，官方紀錄還沒有送交總統")
@@ -311,6 +404,11 @@ def alerts(d: Dict, now: float) -> List[Dict]:
         step = None
         if s == "waiting":
             step = "eve" if (ends(b).timestamp() - now) <= 36 * 3600 else "desk" if fresh(b["presented"]) else None
+            n = b.get("said") or {}
+            if n.get("auto") and now - float(n.get("ts") or 0) <= SAID_MAX_H * 3600:
+                out.append({"key": f"bill:{b['key']}:said:{n['stance']}:{n['date']}", "step": "said", "item": b, "line": said_zh(b)})
+        elif s == "overdue" and now - ends(b).timestamp() <= 2 * 86400 and now - float(d.get("wh_ts") or 0) < WH_STALE_H * 3600:
+            step = "closed"                                       # unsigned bills get no White House notice; the official file is days behind
         elif s in ("law", "signed", "vetoed") and fresh(b.get(s)):
             step = "vetoed" if s == "vetoed" else "law"           # signed and "became law" are one event
         if step:

@@ -206,9 +206,13 @@ def merge_day(rows: List[Dict], new: Dict) -> bool:
     return True
 
 
+CHECKED = 0.0                    # last pass in which the SEC answered (or nothing was due): a clean check counts even with no new row (12-28)
+
+
 async def fill(days: Dict[str, Dict], extra: List[str], today: date, back: int, budget_s: float = 60,
                tmap: Optional[Dict] = None) -> int:
     """Add SEC 8-K Item 2.02 reports of the last `back` days to the calendar cache. Returns the number of rows added."""
+    global CHECKED
     if tmap is None:
         from .edgar_holdings import ticker_map
         tmap = await ticker_map()
@@ -219,7 +223,7 @@ async def fill(days: Dict[str, Dict], extra: List[str], today: date, back: int, 
         log.info("earn_official caps: %s", e if str(e) else type(e).__name__)
     seen = st.setdefault("subs", {})                     # sym → {ts, reps}
     since = (today - timedelta(days=back)).isoformat()
-    t0, added, calls = time.time(), 0, 0
+    t0, added, calls, bad = time.time(), 0, 0, 0
     uni = universe(days, extra, st.get("known"))
     st["known"] = {k: v for k, v in uni.items() if (v.get("mcap") or 0) >= 1e11}
     # due first: companies expected to report around now, then the oldest checks
@@ -239,6 +243,7 @@ async def fill(days: Dict[str, Dict], extra: List[str], today: date, back: int, 
             calls += 1
             seen[s] = {"ts": time.time(), "reps": parse_202(js, (today - timedelta(days=400)).isoformat())}
         except Exception as e:  # noqa: BLE001
+            bad += 1
             log.info("SEC submissions %s: %s", s, e)
         await asyncio.sleep(0.15)                         # SEC allows 10 requests a second
     for s, rec in seen.items():
@@ -256,5 +261,7 @@ async def fill(days: Dict[str, Dict], extra: List[str], today: date, back: int, 
                 added += 1
     st["ts"] = time.time()
     _save(st)
+    if calls or not bad:
+        CHECKED = time.time()
     log.info("earnings official (SEC 8-K 2.02): %d requests, %d rows added", calls, added)
     return added

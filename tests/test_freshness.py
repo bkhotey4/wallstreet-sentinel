@@ -96,7 +96,20 @@ def test_slide_footer_renders():
     print("ok slide")
 
 
+def test_sessions_idle_over_a_long_weekend():
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    from tools import site_stamp as ST
+    at = lambda *a: datetime(*a, tzinfo=ZoneInfo("America/New_York")).timestamp()          # noqa: E731
+    assert ST.sessions_idle("2026-12-24", at(2026, 12, 27, 21)) and ST.sessions_idle("2026-12-24", at(2026, 12, 28, 9, 0))
+    assert not ST.sessions_idle("2026-12-24", at(2026, 12, 28, 10, 0))          # Monday's session is open: the hour limit applies again
+    assert not ST.sessions_idle("2026-12-23", at(2026, 12, 25, 12)) and not ST.sessions_idle(None)
+    assert "sessions" in ST.IDLE_OK
+    print("ok sessions idle")
+
+
 if __name__ == "__main__":
+    test_sessions_idle_over_a_long_weekend()
     test_site_inject_and_fallback()
     test_embed_stamp_once()
     test_install_wraps_sends()

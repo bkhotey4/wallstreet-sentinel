@@ -163,6 +163,12 @@ def write(feed: Path) -> Dict:
         out["tw_accounts"] = TAC.write_seed(feed / "tw_accounts_seed.json")
     except Exception as e:  # noqa: BLE001
         out["tw_accounts"] = {"error": str(e)}
+    try:                                                # 12-28: 證券劃撥存款 (central bank monthly table)
+        from wsb.data import tw_broker_cash as TBC
+        TBC.refresh()
+        out["tw_broker_cash"] = TBC.write_seed(feed / "tw_broker_cash_seed.json")
+    except Exception as e:  # noqa: BLE001
+        out["tw_broker_cash"] = {"error": str(e)}
     try:                                                # 12-04: 三大法人每日買賣超 for 反彈體檢 (TWSE BFI82U, bounce windows only)
         from tools import site_tw_rebound as RB
         from wsb.data import tw_inst_day as TID

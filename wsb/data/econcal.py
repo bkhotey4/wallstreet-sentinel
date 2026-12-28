@@ -408,11 +408,13 @@ class EconCalendar:
     async def official(self) -> int:
         """Nasdaq unreachable: fill release days and actuals from FRED (official schedule + data vintages)."""
         from . import econ_official as EO
+        before = EO.CHECKED
         try:
             n = await EO.fill(self.days, us_today(), int(cfg().get("days_ahead", 45)), self.ff)
             if n:
                 save(self.days)
-                self.ts = time.time()
+            if EO.CHECKED > before:        # checked, whether or not a row changed; no key or a FRED error leaves the old stamp
+                self.ts = EO.CHECKED
             HEALTH.ok("econ_official", n, every=3600)
             return n
         except Exception as e:  # noqa: BLE001

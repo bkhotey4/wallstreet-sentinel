@@ -430,7 +430,8 @@
    "rebuild": "D-C44",
    "restart": "D-C45",
    "testbrief": "D-C46",
-   "ipo": "D-C47"
+   "ipo": "D-C47",
+   "kronos": "D-C48"
   },
   "alerts": {
    "quiet_embed": "D-A01",

@@ -389,13 +389,18 @@ def merge(old: List[Dict], new: List[Dict], ff: Optional[List[Dict]] = None) -> 
     return out
 
 
+CHECKED = 0.0                    # last time fill() really compared the cache with the official schedule and values.  12-28: the card
+                                 # stamp was set only when a row CHANGED, so a clean "nothing new" check showed 7 cards as 偏舊
+
+
 async def fill(days: Dict[str, Dict], today: date, ahead: int, ff: Optional[List[Dict]] = None, now: Optional[str] = None) -> int:
     """Fill the day cache from official sources: future release days get their rows (no values yet), released days in the
     last 7 days get actual / previous. Returns the number of days changed. Needs FRED_API_KEY."""
+    global CHECKED
     if not FRED_API_KEY:
         return 0
     sc = await schedule(today, ahead)
-    calls, changed, cache = 0, 0, {}
+    calls, changed, bad, cache = 0, 0, 0, {}
     # `now` (UTC ISO "…Z") decides which release times have passed; tests pass a fixed clock (11-25 audit P3-19)
     now = now or datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
     lo, hi = (today - timedelta(days=7)).isoformat(), (today + timedelta(days=ahead)).isoformat()
@@ -420,6 +425,7 @@ async def fill(days: Dict[str, Dict], today: date, ahead: int, ff: Optional[List
                 except Exception as e:  # noqa: BLE001
                     log.info("official %s %s: %s", day, rid, e)
                     calls = MAX_CALLS                   # FRED trouble → stop for this round
+                    bad += 1
                     continue
             elif not have:
                 new = [{"name": n, "var": v, "utc": et_utc(day, hh, mm), "actual": "", "cons": "", "prev": "", "src": "fred"}
@@ -432,4 +438,7 @@ async def fill(days: Dict[str, Dict], today: date, ahead: int, ff: Optional[List
                 rec.update(rows=rows, ts=time.time(), src_fallback="fred")
                 days[day] = rec
                 changed += 1
-    return changed + add_ism(days, today, ahead, ff) + add_minutes(days, await minutes_days(), today, ahead)
+    changed += add_ism(days, today, ahead, ff) + add_minutes(days, await minutes_days(), today, ahead)
+    if not bad:
+        CHECKED = time.time()
+    return changed

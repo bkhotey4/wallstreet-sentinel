@@ -139,6 +139,41 @@ def accounts_section(av: Dict) -> tuple:
     return line, det
 
 
+def _yi(n: float) -> str:
+    return f"{n / 1e4:.2f} 兆元" if abs(n) >= 1e4 else f"{n:,.0f} 億元"
+
+
+def cash_section(v: Dict) -> tuple:
+    """(visible line, details) for the money parked at brokers (wsb/data/tw_broker_cash, central bank monthly table, 12-28)."""
+    if not v:
+        return "", ""
+    mo, up = int(v["ym"][5:]), v["avg_chg"] >= 0
+    t = f"平均 {_yi(v['avg'])}，比前一個月{'多' if up else '少'} {_yi(abs(v['avg_chg']))}（{v['pct']:+.1f}%）"
+    if v["biggest"]:
+        t += f"，是 {v['since'][:4]} 年有紀錄以來金額最大的單月減少" + (f"；換成百分比是第 {v['rank_pct']} 大" if v["rank_pct"] > 1 else "")
+    t += "。"
+    if v["from_peak"] < -5:
+        t += f"離 {v['peak']} 的高點少了 {abs(v['from_peak']):.0f}%。"
+    so = ("股市的「子彈」變少：可能是錢轉走了，也可能是已經換成股票；不管哪一種，下跌時能馬上接手的錢都比較薄。" if v["pct"] <= -5 else
+          "場邊等著買股票的錢變多，回檔時有人接手的機會較高；但熱錢多也常出現在漲很久之後。" if v["pct"] >= 5 else "")
+    line = f'<p class="small"><b>券商帳戶裡等著買股票的錢（證券劃撥存款）</b>：{mo} 月{esc(t)}{esc(so)}</p>'
+    a = v.get("ahead") or {}
+    rep = ""
+    if a and v["pct"] <= -10:
+        rep = "過去單月少 10% 以上的月份，之後台股（月平均指數）：" + "；".join(
+            f"{h} 個月後中位數 {x['med']:+.1f}%、上漲 {x['up']:.0f}%（{x['n']} 次；所有月份是 {x['all_med']:+.1f}%、{x['all_up']:.0f}%）" for h, x in a.items()) + "。次數很少，只能當參考，不是預測。"
+    rows = [f'<tr><td>{esc(x["ym"])}</td><td class="r">{x["avg"]:,.0f}</td><td class="r">{x["avg_chg"]:+,.0f}</td><td class="r">{x["end"]:,.0f}</td>'
+            f'<td class="r">{x["margin"]:,.0f}</td></tr>' for x in reversed(v["series"])]
+    from wsb.data.tw_broker_cash import PAGE
+    det = ('<h4>證券劃撥存款（每月，億元）</h4>'
+           + (f'<p class="small">{esc(rep)}</p>' if rep else "")
+           + f'<p class="small">借錢買股（融資）月底餘額是劃撥存款的 {v["ratio"]:.1f}%，比歷史上 {v["ratio_rank"]}% 的月份高。</p>'
+           + fold_rows(rows, 12, '<tr><th>月份</th><th class="r">月平均</th><th class="r">比上月</th><th class="r">月底</th><th class="r">融資餘額</th></tr>', "個月")
+           + f'<p class="small muted">來源：<a href="{PAGE}" target="_blank" rel="noopener">中央銀行證券劃撥存款月表</a>（每月 20 幾日公布上個月）。'
+             '官方註解：這筆錢包含證券自營商自有資金和交割專戶，不全是散戶的錢；減少也可能是買了股票、還沒賣，不一定是離開股市。</p>')
+    return line, det
+
+
 def _score_rows(score: Dict) -> List[str]:
     return [f'<tr><td>{esc(m)}</td><td class="r">{s.get("hot", 0)} / {s.get("of", 0)}</td><td class="r">{s.get("red", 0)}</td>'
             f'<td class="small muted">{esc(s.get("date", ""))}</td></tr>' for m, s in sorted(score.items(), reverse=True)]
@@ -306,6 +341,12 @@ def sec_tw_bubble(eng) -> str:
     except Exception:  # noqa: BLE001
         aline, adet = "", ""
     body += aline
+    try:                                           # 12-28: 證券劃撥存款（央行月表）
+        from wsb.data import tw_broker_cash as TBC
+        kline, kdet = cash_section(TBC.view())
+    except Exception:  # noqa: BLE001
+        kline, kdet = "", ""
+    body += kline
     head = ('<tr><th>指標</th><th class="r">現在</th><th class="r">z（離平均幾個標準差）</th><th class="r">在自己歷史的位置</th>'
             '<th class="r">期間最高</th><th>來源</th></tr>')
     det = fold_rows([_row(x) for x in inds], 10, head, "項")
@@ -321,7 +362,7 @@ def sec_tw_bubble(eng) -> str:
         det += replay_text(B.replay(B.load()))
     except Exception:  # noqa: BLE001
         pass
-    det += cdet + odet + adet
+    det += cdet + odet + adet + kdet
     det += hypothesis(v)
     sc = _score_rows(v.get("score") or {})
     if sc:
