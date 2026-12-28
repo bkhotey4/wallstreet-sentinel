@@ -168,6 +168,26 @@ class HubTest(unittest.TestCase):
 
 
 class Commands(unittest.IsolatedAsyncioTestCase):
+    async def test_public_mirror_and_independent_archive(self):
+        from unittest.mock import MagicMock
+        session = MagicMock()
+        timeout = MagicMock()
+        timeout.__aenter__.side_effect = C.asyncio.TimeoutError
+        good = MagicMock()
+        info = {"schema": 1, "market": "hk", "stocks": {}, "dates": [], "events": []}
+        reply = MagicMock()
+        reply.read = AsyncMock(return_value=json.dumps(info).encode())
+        good.__aenter__.return_value = reply
+        with patch.dict(C._cache, clear=True):
+            session.get.side_effect = [timeout, good]
+            self.assertEqual(await C._read(session, "hk", "hub"), info)
+            self.assertEqual(await C._read(session, "hk", "hub"), info)
+            self.assertEqual([x.args[0] for x in session.get.call_args_list],
+                             [C.SITE+"intel/hk.json", "https://bkhotey4.github.io/wallstreet-sentinel/intel/hk.json"])
+            session.get.side_effect = [timeout]
+            self.assertIsNone(await C._read(session, "hk", "kronos"))
+            self.assertEqual(session.get.call_count, 3)
+
     async def test_all_markets(self):
         client=discord.Client(intents=discord.Intents.none())
         self.addAsyncCleanup(client.close)

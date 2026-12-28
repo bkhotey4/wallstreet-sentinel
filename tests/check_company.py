@@ -32,6 +32,12 @@ def serve(route):
         return route.fulfill(json=dict(version=1, market=mk, asof=DAYS[-1],
                                        items=[dict(s=CODES[mk], status="GAP", name="Test", ind="Test")]),
                              headers={"Access-Control-Allow-Origin": "*"})
+    if u.hostname == "local.test" and name == "hk.json":
+        return route.fulfill(status=504)
+    if u.hostname == "bkhotey4.github.io":
+        assert u.path == "/wallstreet-sentinel/intel/hk.json" and not u.query
+        assert "referer" not in route.request.headers
+        return route.fulfill(json=report("hk"), headers={"Access-Control-Allow-Origin": "*"})
     if name == "index.json":
         return route.fulfill(json={m: report(m) for m in CODES})
     if mk in CODES:

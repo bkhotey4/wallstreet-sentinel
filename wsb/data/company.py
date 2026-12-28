@@ -26,25 +26,29 @@ async def _read(session, mk, kind):
     old = _cache.get(key)
     if old and time.monotonic()-old[0] < 180:
         return old[1]
-    path = SITE+"intel/" if kind == "hub" else HISTORY+"screen/"
-    try:
-        async with session.get(path+mk+".json") as response:
-            response.raise_for_status()
-            obj = await asyncio.to_thread(json.loads, await response.read())
-        if obj.get("market") != mk:
-            return None
-        if kind == "hub":
-            if obj.get("schema") != 1 or not isinstance(obj.get("stocks"), dict):
-                return None
-        else:
-            if obj.get("version") != 1:
-                return None
-            obj = {x["s"]: x for x in obj["items"]}
-        _cache[key] = (time.monotonic(), obj)
-        return obj
-    except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, KeyError, TypeError, AttributeError):
-        log.warning("Public %s feed unavailable for %s", kind, mk)
-        return None
+    paths = [(SITE+"intel/", 6), ("https://bkhotey4.github.io/wallstreet-sentinel/intel/", 12)] if kind == "hub" else [
+        (HISTORY+"screen/", 9)]
+    for path, timeout in paths:
+        try:
+            async with session.get(path+mk+".json", timeout=aiohttp.ClientTimeout(total=timeout)) as response:
+                response.raise_for_status()
+                obj = await asyncio.to_thread(json.loads, await response.read())
+            if obj.get("market") != mk:
+                continue
+            if kind == "hub":
+                if (obj.get("schema") != 1 or not isinstance(obj.get("stocks"), dict)
+                        or not isinstance(obj.get("events"), list) or not isinstance(obj.get("dates"), list)):
+                    continue
+            else:
+                if obj.get("version") != 1:
+                    continue
+                obj = {x["s"]: x for x in obj["items"]}
+            _cache[key] = (time.monotonic(), obj)
+            return obj
+        except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, KeyError, TypeError, AttributeError):
+            continue
+    log.warning("Public %s feed unavailable for %s", kind, mk)
+    return None
 
 
 async def feeds(mk):

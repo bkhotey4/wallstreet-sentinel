@@ -37,15 +37,24 @@ const failed={SHORT:"日 K 不足",STALE:"尚無最新收盤",GAP:"缺價或報�
 const cache=new Map(),screens=new Map();
 let current, request=0, index, selection, check=0, limit=8, page=0;
 async function json(name){
-  const r=await fetch("./"+name+".json",{cache:"no-cache",signal:AbortSignal.timeout(15000)});
-  if(!r.ok)throw Error("FEED");
-  return r.json();
+  if(name!=="index"&&!markets.includes(name))throw Error("MARKET");
+  const mirror=location.hostname==="bkhotey4.github.io"?"https://wallstreet-sentinel.pages.dev/intel/":
+    "https://bkhotey4.github.io/wallstreet-sentinel/intel/";
+  // Request only market-level files. Never pass the symbol, referring page or cookies to the mirror.
+  for(const base of ["./",mirror]){
+    try{
+      const r=await fetch(base+name+".json",{cache:"no-cache",credentials:"omit",referrerPolicy:"no-referrer",
+        signal:AbortSignal.timeout(base==="./"?6000:12000)});
+      if(!r.ok)throw Error("FEED");
+      const data=await r.json();
+      if(name==="index"?markets.some(m=>data?.[m]?.dates):data?.schema===1&&data.market===name&&
+         data.stocks&&Array.isArray(data.dates)&&Array.isArray(data.events))return data;
+      throw Error("FEED");
+    }catch(e){if(base===mirror)throw e;}
+  }
 }
 function book(mk){
-  if(!cache.has(mk))cache.set(mk,json(mk).then(data=>{
-    if(data.schema!==1||data.market!==mk||!data.stocks||!data.dates||!Array.isArray(data.events))throw Error("FEED");
-    return data;
-  }).catch(e=>{cache.delete(mk);throw e;}));
+  if(!cache.has(mk))cache.set(mk,json(mk).catch(e=>{cache.delete(mk);throw e;}));
   return cache.get(mk);
 }
 function screen(mk){
