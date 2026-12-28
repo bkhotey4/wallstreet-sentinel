@@ -240,7 +240,7 @@ main{padding:16px 10px 34px}section{padding:14px}form label{width:100%}button{pa
 </section>
 <div class="note">
 <p>個股由 Kronos-mini 即時計算。每次抽樣 64 條路徑，分別取每天開、高、低、收的中位數。若四價不合 K 線關係，圖上只標收盤點。藍帶表示模擬分布中間 80%，實際價格可能超出範圍。</p>
-<p>依 Yahoo Finance 日 K，台北 14 時、美東 17 時後才納入當日收盤。資料不足或尚未更新時暫停預測。個股仍在追蹤驗證，不計入正式評分、指數成績或警報。</p>
+<p>採用 Yahoo Finance 日 K，台北 14 時、美東 17 時後才納入當日收盤。台股每日追蹤遇單日缺價，僅在前後交易日四價吻合且當天確有成交時，採用證交所或櫃買中心日 K。資料不足或尚未更新時暫停預測。個股仍在追蹤驗證，不計入正式評分、指數成績或警報。</p>
 <p>Discord 輸入 <code>/kronos symbol:2330</code> 或 <code>/kronos symbol:NVDA</code>。選填 <code>origin:YYYY-MM-DD</code> 查指定封存，或用 <code>origin:replay</code> 查歷史回放。網站依股票代號讀取公開行情與追蹤檔，尚無封存時在你的裝置上運算。</p>
 <p><a href="https://huggingface.co/NeoQuasar/Kronos-mini">Kronos-mini</a> · <a href="https://huggingface.co/NeoQuasar/Kronos-Tokenizer-2k">Tokenizer</a> · <a href="./LICENSE-Kronos.txt">MIT 授權</a></p>
 </div>

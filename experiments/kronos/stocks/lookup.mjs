@@ -1,5 +1,5 @@
 import {symbols,fallback} from "./watch.mjs";
-import {loadBook,frozenForecast,replayBook,previous,addReplay} from "./tracking.mjs";
+import {loadBook,frozenForecast,replayBook,previous,addReplay,isCurrent} from "./tracking.mjs";
 import {present,resetTracking} from "./overlay.mjs";
 import {candidates,messages,prepare} from "./market.mjs";
 const $=selector=>document.querySelector(selector);
@@ -107,6 +107,7 @@ async function lookup(value,update=true) {
   $("#pastStatus").textContent="";
   result.hidden=true;
   status.className="";
+  let dates;
   try {
     candidates(value);
     value=value.normalize("NFKC").trim().toUpperCase();
@@ -114,7 +115,8 @@ async function lookup(value,update=true) {
     const suffix="?symbol="+encodeURIComponent(value);
     if(update) history.replaceState(null,"",suffix);
     busy("核對 "+value+" 的行情與交易日…",5);
-    const [quotes,dates]=await Promise.all([api+suffix,"./sessions.json"].map(async url=>{
+    let quotes;
+    [quotes,dates]=await Promise.all([api+suffix,"./sessions.json"].map(async url=>{
       const r=await fetch(url,{credentials:"omit",signal:AbortSignal.timeout(40000)});
       return r.json();
     }));
@@ -205,8 +207,10 @@ async function lookup(value,update=true) {
         progress.hidden=true;
         render(old.result);
         present(old.book);
-        status.className="bad";
-        status.textContent="最新行情未通過檢查，目前僅顯示 "+old.result.asof+" 的封存預測。";
+        const currentArchive=isCurrent(old.result,dates);
+        status.className=currentArchive?"":"bad";
+        status.textContent=currentArchive?"已載入 "+old.result.symbol+" 的 "+old.result.asof+" 事前封存。本次行情不完整，依封存顯示。":
+          "最新行情未通過檢查，目前僅顯示 "+old.result.asof+" 的封存預測。";
         if(location.hash==="#tracking") $("#tracking").scrollIntoView();
         return;
       }

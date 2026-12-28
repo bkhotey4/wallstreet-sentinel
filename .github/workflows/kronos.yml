@@ -56,9 +56,16 @@ jobs:
           path: data_cache/kronos_quotes
           key: kronos-ohlc-v1-${{ github.run_id }}
           restore-keys: kronos-ohlc-v1-
+      - uses: actions/cache@v4
+        if: github.event.schedule == '37 6,8 * * 1-5' || (github.event_name == 'workflow_dispatch' && inputs.market != 'us')
+        with:
+          path: data_cache/kronos_tw_daily
+          key: kronos-tw-daily-v1-${{ github.run_id }}
+          restore-keys: kronos-tw-daily-v1-
       - id: plan
         name: 核對市場名單與缺漏
         env:
+          KRONOS_TW_DIR: data_cache/kronos_tw_daily
           SCHEDULE: ${{ github.event.schedule }}
           SYMBOL: ${{ inputs.symbol }}
           MARKET: ${{ inputs.market }}

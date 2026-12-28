@@ -4,6 +4,7 @@ import path from "node:path";
 import {pathToFileURL} from "node:url";
 import {board,candidates,prepare,beforeOpen,tradingWindow,getQuotes} from "./stocks/market.mjs";
 import {validate,horizons,compare,evaluate} from "./stocks/tracking.mjs";
+import {snapshots,supplement} from "./tw_quotes.mjs";
 import {engine,json} from "./stock_engine.mjs";
 import {advance,read,save,quotes} from "./stock_daily.mjs";
 
@@ -163,7 +164,7 @@ export function cached(s,calendar,dir,now,history){
 
 export async function worker(task,out,part,lane,lanes,limit=80*60*1000){
   const end=Date.now()+limit;
-  let forecast,hit=0;
+  let forecast,hit=0,repaired=0;
   const run=data=>{forecast??=engine();return forecast.then(fn=>fn(data));};
   const batch=assigned(task.queue,part,lane,lanes);
   fs.mkdirSync(out,{recursive:true});
@@ -175,12 +176,15 @@ export async function worker(task,out,part,lane,lanes,limit=80*60*1000){
     const mk=board(s), m=task.markets[mk];
     let entry;
     try{
-      if(tradingWindow(task.calendar,mk)[39]!==m.asof)throw Error("LATE");
+      const days=tradingWindow(task.calendar,mk);
+      if(days[39]!==m.asof)throw Error("LATE");
       const reused=task.quotes?.[s];
       const raw=reused||await quotes(s);
       if(raw.symbol!==s)throw Error("FEED");
       if(reused)hit++;
-      const fresh=await advance(null,raw,task.calendar,run,Date.now,false);
+      const data=mk==="tw"&&!reused?supplement(raw,days.slice(0,40),task.exchange?.[s]):raw;
+      const fresh=await advance(null,data,task.calendar,run,Date.now,false);
+      if(data!==raw)repaired++;
       if(fresh.through!==m.asof)throw Error("LATE");
       entry=[s,fresh];
     }catch(e){entry=[s,code(e)];}
@@ -190,7 +194,7 @@ export async function worker(task,out,part,lane,lanes,limit=80*60*1000){
     // Bound requests even if a feed is rejecting every symbol.
     if(typeof entry[1]==="string")await new Promise(r=>setTimeout(r,900));
   }
-  console.log("part",part,lane,"processed",done.size,"of",batch.length,"reused",hit);
+  console.log("part",part,lane,"processed",done.size,"of",batch.length,"reused",hit,"exchange supplements",repaired);
   if(done.size!==batch.length)process.exitCode=1;
 }
 
@@ -295,6 +299,16 @@ async function main(){
   const [action,dir,market,add]=process.argv.slice(2);
   if(action==="plan"){
     const p=await plan(dir,market,add);
+    const dir=process.env.KRONOS_TW_DIR;
+    if(dir&&p.queue.some(s=>board(s)==="tw"&&!p.quotes[s])){
+      const days=tradingWindow(p.calendar,"tw").slice(0,40);
+      if(days[39]!==p.markets.tw.asof)throw Error("LATE");
+      try{
+        const bars=await snapshots(days,dir);
+        p.exchange=Object.fromEntries(p.queue.filter(s=>bars[s]&&!p.quotes[s]).map(s=>[s,bars[s]]));
+      }
+      catch{console.warn("::warning::TW exchange backup unavailable, keeping primary quotes");}
+    }
     save("plan.json",p);
     const matrix=jobs(p.queue);
     const outputs="matrix="+JSON.stringify(matrix.length?matrix:[0])+"\nwork="+p.queue.length+"\n";

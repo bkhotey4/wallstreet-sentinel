@@ -7,7 +7,8 @@ import {advance,read,save} from "./stock_daily.mjs";
 import {tradingWindow} from "./stocks/market.mjs";
 import {json} from "./stock_engine.mjs";
 import {assigned,jobs,cached,mergeBook,compact,universe,reducePlan,plan} from "./universe.mjs";
-import {addReplay,compare} from "./stocks/tracking.mjs";
+import {addReplay,compare,isCurrent,previous} from "./stocks/tracking.mjs";
+import {parseDaily,supplement} from "./tw_quotes.mjs";
 import {prepare} from "./stocks/market.mjs";
 import {decode} from "./stocks/screen.mjs";
 
@@ -22,6 +23,55 @@ function tmp(t){
   t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
   return dir;
 }
+
+test("official daily candles require board, day, positive volume and valid high and low",()=>{
+  const data={date:"20261221",stat:"OK",tables:[{},{
+    fields:["證券代號","開盤價","最高價","最低價","收盤價","成交股數"],
+    data:[["00633L","39.00","39.52","38.68","38.68","794,367"],["1234",10,10,10,10,"0"],
+      ["1456",10,9,8,9,185],["3300",10,"--",9,10,500]]
+  }]};
+  assert.deepEqual(parseDaily(data,"TW","2026-12-21").bars,{"00633L.TW":[39,39.52,38.68,38.68]});
+  assert.throws(()=>parseDaily(data,"TWO","2026-12-21"),/SCHEMA/);
+  assert.throws(()=>parseDaily(data,"TW","2026-12-22"),/DATE/);
+  const otc={stat:"ok",date:"20261221",tables:[{fields:["代號","收盤","開盤","最高","最低","成交股數"],
+    data:[["1234","33","32","33","31","10,000"]]}]};
+  assert.deepEqual(parseDaily(otc,"TWO","2026-12-21").bars,{"1234.TWO":[32,33,31,33]});
+});
+
+test("only replace isolated, uncontested gaps with verified adjacent sessions",()=>{
+  const dates=days.slice(0,40),bars=Object.fromEntries(dates.map(d=>[d,[98,103,97,100]]));
+  const q=structuredClone(raw);
+  q.rows[37]=[dates[37],null,null,null,null];
+  const before=structuredClone(q);
+  assert.throws(()=>prepare(q,sym,cal,time),/GAP/);
+  const a=supplement(q,dates,bars);
+  assert.deepEqual(prepare(a,sym,cal,time),prepare(raw,sym,cal,time));
+  assert.deepEqual(q,before);
+  const gone=structuredClone(q);
+  gone.rows.splice(37,1);
+  assert.deepEqual(supplement(gone,dates,bars),raw);
+  assert.equal(supplement(raw,dates,bars),raw);
+  assert.equal(supplement(q,dates,{...bars,[dates[36]]:[98,103,97,99]}),q);
+  assert.equal(supplement(q,dates,{...bars,[dates[38]]:null}),q);
+  assert.equal(supplement(q,dates,{...bars,[dates[37]]:null}),q);
+  q.rows[37][4]=88;
+  assert.equal(supplement(q,dates,bars),q);
+  for(const idx of [[0],[39],[36,37]]){
+    const missing=structuredClone(raw);
+    for(const i of idx)missing.rows[i]=[dates[i],null,null,null,null];
+    assert.equal(supplement(missing,dates,bars),missing);
+  }
+});
+
+test("use a verified archive after a feed failure only for the matching session",async()=>{
+  const book=await fresh();
+  const {result}=await previous(sym,async()=>({ok:true,json:async()=>book}));
+  assert.equal(isCurrent(result,cal,time),true);
+  assert.equal(isCurrent(result,cal,next),false);
+  assert.equal(isCurrent(result,null,time),false);
+  result.history[0].day=days[0];
+  assert.equal(isCurrent(result,cal,time),false);
+});
 
 test("all entries assigned once, even on a one-symbol retry",()=>{
   for(const count of [0,1,2,14,293,4984,6201]){

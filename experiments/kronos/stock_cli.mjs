@@ -1,19 +1,13 @@
 import fs from "node:fs";
-import {prepare,getQuotes,messages,tradingWindow} from "./stocks/market.mjs";
-import {loadBook,compare,addReplay,frozenForecast,previous} from "./stocks/tracking.mjs";
+import {prepare,getQuotes,messages} from "./stocks/market.mjs";
+import {loadBook,compare,addReplay,frozenForecast,previous,isCurrent} from "./stocks/tracking.mjs";
 import {engine,json} from "./stock_engine.mjs";
 
 async function query({input,calendar=json("sessions"),origin=""}) {
   // Read a current, validated archive without a redundant quote/model request.
   const archive=await previous(input).catch(()=>null);
-  if(archive && (origin!=="replay"||archive.book.replay)){
-    try{
-      const dates=tradingWindow(calendar,archive.result.market);
-      if(archive.result.asof===dates[39]&&archive.result.points.every((p,i)=>p.day===dates[40+i])&&
-         archive.result.history.every((r,i)=>r.day===dates[i+28]))
-        return attach({...archive.result,stale:false},archive.book,origin);
-    }catch{ /* Re-check the feed, then use the stale label if only history is available. */ }
-  }
+  if(archive && (origin!=="replay"||archive.book.replay) && isCurrent(archive.result,calendar))
+    return attach({...archive.result,stale:false},archive.book,origin);
   let raw,data,now;
   try {
     raw=await getQuotes(input);

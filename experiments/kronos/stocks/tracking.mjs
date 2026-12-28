@@ -1,5 +1,5 @@
 // Both clients evaluate the same frozen forecasts. No price from an unfinished session is used.
-import {afterClose,beforeOpen,board,candidates} from "./market.mjs";
+import {afterClose,beforeOpen,board,candidates,tradingWindow} from "./market.mjs";
 export const historyRoot="https://raw.githubusercontent.com/bkhotey4/wallstreet-sentinel/kronos-history/";
 export const horizons=[1,5,12];
 export const model="Kronos-mini/40x64/v1";
@@ -103,6 +103,16 @@ export function frozenForecast(book,input) {
   if (!f || f.asof!==input.asof || f.ref!==input.history[39][3] || book.symbol!==input.symbol) return null;
   return {symbol:input.symbol,market:input.market,ref:f.ref,asof:f.asof,points:f.points,paths:64,
     history:input.history.slice(-12).map((bar,i)=>({day:input.days[i+28],bar}))};
+}
+
+// When the current public feed is incomplete, a verified record is still current
+// only if its history and every forecast day match the exchange calendar.
+export function isCurrent(result,calendar,now=Date.now()){
+  try{
+    const dates=tradingWindow(calendar,result.market,now);
+    return result.asof===dates[39]&&result.points.length===12&&result.history.length===12&&
+      result.points.every((p,i)=>p.day===dates[40+i])&&result.history.every((r,i)=>r.day===dates[i+28]);
+  }catch{return false;}
 }
 
 export async function previous(input,fetcher=fetch) {
