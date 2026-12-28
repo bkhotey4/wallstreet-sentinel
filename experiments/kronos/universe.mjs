@@ -300,12 +300,12 @@ async function main(){
   if(action==="plan"||action==="merge")historySymbols(dir);
   if(action==="plan"){
     const p=await plan(dir,market,add);
-    const dir=process.env.KRONOS_TW_DIR;
-    if(dir&&p.queue.some(s=>board(s)==="tw"&&!p.quotes[s])){
+    const exchangeDir=process.env.KRONOS_TW_DIR;
+    if(exchangeDir&&p.queue.some(s=>board(s)==="tw"&&!p.quotes[s])){
       const days=tradingWindow(p.calendar,"tw").slice(0,40);
       if(days[39]!==p.markets.tw.asof)throw Error("LATE");
       try{
-        const bars=await snapshots(days,dir);
+        const bars=await snapshots(days,exchangeDir);
         p.exchange=Object.fromEntries(p.queue.filter(s=>bars[s]&&!p.quotes[s]).map(s=>[s,bars[s]]));
       }
       catch{console.warn("::warning::TW exchange backup unavailable, keeping primary quotes");}

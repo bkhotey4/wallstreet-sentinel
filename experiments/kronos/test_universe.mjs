@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
+import {spawnSync} from "node:child_process";
+import {fileURLToPath} from "node:url";
 import path from "node:path";
 import {advance,read,save,historySymbols} from "./stock_daily.mjs";
 import {tradingWindow,stockFile} from "./stocks/market.mjs";
@@ -103,6 +105,41 @@ test("use a verified archive after a feed failure only for the matching session"
   assert.equal(isCurrent(result,null,time),false);
   result.history[0].day=days[0];
   assert.equal(isCurrent(result,cal,time),false);
+});
+
+test("CLI plan uses distinct history and exchange paths and the merger can consume it offline",t=>{
+  const dir=tmp(t),history=path.join(dir,"history"),exchange=path.join(dir,"tw-quotes");
+  fs.mkdirSync(history);
+  const rows=Array.from({length:1001},(_,i)=>[(2000+i)+".TW","stock","example"]);
+  const data={cols:["sym","name","ind"],available:true,asof:days[39],rows};
+  save(path.join(dir,"fixture.json"),{calendar:cal,data,time});
+  fs.mkdirSync(exchange);
+  const bars=Object.fromEntries(rows.map(([s])=>[s,[98,103,97,100]]));
+  for(const day of days.slice(0,40))for(const board of ["TW","TWO"]){
+    const values=board==="TW"?bars:Object.fromEntries(rows.map(([s])=>[s+"O",[98,103,97,100]]));
+    save(path.join(exchange,day+"."+board+".json"),{day,board,bars:values});
+  }
+  fs.writeFileSync(path.join(dir,"offline.cjs"),[
+    'const {calendar,data,time}=require("./fixture.json");',
+    'Date.now=()=>time;',
+    'globalThis.fetch=async url=>({ok:true,json:async()=>url.endsWith("sessions.json")?calendar:data});'
+  ].join("\n"));
+  const run=(action)=>{
+    const result=spawnSync(process.execPath,["--require","./offline.cjs",
+      fileURLToPath(new URL("./universe.mjs",import.meta.url)),action,history,"tw"],{cwd:dir,
+      encoding:"utf8",env:{...process.env,GITHUB_OUTPUT:"",KRONOS_OHLC_DIR:"",KRONOS_TW_DIR:exchange}});
+    assert.equal(result.status,0,result.stderr);
+  };
+  run("plan");
+  const job=read(path.join(dir,"plan.json"));
+  assert.ok(job.queue.includes(sym));
+  assert.deepEqual(job.exchange[sym][days[39]],[98,103,97,100]);
+  assert.equal(job.exchange["2330.TWO"],undefined);
+  fs.mkdirSync(path.join(dir,"parts"));
+  fs.writeFileSync(path.join(dir,"parts","0-0.jsonl"),job.queue.map(s=>JSON.stringify([s,"GAP"])).join("\n"));
+  run("merge");
+  assert.equal(read(path.join(history,"screen","tw.json")).items.length,job.queue.length);
+  assert.deepEqual(read(path.join(history,"_watch.json")),[]);
 });
 
 test("all entries assigned once, even on a one-symbol retry",()=>{
