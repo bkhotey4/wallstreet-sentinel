@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {pathToFileURL} from "node:url";
-import {beforeOpen,board,markets,candidates,getQuotes,prepare,tradingWindow,stockFile} from "./stocks/market.mjs";
+import {beforeOpen,board,markets,candidates,getQuotes,restoreHK,prepare,tradingWindow,stockFile} from "./stocks/market.mjs";
 import {validate,freeze,model} from "./stocks/tracking.mjs";
 import {json,engine} from "./stock_engine.mjs";
 
@@ -34,15 +34,15 @@ export async function advance(prior,raw,calendar,forecast,clock=()=>Date.now(),w
   return validate(book,symbol);
 }
 
-export async function quotes(symbol,proof) {
-  try { return await getQuotes(symbol,fetch,proof); }
+export async function quotes(symbol,proof,book) {
+  try { return await getQuotes(symbol,fetch,proof,book); }
   catch {
     const r=await fetch("https://wallstreet-sentinel.pages.dev/api/kronos?symbol="+encodeURIComponent(symbol),
       {signal:AbortSignal.timeout(20000)});
     if (!r.ok) throw Error("FEED");
     const data=await r.json();
     if (data.symbol!==symbol) throw Error("FEED");
-    return data;
+    return restoreHK(data,book,proof);
   }
 }
 

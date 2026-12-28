@@ -10,7 +10,7 @@ async function query({input,calendar=json("sessions"),origin=""}) {
     return attach({...archive.result,stale:false},archive.book,origin);
   let raw,data,now;
   try {
-    raw=await getQuotes(input);
+    raw=await getQuotes(input,fetch,{},archive?.book);
     now=Date.now();
     data=prepare(raw,input,calendar,now);
   } catch(e) {

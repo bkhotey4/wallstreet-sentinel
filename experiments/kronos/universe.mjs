@@ -131,6 +131,24 @@ export async function plan(history,market,add="",now=Date.now(),source=published
     }
     console.log("Reused complete OHLC from market scan:",Object.keys(result.quotes).length);
   }
+  if(result.markets.hk){
+    const recent=tradingWindow(calendar,"hk",now).slice(0,40);
+    // Pass just the half-day bars and adjacent prices from validated archives to the workers.
+    const near=new Set();
+    for(const d of hkHalfDays){
+      const i=calendar.hk.indexOf(d);
+      if(recent.includes(d))for(const a of calendar.hk.slice(Math.max(0,i-5),i+2))near.add(a);
+    }
+    if(near.size){
+      result.hkSaved={};
+      for(const s of result.queue){
+        if(board(s)!=="hk"||result.quotes[s]||!fs.existsSync(file(history,s)))continue;
+        const {actual}=validate(read(file(history,s)),s);
+        if(!hkHalfDays.some(d=>near.has(d)&&actual[d]))continue;
+        result.hkSaved[s]={symbol:s,actual:Object.fromEntries([...near].filter(d=>actual[d]).map(d=>[d,actual[d]]))};
+      }
+    }
+  }
   return result;
 }
 
@@ -218,7 +236,7 @@ export async function worker(task,out,part,lane,lanes,limit=80*60*1000){
       const days=tradingWindow(task.calendar,mk);
       if(days[39]!==m.asof)throw Error("LATE");
       const reused=task.quotes?.[s];
-      const raw=reused||await quotes(s,task.hkDaily);
+      const raw=reused||await quotes(s,task.hkDaily,task.hkSaved?.[s]);
       if(raw.symbol!==s)throw Error("FEED");
       if(reused)hit++;
       const data=mk==="tw"&&!reused?supplement(raw,days.slice(0,40),task.exchange?.[s]):raw;

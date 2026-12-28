@@ -82,9 +82,20 @@ export function matchHK(raw,rows,proof={}){
     if(![o,c,h,l,volume].every(x=>Number.isFinite(x)&&x>0)||h!==Math.max(o,h,l,c)||l!==Math.min(o,h,l,c))continue;
     alt.set(day,[o,h,l,c,volume]);
   }
+  return fillHK(raw,alt,proof,true);
+}
+
+// Only actual observations from a validated book can restore a previously checked half day.
+// Never use predictions, interpolate, or replace a reported trade.
+export function restoreHK(raw,book,proof={}){
+  if(raw?.market!=="hk"||book?.symbol!==raw.symbol||!book.actual)return raw;
+  return fillHK(raw,new Map(Object.entries(book.actual)),proof,false);
+}
+
+function fillHK(raw,alt,proof,checkVolume){
   const result=raw.rows.map((row,i)=>{
     const [day,o,h,l,c]=row;
-    if(!hkHalfDays.includes(day)||o!=null||h!==l||h!==c)return row;
+    if(!hkHalfDays.includes(day)||o!=null||!Number.isFinite(h)||h!==l||h!==c)return row;
     const bar=alt.get(day);
     if(!bar)return row;
     const prior=raw.rows.slice(Math.max(0,i-5),i).filter(r=>r[1]!=null);
@@ -95,14 +106,15 @@ export function matchHK(raw,rows,proof={}){
     // When the exchange bulletin is available, require prior close, high, low, close and volume too.
     if(proof[day]){
       const ref=proof[day][raw.symbol];
-      if(!ref||!matchPrice(prior.at(-1)[4],ref[0])||![1,2,3].every(k=>matchPrice(bar[k],ref[k]))||bar[4]!==ref[4])return row;
+      if(!ref||!matchPrice(prior.at(-1)[4],ref[0])||![1,2,3].every(k=>matchPrice(bar[k],ref[k]))||(checkVolume&&bar[4]!==ref[4]))return row;
     }
     return [day,...bar.slice(0,4)];
   });
   return result.some((r,i)=>r!==raw.rows[i])?{...raw,rows:result}:raw;
 }
 
-async function repairHK(raw,fetcher,proof){
+async function repairHK(raw,fetcher,proof,book){
+  raw=restoreHK(raw,book,proof);
   if(raw.market!=="hk"||!raw.rows.slice(-55).some(([d,o,h,l,c])=>hkHalfDays.includes(d)&&o==null&&h===l&&h===c))return raw;
   const code=raw.symbol.split(".")[0].padStart(5,"0"),key="hk"+code;
   for(const url of ["https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param="+key+",day,,,85,",
@@ -113,14 +125,14 @@ async function repairHK(raw,fetcher,proof){
       const data=(await res.json()).data;
       const rows=data?.[key]?.qt?.[key]?.[2]===code?data[key].day:
         data?.code===code&&data.market===116?data.klines.map(s=>s.split(",")):null;
-      const x=matchHK(raw,rows,proof);
-      if(x!==raw)return x;
+      raw=matchHK(raw,rows,proof);
+      if(!raw.rows.slice(-55).some(([d,o])=>hkHalfDays.includes(d)&&o==null))break;
     }catch{ /* keep a visible gap if a secondary feed is unavailable */ }
   }
   return raw;
 }
 
-export async function getQuotes(input, fetcher=fetch,proof={}) {
+export async function getQuotes(input, fetcher=fetch,proof={},book=null) {
   let error = "NOT_FOUND";
   for (const symbol of candidates(input)) {
     for (const host of ["query1","query2"]) {
@@ -130,7 +142,7 @@ export async function getQuotes(input, fetcher=fetch,proof={}) {
         if (r.status===404) break;
         if (!r.ok) { error="FEED"; continue; }
         const result=readChart(await r.json(),symbol);
-        if (result) return repairHK(result,fetcher,proof);
+        if (result) return repairHK(result,fetcher,proof,book);
         break;
       } catch { error="FEED"; }
     }

@@ -21,7 +21,7 @@
 
 港股採用本站港交所主板名單，日股為東證 Prime、Standard、Growth。港股名單沒有細分產業。日曆核對 [港交所 2026](https://www.hkex.com.hk/-/media/HKEX-Market/Services/Circulars-and-Notices/Participant-and-Members-Circulars/SEHK/2025/cc_SEHK_CT_075_2025.pdf)、[2027](https://www.hkex.com.hk/-/media/HKEX-Market/Services/Circulars-and-Notices/Participant-and-Members-Circulars/SEHK/2026/cc_SEHK_CT_077_2026.pdf) 與 [JPX 休市表](https://www.jpx.co.jp/english/corporate/about-jpx/calendar/)。新增年度應先更新 sessions.json 與半日市清單，未來交易日不足 12 天時停算。日股當地 16 時、港股 16 時 30 分才採當日行情。港股封存在下一交易日 9 時開市前時段開始前截止。
 
-港股半日市的零量占位 K 線用騰訊財經或東方財富未復權日 K 補缺，須有成交且前三個可用交易日的四價一致。排程能讀到港交所報表時加驗前收、高低收與成交量。報表裡的買賣報價不能當開盤價。
+港股半日市的零量占位 K 線用騰訊財經或東方財富未復權日 K 補缺，須有成交且前三個可用交易日的四價一致。排程能讀到港交所報表時加驗前收、高低收與成交量。報表裡的買賣報價不能當開盤價。已封存過半日市實際行情的個股，後續查詢和每日批次可在同一代號、相同日期與前三個交易日四價核對一致後，沿用已驗證的實際日 K。若有次日開盤價或交易所紀錄可供比對，也要核實。只修復零量占位列，不更動原封存。
 
 雲端心跳每十分鐘檢查交易日與最近封存。達行情採計時間滿一小時、沒有進行中批次且摘要尚未更新才可補跑。每個市場單日最多兩次手動或心跳觸發的補跑嘗試，正在執行的批次與已更新的日期跳過。
 

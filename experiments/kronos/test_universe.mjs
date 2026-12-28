@@ -12,7 +12,7 @@ import {hkBulletin,assigned,jobs,cached,mergeBook,compact,universe,reducePlan,pl
 import {addReplay,compare,isCurrent,previous,loadBook} from "./stocks/tracking.mjs";
 import {parseDaily,supplement} from "./tw_quotes.mjs";
 import {dueMarkets,missingMarket} from "./catchup.mjs";
-import {prepare,readChart,matchHK,candidates,board,resolveInput,beforeOpen,qualityNote} from "./stocks/market.mjs";
+import {prepare,readChart,matchHK,restoreHK,getQuotes,candidates,board,resolveInput,beforeOpen,qualityNote} from "./stocks/market.mjs";
 import {decode} from "./stocks/screen.mjs";
 
 const cal=json("sessions");
@@ -42,6 +42,54 @@ test("HKEX two-line bulletin and secondary half-session candles never substitute
   quote[3][5]=10;assert.equal(matchHK(raw,quote,ref),raw);
   quote[3][5]=12000;quote[1][2]=99;assert.equal(matchHK(raw,quote,ref),raw);
   quote[1][2]=100;raw.rows[3][1]=102;assert.equal(matchHK(raw,quote,ref),raw);
+});
+
+test("a verified half-day observation survives a missing secondary feed without revising actual quotes",async()=>{
+  const symbol="0700.HK",market="hk";
+  const days=["2026-12-21","2026-12-22","2026-12-23","2026-12-24","2026-12-28"];
+  const raw={symbol,market,rows:days.map(d=>[d,99,101,98,100])};
+  raw.rows[3]=[days[3],null,97,97,97];
+  const actual=Object.fromEntries(raw.rows.map(([d,...v])=>[d,v]));
+  actual[days[3]]=[101,106,97,104];
+  const book={symbol,actual},proof={[days[3]]:{[symbol]:[100,106,97,104,12000]}};
+  const repaired=restoreHK(raw,book,proof);
+  assert.deepEqual(repaired.rows[3],[days[3],101,106,97,104]);
+  assert.equal(raw.rows[3][1],null);
+  assert.equal(restoreHK(raw,{...book,symbol:"0005.HK"}),raw);
+  assert.equal(restoreHK(raw,book,{[days[3]]:{}}),raw);
+  const meta={symbol,instrumentType:"EQUITY",currency:"HKD",exchangeTimezoneName:"Asia/Hong_Kong"};
+  const quote={open:[99,99,99,97,99],high:[101,101,101,97,101],low:[98,98,98,97,98],
+    close:[100,100,100,97,100],volume:[1,2,3,0,4]};
+  const data={meta,timestamp:days.map(d=>Date.parse(d)/1000),indicators:{quote:[quote]}};
+  let calls=0;
+  const mock=async()=>{calls++;return {ok:true,json:async()=>({chart:{result:[data]}})};};
+  assert.deepEqual(await getQuotes(symbol,mock,proof,book),repaired);
+  assert.equal(calls,1);
+  actual[days[0]][3]=101;assert.equal(restoreHK(raw,book),raw);
+  actual[days[0]][3]=100;actual[days[4]][0]=100;assert.equal(restoreHK(raw,book),raw);
+  actual[days[4]][0]=99;raw.rows[3][1]=97;assert.equal(restoreHK(raw,book),raw);
+});
+
+test("HK workers receive only adjacent actual candles, never past predictions",async t=>{
+  const dir=tmp(t),symbol="0700.HK",at=Date.parse("2026-12-28T09:00:00Z");
+  const hk=tradingWindow(cal,"hk",time);
+  const first={market:"hk",symbol,rows:hk.slice(0,40).map(d=>[d,98,103,97,100])};
+  const book=await fresh(time,first);
+  save(path.join(dir,symbol+".json"),book);
+  const rows=Array.from({length:1000},(_,i)=>[String(i+1).padStart(4,"0")+".HK","x","industry"]);
+  const source=async p=>p.startsWith("market/")?{available:true,cols:["sym","name","ind"],rows,asof:hk[39]}:cal;
+  const task=await plan(dir,"hk","",at,source,async()=>"above");
+  assert.deepEqual(Object.keys(task.hkSaved),[symbol]);
+  const slice=task.hkSaved[symbol];
+  assert.deepEqual(Object.keys(slice).sort(),["actual","symbol"]);
+  assert.deepEqual(Object.keys(slice.actual),hk.slice(34,40));
+  assert.deepEqual(slice.actual["2026-12-24"],[98,103,97,100]);
+  const current=structuredClone(first);
+  current.rows[39]=["2026-12-24",null,102,102,102];
+  current.rows.push(["2026-12-28",105,107,101,106]);
+  const repaired=restoreHK(current,slice);
+  assert.equal(prepare(repaired,symbol,cal,at).asof,"2026-12-28");
+  assert.throws(()=>prepare(current,symbol,cal,at),/GAP/);
 });
 
 test("HK and JP require unambiguous inputs and the exchange's own timezone and currency",()=>{

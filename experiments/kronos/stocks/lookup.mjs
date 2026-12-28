@@ -1,7 +1,7 @@
 import {symbols,fallback} from "./watch.mjs";
 import {loadBook,frozenForecast,replayBook,previous,addReplay,isCurrent} from "./tracking.mjs";
 import {present,resetTracking} from "./overlay.mjs";
-import {resolveInput,venues,messages,prepare,qualityNote} from "./market.mjs";
+import {resolveInput,venues,messages,prepare,qualityNote,restoreHK} from "./market.mjs";
 const $=selector=>document.querySelector(selector);
 const form=$("#lookup"), input=$("#symbol"), result=$("#result"), status=$("#status"), progress=$("progress");
 const api=location.hostname.endsWith(".github.io")?"https://wallstreet-sentinel.pages.dev/api/kronos":"/api/kronos";
@@ -126,6 +126,7 @@ async function lookup(value,update=true) {
     catch {warning="封存檔暫時無法讀取，事前統計暫停顯示。";}
     if (id!==request) return;
     if (book) present(book);
+    quotes=restoreHK(quotes,book);
     const data=prepare(quotes,value,dates,now);
     const frozen=frozenForecast(book,data);
     function showTracking(){
