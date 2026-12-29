@@ -2489,6 +2489,8 @@ def main() -> int:
     ap.add_argument("--fullmarket", action="store_true", help="refresh + scan the whole-market lists (US/TW/HK) within a time budget")
     a = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    from wsb.health import mask_logs
+    mask_logs()                                    # the build log is public
     t0 = time.time()
     p = _run(build(Path(a.out), use_ai=not a.no_ai, snapdir=Path(a.snapdir) if a.snapdir else None, fullmarket=a.fullmarket))
     print(f"wrote {p} ({p.stat().st_size / 1024:.0f} KB) in {time.time() - t0:.0f}s")

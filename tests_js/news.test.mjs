@@ -227,6 +227,13 @@ console.log("news tests 2 ok");
   assert.equal(parse(it("China imposes record fines on Japan firms over mineral exports"), f)[0].ts, 1798064340);
   console.log("news tests japan ok");
 }
+{ // 12-29: results of the licences and pauses in policy_dates.json must reach /api/news (policy_watch reads only these headlines)
+  const { tag } = await import("../functions/api/news.js");
+  for (const t of ["美批准三星、SK海力士中國廠設備許可 效期一年", "US approves annual licence for Samsung, SK Hynix chipmaking tools in China",
+                   "中國延長暫停稀土等出口管制2個月", "China extends suspension of gallium, germanium export ban to US"]) assert.ok(tag(t).length, t);
+  assert.equal(tag("三星新手機今天開賣").length, 0);
+  console.log("news tests policy results ok");
+}
 { // 12-05: SEC late-filing notices (real EDGAR "type=NT" feed with NVIDIA's NT 10-Q of 12-04) — tracked names only, pinned
   const { readFileSync } = await import("node:fs");
   const { parseNt, ntFlags, ntTitle, firstDoc } = await import("../functions/api/news.js");

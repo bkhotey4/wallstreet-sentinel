@@ -160,6 +160,24 @@ def test_bis_rule_alert():
         assert w not in h["description"] + g["description"]
 
 
+def test_defense_list():
+    """12-29: 2026-26493 as the API returned it (CXMT removed from the Section 1260H list), and the Pentagon's other notices."""
+    from wsb.data import fed_register as FR
+    r = {"agencies": [{"raw_name": "Defense Department", "name": "Defense Department", "slug": "defense-department"}], "document_number": "2026-26493",
+         "filed_at": "2026-12-28T08:45:00.000-05:00", "html_url": "https://www.federalregister.gov/public-inspection/2026-26493/x",
+         "publication_date": "2026-12-29", "title": "Removal of Designated Chinese Military Company  ", "type": "Notice"}
+    row = FR.keep_pi(r)
+    assert row and row["topic"] == "中國", row
+    assert FR.keep_pi({**r, "title": "Arms Sales Notification: China Lake vessel logistics"}) is None
+    assert FR.keep({**r, "title": "Notice of Availability of Designation of Chinese Military Companies"}) and FR.keep({**r, "title": "Vessel logistics notice"}) is None
+    ts = FR.filed_ts(row)
+    a = FR.pi_alerts({"pi": [row]}, ts + 3600)
+    assert [x["key"] for x in a] == ["dodpi:2026-26493"] and FR.pi_alerts({"pi": [row]}, ts + 7 * 3600) == [], a
+    from tools import sec_push as P
+    e = P.bispi_embed(a[0], {}, [])
+    assert "移出" in e["description"] and "台北 12/28 21:45" in e["description"] and "國防部" in e["title"], e
+
+
 def test_energy_department_grid_only():
     """12-26: DOE's foreign grid-equipment proposal is kept (printed and on public inspection); its appliance rules, FERC's
     routine bulk-power filings and DOE notices are not."""
@@ -179,6 +197,7 @@ def test_energy_department_grid_only():
 
 
 if __name__ == "__main__":
+    test_defense_list()
     test_energy_department_grid_only()
     test_timeline_future_steps()
     test_public_inspection()

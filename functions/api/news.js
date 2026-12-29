@@ -75,7 +75,8 @@ export const TAGS = [
   ["礦產", ["稀土", "鎵", "鍺", "銻", "關鍵礦產", "rare earth", "rare earths", "mineral exports", "gallium", "germanium", "antimony", "critical minerals"]],
   ["電力", ["電網", "核能", "核電", "電價", "小型模組化反應爐", "nuclear power", "nuclear energy", "nuclear plant", "nuclear reactor", "SMR", "power grid",
             "electricity demand", "power demand"]],   // not bare "nuclear" (Iran's programme) or "utilities"
-  ["記憶體", ["記憶體", "DRAM", "HBM", "NAND", "memory chip", "memory chips", "Micron", "SK Hynix", "Samsung Electronics"]],
+  ["記憶體", ["記憶體", "DRAM", "HBM", "NAND", "memory chip", "memory chips", "Micron", "SK Hynix", "Samsung Electronics",
+              "海力士", "三星電子", "美光", "長鑫存儲", "CXMT"]],   // 12-29: Chinese headlines on the Korean makers' China-fab licences had no tag
   ["利率", ["聯準會", "央行", "利率", "降息", "升息", "公債", "殖利率", "Fed", "Federal Reserve", "interest rate", "interest rates",
             "rate cut", "rate hike", "Treasury", "Treasuries", "yield", "yields", "bond", "bonds", "monetary policy"]],
   ["油價", ["油價", "原油", "石油", "OPEC", "天然氣", "oil", "crude", "natural gas"]],

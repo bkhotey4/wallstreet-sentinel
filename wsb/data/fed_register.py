@@ -35,6 +35,8 @@ FIELDS = ("title", "abstract", "publication_date", "signing_date", "type", "subt
           "executive_order_number", "document_number",
           # 11-28 gap review (the 301 miss): the forward timeline — comment deadlines, hearings, effective dates
           "comments_close_on", "effective_on", "dates")
+DOD = "defense-department"
+DOD_LIST = re.compile(r"chinese military compan", re.I)
 QUERIES = (
     ("pres", {"conditions[type][]": "PRESDOCU"}),
     ("bis", {"conditions[agencies][]": "industry-and-security-bureau"}),
@@ -48,6 +50,9 @@ QUERIES = (
     # source here.  DOE posts many appliance-efficiency rules, so only the grid topic is kept (off_grid).
     ("doe", {"conditions[agencies][]": "energy-department", "conditions[type][]": "RULE"}),
     ("doe_p", {"conditions[agencies][]": "energy-department", "conditions[type][]": "PRORULE"}),
+    # 2026-12-29: the Pentagon took CXMT off its Chinese-military-company list (2026-26493, filed 12/28 08:45 ET, before the US
+    # open; memory stocks fell) and only the press carried it here.  Its other notices are off-topic (off_dod).
+    ("dod", {"conditions[agencies][]": DOD, "conditions[term]": '"Chinese military"'}),
 )
 GRID_TOPIC = "電網設備"
 # (主題, 英文, 關鍵字, 先動的資產 symbol, 資產中文) — 依序比對，第一個命中的算數
@@ -108,9 +113,14 @@ def off_grid(r: Dict, t: Dict) -> bool:
     return "energy-department" in slugs and (t["topic"] != GRID_TOPIC or "federal-energy-regulatory-commission" in slugs)
 
 
+def off_dod(r: Dict) -> bool:
+    """Pure: a Defense Department document that is not about the list of Chinese military companies (Section 1260H)."""
+    return DOD in {a.get("slug") for a in r.get("agencies") or []} and not DOD_LIST.search(r.get("title") or "")
+
+
 def keep(r: Dict) -> Optional[Dict]:
     t = topic(r.get("title", ""), r.get("abstract", ""))
-    if not t or off_grid(r, t):
+    if not t or off_grid(r, t) or off_dod(r):
         return None
     ags = [a.get("name") or a.get("raw_name") or "" for a in r.get("agencies") or []]
     return {"id": r.get("document_number"), "title": r.get("title", ""), "date": r.get("publication_date"),
@@ -123,12 +133,12 @@ def keep_pi(r: Dict) -> Optional[Dict]:
     """Pure: one public-inspection document → a card row, or None when off-agency or off-topic."""
     slugs = {a.get("slug") for a in r.get("agencies") or []}
     typ = r.get("type") or ""
-    if not (slugs & PI_AGENCIES or typ == "Presidential Document"
+    if not (slugs & PI_AGENCIES or DOD in slugs or typ == "Presidential Document"
             or (slugs & PI_RULES_ONLY and typ in ("Rule", "Proposed Rule"))):
         return None
     title = " ".join((r.get("title") or "").split())
     t = topic(title)
-    if not t or off_grid(r, t) or not r.get("document_number"):
+    if not t or off_grid(r, t) or off_dod(r) or not r.get("document_number"):
         return None
     names = [a.get("name") or a.get("raw_name") or "" for a in r.get("agencies") or []]
     return {"id": r["document_number"], "title": title, "date": r.get("publication_date"), "filed": (r.get("filed_at") or "")[:16],
@@ -162,6 +172,7 @@ async def _refresh_pi(d: Dict, now: float, force: bool) -> bool:
 # release, and the Discord alert watched only the press-release page — nothing was sent.  BIS rules on public inspection now
 # alert too.  Replay of 2026-06-20 → 12-19: 10 of 13 BIS rules match, at most 2 on one day.
 PI_FRESH_S = 30 * 3600
+DOD_FRESH_S = 6 * 3600                     # the list moves stocks the same session; later the press has it
 
 
 def filed_ts(x: Dict) -> float:
@@ -182,6 +193,8 @@ def pi_alerts(d: Dict, now: float) -> List[Dict]:
         if (x.get("agency") == "Industry and Security Bureau" and x.get("type") in ("Rule", "Proposed Rule") and x.get("sym") == "SMH"
                 and not str(x.get("id")).startswith("C") and 0 <= now - ts <= PI_FRESH_S):
             out.append({"key": f"bispi:{x['id']}", "item": {**x, "ts": ts}})
+        elif DOD_LIST.search(x.get("title") or "") and 0 <= now - ts <= DOD_FRESH_S:
+            out.append({"key": f"dodpi:{x['id']}", "item": {**x, "ts": ts, "dod": True}})
     return out
 
 

@@ -1155,7 +1155,12 @@ def bispi_embed(a: Dict, ent: Dict, lines: List[str]) -> Dict:
     x = a["item"]
     tp = datetime.fromtimestamp(x["ts"], ZoneInfo("Asia/Taipei"))
     et = datetime.fromtimestamp(x["ts"], ZoneInfo("America/New_York"))
-    if ent:
+    if x.get("dod"):                                       # 12-29: CXMT left the 1260H list (2026-26493), press only until now
+        off = bool(re.search(r"remov|delet|delist", x["title"], re.I))
+        lead = f"美國國防部{'把公司移出' if off else '更新'}「中國軍事企業」名單，官方全文已經可以讀。"
+        why = ("被列名主要影響美國國防採購和投資人觀感，不等於出口禁令；移出名單也不代表出口管制放寬，商務部的規定照舊。"
+               "名單上有記憶體、電池、光達等公司，同業和對手的股價常在當天先反應。公司名字看全文。")
+    elif ent:
         n_tw = ent["by"].get("台灣", 0)
         lead = (f"美國商務部把 {ent['total']} 個公司和個人列入出口管制黑名單（實體清單）" + (f"，其中台灣 {n_tw} 個" if n_tw else "，沒有台灣的")
                 + "；賣美國技術的東西給他們要先拿到許可。")
@@ -1168,7 +1173,7 @@ def bispi_embed(a: Dict, ent: Dict, lines: List[str]) -> Dict:
         lead = f"美國商務部工業安全局（BIS）送出一份新的{'規則草案' if x['type'] == 'Proposed Rule' else '規則'}「{x['title']}」，官方全文已經可以讀。"
         why = "出口管制先打到被管的晶片與設備公司，再傳到台灣的晶圓代工、伺服器與封測供應鏈。實際範圍和生效日以全文為準。"
     when = f"台北 {tp:%m/%d %H:%M}（美東 {et:%m/%d %H:%M}）公開全文，{str(x.get('date') or '')[5:].replace('-', '/')} 正式刊登；有些規則公開當天就生效。"
-    return {"title": f"🏛️ 美國出口管制新規則：{x['title']}"[:256], "url": x.get("url") or x.get("raw"), "color": 0xDC2626,
+    return {"title": f"🏛️ {'美國國防部中國軍事企業名單' if x.get('dod') else '美國出口管制新規則'}：{x['title']}"[:256], "url": x.get("url") or x.get("raw"), "color": 0xDC2626,
             "description": ("一句話看懂：" + lead + NL + why + NL + when + (NL + "**相關行情現在**" + NL + NL.join(lines) if lines else ""))[:4000],
             "footer": {"text": "美國聯邦公報預先公開文件 · WallStreet Sentinel · 不構成投資建議"}}
 
@@ -1221,6 +1226,17 @@ def bill_embed(a: Dict, lines: List[str]) -> Dict:
             "description": ("一句話看懂：" + a["line"] + "。" + NL + why + f"主題：{b.get('topic')}，最先會動的通常是{b.get('sym_zh') or '相關資產'}。"
                             + (NL + "**相關行情現在**" + NL + NL.join(lines) if lines else ""))[:4000],
             "footer": {"text": (f"{(b.get('said') or {}).get('n')} 家媒體標題" if step == "said" else "白宮公告" if b.get("wh_url") else "美國國會官方法案狀態（govinfo）") + " · WallStreet Sentinel · 不構成投資建議"}}
+
+
+def policydate_embed(a: Dict, lines: List[str]) -> Dict:
+    """12-29: an expiring licence or pause got its result, according to several outlets."""
+    from wsb.data import policy_watch as PW
+    r, f = a["row"], a["f"]
+    bad = f["out"] in ("no", "resume")
+    return {"title": f"🏛️ 有結果了：{r['zh']}"[:256], "url": f.get("url") or r["url"], "color": 0xDC2626 if bad else 0x2563EB,
+            "description": ("一句話看懂：" + PW.line_zh(f) + "。" + NL + "**背景**：" + str(r.get("impact") or r["why"]) + NL + "**報導標題**" + NL
+                            + NL.join("・" + t for t in f["titles"]) + (NL + "**相關行情現在**" + NL + NL.join(lines) if lines else ""))[:4000],
+            "footer": {"text": f"{f['n']} 家媒體標題 · WallStreet Sentinel · 不構成投資建議"}}
 
 
 EARNSOON_EVERY = 1800             # 大公司財報前一晚提醒（市值 5,000 億美元以上；台北 18:00 後，公布前 24 小時內；2026-11-16）
@@ -2267,6 +2283,24 @@ async def run_once(now: Optional[float] = None) -> int:
                         sent += 1
         except Exception as e:  # noqa: BLE001
             log.warning("bill status check failed: %s", e)
+        try:                                               # 12-29: 許可或暫停措施到期前，多家媒體已報導結果（只比對手上的新聞標題，不另外抓）
+            if now > 1.7e9 and left("policydate"):
+                from wsb.data import policy_dates as PDT, policy_watch as PW
+                for a in PW.alerts(PDT.load(), nj.get("items") or [], now):
+                    if a["key"] in done:
+                        continue
+                    w = await want(a["key"], "bill")
+                    if w != "go":
+                        if w == "known":
+                            done[a["key"]] = now
+                        continue
+                    if not chan:
+                        dm = dm or await dm_channel(sess)
+                    if await post(sess, chan or dm or "", policydate_embed(a, await market_now(sess, ["美股", "科技", "台股"], now)), a["key"]):
+                        done[a["key"]] = now
+                        sent += 1
+        except Exception as e:  # noqa: BLE001
+            log.warning("policy date check failed: %s", e)
         try:                                               # 大公司財報前一晚（市值 5,000 億美元以上）
             if now - S["es_ts"] >= EARNSOON_EVERY and now > 1.7e9 and left("earnsoon"):
                 import types
@@ -2317,4 +2351,6 @@ if __name__ == "__main__":
         logging.basicConfig(level=logging.INFO, stream=sys.stdout, format="%(asctime)s %(levelname)s %(message)s")
     else:
         logging.basicConfig(level=logging.INFO, filename=str(DATA_DIR / "sec_push.log"), format="%(asctime)s %(levelname)s %(message)s")
+    from wsb.health import mask_logs
+    mask_logs()                                            # 12-29: every line, not only the messages someone remembered to redact
     asyncio.run(run_once())

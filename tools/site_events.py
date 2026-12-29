@@ -34,6 +34,7 @@ def _cmp(s) -> str:
 
 
 EARN_FLOOR, EARN_DAYS = 5e11, 10
+POLICY_DAYS = 14                          # licences and pauses are known long ahead: two weeks' notice (12-29)
 # 11-18 (user: 「這幾天很重要」): every AI-supply-chain company counts whatever its size — Dell / HP / Marvell report the
 # AI-server and custom-chip demand behind NVIDIA's numbers; HP and Marvell were below every floor
 AI_EXTRA = ("DELL", "HPQ", "HPE", "MRVL", "SMCI", "ANET", "MU", "AVGO", "AMD", "TSM", "ORCL", "CRWV", "NBIS", "VRT", "ASML",
@@ -280,14 +281,25 @@ def policy_date_items(now: datetime, days: int) -> list:
     """12-26: one-year licences that run out (Samsung / SK hynix China fabs, 12/31) — dates no official calendar carries."""
     try:
         from wsb.data import policy_dates as PD
-        return PD.items(now.astimezone(TPE), days)
+        rows = PD.items(now.astimezone(TPE), days)
     except Exception:  # noqa: BLE001
         return []
+    try:                                                    # 12-29: a result several outlets already report
+        from wsb.analytics import threads as TH
+        from wsb.data import policy_watch as PW
+        news, by = TH.load_archive(), {"date:" + r["key"]: r for r in PD.load()}
+        for x in rows:
+            f = PW.found(by.get(x["key"]) or {}, news, now.timestamp())
+            if f:
+                x["said"], x["said_url"] = PW.line_zh(f), f.get("url")
+    except Exception:  # noqa: BLE001
+        pass
+    return rows
 
 
 def policy_date_tiles(now: datetime) -> list:
     out = []
-    for x in policy_date_items(now, EARN_DAYS):
+    for x in policy_date_items(now, POLICY_DAYS):
         end = datetime.fromisoformat(x["tpe"]).replace(tzinfo=TPE)
         out.append({**x, "pkey": x["key"], "key": "policy_date", "ts": int(end.timestamp()), "days": (end.date() - now.astimezone(TPE).date()).days})
     return out
@@ -298,7 +310,8 @@ def _policy_date_tile(r: dict) -> str:
     return (f'<div class="ect"><div class="ecn">{T(escape(r["zh"]), "Licence or policy deadline")}</div>'
             f'<div class="ecc" data-ts="{r["ts"]}">{r["days"]} {T("天", "d")}</div>'
             f'<div class="small muted">{T(r["tpe"][5:10] + " 到期（" + ("官方日期" if r["official"] else "日期來自報導") + "）・" + r["checked"][5:] + " 核對", "")}</div>'
-            f'<div class="small">{T(escape(r["why"]), "")}</div>'
+            + (f'<div class="small"><b>{T(escape(r["said"]), "")}</b> <a href="{escape(r.get("said_url") or r["src"])}" target="_blank" rel="noopener">{T("報導", "report")}</a></div>' if r.get("said") else "")
+            + f'<div class="small">{T(escape(r["why"]), "")}</div>'
             f'<div class="small"><a href="{escape(r["src"])}" target="_blank" rel="noopener">{T(escape(r["src_zh"]), "source")}</a></div></div>')
 
 
@@ -716,7 +729,7 @@ def upcoming(eng, now=None, days: int = 7) -> dict:
     out += market_items(now, days)
     out += deadline_items(now, days)
     out += bill_items(now, max(days, EARN_DAYS))             # listed as early as the countdown card shows it
-    out += policy_date_items(now, max(days, EARN_DAYS))
+    out += policy_date_items(now, max(days, POLICY_DAYS))
     out.sort(key=lambda x: x["tpe"])
     return {"asof": now.strftime("%Y-%m-%d %H:%M"), "days": days, "items": out, "released": released_list(eng, now),
             "note": "財報時間：盤後以美東 16:05、盤前以 08:00 估，實際以公司公告為準。unconfirmed＝日曆沒有時段也沒有分析師預估，日子可能是推估的，不要寫成確定日期。"

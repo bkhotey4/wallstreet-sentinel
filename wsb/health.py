@@ -4,6 +4,7 @@ Used by /status and stamped into every AI prompt so the model knows what is
 stale or missing (never fabricates a number that failed to load)."""
 from __future__ import annotations
 
+import logging
 import re
 import time
 from dataclasses import dataclass
@@ -17,6 +18,23 @@ def redact(msg: str) -> str:
     """aiohttp/requests errors carry the full URL, query key included (12-03: a FRED
     429 printed api_key into sec_push.log and HEALTH). Mask any key-like query value."""
     return _SECRET_Q.sub(r"\g<1>***", msg or "")
+
+
+class _Masked(logging.Formatter):
+    def __init__(self, inner: logging.Formatter) -> None:
+        super().__init__()
+        self.inner = inner
+
+    def format(self, record: logging.LogRecord) -> str:
+        return redact(self.inner.format(record))
+
+
+def mask_logs() -> None:
+    """Mask key-like query values in everything the root handlers write, tracebacks included (12-29: a GovInfo 429 got past
+    the per-call redact() that 12-03 added; one missed call is enough to print a key)."""
+    for h in logging.getLogger().handlers:
+        if not isinstance(h.formatter, _Masked):
+            h.setFormatter(_Masked(h.formatter or logging.Formatter()))
 
 
 @dataclass
