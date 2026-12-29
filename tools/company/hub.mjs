@@ -1,4 +1,5 @@
 import {board, candidates, hkHalfDays, markets, resolveInput, venues} from "../kronos/stocks/market.mjs";
+import {financePanel, hkPanel, rawText, recovery} from "./asia.mjs";
 import {decode, fetchScreen} from "../kronos/stocks/screen.mjs";
 
 const $=id=>document.getElementById(id);
@@ -29,7 +30,7 @@ const official={
   hk:["披露易公告查詢","https://www.hkexnews.hk/search/titlesearch.xhtml"],
   jp:["TDnet 公告查詢","https://www.release.tdnet.info/inbs/I_main_00.html"]
 };
-const reasons={M:"缺收盤價",Z:"成交量為零",V:"成交量未知",U:"未取得歷史檔",O:"有收盤價及成交量"};
+const reasons={B:"價格基準待查",R:"補查有價量",N:"補查有價，來源零量",M:"缺收盤價",Z:"成交量為零",V:"成交量未知",U:"未取得歷史檔",O:"有收盤價及成交量"};
 function reasonFor(mk,d,flag){
   return mk==="hk"&&hkHalfDays.includes(d)&&flag==="Z"?"半日市零量，待核對占位報價":reasons[flag];
 }
@@ -65,7 +66,7 @@ function graph(){
   if(!current||$("result").hidden)return;
   const {r,data,events}=current;
   const plot=$("plot"),days=data.dates;
-  const series=r.series.map((v,i)=>current.mk==="hk"&&hkHalfDays.includes(days[i])&&r.qc[i]==="Z"?null:v);
+  const series=r.series.map((v,i)=>current.mk==="hk"&&hkHalfDays.includes(days[i])&&(r.primary||r.qc)[i]==="Z"?null:v);
   const open=plot.querySelector("details")?.open;
   plot.replaceChildren();set("readout","");
   const good=series.filter(Number.isFinite);
@@ -110,7 +111,7 @@ function graph(){
   function point(i){
     line.setAttribute("x1",x(i));line.setAttribute("x2",x(i));
     const e=marks.get(days[i]);
-    set("readout",days[i]+"　"+num(r.series[i],4)+" · "+(reasonFor(current.mk,days[i],r.qc[i])||"待查")+(e?"　"+e.title:""));
+    set("readout",days[i]+"　"+num(r.series[i],4)+" · "+(rawText(r,days[i])||reasonFor(current.mk,days[i],r.qc[i])||"待查")+(e?"　"+e.title:""));
   }
   svg.addEventListener("pointermove",ev=>{
     const box=svg.getBoundingClientRect(),xx=(ev.clientX-box.left)*w/box.width;
@@ -120,7 +121,7 @@ function graph(){
   const detail=node("details");
   detail.open=Boolean(open);
   detail.append(node("summary","逐日收盤與成交狀態"));
-  days.forEach((d,i)=>detail.append(node("div",d+"　"+num(r.series[i],5)+"　"+reasonFor(current.mk,d,r.qc[i]),"note")));
+  days.forEach((d,i)=>detail.append(node("div",d+"　"+num(r.series[i],5)+"　"+reasonFor(current.mk,d,(r.primary||r.qc)[i])+(r.rawHK?.[d]?" ／ "+rawText(r,d):""),"note")));
   plot.append(detail);
 }
 function comparison(r,b){
@@ -135,7 +136,7 @@ function comparison(r,b){
     }
     row.append(node("span",label),track,node("span",pct(val),sign(val)));$("relative").append(row);
   }
-  set("relativeNote",(r.peer?"同業含本檔 "+r.peer[1]+" 檔":"同業資料不足")+"，市場有報酬資料 "+(r.marketMedian?.[1]??"—")+" 檔。依相同報價日比較，向右為上漲。");
+  set("relativeNote",(r.peer?"同業含本檔 "+r.peer[1]+" 檔":"同業資料不足")+"，市場有報酬資料 "+(r.marketMedian?.[1]??"—")+" 檔。依相同報價日 "+(r.date||"待查")+" 比較，向右為上漲。");
   const stale=["stale","quote_only"].includes(r.st)||r.lag;
   stat("rank","全市場技術排名",!stale&&r.rank?r.rank+" / "+b.ranked:"—");
   if(r.fixed)stat("rank","固定池綜合排名",r.fixed.rank+" / "+r.fixed.n+" · "+num(r.fixed.score)+" 分");
@@ -147,19 +148,27 @@ function profile(){
   for(const id of ["rank","fund","technical","chips","relative","shadow","related"])$(id).replaceChildren();
   set("meta",[venues[mk].label,r.board,r.ind].filter(Boolean).join("　／　"));
   set("name",(r.name||"")+"　"+sym);
-  set("px",num(r.px,4)+" "+venues[mk].currency);
+  const last=data.dates.at(-1);
+  const latest=r.lag&&!r.basisCheck?.[last]&&r.rawHK?.[last];
+  set("px",num(latest?latest[0]:r.px,4)+" "+venues[mk].currency);
   set("move",pct(r.r1d));$("move").className=sign(r.r1d);
-  set("priceDate","報價日 "+(r.date||"待查")+" · 技術日 "+(r.history_asof||"待查"));
+  set("priceDate","報價日 "+(r.date||"待查")+(r.intraday?"（當日未完成，非收盤）":"")+" · 技術日 "+(r.history_asof||"待查"));
+  if(latest){
+    set("move",latest[1]?"補查收盤":"補查報價 · 量待查");$("move").className="";
+    set("priceDate",last+" 未調整原價 · "+(r.date||"前次")+" 原報價 "+num(r.px,4)+" HKD（"+pct(r.r1d)+"） · 技術日 "+(r.history_asof||"待查"));
+  }
   for(const value of [r.lag?"報價日期待查":null,r.stl,r.patl,r.source,events.length+" 筆收錄事件"]){
     if(value)$("chips").append(node("span",value,"badge"));
   }
+  hkPanel($("hkSupplement"),r,data.dates);
   comparison(r,data);
   const f=r.fund;
   if(f){
     stat("fund",f.q+(mk==="hk"?" 年報":""),f.label||"—");
     stat("fund","營收年增",pct(f.g));
     for(const [n,v] of [["毛利率年變化",f.gm],["淨利率年變化",f.nm],["自由現金流率年變化",f.fcf]])stat("fund",n,Number.isFinite(v)?(v>0?"+":"")+num(v)+" 個百分點":"—");
-  }else $("fund").append(node("p",mk==="jp"?"本站財報走向尚未涵蓋日股。":"本期財報走向沒有這檔資料。","note"));
+  }else if(mk==="jp")financePanel($("fund"),r,sym,data.stats);
+  else $("fund").append(node("p","本期財報走向沒有這檔資料。","note"));
   stat("fund",r.vm||"估值指標",num(r.vnow,3));
   if(r.vm)$("fund").append(node("small","估值日 "+(r.vasof||"待查")+" · 歷史百分位 "+num(r.vpct,0)));
   stat("technical","1 個月／6 個月",pct(r.r1m)+" ／ "+pct(r.r6));
@@ -213,6 +222,19 @@ function eventsView(){
     changes.append(b);
   }
   const st=data.stats;
+  const notices=$("announcements");notices.replaceChildren();
+  if(["hk","jp"].includes(mk)){
+    const feed=mk==="hk"?"東方財富公告索引":"TDnet · やのしん索引";
+    const filtered=items.filter(e=>e.kind==="公告");
+    const title=node("b",feed+" · "+(one?"個股":"全市場")+"公告 "+num(filtered.length,0)+" 筆");
+    const actions=node("div","","quick");
+    for(const [scope,text] of [["one","這家公司公告"],["market","全部公司公告"]]){
+      const button=node("button",text);
+      button.onclick=()=>{$("scope").value=scope;$("kind").value="docs";limit=8;eventsView();};
+      actions.append(button);
+    }
+    notices.append(title,actions,node("small","更新日 "+(st?.disclosureAsOf||"待查")+" · "+num(st?.issuers,0)+" 家有公告"+(st?.partial?" · 本輪來源不完整，保留既有資料":"")+"。公告索引可能延遲。"+(mk==="jp"?"舊文件連結可能到期，可改查公司 IR。":"")));
+  }
   if(st)set("metrics",venues[mk].label+" · 當地 "+data.localDate+"。本次整理耗時 "+num(st.ms)+" 毫秒，非行情來源 "+num(st.submissions)+" 筆，合併 "+num(st.merged)+" 筆。收錄公告及申報共 "+num(st.documents)+" 筆，其中 "+num(st.linked)+" 筆附原文或官方查詢入口。"+
     (st.timed?"具發布時間的 "+num(st.timed)+" 筆距首次收錄中位數 "+num(st.medianMin)+" 分鐘，第 95 百分位 "+num(st.p95Min)+" 分鐘。含歷史補登。":"沒有足夠的發布時間可計算延遲。")+"未逐篇人工查核，無法估算漏報率。");
   const agenda=events.filter(e=>e.kind==="預定").sort((a,b)=>a.date.localeCompare(b.date));
@@ -254,7 +276,7 @@ function eventsView(){
     detail.append(sources,versions);list.append(article);
   }
   $("more").hidden=limit>=selected.length;
-  set("eventNote","事件按當地日期顯示，僅在來源有提供時列時間。收錄日可能晚於事件日。行情異動以單日漲跌至少 3% 篩選，歷史僅用有量的相鄰交易日。"+(["hk","jp"].includes(mk)?"港日尚未串接完整的交易所公司公告。":"")+"未收錄不代表沒有事件。");
+  set("eventNote","事件按當地日期顯示，僅在來源有提供時列時間。收錄日可能晚於事件日。行情異動以單日漲跌至少 3% 篩選，歷史僅用有量的相鄰交易日。"+(["hk","jp"].includes(mk)?"公告以來源收錄範圍為限。":"")+"未收錄不代表沒有事件。");
 }
 function heatmap(){
   const root=$("map");root.replaceChildren();
@@ -264,7 +286,7 @@ function heatmap(){
     if(!data?.dates?.length){line.append(node("span","尚無檢查資料","unavailable"));continue;}
     for(const d of data.dates.slice(-10)){
       const counts=data.health[data.dates.indexOf(d)];
-      const n=data.count-(counts.O||0);
+      const n=data.count-(counts.O||0)-(counts.R||0);
       const cls=counts.U?"none":!n?"good":n/data.count>.05?"many":"some";
       const symbol={none:"—",good:"●",many:"!",some:"△"}[cls];
       const cell=node("button",d.slice(5).replace("-","/"),cls);
@@ -278,7 +300,8 @@ function heatmap(){
   }
 }
 async function inspect(mk,d){
-  const id=++check;selection=null;page=0;
+  const id=++check;selection=null;page=0;$("recovery").replaceChildren();
+  for(const option of $("reason").options)if(["R","N","original","recovered","reported","unresolved","basis"].includes(option.value))option.hidden=mk!=="hk";
   $("auditQuery").value="";$("reason").value="issues";$("auditRows").replaceChildren();
   set("page","");set("auditStatus","正在核對 "+venues[mk].label+"…");
   try{
@@ -287,6 +310,7 @@ async function inspect(mk,d){
     const i=data.dates.indexOf(d);
     if(i<0){set("auditStatus","資料版本更新中，請重新整理頁面。");return;}
     selection={mk,d,i,data};
+    recovery($("recovery"),data,i,key=>{$("reason").value=key;$("auditQuery").value="";page=0;auditList();});
     heatmap();auditList();
     const k=await screen(mk);
     if(id!==check)return;
@@ -307,11 +331,16 @@ function auditList(){
   }else{
     for(const [s,r] of Object.entries(data.stocks)){
       const flag=r.qc[i];
-      if(mode==="lag"?r.lag:mode==="issues"?flag!=="O":flag===mode)
-        list.push([s,r.name,mode==="lag"?"報價日 "+(r.date||"未知"):reasonFor(mk,d,flag)]);
+      const baseGap=data.stats?.recovery?.[i]?.baseline;
+      const missing=baseGap?r.gapOn===d:(r.primary||r.qc)[i]==="M";
+      if(mode==="lag"?r.lag:mode==="issues"?!["O","R"].includes(flag):mode==="original"?missing:
+        mode==="recovered"?missing&&"RO".includes(flag):mode==="reported"?missing&&"NZV".includes(flag):mode==="unresolved"?missing&&"MU".includes(flag):mode==="basis"?missing&&flag==="B":flag===mode){
+        const desc=rawText(r,d)||reasonFor(mk,d,flag);
+        list.push([s,r.name,mode==="lag"?"報價日 "+(r.date||"未知"):desc+(r.haltSeen?" · "+r.haltSeen+" 停牌標記":"")]);
+      }
     }
     set("auditStatus",base+(mode==="lag"?"最近交易日 "+data.dates.at(-1)+" · "+list.length+" 檔報價待查":
-      d+" · "+(c.U?"歷史檔尚未載入":"已確認有價量 "+num(c.O||0)+" 檔 · 缺價 "+num(c.M||0)+" · 零量 "+num(c.Z||0)+" · 量未知 "+num(c.V||0))));
+      d+" · "+(c.U?"歷史檔尚未載入":"已確認有價量 "+num((c.O||0)+(c.R||0))+" 檔"+(mk==="hk"?"（含補查 "+num(c.R||0)+"）":"")+" · 缺價 "+num(c.M||0)+" · 來源零量 "+num((c.Z||0)+(c.N||0))+" · 量未知 "+num(c.V||0)+(c.B?" · 基準待查 "+num(c.B):""))));
   }
   const rows=list.filter(([s,n])=>(s+" "+(n||"")).toUpperCase().includes(keyword));
   const total=Math.max(1,Math.ceil(rows.length/12));
@@ -319,7 +348,8 @@ function auditList(){
   for(const [sym,name,reason] of rows.slice(12*page,12*(page+1))){
     const row=node("div","","row");
     const r=data.stocks[sym];
-    const last=r?.qc.lastIndexOf("O",["lag","k"].includes(mode)?data.dates.length-1:i);
+    const until=["lag","k"].includes(mode)?data.dates.length-1:i;
+    const last=r?Math.max(r.qc.lastIndexOf("O",until),r.qc.lastIndexOf("R",until)):-1;
     const status=last>=0?"最近有價量 "+data.dates[last]:"本期無可確認價量";
     const a=anchor(sym+"　"+(name||""),codeURL(sym));
     if(!r)a.href="../kronos/stocks/"+codeURL(sym);
@@ -353,8 +383,9 @@ async function lookup(value,venue="",push=true){
     set("status","本站整理 "+data.built.slice(0,16).replace("T"," ")+" UTC · "+venues[mk].label+"名單 "+num(Object.keys(data.stocks).length)+" 檔");
     $("result").hidden=false;
     profile();
-    if(data.dates.length)inspect(mk,data.dates.at(-1));
-    if(location.hash==="#events"||location.hash==="#quality")$(location.hash.slice(1)).scrollIntoView();
+    const day=new URLSearchParams(location.search).get("day");
+    if(data.dates.length)inspect(mk,data.dates.includes(day)?day:data.dates.at(-1));
+    if(["#events","#quality","#financials"].includes(location.hash))$(location.hash.slice(1)).scrollIntoView();
     const k=await screen(mk);
     if(id===request)shadows(k,sym);
   }catch(e){

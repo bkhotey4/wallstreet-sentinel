@@ -1936,7 +1936,7 @@ def _ticker_stats(s: pd.Series, spy: pd.Series) -> dict:
 
 
 # commands anyone in the server may use; everything else (holdings, AI briefs, control) is owner-only
-PUBLIC_COMMANDS = {"company", "kronos", "dashboard", "risk", "crash", "market", "macro", "gamma", "news", "calendar", "quote",
+PUBLIC_COMMANDS = {"filings", "company", "kronos", "dashboard", "risk", "crash", "market", "macro", "gamma", "news", "calendar", "quote",
                    "scorecard", "earnings_week", "shock", "intel", "outlook", "alert", "alerts", "alert_remove", "status"}
 
 
@@ -2223,6 +2223,23 @@ def register_commands(bot: Sentinel) -> None:
             await it.followup.send(f"⚠️ {sym} 不在追蹤池的科技／半導體名單。可查：{names}")
             return
         await it.followup.send(embed=EP.tech_embed(r))
+
+    @tree.command(name="filings", description="查台美港日最新公司公告與申報來源，僅本人可見")
+    @app_commands.describe(ticker="例如 2330、NVDA、0700.HK、7203.T", market="純數字可指定市場")
+    @app_commands.choices(market=[app_commands.Choice(name=n, value=k) for k, n in
+                                  (("tw", "台股"), ("us", "美股"), ("hk", "港股"), ("jp", "日股"))])
+    async def filings_cmd(it: discord.Interaction, ticker: str, market: Optional[str] = None):
+        from ..data import company as hub
+        from ..data.stock_id import identify, resolve
+        try:
+            _, mk = identify(ticker, market or "")
+        except ValueError:
+            return await it.response.send_message("請確認股票代號與市場。", ephemeral=True)
+        await it.response.defer(thinking=True, ephemeral=True)
+        data = await hub.public_book(mk)
+        sym, _ = resolve(ticker, (data or {}).get("stocks", {}), market or "")
+        return await it.followup.send(embed=hub.filings(sym, mk, data), ephemeral=True,
+                                      allowed_mentions=discord.AllowedMentions.none())
 
     @tree.command(name="company", description="查台美港日的公開個股情報、事件與資料缺漏（僅本人可見）")
     @app_commands.describe(ticker="代號如 2330、NVDA、0700.HK、7203.T、285A.T、BRK.B", market="純數字可指定市場")

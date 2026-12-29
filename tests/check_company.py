@@ -16,11 +16,19 @@ def report(mk):
     sym = CODES[mk]
     row = dict(name="公開測試", px=103, date=DAYS[-1], history_asof=DAYS[-1],
                r1d=1, series=[100, 99, None, 101, 104, 102, 101, 100, 102, 103], qc="OOMOOOOOOZ")
+    stats = {}
+    if mk == "jp":
+        row["jpFinance"] = {"q":[[DAYS[0],300,-2,2,None,20],[DAYS[-1],450,18,9,10,None]],
+                            "fy":[[DAYS[-1],2200,100,5,None,300]],"updated":DAYS[-1]}
+    if mk == "hk":
+        row.update(primary=row["qc"], rawHK={DAYS[2]:[100.2,10500,"T"]}, qc="OOROOOOOOZ")
+        stats = {"recovery":[dict(day=d, missing=int(i==2), traded=int(i==2), zero=0, unresolved=0)
+                             for i,d in enumerate(DAYS)]}
     event = dict(s=sym, title="更正後 25 億元", date=DAYS[-2], kind="公告",
                  at="16:21", first=STAMP, changed=STAMP, correction=True, sources=[{"source": "原文"}],
                  versions=[dict(title="原公告 20 億元", changed=STAMP)])
     return dict(schema=1, market=mk, stocks={sym: row}, context=[], dates=DAYS,
-                localDate=DAYS[-1], built=STAMP, events=[event], count=1,
+                localDate=DAYS[-1], built=STAMP, events=[event], count=1, stats=stats,
                 health=[{v: 1} for v in row["qc"]])
 
 
@@ -70,11 +78,23 @@ def main():
                 page.click("#plot summary")
                 page.wait_for_function("()=>document.querySelector('#plot details').open")
                 page.click("#plot summary")
+                if mk=="jp":
+                    assert page.locator(".jp-line").count()==2
+                    page.locator(".jp-fin select").select_option("2")
+                    assert "-0.02" in page.inner_text(".jp-chart")
+                    page.locator(".jp-fin button").last.click()
+                    assert page.locator(".jp-line").count()==1
+                if mk in ("hk","jp"):
+                    page.locator("#announcements button").first.click()
+                    assert page.input_value("#kind")=="docs" and page.locator("#eventsList article").count()==1
                 page.click("#changes button:nth-child(2)")
                 page.click("#eventsList summary")
                 assert "20 億元" in page.inner_text("#eventsList")
                 assert not page.evaluate("document.documentElement.scrollWidth>innerWidth")
                 assert page.locator("#map button").count() == 40
+            page.locator(".marketRow").nth(2).locator("button").nth(2).click()
+            page.locator("#recovery button").first.click()
+            assert page.input_value("#reason")=="recovered" and "100.2 HKD" in page.inner_text("#auditRows")
             page.click(".marketRow:nth-child(3) button:last-child")
             page.select_option("#reason", "Z")
             assert "半日市零量" in page.inner_text("#auditRows")

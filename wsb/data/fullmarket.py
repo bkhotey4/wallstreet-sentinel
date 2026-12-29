@@ -353,14 +353,20 @@ def refresh_prices(mk: str, syms: List[str], ref_date: Optional[pd.Timestamp], d
     upd = _load_json(ufile)                             # sym → when its bars were last downloaded
     last = {c: close[c].last_valid_index() for c in close.columns} if not close.empty else {}
     missing = [s for s in syms if last.get(s) is None and float(failed.get(s, 0)) < retry]
+    # HK's no-bar cache can be populated before daily candles become available.
+    # Retry once after settlement and rotate older attempts ahead of recently polled names.
+    ce = close_epoch(mk, ref_date)
+    if mk == "hk" and ce is not None and now >= ce + 1800:
+        nobar_retry = max(nobar_retry, ce + 1800)
     stale = [s for s in syms if last.get(s) is not None and ref_date is not None and last[s] < ref_date
              and float(nobar.get(s, 0)) < nobar_retry]
     # 2026-11-21: a bar downloaded while the market was still open is an intraday price, and nothing ever replaced it
     # (the name looked up to date) — 1,380 台股 rows disagreed with the official close.  Re-fetch those once after the close.
-    ce = close_epoch(mk, ref_date)
     partial = {s for s in syms if ce and now >= ce + 1800 and last.get(s) is not None and last[s] == ref_date
                and float(upd.get(s, 0)) < ce} if upd else set()
     stale += [s for s in partial if s not in stale]
+    if mk == "hk":
+        stale.sort(key=lambda s: (float(upd.get(s, 0)), s))
     chunk_new, chunk_upd = int(cfg().get("chunk_backfill", 60)), int(cfg().get("chunk_update", 100))
     reserve = max(0.0, deadline - now) * float(cfg().get("update_reserve", 0.4)) if stale else 0.0
     done_new = done_upd = 0

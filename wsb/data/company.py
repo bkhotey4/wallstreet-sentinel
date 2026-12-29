@@ -12,7 +12,7 @@ from .stock_id import HISTORY, MARKETS, SITE
 
 log = logging.getLogger(__name__)
 _cache = {}
-_labels = {"M": "收盤缺價", "V": "量未知", "Z": "零量", "U": "無歷史檔"}
+_labels = {"B": "價格基準待查", "N": "補查報價，量待查", "M": "收盤缺價", "V": "量未知", "Z": "零量", "U": "無歷史檔"}
 _failure = {"GAP": "缺價或異常", "SHORT": "日 K 不足", "FEED": "行情失敗", "STALE": "待收盤資料",
             "OUTPUT": "輸出未通過", "BASIS": "價格基準改變", "LATE": "逾時", "MISSING": "缺批"}
 
@@ -51,6 +51,13 @@ async def _read(session, mk, kind):
     return None
 
 
+async def public_book(mk):
+    if mk not in MARKETS:
+        raise ValueError("MARKET")
+    async with aiohttp.ClientSession() as session:
+        return await _read(session, mk, "hub")
+
+
 async def feeds(mk):
     if mk not in MARKETS:
         raise ValueError("MARKET")
@@ -70,6 +77,66 @@ def add(card, name, text):
     card.add_field(name=name, value=text[:1024], inline=False)
 
 
+def jp_summary(row, sym):
+    report = row.get("jpFinance", {})
+    currency = report.get("currency", "JPY")
+    divisor, unit = (100, "億日圓") if currency == "JPY" else (1, "百萬 "+currency)
+    lines = []
+    for key, label in (("q", "單季"), ("fy", "全年")):
+        if not report.get(key):
+            continue
+        latest = report[key][-1]
+        changes = report.get(key+"YoY", {})
+        entries = []
+        for i, (name, k) in enumerate((("營收", "revenue"), ("營業利益", "operating"),
+                                       ("淨利", "net"), ("自由現金流", "cash")), 1):
+            v = "—" if latest[i] is None else f"{latest[i]/divisor:,.2f}"
+            if k in changes:
+                v += f"（年增 {pct(changes[k])}）"
+            entries.append(name+" "+v)
+        lines.append(f"{latest[0]} {label} · {unit}\n"+" ｜ ".join(entries))
+    if not lines:
+        return "本期未取得可核對的財報，請參考決算公告。"
+    lines.append(f"[逐期圖表]({url(sym)}#financials) · Yahoo Finance · 取數 {report.get('updated') or '待查'}")
+    return "\n".join(lines)
+
+
+def document_events(data, sym):
+    return [e for e in (data or {}).get("events", [])
+            if e.get("s") == sym and e.get("kind") in ("公告", "申報", "庫藏股")]
+
+
+def filing_line(event):
+    from urllib.parse import urlsplit
+    title = brief(event["title"], 155)
+    link = next((x.get("url") for x in event["sources"] if x.get("url")), "")
+    if link.startswith("https://") and len(link) < 390 and not any(c in link for c in "() <>\\\r\n"):
+        if urlsplit(link).hostname in {"www.release.tdnet.info", "pdf.dfcfw.com", "mops.twse.com.tw",
+                                      "www.sec.gov", "sec.gov"}:
+            title += f" [原文或查詢]({link})"
+    return (event["date"]+" "+event.get("at", "")+" · "+("更正／更新 · " if event.get("correction") else "")+title)
+
+
+def filings(sym, mk, data):
+    name = (data or {}).get("stocks", {}).get(sym, {}).get("name", "")
+    docs = document_events(data, sym)
+    card = discord.Embed(title=f"{brief(name)} {sym} · 公告與申報", url=url(sym)+"#events", color=0x156F68)
+    if not data:
+        card.description = "公開情報站暫時無法連線，請稍後重試。"
+    elif sym not in data["stocks"]:
+        card.description = "本次市場名單未收錄此代號。"
+    elif not docs:
+        card.description = "本站暫無收錄，未收錄不代表沒有公告。"
+    else:
+        card.description = f"共收錄 {len(docs)} 筆，以下最多列出最近 6 筆。"
+        for event in docs[:6]:
+            add(card, event["kind"]+" · "+brief(event["sources"][0]["source"], 50), filing_line(event))
+    stats = (data or {}).get("stats", {})
+    stamp = stats.get("disclosureAsOf") or (data or {}).get("built", "")[:10]
+    card.set_footer(text=f"{MARKETS[mk][0]} · {stamp} · 依來源收錄，可能延遲"+(" · 本輪未完整更新" if stats.get("partial") else ""))
+    return card
+
+
 def add_public(card, sym, mk, data, screen):
     label, currency = MARKETS[mk]
     base = url(sym)
@@ -87,6 +154,8 @@ def add_public(card, sym, mk, data, screen):
         for what, sample in (("同業", peer), ("市場", market)):
             if sample:
                 comparison.append(f"{what}中位 {pct(sample[0])}（{sample[1]} 檔）")
+        if row.get("intraday"):
+            price += "（盤中）"
         add(card, f"{label}全市場 · {row.get('date') or '報價日待查'}",
             f"{price} {currency} ｜ 日變動 {pct(row.get('r1d'))} ｜ 技術排名 {ranking}\n"
             + (" · ".join(comparison) or "同日比較資料不足"))
@@ -101,7 +170,7 @@ def add_public(card, sym, mk, data, screen):
                 if f.get(k) is not None:
                     lines.append(f"{title}年變化 {f[k]:+.1f} 個百分點")
         else:
-            lines = ["財報走向尚未涵蓋日股" if mk == "jp" else "本期財報走向未收錄"]
+            lines = [jp_summary(row, sym) if mk == "jp" else "本期財報走向未收錄"]
         if row.get("vm") and row.get("vnow") is not None:
             lines.append(f"{row['vm']} {row['vnow']}（{row.get('vasof') or '日期待查'}）")
         add(card, "財報與估值", " · ".join(lines))
@@ -116,7 +185,13 @@ def add_public(card, sym, mk, data, screen):
         if not lines:
             lines.append("目前未收錄個股事件。")
         if mk in ("hk", "jp"):
-            lines.append("港日官方公告尚未完整接入。")
+            docs = document_events(data, sym)
+            if docs:
+                lines.insert(0, "最近公告 · "+filing_line(docs[0]))
+            else:
+                lines.append("暫無已收錄公告，來源可能延遲。")
+            if data.get("stats", {}).get("partial"):
+                lines.append("本輪索引未完整更新。")
             if data.get("context"):
                 m = data["context"][0]
                 lines.append(f"市場背景 · {m['date']} · {m['title']}")
@@ -132,11 +207,25 @@ def add_public(card, sym, mk, data, screen):
             quality = f"近 {len(row['qc'])} 日有 {len(gaps)} 日待查 · "+"、".join(gaps[-3:])
         else:
             quality = f"近 {len(row['qc'])} 日收盤與量能完整"
-        last = row.get("qc", "").rfind("O")
+        qc = row.get("qc", "")
+        last = max(qc.rfind("O"), qc.rfind("R"))
         if gaps and 0 <= last < len(data.get("dates", [])):
             quality += " ｜ 最近有價量 "+data["dates"][last]
         if row.get("lag"):
-            quality += " ｜ 報價日期待查"
+            quality += " ｜ 原始報價未跟上"
+        if row.get("haltSeen"):
+            quality += f"\n{row['haltSeen']} 騰訊財經顯示停牌，僅代表觀察日。"
+        if row.get("rawHK"):
+            raw = row["rawHK"]
+            d = max(raw)
+            c, v, source = raw[d]
+            vol = f"{v:,} 股" if v else "來源零量，成交待查"
+            provider = "騰訊財經" if source == "T" else "Yahoo Finance"
+            ref = row.get("basisCheck", {}).get(d)
+            if ref:
+                quality += f"\n{d} 基準待查 · {provider} 收盤 {c:g} ／ {ref[0]} 騰訊前收 {ref[1]:g} HKD"
+            else:
+                quality += f"\n{d} 補查原始收盤 {c:,.4f} HKD · {vol} · {provider}（共補查 {len(raw)} 日）"
     else:
         quality = "本站名單未收錄此代號" if data is not None else "本站資料暫時無法連線"
     x = (screen or {}).get(sym)

@@ -1824,6 +1824,16 @@ def ipo_fin_public(view) -> dict:
 async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[Path] = None, fullmarket: bool = False) -> Path:
     from wsb.engine import Engine
     t_start = time.time()
+    # Only the publishing job contacts these sources. Overlap its bounded refresh with bootstrap.
+    asia_task = None
+    if snapdir is not None and engine is None and not os.getenv("WSB_OFFLINE"):
+        try:
+            from tools import asia_update, site_stock_calendar
+            from wsb.config import DATA_DIR
+            asia_task = asyncio.create_task(asyncio.to_thread(
+                asia_update.refresh, DATA_DIR, site_stock_calendar.active_calendar(), datetime.now().astimezone()))
+        except Exception:
+            log.exception("HK/JP update unavailable, retaining last snapshot")
     SMI.LAST.clear()                         # per-build results of the macro-intel cards (the bot builds in one process)
     eng = engine or Engine()
     if engine is None:
@@ -2441,6 +2451,11 @@ async def build(out: Path, use_ai: bool = True, engine=None, snapdir: Optional[P
     for src, name in ((TE.OUT_US, "ustech.json"), (TE.OUT_TW, "twrev.json"), (GR.OUT_US, "growth_us.json"), (GR.OUT_TW, "growth_tw.json")):
         if src.exists():
             (out / "market" / name).write_text(GR.clean_text(src.read_text(encoding="utf-8")), encoding="utf-8")
+    if asia_task is not None:
+        try:
+            await asia_task
+        except Exception:
+            log.exception("HK/JP update failed, retaining last snapshot")
     from tools import site_company
     from wsb.config import DATA_DIR as public_cache
     site_company.publish(out, getattr(eng, "scores", None), getattr(getattr(eng, "stocknews", None), "items", {}),

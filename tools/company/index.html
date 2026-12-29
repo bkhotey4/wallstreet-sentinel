@@ -26,7 +26,7 @@
 <div id="result" hidden>
 <section id="company">
 <div class="spread"><div><div class="eyebrow" id="meta"></div><h2 id="name"></h2></div><div class="quote"><strong id="px"></strong><span id="move"></span><small id="priceDate"></small></div></div>
-<div id="chips" class="quick"></div>
+<div id="chips" class="quick"></div><div id="hkSupplement" hidden></div>
 <div class="grid">
 <div class="panel"><div class="spread"><h3>近 22 個交易日</h3><small>調整後收盤價</small></div>
 <div id="plot"></div><div id="readout" aria-live="polite"></div>
@@ -36,7 +36,7 @@
 <p class="note" id="relativeNote"></p><div id="rank"></div></div>
 </div>
 <div class="grid">
-<div class="panel"><h3>財報與估值</h3><div id="fund"></div></div>
+<div class="panel" id="financials"><h3>財報與估值</h3><div id="fund"></div></div>
 <div class="panel"><h3>技術與資金動向</h3><div id="technical"></div></div>
 </div>
 <div class="panel"><div class="spread"><h3>Kronos 影子預測</h3><a id="toK">預測與實際 K 線疊圖 ↗</a></div>
@@ -51,7 +51,7 @@
 </div>
 <div class="panel">
 <div class="quick" id="changes" style="margin-bottom:14px"></div>
-<div id="calendar"></div>
+<div id="announcements"></div><div id="calendar"></div>
 <div id="eventsList"></div><button id="more" hidden>顯示更多事件</button>
 <p class="note" id="eventNote"></p>
 <details><summary>市場事件收錄統計與限制</summary><p id="metrics" class="note"></p></details>
@@ -65,13 +65,13 @@
 <h3>每日收盤與成交量檢查</h3><p class="note">每列由左至右為最近 10 個已過資料截止時間的交易日。點選日期可看當日缺漏清單。例假日與休市日不計。</p>
 <div id="map"></div>
 <div id="legend" class="quick"><span>● 完整</span><span>△ 有待查</span><span>! 缺漏逾 5%</span><span>— 無資料</span></div>
-<div id="auditStatus" role="status"></div>
+<div id="auditStatus" role="status"></div><div id="recovery"></div>
 <div class="controls">
-<select id="reason" aria-label="檢查項目"><option value="issues">當日異常與待查</option><option value="M">缺收盤價</option><option value="Z">成交量為零</option><option value="V">成交量未知</option><option value="U">未取得歷史檔</option><option value="lag">最新報價未跟上</option><option value="k">Kronos 最新未封存</option></select>
+<select id="reason" aria-label="檢查項目"><option value="issues">當日異常與待查</option><option value="M">缺收盤價</option><option value="Z">主要來源成交量為零</option><option value="R">補查有價量</option><option value="N">補查有價，來源零量</option><option value="original">原始缺價名單</option><option value="recovered">原缺價已補得價量</option><option value="reported">原缺價補得報價，量待查</option><option value="basis">原缺價價格基準待查</option><option value="unresolved">原缺價仍待查</option><option value="V">成交量未知</option><option value="U">未取得歷史檔</option><option value="lag">最新報價未跟上</option><option value="k">Kronos 最新未封存</option></select>
 <input id="auditQuery" type="search" placeholder="搜尋代號或名稱" aria-label="篩選缺漏清單">
 </div>
 <div id="auditRows"></div><div class="spread"><button id="back">上一頁</button><small id="page"></small><button id="forward">下一頁</button></div>
-<p class="note">檢查母體為本站當期全市場掃描名單。缺價可能來自新上市、交易暫停或來源異常，零成交量也需另行查證。Kronos 有獨立名單和 40 日行情要求，封存率與預測命中率分開計算。</p>
+<p class="note">檢查母體為本站當期全市場掃描名單。港股補查採騰訊財經與 Yahoo Finance 同日原始日線，另列來源零量及近期停牌狀態。缺價可能來自新上市、交易暫停或來源異常，零成交量也需另行查證。Kronos 有獨立名單和 40 日行情要求，封存率與預測命中率分開計算。</p>
 </div>
 </section>
 <footer><a href="../#scores">全市場評分與原始欄位</a><a href="../#growth">財報與估值</a><a href="../#econ">財經日曆</a><a href="../#forecast">預測中心</a><a href="#search">回到查詢 ↑</a>

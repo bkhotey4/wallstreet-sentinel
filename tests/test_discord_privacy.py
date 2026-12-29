@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import sqlite3
 import tempfile
 import unittest
 from types import SimpleNamespace as NS
@@ -28,6 +29,20 @@ def interaction(uid=111):
 
 
 class DiscordPrivacy(unittest.IsolatedAsyncioTestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Another test can import wsb.store before WSB_DATA_DIR is set. Use an empty
+        # in-memory database with the same schema, regardless of import order.
+        super().setUpClass()
+        connection = sqlite3.connect(":memory:", check_same_thread=False)
+        cls.addClassCleanup(connection.close)
+        schema = store._C.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")
+        for (statement,) in schema:
+            connection.execute(statement)
+        isolate = patch.object(store, "_C", connection)
+        isolate.start()
+        cls.addClassCleanup(isolate.stop)
+
     async def asyncSetUp(self):
         # Register the real slash commands without logging in or opening a gateway.
         self.client = discord.Client(intents=discord.Intents.none())

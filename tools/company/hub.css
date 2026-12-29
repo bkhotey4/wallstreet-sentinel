@@ -79,6 +79,20 @@ details a{margin-right:8px}
 #auditRows .row>*:first-child{flex:1;min-width:106px}
 footer{margin:32px 0 50px}
 footer p{width:100%}
+#hkSupplement,#recovery:not(:empty),#announcements:not(:empty){padding:12px 15px;border-radius:9px;background:#e5f1f1;margin:12px 0}
+#hkSupplement b{display:block;margin-bottom:5px}
+#hkSupplement details{margin:5px 0}
+#financials{scroll-margin-top:16px}
+.recovery-track{height:13px;border-radius:4px;display:flex;overflow:hidden;margin-top:10px}
+.jp-fin details{margin:8px 0}
+.jp-fin select{padding:4px 9px;font-size:14px}
+.jp-chart{margin:12px 0 16px}
+.jp-line,.jp-number{display:grid;align-items:center;gap:8px;padding:4px 0;font-size:13px;grid-template-columns:4.3em 1fr minmax(5em,6.5em)}
+.jp-axis{height:12px;position:relative;border-radius:2px;background:#edf2f4}
+.jp-axis i{position:absolute;top:1px;height:10px}
+.jp-axis .jp-origin{top:-2px;height:16px;width:1px;background:#72868c}
+.jp-line b,.jp-number b,.jp-number span:last-child{text-align:right}
+.jp-number{border-top:1px solid var(--edge);grid-template-columns:1.2fr 1fr 1fr;padding:7px 0;font-size:14px}
 @media(max-width:760px){
 .grid{grid-template-columns:1fr;gap:0}
 nav .brand{width:100%}

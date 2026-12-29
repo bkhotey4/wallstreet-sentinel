@@ -13,6 +13,7 @@ from pathlib import Path
 from statistics import median
 from zoneinfo import ZoneInfo
 
+from tools import asia_sources, asia_update
 from tools.site_company_events import Timeline, context, read_obj, day, clean, ZONES
 from wsb.data.stock_id import MARKETS, identify, resolve
 
@@ -112,8 +113,10 @@ def audit(stocks, dates, frames):
         r = stocks[s]
         r["qc"] = "".join(c)
         r["series"] = [round(float(x), 5) if ok else None for x, ok in zip(bars, mask)]
-        if dates and r["date"] != dates[-1]:
+        if dates and r["date"] < dates[-1]:
             r["lag"] = True
+        elif dates and r["date"] > dates[-1]:
+            r["intraday"] = True
     return counts
 
 
@@ -132,7 +135,7 @@ def price_notices(timeline):
                                  "全市場歷史", key=("price", dates[i]))
 
 
-def build_market(out, feed, mk, now, calendar, frames, fixed, news, previous):
+def build_market(out, feed, mk, now, calendar, frames, fixed, news, previous, asia=None):
     start = time.monotonic()
     table = read_obj(out / "market" / (mk+".json"))
     stocks = roster(table, mk)
@@ -143,6 +146,14 @@ def build_market(out, feed, mk, now, calendar, frames, fixed, news, previous):
     health = audit(stocks, dates, frames)
     t = Timeline(stocks, mk, now, previous)
     t.dates = dates
+    if asia and mk in ("hk", "jp"):
+        today = t.today.isoformat()
+        if mk == "hk":
+            asia_sources.supplement(stocks, dates, asia.get("rows", {}), today)
+            health = [dict(Counter(r["qc"][i] for r in stocks.values())) for i in range(len(dates))]
+        else:
+            asia_sources.add_financials(stocks, asia.get("rows", {}), today)
+        asia_sources.disclosures(t, asia.get("news", []))
     t.collect(out, feed, news)
     price_notices(t)
     events = t.finish()
@@ -159,6 +170,29 @@ def build_market(out, feed, mk, now, calendar, frames, fixed, news, previous):
                  documents=len(docs), linked=sum(any(s["url"] for s in x["sources"]) for x in docs),
                  timed=len(delays), medianMin=round(median(delays)) if delays else None,
                  p95Min=round(delays[math.ceil(.95*len(delays))-1]) if delays else None)
+    if asia and mk in ("hk", "jp"):
+        stats.update(disclosureAsOf=day(asia.get("newsAt")), partial=bool(asia.get("partial")),
+                     issuers=len({e["s"] for e in docs}))
+        if mk == "jp":
+            stats.update(financials=sum("jpFinance" in r for r in stocks.values()),
+                         quarterly=sum("q" in r.get("jpFinance", {}) for r in stocks.values()),
+                         annual=sum("fy" in r.get("jpFinance", {}) for r in stocks.values()))
+        elif dates:
+            stats["recovery"] = []
+            baseline = asia.get("baseline", {})
+            for i, d in enumerate(dates):
+                audit_date = d == baseline.get("day") and bool(baseline.get("symbols"))
+                if audit_date:
+                    pending = [stocks[s] for s in set(baseline["symbols"]) if s in stocks]
+                    for r in pending:
+                        r["gapOn"] = d
+                else:
+                    pending = [r for r in stocks.values() if r.get("primary", r["qc"])[i] == "M"]
+                flags = Counter(r["qc"][i] for r in pending)
+                stats["recovery"].append(dict(day=d, missing=len(pending), baseline=bool(audit_date),
+                     traded=flags["R"]+flags["O"], zero=flags["N"]+flags["Z"]+flags["V"],
+                     basis=flags["B"], unresolved=flags["M"]+flags["U"], haltSeen=sum(
+                         bool(r.get("haltSeen")) and r["qc"][i] in "MU" for r in pending)))
     return dict(schema=1, market=mk, built=t.now, localDate=t.today.isoformat(), stats=stats,
                 asof=day(table.get("asof")), stocks=stocks,
                 ranked=sum(number(r.get("rank")) for r in stocks.values()), dates=dates, health=health,
@@ -183,7 +217,10 @@ def local_journal(data, previous):
         if item["title"] != old.get("title") or item["correction"] != old.get("correction"):
             item.update(first=old.get("first", data["built"]), changed=data["built"])
             review[x["id"]] = item
-    return {"events": history, "review": review}
+    result = {"events": history, "review": review}
+    if data.get("market") == "hk":
+        result["pending"] = [s for s, r in data["stocks"].items() if r["qc"][-1] in "MZVN" and r.get("haltSeen", "") < days[-1]]
+    return result
 
 
 def publish(out, scores, news, *, cache=None, feed=None, now=None, prices=None):
@@ -192,7 +229,7 @@ def publish(out, scores, news, *, cache=None, feed=None, now=None, prices=None):
     now = now or datetime.now(timezone.utc)
     dest = out / "intel"
     dest.mkdir(parents=True, exist_ok=True)
-    for filename in ("index.html", "hub.mjs", "hub.css"):
+    for filename in ("index.html", "hub.mjs", "hub.css", "asia.mjs"):
         shutil.copyfile(STATIC / filename, dest / filename)
     status = {}
     for mk in MARKETS:
@@ -201,7 +238,7 @@ def publish(out, scores, news, *, cache=None, feed=None, now=None, prices=None):
             previous = read_obj(old) if old else {}
             data = build_market(out, feed or ROOT / "research_feed", mk, now, dates,
                                 (prices or load_prices)(mk), (scores or {}).get("markets", {}).get(mk) or {},
-                                news or {}, previous)
+                                news or {}, previous, asia_update.read(cache, mk) if mk in ("hk", "jp") else None)
             if not data:
                 status[mk] = None
                 continue
