@@ -9,6 +9,7 @@ from urllib.parse import urlsplit, urlunsplit
 from zoneinfo import ZoneInfo
 
 from wsb.data.stock_id import resolve
+from tools.company_study import DOCUMENTS, buyback_plan, changes, fact_list, tw_changes, tw_facts, title_key
 
 log = logging.getLogger(__name__)
 HKEX = "https://www.hkex.com.hk/Mutual-Market/Stock-Connect/Statistics/Historical-Daily?sc_lang=zh-HK"
@@ -89,8 +90,24 @@ class Timeline:
                 entry = {k: item[k] for k in ("id", "s", "date", "at", "kind", "title", "first", "changed", "correction")}
                 entry["sources"] = [{"source": clean(x["source"], 50), "url": link(x["url"])}
                                     for x in item["sources"]]
-                entry["versions"] = [{k: x[k] for k in ("date", "at", "title", "changed")}
-                                     for x in item["versions"]]
+                if entry["kind"] == "申報":
+                    entry["title"] = entry["title"].replace("從儲架實際增資（424B5）", "儲架發行補充說明書（424B5）")
+                    entry["title"] = entry["title"].replace("私募發行新股（稀釋）", "未登記發行申報")
+                entry["versions"] = []
+                for version in item["versions"]:
+                    v = {k: version[k] for k in ("date", "at", "title", "changed")}
+                    if version.get("changes"):
+                        v["changes"] = changes(version["changes"])
+                    if version.get("facts"):
+                        v["facts"] = fact_list(version["facts"])
+                    entry["versions"].append(v)
+                if item.get("facts"):
+                    entry["facts"] = fact_list(item["facts"])
+                if item.get("changes"):
+                    entry["changes"] = changes(item["changes"])
+                if item.get("reports"):
+                    entry["reports"] = [self.report(x["title"], x["source"], x["url"], x["first"])
+                                        for x in item["reports"]]
             except (KeyError, TypeError):
                 continue
             self.entries[entry["id"]] = entry
@@ -101,11 +118,28 @@ class Timeline:
         for source in entry["sources"]:
             url = source["url"]
             if url and not url.startswith((MOPS, HKEX)) and "news.google." not in url:
-                self.links[(*prefix, identity(url, ""))] = entry["id"]
+                if doc := identity(url, ""):
+                    self.links[(*prefix, doc)] = entry["id"]
         if entry["kind"] in ("新聞", "公告", "申報"):
             headline = " ".join(unicodedata.normalize("NFKC", entry["title"]).casefold().split())
             if len(headline) >= 10:
-                self.headlines[(*prefix, headline)] = entry["id"]
+                key = (*prefix, headline)
+                other = self.entries.get(self.headlines.get(key))
+                if key not in self.headlines or other and other["kind"] == "新聞":
+                    self.headlines[key] = entry["id"]
+                elif other and other["id"] != entry["id"] and entry["kind"] != "新聞":
+                    self.headlines[key] = None
+
+    @staticmethod
+    def report(title, source, url, first):
+        return dict(title=clean(title, 230), source=clean(source, 50), url=link(url), first=clean(first, 35))
+
+    def add_report(self, doc, title, evidence, first):
+        item = self.report(title, evidence["source"], evidence["url"], first)
+        items = doc.setdefault("reports", [])
+        if not any(x["source"] == item["source"] and x["title"] == item["title"]
+                   and x["url"] == item["url"] for x in items):
+            items.append(item)
 
     def symbol(self, raw):
         try:
@@ -114,7 +148,7 @@ class Timeline:
         except ValueError:
             return None
 
-    def add(self, ticker, when, kind, title, source, url="", key="", at="", correction=False):
+    def add(self, ticker, when, kind, title, source, url="", key="", at="", correction=False, facts=None, comparisons=None):
         s, d, title, url = self.symbol(ticker), day(when), clean(title, 230), link(url)
         if not s or not title or not d or d < self.start or d > (self.today + timedelta(days=120)).isoformat():
             return
@@ -129,7 +163,7 @@ class Timeline:
         if kind == "新聞" and not key:
             # Require the same security and local day plus a document or exact long headline.
             headline = " ".join(unicodedata.normalize("NFKC", title).casefold().split())
-            ident = self.links.get((s, d, identity(url, title)), self.headlines.get((s, d, headline), ident))
+            ident = self.links.get((s, d, identity(url, title)), self.headlines.get((s, d, headline)) or ident)
         evidence = {"source": clean(source, 50), "url": url}
         old = self.entries.get(ident)
         if old:
@@ -139,17 +173,32 @@ class Timeline:
             if kind != "行情" and ident in self.seen:
                 self.merged += 1
             if kind == "新聞" and old["kind"] != "新聞":
+                self.add_report(old, title, evidence, self.now)
                 return  # A retelling never replaces an issuer's record.
-            if ident in self.seen or old["title"] == title and old["date"] == d and (old["at"] == stamp or kind == "新聞"):
+            unchanged = (old["title"] == title and old["date"] == d and (old["at"] == stamp or kind == "新聞"))
+            if unchanged and comparisons and not old.get("changes"):
+                old["changes"] = comparisons
+            if unchanged and facts and not old.get("facts"):
+                old["facts"] = facts
+            if ident in self.seen or (unchanged and (not facts or old.get("facts") == facts)
+                                      and (not comparisons or old.get("changes") == comparisons)):
                 old["correction"] |= bool(correction)
                 self.seen.add(ident)
                 return
-            old["versions"].append({k: old[k] for k in ("date", "at", "title", "changed")})
+            old["versions"].append({k: old[k] for k in ("date", "at", "title", "changed", "facts", "changes") if k in old})
+            if old["title"] != title and not comparisons:
+                old.pop("changes", None)
+            if old["title"] != title:
+                old.pop("facts", None)
             old.update(title=title, date=d, at=stamp, changed=self.now, correction=True)
         else:
             self.entries[ident] = dict(id=ident, s=s, date=d, at=stamp, kind=kind, title=title,
                                        first=self.now, changed=self.now, correction=bool(correction),
                                        sources=[evidence], versions=[])
+        if comparisons:
+            self.entries[ident]["changes"] = comparisons
+        if facts:
+            self.entries[ident]["facts"] = facts
         self.seen.add(ident)
         if kind != "行情":
             self.index(self.entries[ident])
@@ -160,12 +209,12 @@ class Timeline:
                 title = x.get("subject") or ""
                 self.add(x.get("code"), x.get("date"), "公告", title, "公開資訊觀測站查詢", MOPS,
                          key=("mops", x.get("key") or (x.get("date"), title)), at=x.get("time"),
-                         correction=bool(re.search("更正|修正|重編|撤回", title)))
+                         correction=bool(re.search("更正|修正|重編|撤回", title)), facts=tw_facts(x), comparisons=tw_changes(x))
             for x in read_obj(out / "tw_corp.json").get("buybacks", []):
                 self.add(x.get("code"), x.get("date"), "庫藏股",
                          f"買回計畫 · {x.get('purpose') or '用途待查'} · {x.get('start')} 至 {x.get('end')}",
                          "公開資訊觀測站", "https://mops.twse.com.tw/mops/#/web/t35sc09",
-                         key=("buyback", x.get("date"), x.get("purpose_id")))
+                         key=("buyback", x.get("date"), x.get("purpose_id")), facts=buyback_plan(x))
         if self.mk == "us":
             filings = read_obj(out / "filings_radar.json")
             for name in ("events", "proxies", "late", "offerings", "foreign", "activists", "holder_updates", "insiders"):
@@ -174,8 +223,12 @@ class Timeline:
                     desc = x.get("what") or x.get("why") or x.get("filer") or "公司申報"
                     if isinstance(desc, list):
                         desc = "、".join(map(str, desc))
+                    # A prospectus does not prove how many shares were issued.
+                    desc = desc.replace("從儲架實際增資（424B5）", "儲架發行補充說明書（424B5）")
+                    desc = desc.replace("私募發行新股（稀釋）", "未登記發行申報")
+                    facts = fact_list([["申報持股比例", x.get("pct"), "%"]]) if name == "holder_updates" else []
                     self.add(x.get("sym"), x.get("date") or x.get("last"), "申報", form+" · "+desc,
-                             "SEC", x.get("url"), correction=form.endswith("/A"))
+                             "SEC", x.get("url"), correction=form.endswith("/A"), facts=facts)
             for x in read_obj(out / "earn_releases.json").get("items", []):
                 self.add(x.get("sym"), x.get("date"), "申報", "公司財報新聞稿", "SEC 財報附件", x.get("url"))
             for d, rows in read_obj(out / "earn_cal.json").get("days", {}).items():
@@ -209,6 +262,36 @@ class Timeline:
                          key=("price", r["date"]))
 
     def finish(self):
+        # Catch a filing that arrived after its retellings. Only one unambiguous
+        # issuer document on the same local date may absorb a news item.
+        candidates = {}
+        def keys(e):
+            title = title_key(e["title"])
+            if len(title) >= 12:
+                yield e["s"], e["date"], "headline", title
+            for src in e["sources"]:
+                url = src["url"]
+                if url and not url.startswith((MOPS, HKEX)) and "news.google." not in url:
+                    if doc := identity(url, ""):
+                        yield e["s"], e["date"], "link", doc
+        for e in self.entries.values():
+            if e["kind"] in DOCUMENTS:
+                for k in keys(e):
+                    candidates.setdefault(k, set()).add(e["id"])
+        for ident, story in list(self.entries.items()):
+            if story["kind"] != "新聞" or story["versions"]:
+                continue
+            hits = set().union(*(candidates.get(k, set()) for k in keys(story)))
+            if len(hits) == 1:
+                doc = self.entries[hits.pop()]
+                for evidence in story["sources"]:
+                    self.add_report(doc, story["title"], evidence, story["first"])
+                    if evidence not in doc["sources"]:
+                        doc["sources"].append(evidence)
+                self.index(doc)
+                self.entries.pop(ident)
+                if ident in self.seen:
+                    self.merged += 1
         return sorted(self.entries.values(), key=lambda e: (e["date"], e["at"], e["id"]), reverse=True)
 
 

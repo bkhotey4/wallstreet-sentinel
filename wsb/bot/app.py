@@ -1936,7 +1936,7 @@ def _ticker_stats(s: pd.Series, spy: pd.Series) -> dict:
 
 
 # commands anyone in the server may use; everything else (holdings, AI briefs, control) is owner-only
-PUBLIC_COMMANDS = {"filings", "company", "kronos", "dashboard", "risk", "crash", "market", "macro", "gamma", "news", "calendar", "quote",
+PUBLIC_COMMANDS = {"events", "filings", "company", "kronos", "dashboard", "risk", "crash", "market", "macro", "gamma", "news", "calendar", "quote",
                    "scorecard", "earnings_week", "shock", "intel", "outlook", "alert", "alerts", "alert_remove", "status"}
 
 
@@ -2223,6 +2223,33 @@ def register_commands(bot: Sentinel) -> None:
             await it.followup.send(f"⚠️ {sym} 不在追蹤池的科技／半導體名單。可查：{names}")
             return
         await it.followup.send(embed=EP.tech_embed(r))
+
+    @tree.command(name="events", description="追蹤四市場公司行動、修訂及公告後 1、5、20 日表現，僅本人可見")
+    @app_commands.describe(ticker="例如 2330、NVDA、0700.HK、7203.T，留空查看全市場",
+                           market="可只選市場，代號和市場都留空看四市場總覽", view="預設顯示公告與申報")
+    @app_commands.choices(market=[app_commands.Choice(name=n, value=k) for k, n in
+                                  (("tw", "台股"), ("us", "美股"), ("hk", "港股"), ("jp", "日股"))],
+                          view=[app_commands.Choice(name=n, value=k) for k, n in
+                                (("docs", "公告與申報"), ("actions", "公司行動"), ("links", "版本與轉述"),
+                                 ("impact", "公告後表現"))])
+    async def events_cmd(it: discord.Interaction, ticker: Optional[str] = None, market: Optional[str] = None,
+                         view: str = "docs"):
+        from ..data import company as hub
+        from ..data.stock_id import MARKETS, identify, resolve
+        try:
+            mk = identify(ticker, market or "")[1] if ticker else (market or "tw")
+            if mk not in MARKETS or view not in hub.EVENT_VIEWS:
+                raise ValueError
+        except ValueError:
+            return await it.response.send_message("請確認股票代號、市場與查詢類別。", ephemeral=True)
+        await it.response.defer(thinking=True, ephemeral=True)
+        if not ticker and not market:
+            card = hub.market_card(await hub.public_summary(), view)
+            return await it.followup.send(embed=card, ephemeral=True, allowed_mentions=discord.AllowedMentions.none())
+        data = await hub.public_book(mk)
+        sym = resolve(ticker, (data or {}).get("stocks", {}), market or "")[0] if ticker else None
+        return await it.followup.send(embed=hub.event_card(sym, mk, data, view), ephemeral=True,
+                                      allowed_mentions=discord.AllowedMentions.none())
 
     @tree.command(name="filings", description="查台美港日最新公司公告與申報來源，僅本人可見")
     @app_commands.describe(ticker="例如 2330、NVDA、0700.HK、7203.T", market="純數字可指定市場")

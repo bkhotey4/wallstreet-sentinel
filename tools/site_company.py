@@ -13,7 +13,7 @@ from pathlib import Path
 from statistics import median
 from zoneinfo import ZoneInfo
 
-from tools import asia_sources, asia_update
+from tools import asia_sources, asia_update, company_study
 from tools.site_company_events import Timeline, context, read_obj, day, clean, ZONES
 from wsb.data.stock_id import MARKETS, identify, resolve
 
@@ -143,6 +143,7 @@ def build_market(out, feed, mk, now, calendar, frames, fixed, news, previous, as
         return None
     enrich(stocks, fixed, read_obj(out / "market" / f"fundtrend_{mk}.json"), mk)
     dates = expected_sessions(calendar.get(mk, []), mk, now)
+    frames = tuple(frames)  # Price adapters can yield a one-pass iterator.
     health = audit(stocks, dates, frames)
     t = Timeline(stocks, mk, now, previous)
     t.dates = dates
@@ -157,6 +158,7 @@ def build_market(out, feed, mk, now, calendar, frames, fixed, news, previous, as
     t.collect(out, feed, news)
     price_notices(t)
     events = t.finish()
+    study = company_study.annotate(events, stocks, dates, frames, calendar.get(mk, []), mk)
     docs = [x for x in events if x["kind"] in ("申報", "公告", "庫藏股")]
     delays = []
     for x in docs:
@@ -166,7 +168,7 @@ def build_market(out, feed, mk, now, calendar, frames, fixed, news, previous, as
             if delta >= 0:
                 delays.append(delta/60)
     delays.sort()
-    stats = dict(ms=round((time.monotonic()-start)*1000), submissions=t.submissions, merged=t.merged,
+    stats = dict(study=study, ms=round((time.monotonic()-start)*1000), submissions=t.submissions, merged=t.merged,
                  documents=len(docs), linked=sum(any(s["url"] for s in x["sources"]) for x in docs),
                  timed=len(delays), medianMin=round(median(delays)) if delays else None,
                  p95Min=round(delays[math.ceil(.95*len(delays))-1]) if delays else None)
@@ -201,7 +203,10 @@ def build_market(out, feed, mk, now, calendar, frames, fixed, news, previous, as
 
 def local_journal(data, previous):
     """Audit candidates in the build cache only. No recipients or notification calls."""
-    history = [x for x in data["events"] if x["kind"] not in ("行情", "預定")]
+    # Persist evidence only. Recompute all links, prices and classifications on each build.
+    fields = ("id", "s", "date", "at", "kind", "title", "first", "changed", "correction",
+              "sources", "versions", "reports", "facts", "changes")
+    history = [{k: x[k] for k in fields if k in x} for x in data["events"] if x["kind"] not in ("行情", "預定")]
     days = data["dates"]
     if not days:
         return {"events": history, "review": {}}
@@ -213,8 +218,13 @@ def local_journal(data, previous):
         if x["kind"] not in ("行情", "公告", "申報", "庫藏股") and not x["correction"]:
             continue
         item = {k: x[k] for k in ("s", "date", "title", "kind", "correction")}
+        if x.get("facts"):
+            item["facts"] = x["facts"]
         old = review.get(x["id"], {})
-        if item["title"] != old.get("title") or item["correction"] != old.get("correction"):
+        if x.get("changes"):
+            item["changes"] = x["changes"]
+        if (item["title"] != old.get("title") or item["correction"] != old.get("correction")
+                or item.get("facts") != old.get("facts") or item.get("changes") != old.get("changes")):
             item.update(first=old.get("first", data["built"]), changed=data["built"])
             review[x["id"]] = item
     result = {"events": history, "review": review}
@@ -229,7 +239,7 @@ def publish(out, scores, news, *, cache=None, feed=None, now=None, prices=None):
     now = now or datetime.now(timezone.utc)
     dest = out / "intel"
     dest.mkdir(parents=True, exist_ok=True)
-    for filename in ("index.html", "hub.mjs", "hub.css", "asia.mjs"):
+    for filename in ("index.html", "hub.mjs", "hub.css", "asia.mjs", "events.mjs"):
         shutil.copyfile(STATIC / filename, dest / filename)
     status = {}
     for mk in MARKETS:
@@ -245,7 +255,8 @@ def publish(out, scores, news, *, cache=None, feed=None, now=None, prices=None):
             packed = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
             (dest / (mk+".json")).write_text(packed, "utf8")
             status[mk] = dict(asof=data["asof"], count=len(data["stocks"]), events=len(data["events"]),
-                              dates=data["dates"], health=data["health"])
+                              dates=data["dates"], health=data["health"], study=data["stats"]["study"],
+                              partial=data["stats"].get("partial", False))
             if old:
                 tmp = old.with_suffix(".tmp")
                 tmp.write_text(json.dumps(local_journal(data, previous),

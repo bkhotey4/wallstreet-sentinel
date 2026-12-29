@@ -33,6 +33,11 @@ async def _read(session, mk, kind):
             async with session.get(path+mk+".json", timeout=aiohttp.ClientTimeout(total=timeout)) as response:
                 response.raise_for_status()
                 obj = await asyncio.to_thread(json.loads, await response.read())
+            if mk == "index" and kind == "hub":
+                if not any(isinstance(obj.get(k), dict) and obj[k].get("study") for k in MARKETS):
+                    continue
+                _cache[key] = (time.monotonic(), obj)
+                return obj
             if obj.get("market") != mk:
                 continue
             if kind == "hub":
@@ -49,6 +54,11 @@ async def _read(session, mk, kind):
             continue
     log.warning("Public %s feed unavailable for %s", kind, mk)
     return None
+
+
+async def public_summary():
+    async with aiohttp.ClientSession() as session:
+        return await _read(session, "index", "hub")
 
 
 async def public_book(mk):
@@ -117,6 +127,119 @@ def filing_line(event):
     return (event["date"]+" "+event.get("at", "")+" · "+("更正／更新 · " if event.get("correction") else "")+title)
 
 
+EVENT_VIEWS = {"docs": "公告與申報", "actions": "公司行動", "links": "版本與轉述", "impact": "公告後表現"}
+
+
+def market_card(index, view="docs"):
+    card = discord.Embed(title="四市場公告總覽", color=0x156F68, url=SITE+"intel/#events",
+                         description="各市場收錄期間及來源不同。點選市場查看完整清單，或加代號查個股。")
+    for mk, (label, _) in MARKETS.items():
+        entry = (index or {}).get(mk) or {}
+        stats = entry.get("study", {})
+        if not stats.get("symbol") or not stats.get("documents"):
+            add(card, label, "本輪暫無可查公告。")
+            continue
+        path = url(stats["symbol"])+"&view="+view+"&scope=market#events"
+        body = (f"{stats['since']} ～ {stats['latest']} · {stats['issuers']:,} 家公司\n"
+                f"文件 {stats['documents']:,} 份 ／ 公司行動 {stats['classified']:,} 份 ／ "
+                f"已連結舊版或原件 {stats['revised']:,} 份\n"
+                f"[{label} · {EVENT_VIEWS[view]}]({path})")
+        add(card, label, body+(" · 本輪未完整更新" if entry.get("partial") else ""))
+    return card
+
+
+def event_url(e):
+    return url(e["s"])+"&event="+quote(e["id"], safe="")+"#events"
+
+
+def event_lines(e, expanded=False):
+    result = []
+    if e.get("facts"):
+        result.append(" ／ ".join(f"{k} {v:,} {u}" if not float(v).is_integer() else f"{k} {v:,.0f} {u}"
+                                  for k, v, u in e["facts"]))
+    for label, a, b, unit in e.get("changes", [])[:2]:
+        result.append(f"{label}　更正前 {a} → 更正後 {b} {unit}")
+    if e.get("numbers"):
+        result.append("標題數字 " + " → ".join("、".join(v) for v in e["numbers"])[:130])
+    flags = []
+    if e.get("disputed"):
+        flags.append("轉述數字待核對")
+    if e.get("kind") == "新聞" and len(e.get("sources", [])) > 1:
+        flags.append(f"同題或同連結的來源 {len(e['sources'])} 筆")
+    if e.get("reports"):
+        flags.append(f"轉述 {len(e['reports'])} 則")
+    if e.get("priorId"):
+        flags.append("已對到原件")
+    if e.get("updates"):
+        flags.append("有後續文件")
+    if e.get("versions"):
+        flags.append(f"舊版 {len(e['versions'])} 筆")
+    if flags:
+        result.append(" · ".join(flags))
+    study = e.get("impact")
+    if study:
+        values = []
+        overlap = False
+        for n, line in zip((1, 5, 20), study["post"]):
+            val = "待收盤"
+            if len(line) > 1:
+                _, v, market, count, peer, size, others = line
+                val = pct(v) if v is not None else "價量待查"
+                if v is not None and market is not None:
+                    val += f"（相對市場 {v-market:+.2f} 個百分點"
+                    if expanded and peer is not None:
+                        val += f"，相對同業 {v-peer:+.2f}"
+                    val += "）"
+                overlap |= bool(others)
+            values.append(f"{n} 日 {val}")
+        if expanded:
+            result.append(f"首個完整交易日 {study['start']}"+(" · 同期另有公司文件" if overlap else ""))
+        result.append(" ／ ".join(values))
+    return result
+
+
+def event_card(sym, mk, data, view="docs"):
+    label = MARKETS[mk][0]
+    name = EVENT_VIEWS[view]
+    card = discord.Embed(title=f"{label} {sym or '全市場'} · {name}", color=0x156F68)
+    if not data:
+        card.description = "公開情報站暫時無法連線，請稍後重試。"
+        return card
+    if sym and sym not in data["stocks"]:
+        card.description = "本期市場名單未收錄此代號。"
+        return card
+
+    def include(e):
+        if sym and e["s"] != sym:
+            return False
+        if view == "links":
+            return (e["kind"] == "新聞" and len(e.get("sources", [])) > 1 or
+                    any(e.get(k) for k in ("priorId", "updates", "versions", "reports", "changes", "disputed")))
+        if view == "impact":
+            return any(len(row) > 1 and row[1] is not None for row in e.get("impact", {}).get("post", []))
+        if view == "actions":
+            return bool(e.get("topic")) and e["topic"] != "其他公告"
+        return e["kind"] in ("公告", "申報", "庫藏股")
+
+    items = [e for e in data["events"] if include(e)]
+    sample = sym or (items[0]["s"] if items else next(iter(data["stocks"]), None))
+    if sample:
+        card.url = url(sample)+"&view="+view+("" if sym else "&scope=market")+"#events"
+    if items:
+        card.description = f"收錄 {len(items):,} 筆，以下最多列出最近 5 筆。點標題查看分類圖和全部紀錄。"
+        for e in items[:5]:
+            title = e["s"]+" · "+e.get("topic", e["kind"])+" · "+e.get("stage", "版本")
+            summary = filing_line(e) if e["kind"] in ("申報", "公告", "庫藏股") else e["date"]+" "+brief(e["title"])
+            lines = [summary, *event_lines(e, True)]
+            link = f"[事件、原文與圖表]({event_url(e)}) · 首見 {e['first'][:16].replace('T', ' ')} UTC"
+            add(card, title, "\n".join(lines)[:885]+"\n"+link)
+    else:
+        card.description = "此範圍尚無符合資料。可切換至公告與申報，或查詢整個市場。"
+    partial = " · 本輪來源未完整更新" if data.get("stats", {}).get("partial") else ""
+    card.set_footer(text=f"{data.get('localDate', '')} · 報酬按完整交易日及同期中位數回看，無法證明因果。文件不代表已執行。"+partial)
+    return card
+
+
 def filings(sym, mk, data):
     name = (data or {}).get("stocks", {}).get(sym, {}).get("name", "")
     docs = document_events(data, sym)
@@ -130,7 +253,10 @@ def filings(sym, mk, data):
     else:
         card.description = f"共收錄 {len(docs)} 筆，以下最多列出最近 6 筆。"
         for event in docs[:6]:
-            add(card, event["kind"]+" · "+brief(event["sources"][0]["source"], 50), filing_line(event))
+            body = filing_line(event)
+            if event.get("topic"):
+                body += f"\n{event['topic']} · {event['stage']} ｜ [事件圖表與進度]({event_url(event)})"
+            add(card, event["kind"]+" · "+brief(event["sources"][0]["source"], 50), body)
     stats = (data or {}).get("stats", {})
     stamp = stats.get("disclosureAsOf") or (data or {}).get("built", "")[:10]
     card.set_footer(text=f"{MARKETS[mk][0]} · {stamp} · 依來源收錄，可能延遲"+(" · 本輪未完整更新" if stats.get("partial") else ""))
@@ -200,6 +326,12 @@ def add_public(card, sym, mk, data, screen):
             lines.append(f"{flow['date']} · {brief(flow['title'])}")
         lines.extend(brief(line) for line in row.get("flows", []))
         add(card, "重大事件與資金動向", "\n".join(lines))
+        latest = next((e for e in events if e.get("topic")), None)
+        if latest and len(card) < 4650 and len(card.fields) < 23:
+            text = [f"{latest['date']} · {brief(latest['title'])}",
+                    f"[事件與圖表]({event_url(latest)}) ｜ [公司行動]({base}&view=actions#events)",
+                    *event_lines(latest)]
+            add(card, latest["topic"]+" · "+latest["stage"], "\n".join(text))
         gaps = [d[5:]+" "+_labels[flag] for d, flag in zip(data.get("dates", []), row.get("qc", "")) if flag in _labels]
         if not row.get("qc") or set(row["qc"]) == {"U"}:
             quality = "無可核對的歷史行情"

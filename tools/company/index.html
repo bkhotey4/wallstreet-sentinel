@@ -9,7 +9,7 @@
 <script type="module" src="hub.mjs"></script>
 </head>
 <body>
-<header><nav><a href="../" class="brand">WALLSTREET <b>SENTINEL</b></a><a href="#events">重大事件</a><a href="#quality">資料缺漏</a><a href="../kronos/stocks/#compare">Kronos</a></nav></header>
+<header><nav><a href="../" class="brand">WALLSTREET <b>SENTINEL</b></a><a href="#events">重大事件</a><a href="#actions">公司行動</a><a href="#quality">資料缺漏</a><a href="../kronos/stocks/#compare">Kronos</a></nav></header>
 <main>
 <section class="intro">
 <div class="eyebrow">市場研究　／　台灣・美國・香港・日本</div>
@@ -44,13 +44,19 @@
 </section>
 <section id="events">
 <div class="spread"><h2>重大事件時間線</h2><a id="source" target="_blank" rel="noopener noreferrer"></a></div>
+<div id="overview" class="panel" hidden>
+<div class="spread"><h3>四市場公告總覽</h3><small>色條為已分類的公司行動占收錄文件比例</small></div>
+<div id="actionMarkets"></div>
+<p class="note">點選市場查看公司行動。各地資料來源及收錄期間不同，數量不代表市場活躍度。未能分類的文件仍可在「公告與申報」查閱。</p>
+</div>
 <div class="controls">
 <select id="scope" aria-label="事件範圍"><option value="one">這家公司</option><option value="market">同市場全部</option></select>
-<select id="kind" aria-label="事件類別"><option value="all">全部事件</option><option value="today">今日首次收錄</option><option value="fresh">近 7 日首次收錄</option><option value="correction">更正與更新</option><option value="next">預定公布</option><option value="latest">最新交易日異動</option><option value="verify">行情異動待查</option><option value="docs">公告與申報</option><option value="news">新聞與財報解讀</option></select>
+<select id="kind" aria-label="事件類別"><option value="all">全部事件</option><option value="actions">公司行動</option><option value="links">版本與轉述</option><option value="impact">有公告後表現</option><option value="topic0">股份回購</option><option value="topic1">籌資與轉售</option><option value="topic2">財報與展望</option><option value="topic3">股東表決</option><option value="topic4">持股異動</option><option value="topic5">股本調整</option><option value="topic6">借貸與保證</option><option value="topic7">投資與認購</option><option value="topic8">其他公告</option><option value="today">今日首次收錄</option><option value="fresh">近 7 日首次收錄</option><option value="correction">更正與更新</option><option value="next">預定公布</option><option value="latest">最新交易日異動</option><option value="verify">行情異動待查</option><option value="docs">公告與申報</option><option value="news">新聞與財報解讀</option></select>
 <span id="eventTotal"></span>
 </div>
 <div class="panel">
 <div class="quick" id="changes" style="margin-bottom:14px"></div>
+<div id="actions" hidden></div><div id="chosenEvent" hidden></div>
 <div id="announcements"></div><div id="calendar"></div>
 <div id="eventsList"></div><button id="more" hidden>顯示更多事件</button>
 <p class="note" id="eventNote"></p>

@@ -24,7 +24,9 @@ def report(mk):
         row.update(primary=row["qc"], rawHK={DAYS[2]:[100.2,10500,"T"]}, qc="OOROOOOOOZ")
         stats = {"recovery":[dict(day=d, missing=int(i==2), traded=int(i==2), zero=0, unresolved=0)
                              for i,d in enumerate(DAYS)]}
-    event = dict(s=sym, title="更正後 25 億元", date=DAYS[-2], kind="公告",
+    stats["study"] = {"measured": [1,0,0]}
+    event = dict(s=sym, id="abcd", topic="股份回購", stage="執行進度",
+                 impact={"base":DAYS[-2],"start":DAYS[-1],"post":[[DAYS[-1],1.5,1,8,None,0,1],[""],[""]]}, title="更正後 25 億元", date=DAYS[-2], kind="公告",
                  at="16:21", first=STAMP, changed=STAMP, correction=True, sources=[{"source": "原文"}],
                  versions=[dict(title="原公告 20 億元", changed=STAMP)])
     return dict(schema=1, market=mk, stocks={sym: row}, context=[], dates=DAYS,
@@ -88,8 +90,16 @@ def main():
                     page.locator("#announcements button").first.click()
                     assert page.input_value("#kind")=="docs" and page.locator("#eventsList article").count()==1
                 page.click("#changes button:nth-child(2)")
-                page.click("#eventsList summary")
+                page.locator("#eventsList summary").last.click()
                 assert "20 億元" in page.inner_text("#eventsList")
+                page.locator("#actions .topic-row").first.click()
+                assert page.input_value("#kind")=="topic0"
+                page.locator("#eventsList .reaction summary").first.click()
+                assert "相對市場 +0.50 個百分點" in page.inner_text(".reaction")
+                assert "另有 1 份" in page.inner_text(".reaction")
+                assert "event=abcd" in page.locator("#eventsList .event-link").first.get_attribute("href")
+                page.locator("#actions .quick button").last.click()
+                assert page.input_value("#scope")=="market" and page.input_value("#kind")=="actions"
                 assert not page.evaluate("document.documentElement.scrollWidth>innerWidth")
                 assert page.locator("#map button").count() == 40
             page.locator(".marketRow").nth(2).locator("button").nth(2).click()
