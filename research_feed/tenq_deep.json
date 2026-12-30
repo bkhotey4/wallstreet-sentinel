@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29 10:54 台北",
+ "updated": "2026-12-30 10:53 台北",
  "week": {
   "date": "2026-12-28",
   "one": "本週讀的資產管理與銀行季報多為「誤報的風險因子警訊」，真正要留意的是私募信貸贖回與 ARCC 顧問費訴訟。",
@@ -8265,6 +8265,471 @@
     {
      "name": "Ares Capital 8-K 新聞稿",
      "url": "https://www.sec.gov/Archives/edgar/data/0001287750/000110465926118958/tm2628314d1_ex99-1.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000732717-26-000372",
+   "kind": "10-Q",
+   "sym": "T",
+   "name": "AT&T",
+   "src": "pool",
+   "cik": 732717,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-10-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/732717/000073271726000372/t-20260930.htm",
+   "analyzed": "2026-12-30",
+   "verdict": "留意",
+   "one": "花 226.5 億買頻譜、總負債升到 1,596 億；第三季墨西哥業務減損 25.6 億，淨利掉到 8.9 億。",
+   "changes": [
+    "總負債從去年底 1,361 億升到 1,596 億，主要是 7 月完成向 EchoStar 買頻譜（226.5 億美元）。",
+    "利息費用本季 19.8 億，去年同期 17.0 億；公司說還會維持高檔。",
+    "10 月 13 日同意賣掉墨西哥無線業務，9 月底起列為待售，認列約 25.6 億非現金減損。",
+    "風險因子本季說「沒有重大更新」；程式標的『風險因子有更新』是格式差異。"
+   ],
+   "findings": [
+    {
+     "area": "負債與條款",
+     "text": "總負債 1,596 億（去年底 1,361 億）。9 個月發行長期債 358.7 億、還 101.7 億；現金從 182 億降到 108 億。",
+     "quote": "Total debt 159,627 136,100",
+     "where": "Item 2 流動性"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "第三季營業利益 41 億，去年同期 61 億；營業利益率從 19.9% 降到 12.7%，主因資產減損與重整費用 33.7 億（去年同期 0）。",
+     "quote": "Asset impairments and abandonments and restructuring 3,372",
+     "where": "損益表"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "前 9 個月營運現金流 289 億，和去年持平；投資活動用掉 415 億（含頻譜 226.5 億、Lumen 光纖 57.6 億），買庫藏股 74.7 億、股利 59.2 億。",
+     "quote": "Cash provided by operating activities $ 28,915",
+     "where": "Item 2 流動性"
+    },
+    {
+     "area": "負債與條款",
+     "text": "信貸額度有淨負債對 EBITDA 不得超過 3.75 倍的條款，公司說目前遵守。",
+     "quote": "not more than 3.75-to-1",
+     "where": "附註 債務"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "分期付款應收帳款出售：受益權益 28.6 億（去年底 20.7 億），換機保證義務 4.73 億；最大損失以此為限。",
+     "quote": "guarantee obligation ... was $ 473",
+     "where": "附註 應收帳款"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "誤報：Item 1A 寫「第三季沒有重大更新」，只是引用 10-K。"
+    },
+    {
+     "flag": "財務壓力：利息壓力",
+     "read": "確認：利息 19.8 億，9 個月 56.8 億（去年 50.1 億），原文說債務與利率較高。"
+    }
+   ],
+   "research": [
+    {
+     "text": "公司新聞稿：第三季營收 323 億、GAAP 每股盈餘（持續營運）0.13 美元；總負債 1,596 億、淨負債 1,498 億，預計 2029 年淨負債對調整後 EBITDA 回到約 2.5 倍。",
+     "src": "AT&T 財報新聞稿（轉載）",
+     "url": "https://finviz.com/news/405039/att-delivers-strong-third-quarter-2026-results-with-its-best-consolidated-service-revenue-growth-in-more-than-four-years",
+     "date": "2026-10"
+    }
+   ],
+   "spill": "沒有明顯連帶影響；EchoStar 轉讓頻譜取得現金，墨西哥業務出售對象與價格申報中沒寫。",
+   "watch": "墨西哥業務出售（預計 2027 年第一季完成）的實際金額，以及淨負債何時往 2.5 倍方向下降。",
+   "sources": [
+    {
+     "name": "AT&T 10-Q 原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/732717/000073271726000372/t-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001973239-26-000097",
+   "kind": "20-F",
+   "sym": "ARM",
+   "name": "安謀",
+   "src": "pool",
+   "cik": 1973239,
+   "form": "20-F",
+   "period": "2026-03-31",
+   "filed": "2026-05-26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1973239/000197323926000097/arm-20260331.htm",
+   "analyzed": "2026-12-30",
+   "verdict": "留意",
+   "one": "年報營收 49.2 億（+23%），但前三大客戶占 42%，與 Qualcomm 訴訟上訴中。",
+   "changes": [
+    "營收 +23%：授權及其他 +25%、權利金 +21%；關係人（SoftBank 相關）營收從 8.2 億升到 15.0 億，占 30%。",
+    "前三大客戶合計占 42%（前年四家 49%），最大一家 16%。",
+    "新增賣晶片（Arm AGI CPU）風險，並有約 1 億美元第三方供貨採購承諾。",
+    "研發費用 +34% 到 27.8 億，營業利益 9 億，營業利益率 18%。"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "三家客戶合計占營收 42%，最大 16%、次 14%、第三 12%；最大客戶是 Arm China。",
+     "quote": "three customers that collectively represented 42 %",
+     "where": "Note 客戶集中"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "關係人營收 15.0 億，占 30%（前一年 21%）；公司說近期營收有一部分依賴 SoftBank 集團的商業安排。",
+     "quote": "Revenue from related parties 1,499 30 %",
+     "where": "Item 5 損益"
+    },
+    {
+     "area": "法律與調查",
+     "text": "Arm 對 Qualcomm／Nuvia 的案件：法院 2025-09-30 判 Qualcomm 勝，Arm 已上訴第三巡迴法院；Qualcomm 另案告 Arm 仍在進行。Qualcomm 占營收 9%。",
+     "quote": "We have filed an appeal ... currently pending",
+     "where": "Item 3 風險因子／法律"
+    },
+    {
+     "area": "負債與條款",
+     "text": "公司沒有負債；SoftBank 以 7.69 億股（約 72%）做保證金貸款質押，若股價低於門檻可能要補提或出售。",
+     "quote": "SoftBank Group Facility ... 72.0%",
+     "where": "Item 3 風險因子"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "營運現金流 15.2 億（前年 4.0 億），年底現金 27.5 億；不可取消採購義務約 10.6 億（到 2036 年）。",
+     "quote": "non-cancelable purchase obligations of approximately $1,057 million",
+     "where": "Item 5 流動性"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "誤報：只在隱私法規段落提到司法部的資料跨境規定；法律訴訟是商業官司，沒有政府調查或傳票。"
+    },
+    {
+     "flag": "年報（內容最完整）",
+     "read": "非警訊，只是表示這是年報。"
+    }
+   ],
+   "research": [
+    {
+     "text": "Qualcomm 案：2025-09 法院駁回 Arm 最後一項主張，Arm 表示上訴；第三巡迴法院案號 25-2923，我查到的最新紀錄只到 2026-03，之後進度查無。",
+     "src": "Justia 法院紀錄；The Register",
+     "url": "https://dockets.justia.com/docket/circuit-courts/ca3/25-2923",
+     "date": "2026-03-26"
+    }
+   ],
+   "spill": "Arm 授權給手機與伺服器晶片廠，Arm China 與 Qualcomm 若出狀況會影響權利金；台灣 IC 設計公司多為授權客戶。這是推論，原文沒有點名台灣公司。",
+   "watch": "Qualcomm 上訴結果，與關係人營收占比是否繼續上升。",
+   "sources": [
+    {
+     "name": "Arm 20-F 原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/1973239/000197323926000097/arm-20260331.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000353278-26-000012",
+   "kind": "20-F",
+   "sym": "NVO",
+   "name": "諾和諾德",
+   "src": "pool",
+   "cik": 353278,
+   "form": "20-F",
+   "period": "2025-12-31",
+   "filed": "2026-02-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231.htm",
+   "analyzed": "2026-12-30",
+   "verdict": "留意",
+   "one": "2025 年報：審計師把美國回扣（含 340B）列關鍵審計事項；2026 年預期價格壓力持續。",
+   "changes": [
+    "340B 計畫爭議：HRSA 於 2025-12-04 駁回醫院申訴，2026-01-20 定案；公司決定 2026 第一季認列先前保留的 42 億美元。",
+    "2026 展望寫「肥胖與糖尿病的價格壓力持續」。",
+    "注意：這份 20-F 多數財務細節放在附件年報（Exhibit 15.1），本次只讀 20-F 本文與審計報告。"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "美國銷售回扣（Medicare、Medicaid、藥品福利管理商）被審計師列為關鍵審計事項，因為估計很主觀。",
+     "quote": "US sales rebates ... critical audit matter",
+     "where": "審計報告"
+    },
+    {
+     "area": "法律與調查",
+     "text": "340B 折扣撥備 42 億美元，公司 2026 年初判斷「很可能不會大幅回沖」，將在第一季一次認列為收入（一次性）。",
+     "quote": "recognise revenue of USD 4.2 billion",
+     "where": "Item 5"
+    },
+    {
+     "area": "風險因子",
+     "text": "複方藥房仍在製造未經核准的 GLP-1 複製品，公司反對並設法阻止。",
+     "quote": "compounding pharmacies have introduced unapproved copies",
+     "where": "Item 3／5"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "Deloitte 無保留意見；內控有效；審計師自 2021 年起。",
+     "quote": "controls and procedures were effective",
+     "where": "Item 15"
+    },
+    {
+     "area": "法律與調查",
+     "text": "Ozempic 專利和解（Mylan、Sun 等）條款保密，須送 FTC 與司法部審查。",
+     "quote": "subject to review by the US Federal Trade Commission",
+     "where": "Item 8 法律"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "誤報：只是專利和解協議須送 FTC／司法部例行審查，不是調查。"
+    },
+    {
+     "flag": "年報（內容最完整）",
+     "read": "非警訊。"
+    }
+   ],
+   "research": [
+    {
+     "text": "2026 第一季：公司公布報告營收含 42 億美元 340B 撥備回沖；排除後營收年減 4%（固定匯率），2026 調整後營收與營業利益預期 -4%～-12%。",
+     "src": "Novo Nordisk 2026 Q1 報告（XBRL 版）",
+     "url": "https://filings.xbrl.org/549300DAQ1CVT6CXN342/2026-03-31/ESEF/DK/0/NOVO-2026-03-31-1-en/reports/NOVO-2026-03-31-1-en.xhtml",
+     "date": "2026-05"
+    }
+   ],
+   "spill": "沒有明顯連帶影響；美國 GLP-1 價格壓力同樣關係到禮來等同業。",
+   "watch": "排除 340B 一次性項目後的美國銷售與價格走勢。",
+   "sources": [
+    {
+     "name": "Novo Nordisk 20-F 原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/353278/000035327826000012/nvo-20251231.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000909832-26-000185",
+   "kind": "10-Q",
+   "sym": "COST",
+   "name": "好市多",
+   "src": "pool",
+   "cik": 909832,
+   "form": "10-Q",
+   "period": "2026-11-22",
+   "filed": "2026-12-16",
+   "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000185/cost-20261122.htm",
+   "analyzed": "2026-12-30",
+   "verdict": "健康",
+   "one": "首季淨利 25.1 億（+26%），現金 223 億；11 月宣布每股 30 美元特別股利。",
+   "changes": [
+    "營收 757.7 億（+12.6%），淨利 25.1 億、每股 5.66 美元。",
+    "新增 IEEPA 關稅退款：本季收到 3.05 億，其中 2.89 億沖減商品成本；公司預期第二季因降價投資有淨負面影響。",
+    "關稅退款相關的消費者集體訴訟增至五件。",
+    "風險因子無重大變動。"
+   ],
+   "findings": [
+    {
+     "area": "現金流與流動性",
+     "text": "營運現金流 54.3 億，資本支出 21.8 億；現金與短期投資 232 億。",
+     "quote": "Net cash provided by operating activities 5,426",
+     "where": "現金流量表"
+    },
+    {
+     "area": "其他",
+     "text": "特別股利每股 30 美元，11-10 宣布、12-04 付，約 133 億美元（新聞稿數字）；是季後支出，不在本季現金內。",
+     "quote": "special cash dividend of $30 per share",
+     "where": "Item 2"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "關稅退款 2.89 億沖減商品成本，墊高本季毛利；公司說多數退款已收完、第二季預期淨負面。",
+     "quote": "received $305 in tariff refunds",
+     "where": "Item 2 關稅"
+    },
+    {
+     "area": "法律與調查",
+     "text": "五件 IEEPA 關稅退款集體訴訟（要求把關稅轉嫁的部分退給會員）、鴉片類與網站追蹤器訴訟持續；金額未估。",
+     "quote": "four class actions were filed",
+     "where": "附註 8"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "存貨 227 億，比 8 月底多 34 億，與假期備貨有關（和去年同季相比營收成長更快）。",
+     "quote": "Merchandise inventories 22,735",
+     "where": "資產負債表"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "部分確認：華盛頓州檢察長對網站追蹤器案的民事調查（CID）仍列在附註 8，屬已知舊案，不是新調查。"
+    }
+   ],
+   "research": [
+    {
+     "text": "Costco 董事會 2026-11-10 宣布每股 30 美元特別股利、總額約 133 億美元，並重新授權 40 億美元庫藏股。",
+     "src": "Costco 8-K 附件／媒體彙整",
+     "url": "https://www.sec.gov/Archives/edgar/data/0000909832/000090983226000134/costex9918-k111026.htm",
+     "date": "2026-11-10"
+    }
+   ],
+   "spill": "沒有明顯連帶影響。",
+   "watch": "第二季關稅退款消失與降價投資對毛利的影響。",
+   "sources": [
+    {
+     "name": "Costco 10-Q 原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/909832/000090983226000185/cost-20261122.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000104169-26-000174",
+   "kind": "10-Q",
+   "sym": "WMT",
+   "name": "沃爾瑪",
+   "src": "pool",
+   "cik": 104169,
+   "form": "10-Q",
+   "period": "2026-10-31",
+   "filed": "2026-11-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000174/wmt-20261031.htm",
+   "analyzed": "2026-12-30",
+   "verdict": "留意",
+   "one": "資本支出占營運現金流 77%、前 9 個月靠 30 億關稅退款墊高；債務一年增 19%。",
+   "changes": [
+    "前 9 個月收到關稅退款約 30 億，沖減銷貨成本（本季僅約 1 億）。",
+    "第三季淨利 49.5 億，年減 19.5%，因去年同期有 21 億股權投資利益，今年轉為 3.4 億損失。",
+    "前 9 個月資本支出 226 億（去年 186 億）；長期債發行 108 億。",
+    "鴉片類案件與司法部案已和解（金額不重大）、2026-08-27 撤案。"
+   ],
+   "findings": [
+    {
+     "area": "獲利與毛利",
+     "text": "第三季營業利益 77.7 億（+16%），毛利率 +28 個基點；9 個月營業利益 246 億（+17%），其中含關稅退款一次性利益。",
+     "quote": "received tariff refunds of approximately ... $3.0 billion",
+     "where": "Item 2"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "9 個月營運現金流 294 億，資本支出 226 億，買庫藏股 78 億、股利 59 億；短期借款淨增 57 億。",
+     "quote": "Net cash provided by operating activities 29,436",
+     "where": "現金流量表"
+    },
+    {
+     "area": "負債與條款",
+     "text": "發行長期債 108 億（去年同期 40 億）、無財務限制條款。",
+     "quote": "do not contain any financial covenants",
+     "where": "附註 債務"
+    },
+    {
+     "area": "法律與調查",
+     "text": "墨西哥反壟斷案罰款約 500 萬美元；匯款業務的大陪審團傳票（2020 年起）仍未結案。",
+     "quote": "grand jury subpoenas ... money transfer",
+     "where": "附註 5"
+    },
+    {
+     "area": "其他",
+     "text": "高層 10b5-1 售股計畫：AI 長 Danker 8-31 訂計畫賣出部分歸屬股票。",
+     "quote": "entered into a stock trading plan",
+     "where": "Item 5"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "部分確認：匯款代理的 DOJ 大陪審團傳票仍有效（舊案）；鴉片案已和解撤案。"
+    }
+   ],
+   "research": [
+    {
+     "text": "財報後報導：Walmart 提高全年展望，淨銷售成長預期 4.9%～5.2%；表示退款用於價格與顧客投資。",
+     "src": "Supermarket News／Walmart 新聞稿",
+     "url": "https://www.supermarketnews.com/finance/walmart-raises-full-year-outlook-after-strong-third-quarter-sales-ecommerce-growth",
+     "date": "2026-11"
+    }
+   ],
+   "spill": "沒有明顯連帶影響。",
+   "watch": "關稅退款用完後的毛利率，以及資本支出對營運現金流比例是否續升。",
+   "sources": [
+    {
+     "name": "Walmart 10-Q 原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/104169/000010416926000174/wmt-20261031.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000006281-26-000089",
+   "kind": "10-K",
+   "sym": "ADI",
+   "name": "亞德諾",
+   "src": "pool",
+   "cik": 6281,
+   "form": "10-K",
+   "period": "2026-10-31",
+   "filed": "2026-11-24",
+   "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628126000089/adi-20261031.htm",
+   "analyzed": "2026-12-30",
+   "verdict": "留意",
+   "one": "營收 152 億（+38%）、淨利翻倍，但應收帳款 +81%、負債增加，且季後 13.5 億收購 Alif。",
+   "changes": [
+    "營收 +38%、毛利率 67.4%（前年 61.5%），淨利 50 億。",
+    "應收帳款 26.0 億（+81%），營收天數 49 天（前年 46）；存貨 20.8 億（+26%）。",
+    "2026-09 發行 30 億美元優先債（5.10%～5.75%），長期債 97.4 億（前年 81.5 億）。",
+    "季後 2026-11-03 完成收購 Alif，約 13.5 億現金，另有最多 2 億或有對價。"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "經銷商占營收 57%，兩家分別 25% 與 17%（合計 42%）；公司和客戶通常沒有長期採購承諾。",
+     "quote": "two distributors accounted for approximately 25% and 17%",
+     "where": "Item 1A／附註"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "營運現金流 61.9 億（占營收 41%），年底債務約 114 億，含 3.4 億商業本票。",
+     "quote": "net cash provided by operating activities $6,185,545",
+     "where": "Item 7"
+    },
+    {
+     "area": "負債與條款",
+     "text": "新發 4 檔優先債共 30 億；債務條款遵守中，另有利息保障倍數條款。",
+     "quote": "issued $1.0 billion aggregate principal",
+     "where": "附註 13"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "存貨相關採購承諾 6.2 億（1 年內 2.8 億），在需求轉弱時會變成包袱。",
+     "quote": "Inventory-related purchase commitments 620,715",
+     "where": "合約義務表"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "EY 簽核，沒有看到內控缺失；全球重整累計特殊費用 6.2 億。",
+     "quote": "Global Repositioning Actions",
+     "where": "附註 5"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "年報（內容最完整）",
+     "read": "非警訊。"
+    },
+    {
+     "flag": "財務壓力：負債快速擴張",
+     "read": "部分確認：長期債 +20%（程式算的 48.6% 含短期項目）；發債後併購 Alif，但營運現金流 62 億足以覆蓋。"
+    }
+   ],
+   "research": [
+    {
+     "text": "ADI 2026-11-24 公布第四季營收 43.7 億、全年 152 億；資料中心營收連兩季年增逾一倍；第一季指引約 44 億。",
+     "src": "ADI 8-K 新聞稿",
+     "url": "https://www.sec.gov/Archives/edgar/data/0000006281/000000628126000087/adiq426exhibit991.htm",
+     "date": "2026-11-24"
+    }
+   ],
+   "spill": "ADI 的類比晶片賣給工業、車用、資料中心；台灣供應鏈（晶圓代工、封測）可能受其備貨影響，這是推論，原文沒有點名。",
+   "watch": "應收帳款與存貨是否隨營收放緩而堆積，以及 Alif 整合後的毛利。",
+   "sources": [
+    {
+     "name": "ADI 10-K 原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628126000089/adi-20261031.htm"
     }
    ]
   }
