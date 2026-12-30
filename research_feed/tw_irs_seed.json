@@ -1,5 +1,5 @@
 {
-"fetched": "2026-12-30 10:41",
+"fetched": "2026-12-30 15:51",
 "source": "公開資訊觀測站法人說明會一覽表",
 "rows": [
 {
@@ -10340,7 +10340,7 @@
 "summary": "本公司營運及財務業務狀況說明",
 "kind": "自辦法說",
 "board": "上市",
-"slides": false
+"slides": true
 },
 {
 "code": "7738",
@@ -10450,7 +10450,7 @@
 "summary": "115年第三季公司營運狀況",
 "kind": "自辦法說",
 "board": "上市",
-"slides": false
+"slides": true
 },
 {
 "code": "1742",
@@ -10461,7 +10461,7 @@
 "summary": "本公司受邀參加康和證券舉辦之線上法人說明會。",
 "kind": "券商論壇",
 "board": "上櫃",
-"slides": false
+"slides": true
 },
 {
 "code": "2067",
@@ -10538,7 +10538,7 @@
 "summary": "本公司受邀參加群益金鼎證券舉辦之線上法人說明會。",
 "kind": "券商論壇",
 "board": "上市",
-"slides": false
+"slides": true
 },
 {
 "code": "6152",
@@ -10593,7 +10593,7 @@
 "summary": "本公司受邀參加玉山證券所舉辦之法說會，說明本公司之營運概況、未來展望及財務業務相關資訊。",
 "kind": "券商論壇",
 "board": "上櫃",
-"slides": false
+"slides": true
 },
 {
 "code": "2424",
@@ -10626,7 +10626,7 @@
 "summary": "本公司受邀參加台新證券舉辦之線上法人說明會",
 "kind": "券商論壇",
 "board": "上櫃",
-"slides": false
+"slides": true
 },
 {
 "code": "5011",
@@ -10772,6 +10772,17 @@
 "slides": false
 },
 {
+"code": "9912",
+"name": "偉聯",
+"date": "2026-12-31",
+"time": "14:00",
+"place": "台北市信義區信義路五段7號1樓(證交所資訊展示中心)",
+"summary": "公司簡介及營運概況等說明",
+"kind": "自辦法說",
+"board": "上市",
+"slides": true
+},
+{
 "code": "4804",
 "name": "大略-KY",
 "date": "2026-12-31",
@@ -10816,6 +10827,17 @@
 "slides": true
 },
 {
+"code": "2885",
+"name": "元大金",
+"date": "2027-01-05",
+"time": "09:00",
+"place": "新加坡",
+"summary": "公告本公司擬於民國116年1月5日(二)於新加坡舉辦海外投資人會議。",
+"kind": "自辦法說",
+"board": "上市",
+"slides": true
+},
+{
 "code": "2892",
 "name": "第一金",
 "date": "2027-01-05",
@@ -10827,12 +10849,45 @@
 "slides": false
 },
 {
+"code": "2327",
+"name": "國巨*",
+"date": "2027-01-06",
+"time": "00:00",
+"place": "美國拉斯維加斯大都會酒店",
+"summary": "本公司於116/01/06 ~ 116/01/07受邀參加由Nomura舉辦之\"Nomura CES 2027\"投資人會議， 就公司營運及產業概況向投資機構做說明。",
+"kind": "券商論壇",
+"board": "上市",
+"slides": true
+},
+{
+"code": "2885",
+"name": "元大金",
+"date": "2027-01-06",
+"time": "09:00",
+"place": "新加坡、香港",
+"summary": "公告本公司擬於民國116年1月6日至1月8日受邀參加高盛證券於新加坡及香港舉行之投資人會議—Goldman Sachs Asia Financials Corporate Day 2027",
+"kind": "券商論壇",
+"board": "上市",
+"slides": true
+},
+{
 "code": "2356",
 "name": "英業達",
 "date": "2027-01-06",
 "time": "10:00",
 "place": "香港",
 "summary": "116/1/6 受邀參加 Morgan Stanely ELITE Asia Corporate Insights;116/1/15 受邀參加 GS Greater China Tech AI Forum",
+"kind": "券商論壇",
+"board": "上市",
+"slides": true
+},
+{
+"code": "6415",
+"name": "矽力*-KY",
+"date": "2027-01-06",
+"time": "10:00",
+"place": "JW Marriott Hotel Hong Kong",
+"summary": "本公司受邀參加Daiwa Industrials Conference 2027，就本公司已公開發布之財務數字、經營績效等相關資訊做說明。",
 "kind": "券商論壇",
 "board": "上市",
 "slides": true
@@ -10858,6 +10913,28 @@
 "kind": "券商論壇",
 "board": "上市",
 "slides": true
+},
+{
+"code": "2890",
+"name": "永豐金",
+"date": "2027-01-07",
+"time": "09:00",
+"place": "香港",
+"summary": "永豐金控將於116年1月7日至1月8日赴香港會晤當地投資機構，說明115年第三季財務業務相關資訊",
+"kind": "自辦法說",
+"board": "上市",
+"slides": true
+},
+{
+"code": "3008",
+"name": "大立光",
+"date": "2027-01-07",
+"time": "14:30",
+"place": "線上法說會",
+"summary": "115年第四季營運報告及說明116年第一季營運展望",
+"kind": "自辦法說",
+"board": "上市",
+"slides": false
 },
 {
 "code": "6446",
