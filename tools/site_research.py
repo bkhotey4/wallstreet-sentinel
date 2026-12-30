@@ -152,6 +152,15 @@ def _rank(vals, v):
     return sum(x < v for x in vals) / len(vals) * 100 if vals else None
 
 
+MPD_MAX_D = 21                                        # weekly data + holiday slack; older than this is not "now"
+
+
+def mpd_stale(day: str, today=None) -> bool:
+    """12-30: the options layer still read a 11-18 number as today's, six weeks after the Minneapolis Fed file stopped."""
+    from datetime import date
+    return ((today or date.today()) - date.fromisoformat(day[:10])).days > MPD_MAX_D
+
+
 def now_reading(eng) -> list:
     """Today's data read through the review's lens: rules on live numbers, no fixed text about the market."""
     out = []
@@ -159,6 +168,9 @@ def now_reading(eng) -> list:
     fr = _fr_data()
     mp = (fr.get("mpd") or {}).get("sp6m") or []
     mpd_p = _rank([r[1] for r in mp[:-1]], mp[-1][1]) if len(mp) > 20 else None
+    mpd_old = mp[-1][0] if mpd_p is not None and mpd_stale(mp[-1][0]) else None
+    if mpd_old:
+        mpd_p = None                                  # an old reading is not today's layer
     eb = fr.get("ebp") or []
     ebp_p = _rank([r[2] for r in eb[:-1]], eb[-1][2]) if len(eb) > 24 else None
     vu = {}
@@ -185,6 +197,8 @@ def now_reading(eng) -> list:
     if mpd_p is not None:
         out.append(("選擇權層（大家花多少錢買保險）", f"選擇權定價標普 6 個月內跌 20% 以上的機率 {mp[-1][1]:.1f}%，在 {mp[0][0][:4]} 年以來第 {mpd_p:.0f} 百分位，"
                     + ("偏低：多數人不認為會大跌。" if calm_opts else "偏高：市場在為大跌付高價。" if fear_opts else "中等。")))
+    if mpd_old:
+        out.append(("選擇權層（大家花多少錢買保險）", f"明尼亞波利斯聯準銀行的資料停在 {mpd_old}，來源還沒更新，所以不列入今天的判斷。"))
     if ebp_p is not None or "spreads" in hot:
         out.append(("信用層（借錢給企業的人有多放心）", (f"超額債券溢酬在 {eb[0][0][:4]} 年以來第 {ebp_p:.0f} 百分位" if ebp_p is not None else "公司債利差在歷史低檔")
                     + ("：信用定價非常樂觀。" if rich_credit else "：信用定價正常。")))

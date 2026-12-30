@@ -108,7 +108,24 @@ def test_sessions_idle_over_a_long_weekend():
     print("ok sessions idle")
 
 
+def test_fed_research_dates():
+    """12-30: a stopped Minneapolis Fed file must not age the EBP cards, and its old number must not be read as today's layer."""
+    from datetime import date
+    from tools import site_research as SR, site_stamp as ST
+    real = ST._fedres
+    ST._fedres = lambda: {"ebp": [["2026-10", 1, -0.2, 12], ["2026-11", 1, -0.07, 17]], "mpd": {"sp6m": [["2026-11-18", 7.0]]}}
+    try:
+        assert ST._fedres_date() == "2026-11" and ST._mpd_date() == "2026-11-18"
+        ST._fedres = lambda: {}
+        assert ST._fedres_date() is None
+    finally:
+        ST._fedres = real
+    assert SR.mpd_stale("2026-11-18", date(2026, 12, 30)) and not SR.mpd_stale("2026-12-16", date(2026, 12, 30))
+    print("ok fed research dates")
+
+
 if __name__ == "__main__":
+    test_fed_research_dates()
     test_sessions_idle_over_a_long_weekend()
     test_site_inject_and_fallback()
     test_embed_stamp_once()

@@ -139,6 +139,46 @@ def caught_up(feed_dir: Path, releases: Optional[List[Dict]] = None) -> bool:
     """True when every SEC results release the site holds (earn_releases) already has a read in earn_after.json."""
     gap = uncovered(feed_dir, releases)
     return gap is not None and not gap
+# 12-30: 🔴 「停了」 on the post-earnings reads (and a DM) although the routine ran every day of the holiday week: no company worth
+# ≥ $20B or tracked had reported since its last write, so earn_releases.json was empty, which uncovered() rightly cannot read as
+# "nothing new".  The earnings calendar can: it lists who reported each day.
+CAL_FRESH_H = 36
+QUIET_MAX_D = 21                                      # longer than any gap between reporting seasons: something else is wrong
+
+
+def quiet_since(days: Dict, last: float, now: float, have: set, extra: Optional[List[str]] = None) -> Optional[bool]:
+    """Pure: did nobody on the routine's list report (US calendar, earn_days.json shape) since the file was last written?
+    None = the calendar is missing a day or is old, so it proves nothing."""
+    from wsb.data import earn_releases as ERL
+    us = ZoneInfo("America/New_York")
+    d0, d1 = datetime.fromtimestamp(last, us).date(), datetime.fromtimestamp(now, us).date()
+    if not 0 <= (d1 - d0).days <= QUIET_MAX_D:
+        return None
+    for i in range((d1 - d0).days + 1):
+        d = d0 + timedelta(days=i)
+        v = days.get(d.isoformat())
+        if d.weekday() < 5 and (not isinstance(v, dict) or not (v.get("final") or now - float(v.get("ts") or 0) < CAL_FRESH_H * 3600)):
+            return None
+    # up to yesterday: today's reporters are read the next Taipei morning
+    due = ERL.candidates(days, (d1 - timedelta(days=1)).isoformat(), back=(d1 - d0).days - 1, extra=extra) if d1 > d0 else []
+    return all((c["sym"], c["date"]) in have for c in due)
+
+
+def after_quiet(feed_dir: Optional[Path] = None, now: Optional[float] = None) -> Optional[bool]:
+    try:
+        from wsb.config import DATA_DIR
+        from wsb.data.stocks import universe
+        d = _load((feed_dir or FEED_DIR) / "earn_after.json") or {}
+        ts = _stamp("earn_after.json", d)
+        if not ts:
+            return None
+        have = {(str(x.get("sym")), str(x.get("date"))) for x in d.get("items") or [] if isinstance(x, dict)}
+        days = json.loads((DATA_DIR / "earn_days.json").read_text(encoding="utf-8"))
+        return quiet_since(days, ts, time.time() if now is None else now, have, list((universe().get("us") or {}).get("symbols") or {}))
+    except Exception:  # noqa: BLE001
+        return None
+
+
 # Backfill routines: output file → its backlog.  When every backlog name is already written, skipped or waiting (`later`),
 # an old `updated` means "nothing left to add", not "stopped" (11-26: three red lights were finished/paused backfills; the
 # US run log said 補寫完成, 1,508 of 1,508).  Key is (mk, sym); US rows have no mk.  earn_after.json counts as written too.
@@ -365,10 +405,12 @@ def rows(now: Optional[float] = None, feed_dir: Path = FEED_DIR) -> List[Dict]:
             if first and now < first + GRACE_H * 3600:
                 st = "wait"
         gap = None
-        if st == "late" and name in CAUGHT_UP:
+        if st in ("late", "stop") and name in CAUGHT_UP:
             gap = uncovered(feed_dir)
-            if gap is not None and not gap:
+            if st == "late" and gap is not None and not gap:
                 st = "idle"
+        if st in ("late", "stop") and name in CAUGHT_UP and not gap and after_quiet(feed_dir, now):
+            st = "idle"
         if st in ("late", "stop") and name in IDLE_IF and IDLE_IF[name]():
             st = "idle"
         if st != "ok" and name in BACKFILL:

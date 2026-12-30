@@ -43,6 +43,23 @@ def test_parse():
     assert f4["sym"] == "LSCC" and f4["tx"] == [], f4                           # a gift (G) is neither a buy nor a sale
 
 
+def test_cyber_item():
+    """12-30: item 1.05 never appears in the latest-filings feed (Alphabet 12-29); full-text search supplies it."""
+    from wsb.data import filings_radar as R
+    src = lambda items, cik="0001652044": {"items": items, "ciks": [cik], "file_date": "2026-12-29", "form": "8-K"}  # noqa: E731
+    js = {"hits": {"hits": [{"_id": "0001652044-26-000091:goog-20261224.htm", "_source": src(["1.05"])},
+                            {"_id": "0000859765-26-000011:x.htm", "_source": src(["5.03", "5.07"])}]}}     # only mentions the phrase
+    rows = R.cyber_rows(js)
+    assert [r["acc"] for r in rows] == ["0001652044-26-000091"]
+    st, ck = {}, {1652044: ("GOOGL", "Alphabet Inc.")}
+    assert R.add_cyber(st, rows, ck) == 1 and R.add_cyber(st, rows, ck) == 0
+    e = st["ev"]["0001652044-26-000091"]
+    assert e["items"] == ["1.05"] and e["sev"] == 4 and e["sym"] == "GOOGL"
+    st = {"ev": {"0001652044-26-000091": {"items": ["8.01"], "sev": 1}}}
+    R.add_cyber(st, rows, ck)
+    assert st["ev"]["0001652044-26-000091"] == {"items": ["1.05", "8.01"], "sev": 4}
+
+
 def test_insider_flags():
     now = 1796920000.0
     ins = {}
@@ -145,6 +162,7 @@ def test_refresh_candidates_card():
 def main() -> None:
     test_parse()
     test_insider_flags()
+    test_cyber_item()
     test_refresh_candidates_card()
     print("test_filings_radar OK")
 

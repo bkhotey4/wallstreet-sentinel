@@ -97,7 +97,8 @@ def main() -> None:
         if "getcurrent" in url:
             return feed(nv, ot, pr) if "start=0" in url else feed()
         if url.endswith("-index.htm"):
-            return ('<tr><td>1</td><td>8-K</td><td><a href="/ix?doc=/Archives/edgar/data/1045810/000104581026000082/nvda-20261111.htm">'
+            return ("Items Item " + ("7.01" if "000081" in url else "5.02") + ": x Document Format Files "
+                    '<tr><td>1</td><td>8-K</td><td><a href="/ix?doc=/Archives/edgar/data/1045810/000104581026000082/nvda-20261111.htm">'
                     'nvda-20261111.htm</a></td><td>8-K</td></tr>')
         return doc
     try:
@@ -205,6 +206,7 @@ def main() -> None:
         P._earn_cal = real_cal
     test_merger()
     test_13d_pct()
+    test_item_missing_in_feed()
     print("test_sec_officers ok")
 
 
@@ -236,7 +238,7 @@ def test_merger():
             return feed(cw, dk) if "start=0" in url and "8-K" in url else feed()
         if url.endswith("-index.htm"):
             d = "crwd" if "1535527" in url else "duk"
-            return f'<tr><td>1</td><td>8-K</td><td><a href="/Archives/edgar/data/1/2/{d}-8k.htm">x</a></td><td>8-K</td></tr>'
+            return f'Item 1.01: x Document Format Files <tr><td>1</td><td>8-K</td><td><a href="/Archives/edgar/data/1/2/{d}-8k.htm">x</a></td><td>8-K</td></tr>'
         return "<p>" + (fx["CRWD"] if "crwd" in url else fx["DUK"]) + "</p>"
     try:
         S.http.get = fake
@@ -299,6 +301,51 @@ def test_13d_pct():
     assert S.title_of("X", "某", {"filer": "A", "pct": 6.5}, "13D") == "SEC 申報：A 申報持有 某（X）6.5% 股權，不排除介入經營（Schedule 13D）"
     pub = S.public({"alerts": [{"acc": "a", "ts": 1, "sym": "XRX", "zh": "全錄", "url": "u", "item": "13D/A", "t": "t", **k}]})["items"][0]
     assert pub["alert"] is True and pub["sev"] == 3 and pub["pct"] == 1.27
+
+
+def test_item_missing_in_feed():
+    """12-30: the SEC feed prints no line for item 1.05 (real Alphabet entry, 12-29 09:24 ET): no alert went out.  The index page is
+    read for a watched company; when it cannot be read the 'last seen' mark stays and the next run asks again."""
+    import json
+    from wsb.data import sec_officers as S
+    acc = "0001652044-26-000091"
+    e = ENTRY.format(name="Alphabet Inc.", cik=1652044, acc=acc, item="1.05", upd="2026-12-29T09:24:27-05:00")
+    e = "\n".join(ln for ln in e.splitlines() if "&lt;br&gt;Item" not in ln)
+    ts = S.parse_feed(e)[0]["ts"]
+    assert S.parse_feed(e)[0]["items"] == []
+    page = "<p>Item 1.05:</p><p>Document Format Files</p><p>Item 9.99: an exhibit name</p>"
+    assert S.index_items(page) == ["1.05"]
+    up, asked, real = [False], [], S.http.get
+
+    async def fake(url, **k):
+        if "getcurrent" in url:
+            return "<feed>" + e + "</feed>" if "start=0" in url and "type=8-K" in url else "<feed></feed>"
+        if url.endswith("-index.htm"):
+            asked.append(url)
+            if not up[0]:
+                raise TimeoutError()
+            return page
+        return {}
+    w = {"1652044": ["GOOGL", "Alphabet"]}
+    try:
+        S.http.get = fake
+        S.FILE = pathlib.Path(tempfile.mkdtemp()) / "i.json"
+        S.FILE.write_text(json.dumps({"last_ts": ts - 60, "items_v": S.ITEMS_V}), encoding="utf-8")
+        st = asyncio.run(S.refresh(w, now=ts + 120))
+        assert st["alerts"] == [] and st["last_ts"] == ts - 60                    # unread: not marked as seen
+        up[0] = True
+        st = asyncio.run(S.refresh(w, now=ts + 300))
+        assert [a["item"] for a in st["alerts"]] == ["1.05"] and S.severity(st["alerts"][0]) == 4 and st["last_ts"] == ts
+        assert st["alerts"][0]["t"] == "SEC 申報：Alphabet（GOOGL）重大資安事件（8-K 第 1.05 項）"
+        n = len(asked)
+        asyncio.run(S.refresh(w, now=ts + 480))
+        assert len(asked) == n                                                    # each filing's index page is read once
+        # written before the item reading changed: the last two days are paged again once
+        S.FILE.write_text(json.dumps({"last_ts": ts + 3600}), encoding="utf-8")
+        st = asyncio.run(S.refresh(w, now=ts + 7200))
+        assert len(st["alerts"]) == 1 and st["items_v"] == S.ITEMS_V
+    finally:
+        S.http.get = real
 
 
 if __name__ == "__main__":

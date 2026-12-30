@@ -1,6 +1,6 @@
 // node tests_js/news.test.mjs — SEC officer-filing alerts in /api/news
 import assert from "node:assert/strict";
-import { parseSec, kind, mainDoc, merge } from "../functions/api/news.js";
+import { parseSec, fillItems, kind, mainDoc, merge } from "../functions/api/news.js";
 const entry = (name, cik, item, upd) => `<entry>
 <title>8-K - ${name} (${String(cik).padStart(10, "0")}) (Filer)</title>
 <link rel="alternate" type="text/html" href="https://www.sec.gov/Archives/edgar/data/${cik}/x/x-index.htm"/>
@@ -249,3 +249,18 @@ console.log("news tests 2 ok");
   assert.equal(firstDoc('<a href="/ix?doc=/Archives/edgar/data/1045810/000104581026000090/nt10q.htm">'), "/Archives/edgar/data/1045810/000104581026000090/nt10q.htm");
   console.log("news tests NT ok");
 }
+
+// 12-30: the SEC list has no line for item 1.05 (real Alphabet entry); the index page supplies it, other companies are not read
+{
+  const mk = (n, c) => `<entry><title>8-K - ${n} (${String(c).padStart(10, "0")}) (Filer)</title><link rel="alternate" type="text/html" href="https://www.sec.gov/Archives/edgar/data/${c}/x-index.htm"/>`
+    + `<summary type="html"> &lt;b&gt;Filed:&lt;/b&gt; 2026-12-29 </summary><updated>2026-12-29T09:24:27-05:00</updated></entry>`;
+  const w = { "1652044": ["GOOGL", "Alphabet"] }, f = "<feed>" + mk("Alphabet Inc.", 1652044) + mk("OTHER CO", 99) + "</feed>", asked = [];
+  const page = async (u) => { asked.push(u); return "<p>Items</p><p>Item 1.05:</p><p>Document Format Files</p><p>Item 9.99</p>"; };
+  assert.equal(parseSec(f, w).length, 0);
+  const got = parseSec(await fillItems(f, w, page), w);
+  assert.equal(asked.length, 1);
+  assert.equal(got[0].t, "SEC 申報：Alphabet（GOOGL）重大資安事件（8-K 第 1.05 項）");
+  assert.equal(got[0].sev, 4);
+  assert.equal(await fillItems(f, w, async () => { throw new Error("timeout"); }), f);
+}
+console.log("news 12-30 ok");

@@ -378,6 +378,19 @@ def test_moved_sources():
     assert A.moved_sources(f.with_name("none.log"), 0) == []
 
 
+def test_missed_8k():
+    """12-30: a material 8-K of a watched company that never became an alert is named; routine items and known filings are not."""
+    from tools import daily_audit as A
+    h = lambda acc, items, cik="0001652044": {"_id": acc + ":x.htm", "_source": {"adsh": acc, "items": items, "ciks": [cik], "file_date": "2026-12-29"}}  # noqa: E731
+    w = {"1652044": ["GOOGL", "Alphabet"]}
+    hits = [h("a-1", ["1.05"]), h("a-1", ["1.05"]), h("a-2", ["8.01", "9.01"]), h("a-3", ["5.02"]), h("a-4", ["1.05"], "0000000009")]
+    got = A.missed_8k(hits, [{"acc": "a-3"}], w)
+    assert len(got) == 1 and "GOOGL" in got[0] and "1.05" in got[0] and "a-1" in got[0], got
+    assert A.missed_8k(hits, [{"acc": "a-1"}, {"acc": "a-3"}], w) == []
+    assert "沒有發警報" in A.summary({"missed_8k": got}) and "不代表沒有漏報" in A.summary({"missed_8k_unread": 1})
+
+
 if __name__ == "__main__":
     test_moved_sources()
+    test_missed_8k()
     print("ok moved sources")

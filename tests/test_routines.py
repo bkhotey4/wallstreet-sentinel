@@ -155,9 +155,27 @@ def test_caught_up():
     assert R.preview_empty(cal, [{"sym": "MU"}]) is False                                  # a written preview still waits for its outcome
     assert R.preview_empty({**cal, "today_et": "2027-01-02"}, []) is False                  # STZ is 3 days away
     assert R.preview_empty({**cal, "stale": True}, []) is None and R.preview_empty({**cal, "days": {}}, []) is None
+    test_quiet_since()
     test_stamp_idle()
     test_stamp_idle_date_only()
     test_quota_paused_notes()
+
+
+def test_quiet_since():
+    """12-30: nobody on the list reported between 12-22 and 12-29 → 🟢, not 🔴 「停了」; one unread reporter or an old calendar keeps 🔴."""
+    from datetime import datetime
+    from tools import site_routines as R
+    t = lambda *a: datetime(*a, tzinfo=R.TPE).timestamp()  # noqa: E731
+    last, now = t(2026, 12, 23, 7, 10), t(2026, 12, 30, 11, 0)
+    days = {f"2026-12-{d}": {"ts": now - 3600, "final": d < 28, "rows": [{"sym": "TINY", "mcap": 1e9}]} for d in (22, 23, 24, 25, 28, 29)}
+    assert R.quiet_since(days, last, now, set()) is True
+    big = {**days, "2026-12-28": {"ts": now, "final": False, "rows": [{"sym": "BIG", "mcap": 5e10}]}}
+    assert R.quiet_since(big, last, now, set()) is False
+    assert R.quiet_since(big, last, now, {("BIG", "2026-12-28")}) is True                  # already read
+    assert R.quiet_since(days, last, now, set(), ["TINY"]) is False                         # tracked companies count at any size
+    assert R.quiet_since({k: v for k, v in days.items() if k != "2026-12-24"}, last, now, set()) is None
+    assert R.quiet_since({**days, "2026-12-29": {"ts": now - 5 * 86400, "rows": []}}, last, now, set()) is None
+    assert R.quiet_since(days, last - 40 * 86400, now, set()) is None
 
 
 def test_stamp_idle():

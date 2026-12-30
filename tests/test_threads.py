@@ -148,6 +148,14 @@ def test_ai_credit():
         assert "ai_credit" not in T.match(h), h
 
 
+def test_cutting_edge():
+    """12-30: "cutting-edge AI" is not edge computing; China's AI law belongs to the US–China tech thread."""
+    from wsb.analytics import threads as T
+    assert "physical_ai" not in T.match("Google says cutting-edge AI code stolen in Christmas hack")
+    assert "physical_ai" in T.match("Advantech bets on edge AI for factories")
+    assert "uscn_tech" in T.match("中國人工智慧法草案首次送審") and "uscn_tech" in T.match("What China’s AI law draft says")
+
+
 def test_physical_ai():
     # 12-20: archive headlines of the 12-08 / 12-15 / 12-18 industrial-PC and robot moves; chatbots and vacuums must stay out
     for h in ("邊緣運算商機爆發 工業電腦族群成台股新寵", "瑞昱整合型乙太網路交換器 搶攻實體 AI 商機",
@@ -196,6 +204,7 @@ if __name__ == "__main__":
     test_short_zh_keywords_reviewed()
     test_cross_strait_no_false_blockade()
     test_ai_credit()
+    test_cutting_edge()
     test_physical_ai()
     test_false_heat_and_hearing()
     test_mops_same_filing_one_row()

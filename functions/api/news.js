@@ -60,6 +60,11 @@ const FEEDS = [
   // but no feed here is a Hong Kong or mainland newsroom and nothing reached the page or Discord.  Xinhua's English RSS is dead
   // (last item 2017) and gov.cn has no feed, so SCMP Business (it ran the statement at 06:56 UTC) is the Hong Kong / China desk.
   { s: "南華早報財經", o: "scmp", u: "https://www.scmp.com/rss/92/feed/", lang: "en", biz: true },
+  // added 2026-12-30 (blind-spot review): China's draft AI law went to its first reading on 12/28 (Xinhua, People's Daily) and none of
+  // the feeds here carried it.  CNA's cross-strait desk covers Beijing's laws and policy in Chinese; SCMP Tech covers China's AI and
+  // chip companies (SCMP Business lists only some of them).  General feeds: only tagged headlines are kept.
+  { s: "中央社兩岸", o: "cna", u: "https://feeds.feedburner.com/rsscna/mainland", lang: "zh" },
+  { s: "南華早報科技", o: "scmp", u: "https://www.scmp.com/rss/36/feed/", lang: "en" },
   // added 2026-12-24 (blind-spot review): on 12/22 Japan's METI said it will put cloud AI computing for overseas users under export
   // controls (bill planned for 2027) and no source here carried it: the only Japanese feed was the BOJ.  METI's own site answers 403
   // to programs (not worked around), NHK's RSS stopped in August.  General feed, so only tagged headlines are kept.
@@ -395,6 +400,22 @@ const ITEMS = { "1.03": "破產或接管", "1.05": "重大資安事件", "2.06":
 export const SEV = { "1.03": 4, "1.05": 4, "2.06": 4, "3.01": 4, "4.02": 4, "2.04": 4, "5.01": 4, "2.05": 3, "2.01": 2, "13D": 3, "13D/A": 1 };
 const sev502 = (t) => (/離職|復職/.test(t) ? 2 : 0) + (/執行長|財務長|董事長/.test(t) ? 1 : 0);
 
+// 2026-12-30: the SEC list prints no line for item 1.05 (Alphabet 12-29 09:24 ET, Gemini code stolen, was dropped here and in the
+// build).  A watched company's 8-K without any item gets its items from the filing's own index page.  An 8-K with 1.05 plus other
+// items looks complete here; the build (sec_officers.read_items) reads the index page of every watched 8-K and covers that case.
+export async function fillItems(xml, watch, read) {
+  let n = 0;
+  for (const e of xml.match(/<entry>[\s\S]*?<\/entry>/g) || []) {
+    const cm = e.match(/<title>[\s\S]*?\((\d{10})\)[\s\S]*?<\/title>/), u = (e.match(/<link[^>]*href="([^"]+)"/) || [])[1];
+    if (!cm || !u || !watch[String(parseInt(cm[1], 10))] || /Item \d\.\d\d/.test(e) || ++n > 3) continue;
+    let page = "";
+    try { page = await read(u.replace(/^http:\/\//, "https://")); } catch (err) { continue; }
+    const its = page.replace(/<[^>]+>/g, " ").split("Document Format Files")[0].match(/Item \d\.\d\d/g) || [];
+    if (its.length) xml = xml.replace(e, () => e.replace("</summary>", () => " " + its.join(" ") + "</summary>"));
+  }
+  return xml;
+}
+
 export function parseSec(xml, watch) {
   const out = [];
   for (const e of xml.match(/<entry>[\s\S]*?<\/entry>/g) || []) {
@@ -590,7 +611,8 @@ async function secItems(ctx, watch) {
   try {
     const get = (u) => tfetch(u, { headers: { "user-agent": SEC_UA }, cf: { cacheTtl: 60 } }, 7000).then((r) => (r.ok ? r.text() : "")).catch(() => "");
     const [fx, dx, mx, nx] = await Promise.all([get(SEC_FEED), get(SEC_13D), get(SEC_425), get(SEC_NT)]);
-    const items = parseSec(fx, watch);
+    const ixPage = (u) => tfetch(u, { headers: { "user-agent": SEC_UA }, cf: { cacheTtl: 86400 } }, 2500).then((r) => (r.ok ? r.text() : ""));
+    const items = parseSec(Date.now() - t0 < 5000 ? await fillItems(fx, watch, ixPage) : fx, watch);
     for (const x of items.filter((y) => y.item === "5.02").slice(0, 5)) {   // personnel: read the filing itself (rare)
       if (Date.now() - t0 > 5000) break;             // past the budget: keep the generic title
       try {

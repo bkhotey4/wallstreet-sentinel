@@ -130,6 +130,27 @@ def parse_feed(xml: str) -> List[Dict]:
     return out
 
 
+# 12-30: Alphabet's 8-K 1.05 (12-29 09:24 ET, Gemini code stolen) sent no alert: the latest-filings feed prints no line at all for
+# item 1.05 (553 entries read: 1.05 never appears, and an 8-K with 1.05 + 9.01 would show only 9.01).  The filing's own index page
+# does list it, so the items of a watched company's 8-K are read there.
+ITEMS_V = 2                     # bump to page the last RESCAN_S again once after the item reading changes
+RESCAN_S = 2 * 86400
+
+
+def index_items(page: str) -> List[str]:
+    """Item numbers on an EDGAR filing index page (the header block above the document table)."""
+    return re.findall(r"Item (\d\.\d\d)", _text(page).split("Document Format Files")[0])
+
+
+async def read_items(index_url: str) -> Optional[List[str]]:
+    """The 8-K's items from its index page; None when SEC could not be read or the page lists none."""
+    try:
+        return index_items(await http.get(index_url, kind="text", headers=HDR, timeout=10, retries=0)) or None
+    except Exception as e:  # noqa: BLE001
+        log.info("SEC 8-K items %s: %s", index_url, e or type(e).__name__)
+        return None
+
+
 def parse_13d(xml: str) -> List[Dict]:
     """Schedule 13D / 13D/A filings, one row each: {cik (the company held), filer, form, ts, url, acc}."""
     by: Dict[str, Dict] = {}
@@ -585,6 +606,10 @@ async def refresh(watch: Dict[str, list], now: float = 0, budget_s: float = 30, 
     complete = True
     st = load()
     seen_ts = int(st.get("last_ts") or (now - 6 * 3600))
+    if st.get("last_ts") and st.get("items_v") != ITEMS_V:
+        seen_ts = min(seen_ts, int(now - RESCAN_S))
+    checked = {a: t for a, t in (st.get("checked") or {}).items() if now - t < KEEP_S}      # 8-Ks whose items were read on the index page
+    unread = False
     alerts = {a["acc"]: a for a in st.get("alerts") or [] if now - a["ts"] < KEEP_S}
     for a in alerts.values():                            # written under older rules → classify again from the filing
         if a.get("item", "5.02") == "5.02" and a.get("v") != KIND_V:
@@ -614,6 +639,13 @@ async def refresh(watch: Dict[str, list], now: float = 0, budget_s: float = 30, 
         for r in rows:
             newest = max(newest, r["ts"])
             hit = watch.get(r["cik"])
+            if hit and r["acc"] and r["acc"] not in checked and r["acc"] not in alerts and now - r["ts"] < KEEP_S:
+                full = await read_items(r["url"]) if time.monotonic() - t0 <= budget_s else None
+                if full:
+                    r["items"] = list(dict.fromkeys(r["items"] + full))
+                    checked[r["acc"]] = r["ts"]
+                else:
+                    unread = True                          # the feed's own items are used now; the next run asks again
             if hit and "2.02" in r["items"] and r["acc"] and now - r["ts"] < KEEP_S:
                 earn.setdefault(r["acc"], {"acc": r["acc"], "ts": r["ts"], "sym": hit[0], "zh": hit[1], "url": r["url"]})
             item = pick_item(r["items"])
@@ -681,7 +713,8 @@ async def refresh(watch: Dict[str, list], now: float = 0, budget_s: float = 30, 
             mw_ts = int(now)
     except Exception as e:  # noqa: BLE001
         log.info("SEC material-weakness search: %s", e)
-    st = {"last_ts": newest if complete else seen_ts, "last_13d": new13, "mw_ts": mw_ts, "alerts": sorted(alerts.values(), key=lambda a: -a["ts"]),
+    complete = complete and not unread
+    st = {"items_v": ITEMS_V if complete else st.get("items_v"), "checked": checked, "last_ts": newest if complete else seen_ts, "last_13d": new13, "mw_ts": mw_ts, "alerts": sorted(alerts.values(), key=lambda a: -a["ts"]),
           "earn": sorted(earn.values(), key=lambda e: -e["ts"]), "ts": int(now)}
     tmp = FILE.with_suffix(".tmp")
     tmp.write_text(json.dumps(st, ensure_ascii=False), encoding="utf-8")

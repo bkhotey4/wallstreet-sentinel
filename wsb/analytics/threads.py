@@ -33,6 +33,8 @@ THREADS = [
       "AI chips to China", "CCP", "PRC", "decoupling", "tech war", "Bureau of Industry and Security",
       # 12-24: 「China weighs … curbs in showdown over U.S. chip bill」、日本把雲端算力納入出口管制 (computing power, no "export control")
       "chip bill", "MATCH Act", "overseas access to computing power", "overseas access to data centers", "overseas access to data centres",
+      # 12-30: China's draft AI law went to its first reading on 12/28 and no thread or feed carried it
+      "中國人工智慧", "China's AI law", "China’s AI law", "China AI law",
       "chips to China", "chip smuggling", "晶片走私"],   # 11-27: 「Funneling Nvidia Chips to China」 and 晶片走私 stories missed
      [("^SOX", "費城半導體"), ("TSM", "台積電 ADR"), ("CNY=X", "美元兌人民幣")],
      "美國與中國在晶片、AI 模型、資料中心上一層一層切開，台灣供應鏈夾在中間。"),
@@ -199,10 +201,12 @@ _RX = [(tid, _rx(words)) for tid, _zh, words, _a, _w in THREADS]
 # 12-19: 南亞科's 「116年度資本支出預算案」 matched 預算案 and marked 美國政治 as 官方新文件; a company's capex budget is not a
 # government one, so the word is dropped before matching (資本支出 stays for the AI capex and memory threads)
 CORP_BUDGET = re.compile(r"資本支出\s*預算案?")
+# 12-30: 「Google says cutting-edge AI code stolen」 matched "edge AI" and heated the 機器人 thread
+CUTTING_EDGE = re.compile(r"\b(?:cutting|leading|bleeding)[- ]edge\b", re.I)
 
 
 def match(title: str) -> List[str]:
-    t = CORP_BUDGET.sub("資本支出", title or "")
+    t = CUTTING_EDGE.sub("advanced", CORP_BUDGET.sub("資本支出", title or ""))
     return [tid for tid, (rx, zh) in _RX if (rx and rx.search(t)) or any(w in t for w in zh)]
 
 

@@ -701,6 +701,52 @@ def _s_officers(rep, until):
         rep["officers"], rep["officers_error"] = [], str(e)
 
 
+def missed_8k(hits: List[Dict], alerts: List[Dict], watch: Dict[str, list]) -> List[str]:
+    """12-30: Alphabet's 8-K 1.05 (material cybersecurity incident) sent no alert because the SEC feed prints no line for that item.
+    Independent check: SEC full-text search lists every filing with its items; each one worth an alert must be in sec_officers' alerts."""
+    from wsb.data import sec_officers as S
+    have, out = {str(a.get("acc")) for a in alerts}, {}
+    for h in hits:
+        s = h.get("_source") or {}
+        acc, item = str(s.get("adsh") or str(h.get("_id") or "").partition(":")[0]), S.pick_item(s.get("items") or [])
+        who = next((watch[str(int(c))] for c in s.get("ciks") or [] if str(int(c)) in watch), None)
+        if item and who and acc and acc not in have:
+            out[acc] = f"{who[1]}（{who[0]}）{s.get('file_date')} 第 {item} 項 {S.ITEMS[item]} {acc}"
+    return list(out.values())
+
+
+MISSED_DAYS, MISSED_CHUNK = 2, 20                     # alerts are kept 3 days; the search answers 500 above ~20 companies a call
+
+
+def _s_sec_items(rep, until):
+    import requests
+    from datetime import datetime, timedelta, timezone
+    from tools import sec_push as P
+    from wsb.data import sec_officers as S
+    watch = P.watch_list()
+    ciks, hits, bad = list(watch), [], 0
+    now = datetime.now(timezone.utc)
+    parts = [ciks[i:i + MISSED_CHUNK] for i in range(0, len(ciks), MISSED_CHUNK)]
+    for n, part in enumerate(parts):
+        if over(until):
+            cut(rep, "sec_items", n, len(parts), "批")
+            break
+        for k in range(3):
+            try:
+                r = requests.get(S.EFTS, headers=S.HDR, timeout=20, params={
+                    "forms": "8-K", "ciks": ",".join(f"{int(c):010d}" for c in part), "dateRange": "custom",
+                    "startdt": (now - timedelta(days=MISSED_DAYS)).strftime("%Y-%m-%d"), "enddt": now.strftime("%Y-%m-%d")})
+                r.raise_for_status()
+                hits += ((r.json().get("hits") or {}).get("hits")) or []
+                break
+            except (requests.RequestException, ValueError):
+                time.sleep(1)
+        else:
+            bad += 1
+    rep["missed_8k"] = missed_8k(hits, S.load().get("alerts") or [], watch)
+    rep["missed_8k_unread"] = bad
+
+
 def _s_late_index(rep, until):
     try:                                                      # 12-11: an index crash that waited in the hourly digest
         rep["late_index"] = scan_late_index(time.time())
@@ -794,10 +840,10 @@ def _s_gemini(rep, until):
 STEPS = [("site", _s_site), ("hardcode", _s_hardcode), ("ipo", _s_ipo), ("routines", _s_routines), ("holdings", _s_holdings),
          ("relay", _s_relay), ("late_index", _s_late_index), ("hand_seeds", _s_hand_seeds), ("unread", _s_unread), ("moved", _s_moved), ("gemini", _s_gemini),
          ("ahead", _s_ahead), ("lagging", _s_lagging), ("reads", _s_reads), ("selfcheck", _s_selfcheck),
-         ("officers", _s_officers), ("stopped", _s_stopped), ("blind", _s_blind), ("tw_clusters", _s_tw_clusters)]
+         ("officers", _s_officers), ("sec_items", _s_sec_items), ("stopped", _s_stopped), ("blind", _s_blind), ("tw_clusters", _s_tw_clusters)]
 STEP_ZH = {"site": "讀網站", "hardcode": "寫死數字", "ipo": "IPO 發行價", "routines": "排程燈號", "holdings": "持股檔", "relay": "電腦端接力",
            "late_index": "急跌通知", "hand_seeds": "手寫資料檔", "unread": "待重讀財報", "moved": "來源搬家", "gemini": "Gemini 回答", "ahead": "接下來 3 天", "lagging": "總經儀表",
-           "reads": "手寫判讀", "selfcheck": "網站自我檢查", "officers": "人事警報原文", "stopped": "停止交易股票",
+           "reads": "手寫判讀", "selfcheck": "網站自我檢查", "officers": "人事警報原文", "sec_items": "SEC 重大申報漏報", "stopped": "停止交易股票",
            "blind": "沒追蹤的美股大動", "tw_clusters": "沒追蹤的台股族群"}
 
 
@@ -996,6 +1042,10 @@ def summary(rep: Dict) -> str:
         lines.append("⚠ 手寫判讀比新聞舊（先讀原文再改寫）：" + "、".join(rep["old_reads"]))
     if rep.get("officers"):
         lines.append("人事警報標題對原文（逐則看標題有沒有說過頭）：" + "".join("\n  - " + x for x in rep["officers"]))
+    if rep.get("missed_8k"):
+        lines.append("⚠ 追蹤公司有重大 8-K，本站沒有發警報（查 wsb/data/sec_officers.refresh 讀到的項目）：" + "、".join(rep["missed_8k"]))
+    if rep.get("missed_8k_unread") or rep.get("sec_items_error"):
+        lines.append(f"⚠ SEC 重大申報漏報檢查沒跑完（{rep.get('missed_8k_unread') or rep.get('sec_items_error')} 批讀不到），不代表沒有漏報")
     if rep.get("late_index"):
         lines.append("⚠ 大盤急跌卻沒有立即通知（查 tools/sec_push.index_alerts 的報價與門檻）：" + "、".join(rep["late_index"]))
     if rep.get("hand_seeds"):

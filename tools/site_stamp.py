@@ -83,10 +83,9 @@ def _fedres() -> Dict:
 
 
 def _fedres_date() -> Optional[str]:
-    d = _fedres()
-    ds = [(d.get("mpd") or {}).get("sp6m", [[None]])[-1][0], ((d.get("ebp") or [[None]])[-1][0] or "")[:7] if d.get("ebp") else None]
-    ds = [x for x in ds if x]
-    return max(ds) if ds else None
+    """The month of the newest excess bond premium.  12-30: this took the later string of EBP ("2026-11") and the Minneapolis Fed
+    options data ("2026-11-18"), so four cards with the newest EBP read 偏舊 because the other bank stopped updating ("mpd" below)."""
+    return ((_fedres().get("ebp") or [[None]])[-1][0] or "")[:7] or None
 
 
 def _stab_ts(k: str):
@@ -859,7 +858,7 @@ SOURCES: Dict[str, Tuple[str, str, Callable[[object], Src], int]] = {
     "margin": ("FINRA 融資（每月）", "FINRA margin (monthly)", lambda e: (_ts(_g(e, "margin_debt", "ts")), _finra_month(e)), 60),
     "taiwan": ("台股籌碼", "Taiwan flows", lambda e: (_ts(_g(e, "taiwan", "ts")), _d(_g(e, "taiwan", "asof"))), 4),
     "street": ("華爾街觀點", "Street views", lambda e: (_ts(_g(e, "street", "ts")), _d(_g(e, "street", "pos", "asof") or _g(e, "street", "asof"))), 10),
-    "fedres": ("聯準會研究資料", "Fed research data", lambda e: (_ts(_fedres().get("ts")), _fedres_date()), 40),
+    "fedres": ("聯準會研究資料", "Fed research data", lambda e: (_ts(_fedres().get("ts")), _fedres_date()), 45),   # monthly: November came out 12-11, so a month end + ~6 weeks
     "feed": ("學術動態", "Research feed", lambda e: (None, _feed_date()), 10),   # git checkout mtime is not an update time
     "routines": ("雲端 AI 排程", "Cloud AI routines", lambda e: _routines_stamp(), 2),
     "after": ("財報後解讀（雲端 AI）", "Post-earnings notes", lambda e: _feed_stamp("site_after"), 2),
@@ -1004,9 +1003,18 @@ def _idle_ok(k: str) -> bool:
         if k == "sessions":
             return sessions_idle(_sessions_day())
         from tools import site_routines as R
-        return bool(R.preview_idle() if k == "preview" else R.caught_up(R.FEED_DIR))
+        return bool(R.preview_idle() if k == "preview" else R.caught_up(R.FEED_DIR) or R.after_quiet())
     except Exception:  # noqa: BLE001
         return False
+
+
+def _quiet(k: str) -> bool:
+    """12-30: the 7-day cap ran out in the holiday gap.  With the earnings calendar as proof that nobody reported, no cap here
+    (site_routines.QUIET_MAX_D ends it after 21 days)."""
+    if k not in ("after", "afterall"):
+        return False
+    from tools import site_routines as R
+    return R.after_quiet() is True
 
 
 MAX_AGE_H["rel"] = 8 * 24            # refreshed weekly by design
@@ -1186,9 +1194,9 @@ def stamp(eng, fname: str, tab: str, now: Optional[float] = None) -> str:
         if d:
             dates.append(d)
             if lag and _as_day(d) < (today - timedelta(days=lag)).isoformat() and not (
-                    k in IDLE_OK and _as_day(d) >= (today - timedelta(hours=IDLE_MAX_H)).isoformat() and _idle_ok(k)):
+                    k in IDLE_OK and _as_day(d) >= (today - timedelta(hours=IDLE_MAX_H)).isoformat() and _idle_ok(k)) and not _quiet(k):
                 old = True
-        if ts and now - ts > MAX_AGE_H.get(k, 36) * 3600 and not (k in IDLE_OK and now - ts < IDLE_MAX_H * 3600 and _idle_ok(k)):
+        if ts and now - ts > MAX_AGE_H.get(k, 36) * 3600 and not (k in IDLE_OK and now - ts < IDLE_MAX_H * 3600 and _idle_ok(k)) and not _quiet(k):
             old = True
         w = datetime.fromtimestamp(ts, TPE).strftime("%m-%d %H:%M") if ts else "—"
         tips.append(f"{zh} 檢查 {w}" + ((f"・資料月 {d}" if len(d) == 7 else f"・資料日 {d}") if d else ""))

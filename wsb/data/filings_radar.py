@@ -208,6 +208,41 @@ def insider_flags(ins: Dict[str, Dict], now: float) -> List[Dict]:
     return out
 
 
+# 12-30: the latest-filings feed never prints item 1.05 (material cybersecurity incident), so AGCO 12-07, International Bancshares
+# 12-08 and Alphabet 12-29 were not in the radar.  SEC full-text search carries the item list of each filing.
+CYBER_Q, CYBER_DAYS = '"Material Cybersecurity Incidents"', 10
+
+
+def cyber_rows(js: Dict) -> List[Dict]:
+    """Pure: full-text search hits → 8-Ks that really carry item 1.05: {acc, cik, form, date, ts, url}."""
+    out = {}
+    for h in ((js or {}).get("hits") or {}).get("hits") or []:
+        src, acc = h.get("_source") or {}, str(h.get("_id") or "").partition(":")[0]
+        if "1.05" not in (src.get("items") or []) or not acc or not src.get("ciks") or not src.get("file_date"):
+            continue
+        cik = int(src["ciks"][0])
+        ts = int(datetime.fromisoformat(src["file_date"] + "T21:00:00+00:00").timestamp())     # the search gives the day only
+        out[acc] = {"acc": acc, "cik": cik, "form": src.get("form") or "8-K", "date": src["file_date"], "ts": ts,
+                    "url": f"https://www.sec.gov/Archives/edgar/data/{cik}/{acc.replace('-', '')}/{acc}-index.htm"}
+    return list(out.values())
+
+
+def add_cyber(st: Dict, rows: List[Dict], ck: Dict[int, Tuple[str, str]]) -> int:
+    ev, n = st.setdefault("ev", {}), 0
+    for r in rows:
+        if r["cik"] not in ck or "1.05" in ((ev.get(r["acc"]) or {}).get("items") or []):
+            continue
+        old = ev.get(r["acc"])
+        if old:
+            old["items"], old["sev"] = ["1.05"] + list(old.get("items") or []), max(ITEM_SEV["1.05"], old.get("sev") or 0)
+        else:
+            sym, title = ck[r["cik"]]
+            ev[r["acc"]] = {**{k: r[k] for k in ("acc", "cik", "form", "ts", "date", "url")}, "sym": sym, "name": title,
+                            "items": ["1.05"], "sev": ITEM_SEV["1.05"]}
+        n += 1
+    return n
+
+
 async def _f4(acc: str, v: Dict) -> Dict:
     url = f"https://www.sec.gov/Archives/edgar/data/{int(v['cik'])}/{acc.replace('-', '')}/{acc}.txt"
     from .edgar_holdings import parse_form4
@@ -239,6 +274,12 @@ async def refresh(budget_s: float = 60, now: Optional[float] = None) -> Dict:
         elif not got:
             bad.append(f"feed {t}")
     ingest(st, rows, ck)
+    try:
+        lo, hi = (datetime.fromtimestamp(now - d * 86400, timezone.utc).strftime("%Y-%m-%d") for d in (CYBER_DAYS, 0))
+        add_cyber(st, cyber_rows(await http.get("https://efts.sec.gov/LATEST/search-index", kind="json", headers=SEC_HDR, timeout=12, retries=0,
+                                                params={"q": CYBER_Q, "forms": "8-K", "dateRange": "custom", "startdt": lo, "enddt": hi})), ck)
+    except Exception as e:  # noqa: BLE001
+        bad.append(f"cyber search: {e if str(e) else type(e).__name__}")
     # 2) Schedule 13D cover pages: percent held and purpose (new 13Ds first)
     hold = st.get("hold") or {}
     need = [a for a, d in hold.items() if d["form"].startswith("13D") and "pct" not in d]
