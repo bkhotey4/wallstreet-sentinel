@@ -86,3 +86,20 @@ def test_title_line_time():
 
 
 test_title_line_time()
+
+
+def test_backtick_and_second_link():
+    # 12-30: links in backticks kept the backtick, and only the first link of a line was ever opened
+    a, b = "https://example.com/20261228/abc-1/c.html", "https://example.com/2026/filing-8k.htm"
+    d = G.parse(f"台北時間 2026-12-30 19:44\n### D-6｜回應\n- **查證**：部落格（`{a}`）以及申報（`{b}`），沒有提到權重\n")
+    f = d["items"][0]["facts"][0]
+    assert f["url"] == a and f["more"] == [b] and "`" not in f["t"], f
+    d["link_ok"] = {a: False, b: True}
+    f = G.sanitize(d)["items"][0]["facts"][0]
+    assert f["url"] == b, f
+    d["link_ok"] = {a: False, b: False}
+    i = G.sanitize(d)["items"][0]
+    assert not i["facts"] and "404" in i["guess"][0], i
+
+
+test_backtick_and_second_link(); print("backtick link ok")

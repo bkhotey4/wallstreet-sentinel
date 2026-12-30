@@ -22,7 +22,8 @@ DOC_ID = "1Vw5M_1kSH_Cafe1vOQJfqHtnM61r7ybCih2y31ra4TQ"      # created 2026-11-1
 URL = f"https://docs.google.com/document/d/{DOC_ID}/export?format=txt"
 SEP = "以下是 Gemini 的回答"
 EVERY = 300                                                  # Gemini writes every 30 min; the local file is cheap to read
-URL_RX = re.compile(r"https?://[^\s)）\]>,，]+")
+# 12-30: Gemini wraps links in backticks; the backtick stayed in the address, so the wrong address was opened
+URL_RX = re.compile(r"https?://[^\s)）\]>,，`「」；。、（]+")
 WHEN_RX = re.compile(r"(20\d\d)[-/.年](\d{1,2})[-/.月](\d{1,2})日?\s*(\d{1,2})[:：](\d{2})")
 HEAD_RX = re.compile(r"^#{2,4}\s*([A-Z][A-Z0-9.\-]{0,11})\s*[｜|]\s*(.+)$")    # TASK-B1 = a check Claude asked for
 
@@ -50,6 +51,7 @@ def check_links(d: Dict, old: Dict, timeout: int = 8) -> List[str]:
     seen = dict(old.get("link_ok") or {})
     urls = {x["url"] for i in d.get("items") or [] for x in (i.get("facts") or []) + (i.get("rumors") or []) if x.get("url")}
     urls |= {x["url"] for x in d.get("extra") or [] if x.get("url")}
+    urls |= {u for i in d.get("items") or [] for x in (i.get("facts") or []) + (i.get("rumors") or []) for u in x.get("more") or [] if specific(u)}
     todo = [u for u in urls if u not in seen][:120]
     if todo and not os.environ.get("WSB_OFFLINE"):
         def probe(u):
@@ -74,6 +76,8 @@ def sanitize(d: Dict) -> Dict:
     for i in d.get("items") or []:
         keep = []
         for x in i.get("facts") or []:
+            if x.get("url") in dead or not specific(x.get("url")):     # another link on the same line may still be good
+                x["url"] = next((u for u in x.get("more") or [] if specific(u) and u not in dead), x.get("url"))
             if x.get("url") in dead:
                 i.setdefault("guess", []).append(f"{x['t']}（附的連結打不開（404），無法查證）")
             elif specific(x.get("url")):
@@ -128,7 +132,8 @@ def parse(text: str) -> Dict:
             continue
         txt = ln.lstrip("-*•· ").strip()
         urls = URL_RX.findall(txt)
-        clean = URL_RX.sub("", txt).strip(" （）()，,")
+        clean = re.sub(r"`\s*`", "", URL_RX.sub("", txt)).strip(" （）()，,")
+        more = {"more": urls[1:]} if len(urls) > 1 else {}
         if cur is None:
             if (seen_block and not in_extra) or not urls:
                 continue
@@ -140,13 +145,13 @@ def parse(text: str) -> Dict:
         if re.sub(r"[（(].*", "", clean.split("：", 1)[-1]).strip() in ("無", "沒有", "None", "找不到來源", ""):
             continue
         if txt.startswith(("事實", "Fact")):
-            (cur["facts"] if urls else cur["guess"]).append({"t": clean.split("：", 1)[-1].strip(), "url": urls[0]} if urls else clean.split("：", 1)[-1].strip())
+            (cur["facts"] if urls else cur["guess"]).append({"t": clean.split("：", 1)[-1].strip(), "url": urls[0], **more} if urls else clean.split("：", 1)[-1].strip())
         elif txt.startswith(("傳聞", "Rumor", "推測")):
             cur["rumors"].append({"t": clean.split("：", 1)[-1].strip(), "url": urls[0] if urls else None})
         elif txt.startswith(("本站漏掉", "漏掉")):
             cur["missed"].append({"t": clean.split("：", 1)[-1].strip(), "url": urls[0] if urls else None})
         elif urls:
-            cur["facts"].append({"t": clean, "url": urls[0]})
+            cur["facts"].append({"t": clean, "url": urls[0], **more})
         elif clean:
             cur["guess"].append(clean)
     return sanitize({"when": when, "items": [i for i in items if i["why"] or i["facts"]], "extra": extra[:10]})
