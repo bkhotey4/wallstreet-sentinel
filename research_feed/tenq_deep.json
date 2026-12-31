@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30 10:53 台北",
+ "updated": "2026-12-31 10:53 台北",
  "week": {
   "date": "2026-12-28",
   "one": "本週讀的資產管理與銀行季報多為「誤報的風險因子警訊」，真正要留意的是私募信貸贖回與 ARCC 顧問費訴訟。",
@@ -8730,6 +8730,823 @@
     {
      "name": "ADI 10-K 原文",
      "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628126000089/adi-20261031.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000310158-26-000248",
+   "kind": "10-Q",
+   "sym": "MRK",
+   "name": "默克",
+   "src": "pool",
+   "cik": 310158,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000248/mrk-20260930.htm",
+   "analyzed": "2026-12-31",
+   "verdict": "留意",
+   "one": "前九個月因 138 億美元併購研發費轉為虧損 5.1 億美元；現金剩 95.5 億，較年初少 50 億。",
+   "changes": [
+    "前九個月淨損 5.1 億美元（去年同期獲利 153 億）：研發費 269 億，其中 138 億是買下 Cidara、Terns 等公司的「資產收購費用」，一次性認列，不是本業變差。",
+    "現金與約當現金 95.5 億美元，年初 145.7 億；為併購付出約 153 億，長期債務升到 496.9 億（年初 467.5 億）。",
+    "第三季營收 180.9 億（+5%），Keytruda 含皮下劑型約 86 億（+6%）；公司說美國批發商備貨時點有利，預期第四季回沖。",
+    "8 月 24 日聯邦地方法院對 Merck 挑戰藥價協商計畫的訴訟做出對美國政府有利的簡易判決。"
+   ],
+   "findings": [
+    {
+     "area": "現金流與流動性",
+     "text": "營運現金流前九個月 158.5 億（去年 136.2 億），仍足以支付股利 63.5 億與資本支出 29.2 億；但併購用掉 153 億，現金從 145.7 億降到 95.5 億。",
+     "quote": "Cash provided by operating activities was $15.8 billion",
+     "where": "Item 2 流動性、現金流量表"
+    },
+    {
+     "area": "負債與條款",
+     "text": "流動負債含一年內到期債務 40.9 億，長期債務 496.9 億；債務佔總資本比 40.5%（年初 36.0%）。期間借 60 億定期貸款並已全數還清。",
+     "quote": "Total debt to total liabilities and equity 40.5 %",
+     "where": "Item 2 財務比率；現金流量表"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "銷貨成本 +27%（第三季），主因併購帶來的無形資產攤銷升到 11 億，以及 3.96 億重組費；第三季稅前利潤 55.6 億，低於去年 67.5 億。",
+     "quote": "Cost of sales increased 27% and 24%",
+     "where": "Item 2 營運結果"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "Keytruda 仍是最大單一產品（約佔營收近一半）；南美洲已有生物相似藥上市，公司預期 2026 年影響不大。第三季 Keytruda 美國銷售受惠備貨時點，預期第四季回沖。",
+     "quote": "impact of biosimilar erosion to Keytruda sales will be immaterial in 2026",
+     "where": "Item 2 Keytruda 段"
+    },
+    {
+     "area": "法律與調查",
+     "text": "美國司法部 2025 年 8 月發出民事調查要求（CID），查多元、平等與共融（DEI）計畫是否使公司對聯邦合約的合規聲明不實，公司表示配合。另有股東集體訴訟指 Gardasil 在中國需求說明不實，公司已聲請駁回。",
+     "quote": "The Company is cooperating with the investigation.",
+     "where": "Note 6 或有事項"
+    },
+    {
+     "area": "風險因子",
+     "text": "藥價協商訴訟敗訴後，Keytruda 等產品面臨 Medicare 協商價格的風險持續；文件另提到最惠國定價行政命令的影響仍不確定。",
+     "quote": "granted summary judgment for the U.S. Government",
+     "where": "Note 6；Item 2 價格壓力段"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "確認：原文有司法部 2025 年 8 月的民事調查要求（False Claims Act，DEI 計畫），公司配合中；屬已揭露舊案，這季沒有新增金額或處分，位置 Note 6。"
+    }
+   ],
+   "research": [
+    {
+     "text": "Merck 第三季營收 181 億美元，Keytruda 含皮下劑型 86 億美元；公司調整 2026 營收預期為 668 億至 673 億美元。",
+     "src": "CNBC",
+     "url": "https://www.cnbc.com/2026/10/29/merck-mrk-earnings-q3-2026.html",
+     "date": "2026-10-29"
+    },
+    {
+     "text": "Merck 財報新聞稿（8-K 附件）公布第三季與前九個月業績。",
+     "src": "SEC 8-K 新聞稿",
+     "url": "https://www.sec.gov/Archives/edgar/data/0000310158/000110465926119825/tm2628203d1_ex99-1.htm",
+     "date": "2026-10-29"
+    }
+   ],
+   "spill": "Merck 的併購與授權支出流向生技小公司與外部研發夥伴；Keytruda 若遇價格或備貨波動，會影響其委外製造與包材供應商，對台灣供應鏈的連帶影響原文沒提。",
+   "watch": "第四季 Keytruda 美國備貨回沖的幅度，以及現金與債務是否再因併購改變。",
+   "sources": [
+    {
+     "name": "MRK 10-Q 2026-09-30",
+     "url": "https://www.sec.gov/Archives/edgar/data/310158/000031015826000248/mrk-20260930.htm"
+    },
+    {
+     "name": "CNBC Merck Q3 2026",
+     "url": "https://www.cnbc.com/2026/10/29/merck-mrk-earnings-q3-2026.html"
+    }
+   ]
+  },
+  {
+   "acc": "0000318154-26-000155",
+   "kind": "10-Q",
+   "sym": "AMGN",
+   "name": "安進",
+   "src": "pool",
+   "cik": 318154,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/318154/000031815426000155/amgn-20260930.htm",
+   "analyzed": "2026-12-31",
+   "verdict": "留意",
+   "one": "本業與現金流強，但痛風藥 TAVNEOS 面臨 FDA 撤銷核准提案，帳面 22 億美元無形資產有減損風險。",
+   "changes": [
+    "第三季營收 103.65 億美元，年增 8%（去年同期 95.57 億）；前九個月毛利面的銷貨成本占營收 28.7%，去年同期 33.7%，主要因收購資產攤銷變少。",
+    "風險因子新增或改寫：藥價壓力（MFN 最惠國定價、GENEROUS 醫療補助模式、各州藥價審議委員會）；華盛頓州 9 月 16 日選了 Otezla 做可負擔性審查，ENBREL 在科羅拉多州的價格上限仍在訴訟中。",
+    "前九個月營運現金流 104.32 億美元（去年同期 83.55 億）；資本支出 18.12 億美元（去年 12.16 億），增加約 49%。",
+    "現金由 91.29 億增至 131.90 億美元；一年內到期債務由 45.99 億降到 23.98 億，長期債務 516.09 億，總債務仍高。"
+   ],
+   "findings": [
+    {
+     "area": "其他",
+     "text": "FDA 藥品審查中心（CDER）4 月 27 日提議撤銷 TAVNEOS 核准，指有新資訊顯示療效證據不足、申請文件有不實陳述；公司 6 月 1 日要求聽證，7 月 23 日補交資料，CDER 尚未回覆。撤銷前藥品仍在市場上。",
+     "quote": "CDER issued a proposal to withdraw approval of TAVNEOS",
+     "where": "Note 8 無形資產 TAVNEOS 段"
+    },
+    {
+     "area": "會計政策",
+     "text": "TAVNEOS 美國市場的無形資產帳面價值 22 億美元；公司寫明未來現金流估計若下修，可能無法回收帳面值，也就是可能認列減損。本季尚未認列。",
+     "quote": "could unfavorably impact the Company’s ability to recover the carrying value",
+     "where": "Note 8"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "前九個月總營收 290.37 億美元（+8%），營業利益 98.9 億（去年 63.6 億）；淨利 80.58 億，每股盈餘（稀釋）14.79 美元。成長來自銷量 +10%，淨售價下降。",
+     "quote": "driven by volume growth of 10%, partially offset by lower net selling price",
+     "where": "Item 2 營運結果"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "前九個月營運現金流 104.3 億美元，付股利 40.8 億、還債 38.8 億、新發債 39.6 億；未回購庫藏股，授權餘額 68 億。流動性充足。",
+     "quote": "we did not repurchase shares under our stock repurchase program",
+     "where": "Item 2 流動性"
+    },
+    {
+     "area": "負債與條款",
+     "text": "循環信貸與定期貸款有最低利息保障倍數的財務條款，公司說截至 9 月 30 日遵守所有條款。",
+     "quote": "We were in compliance with all applicable covenants",
+     "where": "Note 債務"
+    },
+    {
+     "area": "法律與調查",
+     "text": "證券集團訴訟已和解，法院 10 月 21 日初步核准，3 月 2 日聽證最終核准；ChemoCentryx 相關訴訟 10 月 29 日判決駁回。另有 Regeneron 的 PAVBLU 專利戰與 BMS 提告 ABP 206 生物相似藥，金額都未估計。",
+     "quote": "granted preliminary approval of the class action settlement",
+     "where": "Note 13 / Part II Item 1"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "管理層認定揭露控制有效，本季內控沒有重大變動；高層本季沒有新增或終止 10b5-1 交易計畫。",
+     "quote": "disclosure controls and procedures were effective as of September 30, 2026",
+     "where": "Item 4、Item 5"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：Part II Item 1A 有補充藥價（MFN、GENEROUS、各州藥價審議、340B）等重大改變，屬於政策壓力，不是新發生的營運惡化。"
+    }
+   ],
+   "research": [
+    {
+     "text": "FDA 公告 CDER 提議撤銷 TAVNEOS 核准；安進表示已要求聽證並於 7 月 23 日補交資料，藥品目前仍可取得，未查到聽證日期或最終決定。",
+     "src": "FDA／安進官方網站",
+     "url": "https://www.fda.gov/drugs/drug-alerts-and-statements/cder-proposes-withdraw-approval-tavneos",
+     "date": "2026-04-30"
+    },
+    {
+     "text": "安進官方聲明：不同意 FDA 提案，認為 TAVNEOS 達到實質療效證據標準。",
+     "src": "Amgen 官方聲明",
+     "url": "https://www.amgen.com/newsroom/company-statements/amgen-statement-on-fda-data-submission-for-tavneos",
+     "date": "2026-07-23"
+    },
+    {
+     "text": "BioSpace 報導：關鍵試驗論文遭期刊撤稿，歐洲藥品管理局建議撤銷歐洲許可（未直接查原文，僅供參考）。",
+     "src": "BioSpace",
+     "url": "https://biospace.com/business/amgen-continues-to-defend-tavneos-as-global-regulatory-pressure-mounts",
+     "date": "2026"
+    }
+   ],
+   "spill": "TAVNEOS 若被撤銷，主要影響安進自己的減損與該藥銷售；對供應商與台灣供應鏈沒有明顯連帶影響。",
+   "watch": "下一份財報看 FDA 是否回覆聽證請求，以及 TAVNEOS 的 22 億美元無形資產是否認列減損。",
+   "sources": [
+    {
+     "name": "安進 10-Q（2026-09-30）",
+     "url": "https://www.sec.gov/Archives/edgar/data/318154/000031815426000155/amgn-20260930.htm"
+    },
+    {
+     "name": "FDA：CDER 提議撤銷 TAVNEOS",
+     "url": "https://www.fda.gov/drugs/drug-alerts-and-statements/cder-proposes-withdraw-approval-tavneos"
+    }
+   ]
+  },
+  {
+   "acc": "0000804328-26-000128",
+   "kind": "10-K",
+   "sym": "QCOM",
+   "name": "高通",
+   "src": "pool",
+   "cik": 804328,
+   "form": "10-K",
+   "period": "2026-09-27",
+   "filed": "2026-11-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/804328/000080432826000128/qcom-20260927.htm",
+   "analyzed": "2026-12-31",
+   "verdict": "留意",
+   "one": "存貨一年增 32% 到 86 億美元，營收卻降 3%；公司預告手機客戶需求受記憶體缺貨拖累。",
+   "changes": [
+    "營收 431 億美元，年減 3%；手機晶片收入少 37 億美元，車用多 20 億、物聯網多 5 億。",
+    "毛利率從 55% 降到 53%，研發費用增 12 億美元（占營收 24%，前一年 20%）。",
+    "營運現金流 111 億美元，比前一年少 29 億；現金與有價證券從 125 億降到 77 億美元。",
+    "存貨從 65 億增到 86 億美元，公司說是為了確保供貨。"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "兩家最大客戶（或授權對象）各占營收 22%、20%，第三家低於 10%（前一年 13%）。公司在原文寫明預期蘋果之後主要用自家數據機（modem，手機連網晶片），會大幅衝擊 QCT 晶片部門營收。",
+     "quote": "Apple ... will primarily use its own modem products",
+     "where": "Item 7 展望；Note 2 客戶集中"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "毛利率 53%，前一年 55%，原因是產品成本上升；公司說調漲售價的完整效果要到 2027 財年下半年才反映。",
+     "quote": "increased product costs from certain of our key suppliers",
+     "where": "Item 7 Looking Forward"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "手機營收少 37 億美元，原因是客戶因記憶體供應吃緊、價格上漲而調降建置計畫、降低庫存；公司預期這會繼續拖累後續季度。",
+     "quote": "memory supply constraints and related pricing increases to adversely affect demand",
+     "where": "Item 7 Looking Forward"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "存貨 86.4 億美元（前一年 65.3 億，增 32%）。回購 78 億、股利 39 億，合計 117 億美元，超過營運現金流 111 億。債務 151 億美元，2027 年到期 20 億；循環信貸 40 億美元未動用。",
+     "quote": "increase in inventory to secure supply",
+     "where": "Item 7 流動性；資產負債表"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "採購承諾 186 億美元，未來 12 個月要付 138 億；多年期產能預付款從 19 億降到 7.5 億美元。",
+     "quote": "purchase obligations ... totaled $18.6 billion",
+     "where": "Item 7；Note 7"
+    },
+    {
+     "area": "法律與調查",
+     "text": "Arm 控告高通與 Nuvia 違反授權（要求停用相關處理器核心技術）仍在進行；ParkerVision 案 2026-09-30 被聯邦巡迴法院以無管轄權駁回上訴並發回地方法院。另外 Arm 近年也自己賣晶片，公司在風險因子寫授權條件可能受影響。",
+     "quote": "Arm has recently become a supplier of integrated circuit products",
+     "where": "Item 1A；Note 7"
+    },
+    {
+     "area": "會計政策",
+     "text": "本年淨利 136 億美元（增 146%）主要因第二季釋出 57 億美元遞延所得稅資產估值準備（一次性稅務利益），並非本業變好；年度 QSI 投資利益也增加。",
+     "quote": "$5.7 billion income tax benefit from the release of a valuation allowance",
+     "where": "Item 7 Fiscal 2026 Overview"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "管理層與 PwC 都認為內控有效，沒有重大缺失；會計師自 1985 年起未更換，無意見不合。",
+     "quote": "disclosure controls and procedures were effective",
+     "where": "Item 9、9A"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "年報（內容最完整）",
+     "read": "確認：只是申報類型標記，非風險警訊。"
+    },
+    {
+     "flag": "財務壓力：存貨堆積",
+     "read": "確認：存貨 65.3→86.4 億美元（+32%）而營收 -3%；公司稱為確保供貨，且存貨減損調整小於銷貨成本 1%，目前未見跌價損失。"
+    }
+   ],
+   "research": [
+    {
+     "text": "沒有找到相關報導（本次未能取得可核對的外部新聞來源，所以不引用）。",
+     "src": "無",
+     "url": "https://wallstreet-sentinel.pages.dev/api/news",
+     "date": "2026-12-31"
+    }
+   ],
+   "spill": "客戶因記憶體缺貨調降手機建置計畫，會同時影響手機供應鏈（晶圓代工、封測、模組）訂單；高通自己也受先進製程與封測漲價影響，台灣供應商可能同時面對量降與價升。",
+   "watch": "下一季手機營收與存貨變化：存貨是否回落，以及公司調價後毛利率有沒有止跌。",
+   "sources": [
+    {
+     "name": "高通 10-K（FY2026）",
+     "url": "https://www.sec.gov/Archives/edgar/data/804328/000080432826000128/qcom-20260927.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000896878-26-000045",
+   "kind": "10-Q",
+   "sym": "INTU",
+   "name": "Intuit（財捷）",
+   "src": "pool",
+   "cik": 896878,
+   "form": "10-Q",
+   "period": "2026-10-31",
+   "filed": "2026-11-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/896878/000089687826000045/intu-20261031.htm",
+   "analyzed": "2026-12-31",
+   "verdict": "留意",
+   "one": "營收年增12%、營業利益增63%、現金流健康；但有2起股東集體訴訟與Mailchimp以36.8億美元出售。",
+   "changes": [
+    "Mailchimp 8月起獨立成一個部門；11月19日簽約以約36.8億美元賣給 Bending Spoons（現金33.1億＋股票3.68億），預計2027年初完成，所得預計用於買回庫藏股。",
+    "新增法律風險：7月、8月各有1起股東集體訴訟（指控2025～2026年發言有誤導），9月又有2起代表公司提出的衍生訴訟。",
+    "FTC 案收尾：2026年3月第五巡迴法院撤銷 FTC 命令，9月15日聯邦地方法院以『已無實益』駁回剩餘訴訟。",
+    "現金與投資由72億降到53億美元（-26%），主因買回股票4.6百萬股與提前還清7.5億美元到期票券。"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "本季營收43.5億美元，年增12%。主力 QuickBooks 線上會計增19%，Credit Karma 增9%，Mailchimp 減1%（3.13億）。",
+     "quote": "Total net revenue $4,354 $3,885 12%",
+     "where": "Item 2 Results of Operations"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "營業利益8.68億美元，年增63%，淨利6.95億（增56%）。營業費用減少1%，主要是人事與股票薪酬減少；成本率由23%升到24%。",
+     "quote": "total operating expenses for the quarter decreased $32 million, or 1%",
+     "where": "Item 2 Operating Expenses"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "營運現金流10.6億美元（去年同期6.4億）。現金與投資53億，另有22億美元無擔保循環信用額度未動用；管理層認為未來12個月資金足夠。",
+     "quote": "no amounts were outstanding under the unsecured credit facility",
+     "where": "Item 2 流動性"
+    },
+    {
+     "area": "負債與條款",
+     "text": "債務約69.2億美元（短期5億、長期64.2億）；8月提前還清7.5億美元票券。小型企業放款用的擔保信貸已用9.7億美元（上限12億），債權人只能追索專案子公司。財務限制為債務／EBITDA 不超過4倍，目前合規。",
+     "quote": "we were compliant with all covenants governing the 2026 Credit Facility",
+     "where": "Item 2 Credit Facilities／Note 6"
+    },
+    {
+     "area": "法律與調查",
+     "text": "新增兩起股東集體訴訟與兩起衍生訴訟，公司說『無法估計可能損失』。加拿大安大略省的免費報稅集體訴訟已獲准成案，公司已上訴。",
+     "quote": "unable to estimate a reasonably possible financial loss or range of financial loss",
+     "where": "Note 11 Legal Proceedings"
+    },
+    {
+     "area": "其他",
+     "text": "執行長、財務長與策略長各自在9月採用10b5-1交易計畫（預先排定的賣股計畫），執行長最多賣94,477股，12月起生效。",
+     "quote": "adopted a plan for the sale of up to 94,477 shares",
+     "where": "Part II Item 5"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：Part II Item 1A 有更新，新增與股東訴訟、Mailchimp 出售相關的內容（Note 11 與 Item 1A 前後呼應）；內控（Item 4）寫有效、無變動，沒有更換會計師。"
+    }
+   ],
+   "research": [
+    {
+     "text": "Intuit 11月19日同意以約36.8億美元把 Mailchimp 賣給 Bending Spoons；Intuit 2021年買入時約120億美元，報導認為出售價遠低於當時。",
+     "src": "TechCrunch",
+     "url": "https://techcrunch.com/2026/11/20/bending-spoons-buys-mailchimp-for-3-68-billion/",
+     "date": "2026-11-20"
+    },
+    {
+     "text": "Intuit 發布第一財季財報新聞稿（8-K）。",
+     "src": "Intuit 8-K 新聞稿",
+     "url": "https://www.sec.gov/Archives/edgar/data/0000896878/000089687826000043/fy27q1earningspressrelease.htm",
+     "date": "2026-11-19"
+    }
+   ],
+   "spill": "Mailchimp 易主後行銷軟體客戶會換到新東家；Intuit 收到的現金預計用來買回股票。沒有明顯台灣供應鏈影響。",
+   "watch": "下一季看股東訴訟有無選出主導原告與損失估計，以及 Mailchimp 出售的實際利得與交割進度。",
+   "sources": [
+    {
+     "name": "Intuit 10-Q（2026-10-31）",
+     "url": "https://www.sec.gov/Archives/edgar/data/896878/000089687826000045/intu-20261031.htm"
+    },
+    {
+     "name": "TechCrunch",
+     "url": "https://techcrunch.com/2026/11/20/bending-spoons-buys-mailchimp-for-3-68-billion/"
+    }
+   ]
+  },
+  {
+   "acc": "0000950142-26-003394",
+   "kind": "13D",
+   "sym": "APO",
+   "name": "阿波羅全球管理",
+   "src": "radar",
+   "cik": 1858681,
+   "form": "13D",
+   "period": "",
+   "filed": "2026-12-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/1858681/000095014226003394/0000950142-26-003394-index.htm",
+   "analyzed": "2026-12-31",
+   "verdict": "留意",
+   "one": "Apollo 四位高層設的代理公司，取得 7,883 萬股（13.35%）的董事選舉投票權，沒花錢、不是買股。",
+   "changes": [
+    "Black、Rowan 12-30 放棄自己提名董事的權利；只剩 Harris 保有提名權（持股達 4 億美元或 1,000 萬股以上）。",
+    "Black 及其家族實體把 78,833,353 股的相關投票權，不可撤銷地交給 Stockholders Agreement ProxyCo LLC；Harris 行使提名時，這些股要投給他。",
+    "Rowan 與 Harris 加上這個代理公司，被視為一個「集團」，合計約 1.47 億股（24.93%）。"
+   ],
+   "findings": [
+    {
+     "area": "其他",
+     "text": "申報人 Stockholders Agreement ProxyCo LLC 是 Delaware 有限公司，由 Apollo 四位現任高層擔任成員與經理，唯一業務是行使代理權。它本身不持有股票。",
+     "quote": "The Reporting Person does not directly hold any shares of Common Stock.",
+     "where": "13D Item 5"
+    },
+    {
+     "area": "其他",
+     "text": "取得方式是收到代理權，沒有付出任何資金；持股比例以 2026-11-03 流通股 590,432,584 股計算為 13.35%。",
+     "quote": "The Reporting Person expended no funds",
+     "where": "13D Item 3"
+    },
+    {
+     "area": "其他",
+     "text": "代理權只管一件事：Harris 若行使董事提名權，代理公司可讓這些股到場並投票支持他。代理在 Harris 簽署放棄提名權，或股東協議 2.6 條終止時自動結束。",
+     "quote": "in favor of the election of Mr. Harris",
+     "where": "13D Item 4"
+    },
+    {
+     "area": "其他",
+     "text": "目的是治理安排，不是要求出售公司或改變策略；申報人表示除 Item 4、6 所述外沒有其他計畫。重大提案的投票權不在這次代理範圍內。",
+     "quote": "no present plans or proposals",
+     "where": "13D Item 4"
+    },
+    {
+     "area": "其他",
+     "text": "代理公司採多數決，依「三人規則」，四位高層個人都不被視為這些股票的受益所有人，也沒有金錢利益。",
+     "quote": "rule of three",
+     "where": "13D Item 5"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "新的 13D：Stockholders Agreement ProxyCo LLC 持有 13.35%",
+     "read": "確認：13.35% 是代理投票權，不是出資買股；申報人沒有直接持股（Item 5）。"
+    }
+   ],
+   "research": [
+    {
+     "text": "Apollo 同日 8-K 報告 Rowan 與 Black 不可撤銷地放棄董事提名權，股東協議其餘條款維持有效；另一份 13D/A 只提到 Black 的放棄，兩份文件範圍說法不一，本卡以 8-K 與本份 13D 為準。",
+     "src": "SEC 8-K（Apollo）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1858681/000095014226003393/eh260871525_8k.htm",
+     "date": "2026-12-30"
+    },
+    {
+     "text": "代理書範本（Exhibit 99.2）：期限可超過三年，股票轉給不受股東協議約束的人時，該部分代理自動終止。",
+     "src": "SEC 13D 附件 99.2",
+     "url": "https://www.sec.gov/Archives/edgar/data/1858681/000095014226003394/eh260871635_ex9902.htm",
+     "date": "2026-12-30"
+    }
+   ],
+   "spill": "沒有明顯連帶影響；這是公司內部創辦人之間的董事席次安排，不涉及股票買賣或客戶、供應商。",
+   "watch": "2027 年股東會的董事名單：Harris 是否行使提名權，以及他是否另簽放棄書讓代理結束。",
+   "sources": [
+    {
+     "name": "SCHEDULE 13D 主文件",
+     "url": "https://www.sec.gov/Archives/edgar/data/1858681/000095014226003394/primary_doc.xml"
+    },
+    {
+     "name": "Exhibit 99.2 不可撤銷代理書",
+     "url": "https://www.sec.gov/Archives/edgar/data/1858681/000095014226003394/eh260871635_ex9902.htm"
+    },
+    {
+     "name": "Apollo 8-K（2026-12-30）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1858681/000095014226003393/eh260871525_8k.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001163165-26-000045",
+   "kind": "10-Q",
+   "sym": "COP",
+   "name": "康菲石油",
+   "src": "pool",
+   "cik": 1163165,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1163165/000116316526000045/cop-20260930.htm",
+   "analyzed": "2026-12-31",
+   "verdict": "健康",
+   "one": "油價帶動營收年增 29%、營運現金流 72 億美元；流動性 154 億美元，債務 233 億持平，沒有新風險。",
+   "changes": [
+    "第三季營收 194 億美元，比去年同期 150 億增加 29%，主因平均實現油價每桶 61.4 美元（去年 46.4），產量反而少 97 千桶油當量／日（MBOED）。",
+    "風險因子「沒有重大改變」；內控評估為有效，也沒有 10b5-1 交易計畫異動。",
+    "2026 年新增 LNG 長約與船運等採購承諾約 90 億美元；並於 10 月宣布評估出售挪威與 Teesside 資產（約占 2025 年產量 5%）。",
+    "7 月與 bp 簽約取得伊拉克 Kirkuk 油田合資 42% 權益，預計年底前交割。"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "第三季營收 194.35 億美元（去年 150.31 億），其中價格貢獻 +31.8 億、產量減少 -2.8 億。應收帳款 66.6 億，比年初 44.2 億增加，付款期限一般 30 天內，信用損失準備僅 300 萬美元。",
+     "quote": "typically receive payment within 30 days or less",
+     "where": "營收附註（應收帳款）"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "稅前利潤 59.8 億美元（去年 29.3 億）；生產與營運費用減少 1.92 億，原因寫「效率提升」。",
+     "quote": "primarily due to increased efficiencies",
+     "where": "Item 2 損益分析"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "前九個月營運現金流 189 億美元（去年 155 億）；總流動性 154 億美元，含 55 億未動用的信貸額度（2030 年 2 月到期），無商業本票。",
+     "quote": "we had total liquidity of $15.4 billion",
+     "where": "Item 2 流動性"
+    },
+    {
+     "area": "負債與條款",
+     "text": "債務 233 億美元（年初 234 億），一年內到期 9 億；評等 Fitch A、S&P A-、Moody's A2，展望皆穩定，本季無評等動作。7 月再行銷 6 億美元路易斯安那免稅債，利率 3.0%。",
+     "quote": "no credit rating actions during the three-month period",
+     "where": "Item 2 融資活動、Note 4"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "2026 年 LNG 長約與船運等採購義務增加約 90 億美元；信用狀 3.02 億美元。這是未來要付的固定責任，量大但屬能源業常態。",
+     "quote": "increased future contractual purchase obligations",
+     "where": "Item 2 資本需求"
+    },
+    {
+     "area": "法律與調查",
+     "text": "沒有政府調查或傳票。Note 8 列的是環境清理（應計 2.97 億，年初 2.2 億）、氣候訴訟、加州外海平台拆除令（6 月內政部上訴委員會維持原令，公司將上訴）、Concho 證券集體訴訟（已認證）、委內瑞拉仲裁追討（85 億美元裁決，已收約 7.95 億）。公司稱超出應計的重大影響「機率極低」。",
+     "quote": "it is remote that future costs",
+     "where": "Note 8"
+    },
+    {
+     "area": "風險因子",
+     "text": "中東衝突讓卡達 LNG 投資產量本季仍受限（約占 2025 年產量 4%），資產未受實體損害，公司未發現減損跡象。",
+     "quote": "we have not identified indicators of impairment",
+     "where": "Item 2 概況"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "誤報：該段是 Superfund 場址「由美國環保署調查中」、BSEE 拆除令與氣候訴訟的一般描述；Item 1 法律程序寫沒有超過 100 萬美元門檻的環境程序，沒有傳票或司法部調查（Note 8、Part II Item 1）。"
+    }
+   ],
+   "research": [
+    {
+     "text": "Upstream 報導：公司說明挪威資產出售「尚未做決定」，與 10-Q 『收到主動報價後評估、不滿意就保留』一致。",
+     "src": "Upstream",
+     "url": "https://www.upstreamonline.com/finance/conocophillips-no-decisions-yet-on-possible-norway-asset-sale/2-1-2070248",
+     "date": "2026-11"
+    },
+    {
+     "text": "公司新聞稿：第三季盈餘每股 3.34 美元，季股息調升 11% 至 0.93 美元，與 10-Q 數字相符。",
+     "src": "ConocoPhillips 新聞稿（oilandgas360 轉載）",
+     "url": "https://www.oilandgas360.com/conocophillips-announces-third-quarter-2026-results-and-increases-quarterly-ordinary-dividend-by-11/",
+     "date": "2026-11-05"
+    }
+   ],
+   "spill": "油價上升同時帶動同業現金流；挪威資產若出售，對手是北海買家，對台灣供應鏈無明顯連帶影響。",
+   "watch": "挪威與 Teesside 出售評估的結果，以及 Kirkuk 交割後的資金與政治風險說明。",
+   "sources": [
+    {
+     "name": "COP 10-Q 原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/1163165/000116316526000045/cop-20260930.htm"
+    },
+    {
+     "name": "SEC 申報索引",
+     "url": "https://www.sec.gov/Archives/edgar/data/1163165/000116316526000045/0001163165-26-000045-index.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001213900-26-134057",
+   "kind": "8-K",
+   "sym": "VRNS",
+   "name": "Varonis（資料安全軟體）",
+   "src": "radar",
+   "cik": 1361113,
+   "form": "8-K",
+   "period": "",
+   "filed": "2026-12-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/1361113/000121390026134057/0001213900-26-134057-index.htm",
+   "analyzed": "2026-12-31",
+   "verdict": "留意",
+   "one": "Varonis 12/28 被 Proofpoint（Thoma Bravo 旗下）以每股 49.75 美元現金收購完成，下市；程式標的債務與下市是併購的正常結果。",
+   "changes": [
+    "公司從公開上市變成 Proofpoint 的全資子公司，股票 12/28 起停止在那斯達克交易，並將申請 Form 25 下市與 Form 15 停止申報；之後不再有公開季報、年報。",
+    "舊的 1% 可轉換債（2029 到期）本金 4.6 億美元仍在外流通；轉換權改成只能領現金（每 1,000 美元本金約 733.41 美元），持有人也可要求公司以 100% 本金加應計利息（每 1,000 美元 1,003.72 美元）買回，期限 2027-01-28。",
+    "公司成為 Proofpoint 新發 8.5% 高階有擔保債券（2031 到期，合計 15.7 億美元）的共同擔保人，債務負擔轉到買方的槓桿收購結構，這是原文寫的『連帶擔保、以第一順位抵押』。",
+    "與可轉債搭配的上限買權（capped call，一種避險合約）已終止，由交易對手付現。"
+   ],
+   "findings": [
+    {
+     "area": "其他",
+     "text": "這是 Item 2.01、3.01、5.01 組合：併購完成、下市、控制權轉手。每股現金 49.75 美元，選擇權與限制型股票單位也依此換成現金或延後付款。",
+     "quote": "converted automatically into the right to receive $49.75 in cash",
+     "where": "Introductory Note、Item 2.01"
+    },
+    {
+     "area": "負債與條款",
+     "text": "1% 可轉債 4.6 億美元視為『根本性變更』，持有人有權要求以本金 100% 買回；到期前的轉股權變成領現金。",
+     "quote": "holder will be entitled to receive $733.4095 per $1,000 principal amount",
+     "where": "Exhibit 99.1、Item 1.01"
+    },
+    {
+     "area": "負債與條款",
+     "text": "買方募得 12.5 億美元加 3.2 億美元的 8.5% 有擔保債券（2031/12/1 到期），Varonis 現為擔保人，這代表被收購後的公司要共同承擔買方的高利率債務。",
+     "quote": "unconditionally guaranteed on a senior secured basis by the Company",
+     "where": "Item 1.01 Second Supplemental Secured Notes Indenture"
+    },
+    {
+     "area": "其他",
+     "text": "公開股東的下市與停止申報：此後外界難以取得這家公司的財務資料。",
+     "quote": "file with the SEC a certification on Form 15",
+     "where": "Item 3.01"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "債務被要求提前清償",
+     "read": "確認：可轉債因併購構成根本性變更，持有人可要求買回，但這是契約條款的正常觸發，並非違約（Item 1.01、Exhibit 99.1）。"
+    },
+    {
+     "flag": "收到下市或不符上市規定通知",
+     "read": "誤報（性質）：不是不符規定，而是公司主動請那斯達克停止交易、下市，因為被收購（Item 3.01）。"
+    },
+    {
+     "flag": "公司控制權變動",
+     "read": "確認：Item 5.01，Proofpoint 以現金併購完成。"
+    }
+   ],
+   "research": [
+    {
+     "text": "報導：交易價值約 63 億美元，Proofpoint 於 12/28 完成收購，Ontario Teachers' 與 Lunate 取得 Proofpoint 少數股權。",
+     "src": "Thoma Bravo 新聞稿",
+     "url": "https://www.thomabravo.com/press-releases/proofpoint-completes-acquisition-of-varonis",
+     "date": "2026-12-28"
+    },
+    {
+     "text": "報導：融資含 15.7 億美元 8.5% 有擔保債券與 Thoma Bravo 現金出資；Proofpoint 未公布產品整合時程。",
+     "src": "MLQ.ai 轉述 8-K",
+     "url": "https://mlq.ai/news/proofpoint-closes-63b-varonis-buyout-at-4975-a-share-delists-vrns/",
+     "date": "2026-12-29"
+    }
+   ],
+   "spill": "Varonis 客戶仍由原團隊服務；對同業（資料安全與郵件安全軟體）是整合加速的訊號，對台灣供應鏈沒有明顯直接影響。",
+   "watch": "不再有公開財報；可看 2027-01-28 可轉債買回期限後實際買回金額，與 Proofpoint 的債券報告。",
+   "sources": [
+    {
+     "name": "SEC 8-K 申報索引",
+     "url": "https://www.sec.gov/Archives/edgar/data/1361113/000121390026134057/0001213900-26-134057-index.htm"
+    },
+    {
+     "name": "8-K 附件 99.1 可轉債持有人通知",
+     "url": "https://www.sec.gov/Archives/edgar/data/1361113/000121390026134057/ea031663401ex99-1.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001628280-26-072198",
+   "kind": "10-Q",
+   "sym": "OXY",
+   "name": "西方石油",
+   "src": "pool",
+   "cik": 797468,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/797468/000162828026072198/oxy-20260930.htm",
+   "analyzed": "2026-12-31",
+   "verdict": "留意",
+   "one": "九個月還債 104 億美元、負債降到約 100 億；但 25 億美元的 Tronox 稅務官司仍未判。",
+   "changes": [
+    "負債從 2025 年底約 204 億美元降到約 100 億美元，年化利息從約 12.4 億降到約 6.55 億（MD&A 流動性）。",
+    "第三季石油與天然氣部門稅前獲利 25.56 億美元，比第二季少 10%；中游與行銷部門只剩 5,500 萬美元，第二季是 13.38 億（Waha 到墨西哥灣沿岸的天然氣價差縮小、原油銷售時點）。",
+    "新增：公司說打算在第四季開始向美國國稅局存入款項，以減少 Tronox 案利息繼續累積（Note 8）。",
+    "風險因子沒有改動；內控評為有效、無變更（Item 1A、Item 4）。"
+   ],
+   "findings": [
+    {
+     "area": "負債與條款",
+     "text": "前九個月用出售 OxyChem 的稅後款約 79 億美元加營運現金，還掉約 104 億美元債務；未償債務約 100 億美元，2026 年沒有到期，2027 年 4,800 萬、2029 年 3.52 億，其餘 96 億在 2029 年之後。信用評等 Moody's Baa3、Fitch BBB、標普 BB+（標普仍低於投資等級）。",
+     "quote": "has no debt maturities due in 2026, $48 million in 2027",
+     "where": "Item 2 流動性、債務段"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "持續營運的營運現金流 106 億美元（去年同期 72 億）；資本支出 45 億美元；現金 39 億美元，另有 42 億美元循環信用額度，目前沒借。已停業的 OxyChem 部門營運現金流出 14 億美元，主要是出售後的稅款。",
+     "quote": "no borrowings outstanding under the Company's RCF",
+     "where": "Item 2 Sources and Uses of Cash"
+    },
+    {
+     "area": "法律與調查",
+     "text": "Tronox 稅務案：子公司 Anadarko 2015 年付了 52 億美元和解金並扣抵稅額，美國稅務法院尚未判決。若敗訴，要退回約 14 億美元稅款加 11 億美元利息，合計約 25 億美元；財報沒有再提列費用，因為稅與息已列在負債。",
+     "quote": "would be required to repay approximately $1.4 billion in federal and state taxes",
+     "where": "Note 8 Tax Matters and Disputes"
+    },
+    {
+     "area": "擔保與承諾",
+     "text": "出售 OxyChem 給波克夏時，公司保留舊廠址的環境責任，並為賠償義務向波克夏出具保證。環境整治負債 18.42 億美元（149 個場址，其中停業部門 16.63 億），公司估計可能再多出最多 19 億美元。",
+     "quote": "entered into a guaranty in favor of Berkshire Hathaway",
+     "where": "Note 1、Note 7"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "第三季原油衍生品（避險合約）損失 1.87 億美元，行銷部門衍生品損失 2.54 億美元；九個月原油避險損失合計 4.21 億美元。避險合約是 2 月簽的，每天 10 萬桶、下限 55 美元、平均上限 75.89 美元，只涵蓋 2026 年。",
+     "quote": "floor WTI price of $55.00 per barrel and a weighted average ceiling WTI price of $75.89",
+     "where": "Note 5 Derivatives"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "第三季淨銷售 66 億美元，比第二季 81 億少；美國天然氣實現價格第三季 1.61 美元、第二季是負 1.48 美元，反映二疊紀盆地管線瓶頸。九個月淨銷售 199 億美元，高於去年同期 165 億。",
+     "quote": "Net sales decreased to $6.6 billion",
+     "where": "Item 2 Selected Statements of Operations Items"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "誤報：司法部（DOJ）出現在 Note 7 的 Lower Passaic River 超級基金場址，是舊案的和解判決，不是新的調查或傳票；Item 1 法律訴訟與 Note 8 都沒有提到傳票，應變準備金不重大。"
+    }
+   ],
+   "research": [
+    {
+     "text": "公司在 11 月 9 日財報說明會表示第三季還本 18 億美元，全年累計 104 億美元，季末現金 39 億美元；債務目標是降到約 60 億美元（約相當於油價 50 美元時債務對 EBITDA 約 1 倍）。",
+     "src": "Zacks",
+     "url": "https://www.zacks.com/stock/news/3027765/occidental-q3-earnings-call-centers-on-debt-cuts-and-cash-flow",
+     "date": "2026-11-09"
+    },
+    {
+     "text": "公司新聞稿公布 2026 年第三季結果（此處只讀到搜尋摘要，數字以申報原文為準）。",
+     "src": "Energy-pedia（公司新聞稿轉載）",
+     "url": "https://www.energy-pedia.com/news/general/occidental-announces-q3-2026-results-206019",
+     "date": "2026-11-09"
+    }
+   ],
+   "spill": "沒有明顯連帶影響；原油價格走低會同時壓低本季營收，美國二疊紀盆地天然氣價差與管線瓶頸會影響當地其他生產商。",
+   "watch": "美國稅務法院何時判決 Tronox 案，以及第四季開始存入國稅局的金額。",
+   "sources": [
+    {
+     "name": "OXY 2026 年第三季 10-Q",
+     "url": "https://www.sec.gov/Archives/edgar/data/797468/000162828026072198/oxy-20260930.htm"
+    },
+    {
+     "name": "本站申報節錄",
+     "url": "https://wallstreet-sentinel.pages.dev/tenq/0001628280-26-072198.json"
+    },
+    {
+     "name": "Zacks 財報說明會摘要",
+     "url": "https://www.zacks.com/stock/news/3027765/occidental-q3-earnings-call-centers-on-debt-cuts-and-cash-flow"
+    }
+   ]
+  },
+  {
+   "acc": "0001652044-26-000091",
+   "kind": "8-K",
+   "sym": "GOOGL",
+   "name": "Alphabet（Google 母公司）",
+   "src": "radar",
+   "cik": 1652044,
+   "form": "8-K",
+   "period": "",
+   "filed": "2026-12-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000091/0001652044-26-000091-index.htm",
+   "analyzed": "2026-12-31",
+   "verdict": "留意",
+   "one": "Google 測試環境被入侵，攻擊者取走 Gemini 4 兩個版本的程式碼；未見客戶資料外洩。",
+   "changes": [
+    "Alphabet 首次依 Item 1.05（重大資安事件）申報：12 月 24～25 日一個獨立的雲端測試環境被入侵。",
+    "公司說沒有模型被竄改、沒有內部人涉案、沒有客戶、使用者或訓練資料被存取，產品與營運照常。",
+    "公司已封鎖攻擊者，並與執法單位合作追查。"
+   ],
+   "findings": [
+    {
+     "area": "其他",
+     "text": "攻擊者利用與員工憑證（登入帳密）有關的漏洞，進入裝有 Gemini 模型的獨立雲端測試環境，取得 Gemini 4 Hydrogen 與 Gemini 4 Carbon 兩個版本的程式碼複本。",
+     "quote": "obtain copies of code from versions of two widely available AI models",
+     "where": "8-K Item 1.05"
+    },
+    {
+     "area": "其他",
+     "text": "公司稱沒有看到攻擊者接觸其他模型，包括尚未發表的下一代模型；這是公司自己的說法，原文沒有附調查報告。",
+     "quote": "no indication that the perpetrator accessed its other models",
+     "where": "8-K Item 1.05"
+    },
+    {
+     "area": "內控與會計師",
+     "text": "原文沒有寫金額、財務影響，也沒有寫是否已對公司造成重大影響；只講事件經過與已採取的動作。",
+     "quote": "products and operations continue to operate normally",
+     "where": "8-K Item 1.05"
+    },
+    {
+     "area": "法律與調查",
+     "text": "公司正與執法單位調查並追查攻擊者；原文沒有提到客戶通報、監管調查或訴訟。",
+     "quote": "working with law enforcement to investigate the incident",
+     "where": "8-K Item 1.05"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "重大資安事件",
+     "read": "確認：8-K 第 1.05 項標題即為 Material Cybersecurity Incidents，內容為測試環境被入侵、程式碼被複製。但公司同時寫明未見客戶資料外洩、營運正常。"
+    }
+   ],
+   "research": [
+    {
+     "text": "查無這次事件的獨立報導；搜尋只找到 2026 年 9 月 Gemini 在第三方測試中誤入三家公司的舊新聞，是不同事件。",
+     "src": "Axios",
+     "url": "https://axios.com/2026/09/19/google-safety-incidents-testing-hacks",
+     "date": "2026-09-19"
+    }
+   ],
+   "spill": "直接連帶影響目前沒有明顯證據；若程式碼被用於仿製或找弱點，才可能影響使用 Gemini 的雲端客戶，原文沒有這樣寫。",
+   "watch": "2027 年第一季 10-K／10-Q 是否說明事件的財務影響、後續調查結果，以及有無新增風險因子。",
+   "sources": [
+    {
+     "name": "SEC 申報索引（Alphabet 8-K）",
+     "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000091/0001652044-26-000091-index.htm"
     }
    ]
   }
