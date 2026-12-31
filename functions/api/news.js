@@ -35,6 +35,10 @@ const FEEDS = [
   // use" (12/2) sent CRWD/PANW/NET up ~9–11% the next morning, and no feed here carried it — only CNA's retelling a day later.
   // CISA's RSS is the official copy (its pubDate uses a 2-digit year, "02 Dec 26"; Date.parse reads it as 2026, see the test).
   { s: "美國資安署 CISA", o: "cisa", u: "https://www.cisa.gov/news.xml", lang: "en", off: true, all: true },
+  // added 2026-12-31 (Gemini evening run): the 15% / 30% refined-copper tariff was signed 12/30 and posted here at 02:39 UTC; Shanghai
+  // copper went limit-up, yet this page only had it once the news desks wrote it up.  The title says "Adjust Imports of Copper", never
+  // "tariff", so TAGS lists that wording.  Not `all`: nominations and commemorative days are dropped.
+  { s: "白宮公告", o: "wh", u: "https://www.whitehouse.gov/presidential-actions/feed/", lang: "en", off: true },
   // added 2026-12-22: NIST writes the post-quantum standards (IR 8547 transition guide 10/27) behind the 12/21 Taiwan 網通 rally.
   // Its news feed is mostly lab science, so only tagged items are kept (not `all`).  NSA's own RSS answers 403 to programs: not used.
   { s: "美國標準局 NIST", o: "nist", u: "https://www.nist.gov/news-events/news/rss.xml", lang: "en", off: true },
@@ -77,7 +81,8 @@ export const TAGS = [
   ["台股", ["台股", "加權指數", "台積電", "櫃買", "金管會", "融券", "借券", "放空", "平盤以下", "國安基金", "TSMC", "Taiwan stocks"]],
   // 11-21 self-review: topics the user's Taiwan / AI-chain view depends on but no tag kept (a general feed drops untagged headlines)
   ["兩岸", ["台海", "兩岸", "解放軍", "共軍", "軍演", "海警", "Taiwan Strait", "PLA", "cross-strait"]],
-  ["礦產", ["稀土", "鎵", "鍺", "銻", "關鍵礦產", "rare earth", "rare earths", "mineral exports", "gallium", "germanium", "antimony", "critical minerals"]],
+  ["礦產", ["稀土", "鎵", "鍺", "銻", "關鍵礦產", "rare earth", "rare earths", "mineral exports", "gallium", "germanium", "antimony", "critical minerals",
+            "銅價", "精煉銅", "銅關稅", "期銅", "copper"]],   // 12-31: market_now() shows copper futures for this tag
   ["電力", ["電網", "核能", "核電", "電價", "小型模組化反應爐", "nuclear power", "nuclear energy", "nuclear plant", "nuclear reactor", "SMR", "power grid",
             "electricity demand", "power demand"]],   // not bare "nuclear" (Iran's programme) or "utilities"
   ["記憶體", ["記憶體", "DRAM", "HBM", "NAND", "memory chip", "memory chips", "Micron", "SK Hynix", "Samsung Electronics",
@@ -89,7 +94,7 @@ export const TAGS = [
   ["黃金", ["黃金", "金價", "gold"]],
   ["科技", ["AI", "人工智慧", "輝達", "晶片", "半導體", "Nvidia", "chip", "chips", "semiconductor", "TSMC", "credit limit", "credit limits", "neocloud", "CoreWeave",
             "資料中心", "算力", "data center", "data centers", "data centre", "data centres", "computing power"]],
-  ["地緣", ["關稅", "制裁", "戰爭", "飛彈", "台海", "古巴", "哈瓦那", "委內瑞拉", "Cuba", "Havana", "Venezuela", "伊朗", "以色列", "中東", "荷姆茲", "烏克蘭", "俄羅斯", "tariff", "tariffs", "sanction",
+  ["地緣", ["關稅", "制裁", "戰爭", "飛彈", "台海", "古巴", "哈瓦那", "委內瑞拉", "Cuba", "Havana", "Venezuela", "伊朗", "以色列", "中東", "荷姆茲", "烏克蘭", "俄羅斯", "tariff", "tariffs", "adjust imports", "adjusting imports", "Section 232", "sanction",
             "sanctions", "war", "missile", "invasion", "strike", "strikes", "airstrike", "ceasefire", "Iran", "Iranian", "Israel", "Middle East", "Hormuz", "Ukraine", "Russia"]],
   // 11-21: one week, three stories of the same thread (BIS rule on remote chip use, TSMC curbing Chinese designers, Cursor and
   // Chinese AI models) — US–China tech decoupling gets its own tag
@@ -271,6 +276,7 @@ export const TOPICS = [
   ["產油國", "a", ["OPEC", "沙烏地", "Saudi"]],
   ["原油", "m", ["油價", "原油", "oil", "crude", "Brent"]],
   ["黃金", "m", ["黃金", "金價", "gold"]],
+  ["銅", "m", ["銅價", "精煉銅", "銅關稅", "期銅", "copper"]],           // 12-31: "Copper Jumps After U.S. Imposes New Tariff" paired with nothing
   ["美債", "m", ["公債", "殖利率", "美債", "Treasury", "Treasuries", "yields", "bond market"]],
   ["美元", "m", ["美元", "匯率", "日圓", "dollar", "yen"]],
   ["股市", "m", ["美股", "台股", "股市", "標普", "那斯達克", "道瓊", "stocks", "Wall Street", "S&P 500", "Nasdaq", "Dow"]],

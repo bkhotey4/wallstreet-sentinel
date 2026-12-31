@@ -136,6 +136,14 @@ const cuba = [it("Trump says US has launched ‘precision strike’ on Cuba", "f
 bs = bursts(cuba, T0 + 30 * 60, NAMES, LAB);
 assert.ok(bs.length === 1 && bs[0].key === "攻擊+古巴" && bs[0].n === 4 && bs[0].tags.includes("地緣"), JSON.stringify(bs));
 assert.deepEqual(sigs("Mark Cuban warns on AI stocks after dock workers strike", mm), []);
+// 12-31: the copper proclamation, real titles. The White House wording has no "tariff"; nominations carry no tag; copper + tariff is one burst
+assert.ok(tag("Further Strengthening Actions Taken to Adjust Imports of Copper into the United States").includes("地緣"));
+assert.ok(tag("ADJUSTING IMPORTS OF ANTHRACITE COAL INTO THE UNITED STATES").includes("地緣"));
+assert.deepEqual(tag("Nominations Sent to the Senate"), []);
+assert.deepEqual(sigs("Copper Jumps After U.S. Imposes New Tariff", mm), ["關稅+銅"]);
+bs = bursts([it("Copper Jumps After U.S. Imposes New Tariff", "wsj", 0), it("Copper prices surge as Trump puts 15% tariff on refined product", "cnbc", 9),
+  it("美對精煉銅課關稅 銅價飆漲", "cna", 20, "zh")], T0 + 30 * 60, NAMES, LAB);
+assert.ok(bs.length === 1 && bs[0].key === "關稅+銅" && bs[0].n === 3 && bs[0].tags.includes("礦產"), JSON.stringify(bs));
 // central banks: an unscheduled or emergency release is flagged; routine ones and a statement on a meeting day are not
 import { cbSurprise } from "../functions/api/news.js";
 const cb = (t, o, ts) => ({ t, o, off: true, ts: ts || Date.parse("2026-11-16T15:00:00Z") / 1000 });

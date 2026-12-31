@@ -202,12 +202,19 @@ def test_personal_data_leak():
     assert "cyber" not in T.match("德州電網取消 18 個資料中心專案的接電資格")
 
 
+def test_white_house_wording():
+    """12-31: the copper tariff proclamation never says tariff."""
+    assert "tariffs" in T.match("Further Strengthening Actions Taken to Adjust Imports of Copper into the United States")
+    assert "tariffs" not in T.match("Nominations Sent to the Senate")
+
+
 def test_short_zh_keywords_reviewed():
     new = sorted({w for _tid, _zh, ws, _a, _w in T.THREADS for w in ws if not T.ASCII.match(w) and len(w) <= 2} - SHORT_ZH_REVIEWED)
     assert not new, f"short Chinese keywords not reviewed against the archive: {new}"
 
 
 if __name__ == "__main__":
+    test_white_house_wording()
     test_personal_data_leak()
     test_short_zh_keywords_reviewed()
     test_cross_strait_no_false_blockade()

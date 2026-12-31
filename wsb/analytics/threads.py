@@ -110,7 +110,9 @@ THREADS = [
     ("tariffs", "關稅與貿易協定",
      ["關稅", "對等關稅", "301條款", "301 條款", "301調查", "232條款", "232 條款", "貿易協定", "貿易談判", "經貿", "產能過剩",
       "tariff", "tariffs", "Section 301", "Section 232", "Section 122", "USTR", "trade deal", "trade deals", "trade war", "reciprocal trade",
-      "overcapacity", "duties", "levies"],
+      "overcapacity", "duties", "levies",
+      # 12-31: White House proclamations say "Adjust(ing) Imports of Copper / Coal", never "tariff"
+      "Adjust Imports", "Adjusting Imports"],
      [("TWD=X", "美元兌新台幣"), ("^TWII", "台股加權"), ("DX-Y.NYB", "美元指數")],
      "美國關稅稅率與各國貿易協定，決定台灣出口的成本與新台幣；也會經由進口物價推高美國通膨。"),
     # 11-26: 永豐銀遭駭盜轉（11/5 起、418 人 4,176 萬元，金管會召 76 家資安長）、11/13 微軟大當機後台股資安股十多檔漲停，網站一個字都沒寫
