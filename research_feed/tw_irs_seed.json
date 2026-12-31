@@ -1,5 +1,5 @@
 {
-"fetched": "2026-12-31 10:42",
+"fetched": "2026-12-31 13:45",
 "source": "公開資訊觀測站法人說明會一覽表",
 "rows": [
 {
@@ -10955,6 +10955,17 @@
 "place": "JW Marriott Hotel Hong Kong",
 "summary": "本公司受邀參加Daiwa Industrials Conference 2027，就本公司已公開發布之財務數字、經營績效等相關資訊做說明。",
 "kind": "券商論壇",
+"board": "上市",
+"slides": true
+},
+{
+"code": "2884",
+"name": "玉山金",
+"date": "2027-01-06",
+"time": "13:00",
+"place": "新加坡、香港",
+"summary": "2026年第3季財業務資訊",
+"kind": "自辦法說",
 "board": "上市",
 "slides": true
 },
