@@ -105,8 +105,9 @@ export const TAGS = [
   ["就業物價", ["通膨", "物價", "CPI", "就業", "非農", "失業", "inflation", "jobs", "payrolls", "unemployment"]],
   // 12-22 blind-spot review: 網通股 (中磊、智易、啟碁、合勤控、普萊德) went limit-up 12/21 and 12/22 on the US post-quantum (PQC)
   // rules (NSA advisory 12/2, CNSA 2.0 purchases from 2027-01-01) and no tag kept those headlines, so the general feeds dropped them.
+  // 12-31: 「MyData逾45萬戶戶籍資料疑外洩」 (Taiwan's ministry, 12/29; 資安股 limit-up on 12/30) had none of the words.  Not bare 外洩 (gas leaks) nor 個資 (「18 個資料中心」).
   // Same words as the 資安 thread in wsb/analytics/threads.py; not bare "hack" / "breach" (sports and politics noise).
-  ["資安", ["資安", "駭客", "遭駭", "網攻", "勒索軟體", "後量子", "抗量子", "量子密碼", "密碼學", "網通", "cybersecurity", "cyberattack",
+  ["資安", ["資安", "駭客", "遭駭", "網攻", "勒索軟體", "後量子", "抗量子", "量子密碼", "密碼學", "網通", "個資外洩", "個資恐", "個資遭", "個資可能", "個資疑", "戶籍資料", "MyData", "cybersecurity", "cyberattack",
            "cyberattacks", "hackers", "hacked", "ransomware", "data breach", "zero-day", "post-quantum", "PQC", "quantum-safe", "CNSA",
            "cryptography", "encryption"]],
 ];

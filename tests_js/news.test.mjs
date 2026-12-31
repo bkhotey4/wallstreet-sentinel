@@ -264,3 +264,8 @@ console.log("news tests 2 ok");
   assert.equal(await fillItems(f, w, async () => { throw new Error("timeout"); }), f);
 }
 console.log("news 12-30 ok");
+
+// 12-31: Taiwan's MyData leak had no tag; bare 個資 would match 「18 個資料中心」
+assert.ok(tag("MyData逾45萬戶戶籍資料疑外洩 數發部致歉、明起開放查詢").includes("資安"));
+assert.ok(!tag("德州電網取消 18 個資料中心專案的接電資格").includes("資安"));
+console.log("news 12-31 ok");

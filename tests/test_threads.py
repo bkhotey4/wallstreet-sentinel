@@ -195,12 +195,20 @@ SHORT_ZH_REVIEWED = {
 }
 
 
+def test_personal_data_leak():
+    """12-31: Taiwan's MyData leak (45.9 萬戶) matched nothing; bare 個資 would match 「18 個資料中心」."""
+    assert "cyber" in T.match("MyData逾45萬戶戶籍資料疑外洩 數發部致歉、明起開放查詢")
+    assert "cyber" in T.match("洲網路商城遭網攻 1.8萬筆顧客個資可能外洩")
+    assert "cyber" not in T.match("德州電網取消 18 個資料中心專案的接電資格")
+
+
 def test_short_zh_keywords_reviewed():
     new = sorted({w for _tid, _zh, ws, _a, _w in T.THREADS for w in ws if not T.ASCII.match(w) and len(w) <= 2} - SHORT_ZH_REVIEWED)
     assert not new, f"short Chinese keywords not reviewed against the archive: {new}"
 
 
 if __name__ == "__main__":
+    test_personal_data_leak()
     test_short_zh_keywords_reviewed()
     test_cross_strait_no_false_blockade()
     test_ai_credit()

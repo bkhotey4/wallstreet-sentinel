@@ -115,7 +115,7 @@ THREADS = [
      "美國關稅稅率與各國貿易協定，決定台灣出口的成本與新台幣；也會經由進口物價推高美國通膨。"),
     # 11-26: 永豐銀遭駭盜轉（11/5 起、418 人 4,176 萬元，金管會召 76 家資安長）、11/13 微軟大當機後台股資安股十多檔漲停，網站一個字都沒寫
     ("cyber", "資安事件與資安股",
-     ["駭客", "遭駭", "資安", "網攻", "網路攻擊", "個資外洩", "資料外洩", "勒索軟體", "盜轉", "微軟當機", "系統當機", "cyberattack", "cyber attack",
+     ["駭客", "遭駭", "資安", "網攻", "網路攻擊", "個資外洩", "個資恐", "個資遭", "個資可能", "個資疑", "戶籍資料", "MyData", "資料外洩", "勒索軟體", "盜轉", "微軟當機", "系統當機", "cyberattack", "cyber attack",
       "cyberattacks", "hack", "hacked", "hackers", "data breach", "breach", "ransomware", "service outage", "system outage", "CrowdStrike",
       "Palo Alto Networks", "zero-day",
       # 12-04: ONCD/NSA/CISA 12/2 「AI 已影響部分現行加密」— the encryption angle said neither "hack" nor "breach"
