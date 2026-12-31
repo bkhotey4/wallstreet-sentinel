@@ -442,6 +442,18 @@ def _china():
     return _ts(d.get("ts")), ((d.get("mkt") or {}).get("CNY=X") or {}).get("asof")
 
 
+def _cnpmi():
+    """Data date = the last day of the newest month (the release comes out on or right after it)."""
+    try:
+        import calendar
+        from wsb.data import cn_pmi as CP
+        d = CP.load()
+        k = max(d.get("rows") or {})
+    except Exception:  # noqa: BLE001
+        return None, None
+    return _ts(d.get("ts")), f"{k}-{calendar.monthrange(int(k[:4]), int(k[5:]))[1]:02d}"
+
+
 def _rulings():
     try:
         from wsb.data import rulings as RL
@@ -904,6 +916,7 @@ SOURCES: Dict[str, Tuple[str, str, Callable[[object], Src], int]] = {
     "forced": ("Yahoo 日線（指數成交量、趨勢）＋聯準會金融帳 Z.1", "Yahoo daily + Fed Z.1", lambda e: _forced(), 4),
     "korea": ("韓國關稅廳出口快報", "Korea Customs Service", lambda e: _korea(), 15),
     "china": ("FRED（OECD 中國貿易）＋IMF 世界經濟展望＋Yahoo 行情", "FRED / IMF WEO / Yahoo", lambda e: _china(), 5),
+    "cnpmi": ("中國國家統計局 PMI 新聞稿", "NBS China PMI release", lambda e: _cnpmi(), 36),   # monthly; February's comes out on 3/1
     "rulings": ("最高法院判決頁＋SEC／CFTC／司法部新聞稿", "Supreme Court + SEC / CFTC / DOJ releases", lambda e: _rulings(), 30),
     "xcal": ("紐約證交所規則＋證交所市場開休市日期", "NYSE rules + TWSE holiday schedule", lambda e: _xcal(), 30),
     "distress": ("SEC 財報（資產負債與獲利，企業危機雷達用）", "SEC filings (balance sheet, earnings)", lambda e: _corpfund(), 130),   # 11-30: same cache as corpfund
@@ -1032,7 +1045,7 @@ MAX_AGE_H["darkpool"] = 24 * 5             # 11-23: its check time is the archiv
 
 CARD.update({                               # cards that had fallen back to their tab's sources (11-08 audit)
     "sec_outlook_hero": ["ssi", "fred", "px"], "sec_outlook_dims": ["ssi", "fred", "px"], "sec_outlook_mini": ["ssi", "fred", "px"],
-    "sec_intel": ["news", "px", "ssi"], "sec_real_economy": ["fred", "sec"], "sec_energy_chain": ["px", "fred", "twfuel"], "sec_chokepoints": ["ports", "px"], "sec_fed_speeches": ["fedspeech", "fred"], "sec_fiscal": ["fiscal"], "sec_index_events": ["forced"], "sec_mech_funds": ["forced"], "sec_rebalance": ["forced", "px"], "sec_exchange_cal": ["xcal"], "sec_korea_exports": ["korea"], "sec_china": ["china"], "sec_rulings": ["rulings", "px"], "sec_maturity_wall": ["corpfund", "fred"], "sec_share_supply": ["corpfund"], "sec_fed_register": ["fedreg", "px"], "sec_research_press": ["respress", "px"], "sec_mem_spot": ["memspot"], "sec_freight": ["freight", "px"], "sec_ai_projects": ["aiproj"], "sec_macro_map": ["fred", "px"], "sec_policy_calendar": ["fedreg"], "sec_rate_pressure": ["fred", "px"],
+    "sec_intel": ["news", "px", "ssi"], "sec_real_economy": ["fred", "sec"], "sec_energy_chain": ["px", "fred", "twfuel"], "sec_chokepoints": ["ports", "px"], "sec_fed_speeches": ["fedspeech", "fred"], "sec_fiscal": ["fiscal"], "sec_index_events": ["forced"], "sec_mech_funds": ["forced"], "sec_rebalance": ["forced", "px"], "sec_exchange_cal": ["xcal"], "sec_korea_exports": ["korea"], "sec_china": ["china", "cnpmi"], "sec_rulings": ["rulings", "px"], "sec_maturity_wall": ["corpfund", "fred"], "sec_share_supply": ["corpfund"], "sec_fed_register": ["fedreg", "px"], "sec_research_press": ["respress", "px"], "sec_mem_spot": ["memspot"], "sec_freight": ["freight", "px"], "sec_ai_projects": ["aiproj"], "sec_macro_map": ["fred", "px"], "sec_policy_calendar": ["fedreg"], "sec_rate_pressure": ["fred", "px"],
 })
 
 

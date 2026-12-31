@@ -346,10 +346,18 @@ def cn_tiles(now: datetime, d: dict = None) -> list:
 
 def _cn_tile(r: dict) -> str:
     from html import escape
+    last = ""
+    if r["stat"] == "cn_pmi":
+        try:
+            from wsb.data import cn_pmi as CP
+            pv = CP.view()
+            last = f'<div class="small">{T("上次", "Last")}（{int(pv["ym"][5:])} 月）：{pv["cur"]["mfg"]:.1f}</div>' if pv else ""
+        except Exception:  # noqa: BLE001
+            last = ""
     return (f'<div class="ect"><div class="ecn">{T(escape(r["zh"]), "China data")}</div>'
             f'<div class="ecc" data-ts="{r["ts"]}">{r["days"]} {T("天", "d")}</div>'
             f'<div class="small muted">{T("台北", "Taipei")} {r["tpe"][5:]}</div>'
-            f'<div class="small">{T(CN_WHY.get(r["stat"], ""), "")}</div>'
+            f'{last}<div class="small">{T(CN_WHY.get(r["stat"], ""), "")}</div>'
             f'<div class="small"><a href="{escape(r["src"])}" target="_blank" rel="noopener">{T("中國國家統計局發布日程（預定，可能調整）", "NBS calendar")}</a></div></div>')
 
 

@@ -9,6 +9,7 @@
 判斷「離職／任命／薪酬」與職位（執行長、財務長…）只看申報原文第 5.02 項開頭的文字，判斷不出來就只寫「高層人事異動」。"""
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import re
@@ -89,6 +90,62 @@ async def mw_new(watch: Dict[str, list], now: float, get=None) -> List[Dict]:
         if parse_mw(prev):
             continue                                   # said so before: not new
         out.append({**r, "ts": int(d)})
+    return out
+
+
+# 12-31 (backlog 12-28): Super Micro's proxy (PRE 14A 12-14, DEF 14A 12-23) asks holders to lift the authorized common shares from
+# 1.0 to 1.75 billion; no 8-K is filed for that, so nothing told the user.  SEC full-text search on the standard phrases, watched
+# companies only, and only when the text itself gives "from N to M" shares (Lam's 2026-09-24 proxy has the phrase, no numbers).
+# Replay 2026-09-01 -> 12-31, 192 companies: 1 alert.  A DEF 14A that repeats its own PRE 14A is not a second alert.
+AU_QS = ('"increase the number of authorized shares"', '"increase in the number of authorized shares"',
+         '"increase in authorized shares"', '"increase the total number of authorized shares"')
+AU_FORMS = ("PRE 14A", "DEF 14A")
+AU_EVERY_S = 6 * 3600
+AU_BUDGET_S = 12
+_AU_RX = re.compile(r"(?i)authorized[^.;]{0,160}?\bfrom\s+(\d[\d,]{6,})\s+(?:shares\s+)?to\s+(\d[\d,]{6,})")
+
+
+def authorized_of(text: str) -> Optional[Dict[str, int]]:
+    """{"from": N, "to": M} when a proxy asks to raise the authorized shares; None otherwise (a cut, or no numbers)."""
+    for m in _AU_RX.finditer(text or ""):
+        a, b = (int(x.replace(",", "")) for x in m.groups())
+        if b > a:
+            return {"from": a, "to": b}
+    return None
+
+
+def shares_zh(n: int) -> str:
+    return f"{n / 1e8:,.4g} 億股" if n >= 1e8 else f"{n / 1e4:,.0f} 萬股"
+
+
+async def au_new(watch: Dict[str, list], now: float, get=None, text=None) -> List[Dict]:
+    """Watched companies whose proxy of the last 4 days asks for more authorized shares, first time in 90 days."""
+    get = get or (lambda params: http.get(EFTS, kind="json", headers=HDR, params=params, timeout=8, retries=2))     # answers 500 now and then
+    text = text or (lambda url: http.get(url, kind="text", headers=HDR, timeout=8, retries=0))
+
+    async def find(a: float, b: float, cik: str = "") -> Dict[str, Dict]:
+        base = {"forms": ",".join(AU_FORMS), "dateRange": "custom", "startdt": _ymd(a), "enddt": _ymd(b), **({"ciks": f"{int(cik):010d}"} if cik else {})}
+        got: Dict[str, Dict] = {}
+        for js in await asyncio.gather(*(get({"q": q, **base}) for q in AU_QS)):
+            if "hits" not in (js or {}):
+                raise ValueError("SEC full-text search gave no result list")     # an error answer is not "none found"
+            for h in (js["hits"] or {}).get("hits") or []:
+                src, (acc, _, fn) = h.get("_source") or {}, str(h.get("_id") or "").partition(":")
+                c = str(int((src.get("ciks") or ["0"])[0]))
+                if acc and fn and src.get("form") in AU_FORMS and c in watch:
+                    got.setdefault(acc, {"cik": c, "acc": acc, "form": src["form"], "date": src.get("file_date") or "",
+                                         "url": f"https://www.sec.gov/Archives/edgar/data/{c}/{acc.replace('-', '')}/{fn}"})
+        return got
+
+    out = []
+    for r in (await find(now - 4 * 86400, now)).values():
+        n = authorized_of(_text(await text(r["url"])))
+        if not n:
+            continue
+        d = datetime.strptime(r["date"], "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp() if r["date"] else now
+        if any(x["acc"] != r["acc"] for x in (await find(d - 90 * 86400, d, r["cik"])).values()):
+            continue                                     # the preliminary version already said it
+        out.append({**r, "ts": int(d), "sh_from": n["from"], "sh_to": n["to"]})
     return out
 
 
@@ -249,6 +306,12 @@ def holder_move(form: str, pct: Optional[float], prev: Optional[float]) -> Dict:
         cross = any(min(pct, prev) < b <= max(pct, prev) for b in (10, 20))
         return {"moved": True, "sev13": 3 if abs(pct - prev) >= 2 or cross else 2}
     return {"moved": False}
+
+
+def alert_ts(a: Dict) -> float:
+    """When the alert could first be sent.  Full-text search gives only the filing DATE (midnight UTC), and the search runs every
+    6 hours, so those alerts were always older than the 6-hour push limit and never reached Discord (found 12-31, "MW" since 12-05)."""
+    return a.get("found") or a["ts"]
 
 
 def listed_only(a: Dict) -> bool:
@@ -510,6 +573,8 @@ def severity(a: Dict) -> int:
         return 4 if set(a.get("flags") or []) & {"重大內控缺失", "調查中", "先前結論不可再信賴", "可能重編財報"} else 3
     if item == "MW":
         return 4
+    if item == "AUTH":                           # a ceiling, not an issue: worth knowing, not an emergency
+        return 2
     if item != "5.02":
         return SEV.get(item, 4)
     return (2 if re.search("離職|復職", t) else 0) + (1 if re.search(r"執行長|財務長|董事長", t) else 0)
@@ -540,6 +605,9 @@ def title_of(sym: str, zh: str, k: Dict[str, str], item: str = "5.02") -> str:
     if item == "MW":
         return (f"SEC 申報：{zh}（{sym}）{MW_FORMS.get(k.get('form', ''), '財報')}寫明「揭露控制與程序沒有效」"
                 "（通常代表找到重大內控缺失；這家公司前一年的財報沒這樣寫）")
+    if item == "AUTH":
+        return (f"SEC 申報：{zh}（{sym}）請股東投票，把可發行股數上限從 {shares_zh(k['sh_from'])}提高到 {shares_zh(k['sh_to'])}"
+                "（委託書；這是上限，不等於馬上發新股，但日後增資或發可轉債會更容易稀釋持股）")
     if item == "1.01M":
         who =f"（對象：{k['party']}）" if k.get("party") else ""
         return f"SEC 申報：{zh}（{sym}）簽訂併購協議{who}（8-K 第 1.01 項；交易還要股東與主管機關核准）"
@@ -708,13 +776,26 @@ async def refresh(watch: Dict[str, list], now: float = 0, budget_s: float = 30, 
                 hit = watch[r["cik"]]
                 if r["acc"] not in alerts:
                     k = {"what": "", "seat": "", "form": r["form"]}
-                    alerts[r["acc"]] = {"acc": r["acc"], "ts": max(r["ts"], int(now) - KEEP_S + 3600), "sym": hit[0], "zh": hit[1],
+                    alerts[r["acc"]] = {"acc": r["acc"], "ts": max(r["ts"], int(now) - KEEP_S + 3600), "found": int(now), "sym": hit[0], "zh": hit[1],
                                         "url": r["url"], **k, "item": "MW", "v": KIND_V, "t": title_of(hit[0], hit[1], k, "MW")}
             mw_ts = int(now)
     except Exception as e:  # noqa: BLE001
         log.info("SEC material-weakness search: %s", e)
+    au_ts = int(st.get("au_ts") or 0)
+    if now - au_ts >= AU_EVERY_S and time.monotonic() - t0 <= budget_s:        # 委託書要求提高可發行股數：6 小時一次
+        try:
+            for r in await asyncio.wait_for(au_new(watch, now), AU_BUDGET_S):
+                hit = watch[r["cik"]]
+                if r["acc"] not in alerts:
+                    k = {"what": "", "seat": "", "form": r["form"], "sh_from": r["sh_from"], "sh_to": r["sh_to"]}
+                    alerts[r["acc"]] = {"acc": r["acc"], "ts": max(r["ts"], int(now) - KEEP_S + 3600), "found": int(now), "sym": hit[0], "zh": hit[1],
+                                        "url": r["url"], **k, "item": "AUTH", "v": KIND_V, "t": title_of(hit[0], hit[1], k, "AUTH")}
+            au_ts = int(now)
+        except Exception as e:  # noqa: BLE001
+            log.info("SEC authorized-shares search: %s", e or type(e).__name__)
+            au_ts = int(now) - AU_EVERY_S + 1800                               # try again in 30 minutes, not every run
     complete = complete and not unread
-    st = {"items_v": ITEMS_V if complete else st.get("items_v"), "checked": checked, "last_ts": newest if complete else seen_ts, "last_13d": new13, "mw_ts": mw_ts, "alerts": sorted(alerts.values(), key=lambda a: -a["ts"]),
+    st = {"items_v": ITEMS_V if complete else st.get("items_v"), "checked": checked, "last_ts": newest if complete else seen_ts, "last_13d": new13, "mw_ts": mw_ts, "au_ts": au_ts, "alerts": sorted(alerts.values(), key=lambda a: -a["ts"]),
           "earn": sorted(earn.values(), key=lambda e: -e["ts"]), "ts": int(now)}
     tmp = FILE.with_suffix(".tmp")
     tmp.write_text(json.dumps(st, ensure_ascii=False), encoding="utf-8")

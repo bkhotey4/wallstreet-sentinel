@@ -1615,7 +1615,7 @@ async def run_once(now: Optional[float] = None) -> int:
     except Exception as e:  # noqa: BLE001  (SEC unreachable: the other checks still run; nothing is marked, so nothing is lost)
         log.warning("SEC refresh failed: %s", e)
         st = {}
-    todo = sorted((a for a in st.get("alerts") or [] if a["acc"] not in done and now - a["ts"] < MAX_AGE
+    todo = sorted((a for a in st.get("alerts") or [] if a["acc"] not in done and now - SOF.alert_ts(a) < MAX_AGE
                    and not SOF.listed_only(a)),            # a routine update to an old 13D is listed on the site only
                   key=lambda a: (-severity(a), -a["ts"]))
     sent = 0
@@ -1653,7 +1653,7 @@ async def run_once(now: Optional[float] = None) -> int:
             if not CLOUD and prev and now - prev >= CATCH_GAP:
                 late, late_cb = [], []
                 for a in st.get("alerts") or []:
-                    if a["acc"] not in done and prev < a["ts"] and now - a["ts"] >= MAX_AGE and not SOF.listed_only(a):
+                    if a["acc"] not in done and prev < SOF.alert_ts(a) and now - SOF.alert_ts(a) >= MAX_AGE and not SOF.listed_only(a):
                         if await want(a["acc"], "sec") == "known":      # the cloud sent it while this PC was off
                             done[a["acc"]] = now
                         else:
@@ -1695,7 +1695,7 @@ async def run_once(now: Optional[float] = None) -> int:
                 if await post(sess, chan or dm or "", e, a["acc"]):
                     done[a["acc"]] = now
                     sent += 1
-                    note_lag("sec", a["ts"], time.time(), now)
+                    note_lag("sec", SOF.alert_ts(a), time.time(), now)
                     save()
                     if chan and severity(a) >= 3:          # the worst ones also reach the owner directly
                         dm = dm or await dm_channel(sess)

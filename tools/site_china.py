@@ -28,6 +28,15 @@ def sec_china(eng) -> str:
     ex, im, imf, mk = v.get("exp"), v.get("imp"), v.get("imf") or {}, v.get("mkt") or {}
     if not ex and not mk:
         return ""
+    pmi = ""
+    try:                                                   # 12-31: the countdown named the PMI day, but the result was nowhere on the site
+        from wsb.data import cn_pmi as CP
+        pv = CP.view()
+        if pv:
+            pmi = (f'<p>{esc(CP.sentence(pv))}<span class="small muted">（<a href="{esc(pv["url"])}" target="_blank" rel="noopener">'
+                   f'{T("中國國家統計局新聞稿", "NBS release")}</a>；50＝和上月一樣）</span></p>')
+    except Exception:  # noqa: BLE001
+        pmi = ""
     y = str(tpe_today().year)
     y1 = str(tpe_today().year + 1)
     parts = []
@@ -64,10 +73,10 @@ def sec_china(eng) -> str:
     chain = ("<b>為什麼台灣要看</b>：中國和香港是台灣最大的出口市場之一（電子零組件、石化、機械）；中國工廠景氣好，台灣的零組件訂單跟著好。"
              "反過來，中國產能過剩時用低價大量出口（鋼鐵、石化、面板、電動車），會壓低台灣同業的價格。人民幣大貶時，亞洲貨幣常一起變弱、外資流出亞洲股市。"
              "銅價常被當成中國工廠與房市需求的即時溫度計。")
-    note = ("中國國家統計局的資料庫不開放自動讀取，這裡不繞過；出口與進口用 FRED 上的 OECD 月資料（美元、季節調整，約晚 2～3 個月），"
+    note = ("中國國家統計局的資料庫不開放自動讀取，這裡不繞過；採購經理人指數（PMI）讀它公開的新聞稿；出口與進口用 FRED 上的 OECD 月資料（美元、季節調整，約晚 2～3 個月），"
             "成長、物價、政府負債是 IMF 世界經濟展望的年資料（今年、明年是預測），市場行情來自 Yahoo"
             + (f"。IMF 估中國政府負債今年約 GDP 的 {debt:.0f}%" if debt else "") + "。")
-    body = (f'<p class="rimp big2"><b>一句話看懂：</b>{lead or fx_txt}</p>' + (f"<p>{fx_txt}</p>" if lead and fx_txt else "") + f"<p>{chain}</p>"
+    body = (f'<p class="rimp big2"><b>一句話看懂：</b>{lead or fx_txt}</p>' + pmi + (f"<p>{fx_txt}</p>" if lead and fx_txt else "") + f"<p>{chain}</p>"
             f'<div class="scroll"><table class="mini"><thead><tr><th>{T("市場", "Market")}</th><th class="r">{T("現在", "Last")}</th>'
             f'<th class="r">{T("1 個月", "1m")}</th><th class="r">{T("1 年", "1y")}</th></tr></thead><tbody>{rows}</tbody></table></div>'
             f'<p class="note">{note}</p>')

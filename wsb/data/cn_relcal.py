@@ -62,9 +62,12 @@ def _period(key: str, d: date) -> str:
 def parse(page: str, year: int) -> List[Dict]:
     """[{key, date, time, period}] of the KEYS rows.  A row without exactly 12 month cells is skipped, never guessed."""
     rows = [[_txt(c) for c in re.findall(r"(?s)<t[dh]\b.*?</t[dh]>", tr)] for tr in re.findall(r"(?s)<tr\b.*?</tr>", page or "")]
+    for r in rows:
+        while len(r) > 1 and not r[-1]:                   # 12-31: the 2027 table ends every row with an empty cell → 0 rows were read
+            r.pop()
     out: List[Dict] = []
     for i, r in enumerate(rows):
-        hit = next((k for k in KEYS if len(r) == 14 and k[0] in r[1]), None)
+        hit =next((k for k in KEYS if len(r) == 14 and k[0] in r[1]), None)
         if not hit:
             continue
         tm = next((c for c in (rows[i + 1] if i + 1 < len(rows) else []) if re.fullmatch(r"\d{1,2}:\d{2}", c)), None)
@@ -111,7 +114,7 @@ def refresh(force: bool = False, get=None, now: Optional[float] = None) -> Dict:
             r.encoding = "utf-8"
             return r.text
     y = datetime.fromtimestamp(now, TPE).year
-    years, ok = dict(st.get("years") or {}), False
+    years, ok, bad = dict(st.get("years") or {}), False, []
     try:
         pages = year_pages(get(INDEX))
         for yy in (y, y + 1):                             # next year's table is posted in late December
@@ -119,9 +122,12 @@ def refresh(force: bool = False, get=None, now: Optional[float] = None) -> Dict:
                 rows = parse(get(pages[yy]), yy)
                 if len(rows) >= 12:
                     years[str(yy)], ok = {"url": pages[yy], "rows": rows}, True
+                else:                                     # posted but not understood ≠ not posted yet: say which (daily audit)
+                    bad.append(str(yy))
+                    log.warning("NBS calendar %s is posted but only %d rows were understood: %s", yy, len(rows), pages[yy])
     except Exception as e:  # noqa: BLE001
         log.info("NBS release calendar: %s", e)
-    st = {"years": years, "ts": now if ok else st.get("ts"), "next": now + (TTL if ok else RETRY)}
+    st = {"years": years, "ts": now if ok else st.get("ts"), "next": now + (TTL if ok and not bad else RETRY), "bad": bad}
     try:
         FILE.write_text(json.dumps(st, ensure_ascii=False), encoding="utf-8")
     except OSError as e:
@@ -153,5 +159,5 @@ def missing(ahead: List[Dict], now: datetime, days: int = 7, d: Optional[Dict] =
     out = [f"{x['zh']} {x['tpe'][:10]}" for x in items(now, days, d) if (x["key"], x["tpe"][:10]) not in have]
     end = (now + timedelta(days=days)).year
     if str(end) not in (d.get("years") or {}) and (end == now.year or now.day > 5):
-        out.append(f"中國國家統計局 {end} 年發布日程還沒讀到")
+        out.append(f"中國國家統計局 {end} 年發布日程" + ("已經公布，但程式看不懂表格（格式變了，要修 cn_relcal.parse）" if str(end) in (d.get("bad") or []) else "還沒讀到"))
     return out

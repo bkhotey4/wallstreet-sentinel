@@ -638,6 +638,9 @@ def _s_ahead(rep, until):
         from datetime import datetime, timedelta, timezone    # 12-27: China's official PMI was in no list
         from wsb.data import cn_relcal as CN
         rep["ahead_missing"] += CN.missing(rep["ahead"], datetime.now(timezone(timedelta(hours=8)))) if rep["ahead"] else []
+        from wsb.data import cn_pmi as CP                     # 12-31: released, but the number never reached the site
+        m = CP.missing(time.time())
+        rep["ahead_missing"] += [f"中國官方 PMI {m} 已公布超過 3 小時，本站還沒有數字"] if m else []
     except Exception as e:  # noqa: BLE001
         rep["ahead_missing"], rep["ahead_missing_error"] = [], str(e)
 

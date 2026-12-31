@@ -38,6 +38,23 @@ def test_parse():
     assert C.year_pages(INDEX) == {2026: C.INDEX + "202512/t1.html"}
 
 
+def test_trailing_empty_cell_and_unreadable_table():
+    """12-31: the 2027 table (posted 12-29) ends each row with an empty cell, so every row was skipped without a word."""
+    page27 = PAGE.replace("</tr>", "<td></td></tr>")
+    assert C.parse(page27, 2026) == C.parse(PAGE, 2026) and len(C.parse(page27, 2026)) == 23
+    with tempfile.TemporaryDirectory() as tmp:
+        f0, s0 = C.FILE, C.SEED
+        C.FILE, C.SEED = Path(tmp) / "c.json", Path(tmp) / "s.json"
+        try:
+            now = datetime(2026, 12, 31, 11, 0, tzinfo=C.TPE)
+            idx = INDEX + '<a href="./202612/t2.html" title="x">1.Regular Press Release Calendar of NBS in 2027</a>'
+            d = C.refresh(True, lambda u: idx if u == C.INDEX else PAGE if u.endswith("t1.html") else "<table></table>", now.timestamp())
+            assert d["bad"] == ["2027"] and d["next"] - now.timestamp() == C.RETRY
+            assert any("看不懂" in x for x in C.missing([], now, 7, d))
+        finally:
+            C.FILE, C.SEED = f0, s0
+
+
 def test_refresh_and_items():
     with tempfile.TemporaryDirectory() as tmp:
         f0, s0 = C.FILE, C.SEED
@@ -66,5 +83,6 @@ def test_refresh_and_items():
 
 if __name__ == "__main__":
     test_parse()
+    test_trailing_empty_cell_and_unreadable_table()
     test_refresh_and_items()
     print("ok")

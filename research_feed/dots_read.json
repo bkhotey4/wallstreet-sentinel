@@ -1,6 +1,35 @@
 {
- "updated": "2026-12-30 11:10",
+ "updated": "2026-12-31 10:51",
  "events": [
+  {
+   "kind": "policy",
+   "date": "2026-12-30",
+   "syms": [
+    "NVDA",
+    "MU",
+    "ORCL"
+   ],
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20261209.htm",
+   "flags": [
+    "利率"
+   ],
+   "t": "聯準會 12/8～12/9 會議紀錄原文：幾乎全體與會者認為之後還要再升息，兩三位認為單次超過一碼也可能合適。文件沒寫：哪一次會議升、是誰主張升兩碼"
+  },
+  {
+   "kind": "policy",
+   "date": "2026-12-31",
+   "syms": [
+    "KLAC",
+    "MU",
+    "NVDA"
+   ],
+   "url": "https://finance.yahoo.com/technology/ai/articles/china-set-start-measured-retaliation-120000855.html",
+   "flags": [
+    "出口管制",
+    "可能反制"
+   ],
+   "t": "彭博：中國政府顧問說，晶片法案生效後北京先給「早期警告」，美國開始執行才有更實質的回應。報導沒寫：第一步是什麼、由哪個部門宣布"
+  },
   {
    "kind": "sec",
    "date": "2026-12-29",

@@ -161,6 +161,17 @@ def mpd_stale(day: str, today=None) -> bool:
     return ((today or date.today()) - date.fromisoformat(day[:10])).days > MPD_MAX_D
 
 
+
+def credit_words(since: str, ebp_p, spreads_low: bool) -> str:
+    """12-31: 「第 47 百分位：信用定價非常樂觀」 — the optimistic verdict came from the other gauge (spreads), which was not named."""
+    ebp = f"超額債券溢酬在 {since} 年以來第 {ebp_p:.0f} 百分位" if ebp_p is not None else ""
+    if ebp_p is not None and ebp_p <= 20:
+        return ebp + ("，公司債利差也在歷史低檔" if spreads_low else "") + "：信用定價非常樂觀。"
+    if spreads_low:
+        return "公司債利差在歷史低檔，代表信用定價偏樂觀" + (f"；{ebp}，沒有同樣的訊號，兩個指標不一致。" if ebp else "。")
+    return ebp + "：信用定價正常。"
+
+
 def now_reading(eng) -> list:
     """Today's data read through the review's lens: rules on live numbers, no fixed text about the market."""
     out = []
@@ -200,8 +211,7 @@ def now_reading(eng) -> list:
     if mpd_old:
         out.append(("選擇權層（大家花多少錢買保險）", f"明尼亞波利斯聯準銀行的資料停在 {mpd_old}，來源還沒更新，所以不列入今天的判斷。"))
     if ebp_p is not None or "spreads" in hot:
-        out.append(("信用層（借錢給企業的人有多放心）", (f"超額債券溢酬在 {eb[0][0][:4]} 年以來第 {ebp_p:.0f} 百分位" if ebp_p is not None else "公司債利差在歷史低檔")
-                    + ("：信用定價非常樂觀。" if rich_credit else "：信用定價正常。")))
+        out.append(("信用層（借錢給企業的人有多放心）", credit_words(eb[0][0][:4] if eb else "", ebp_p, "spreads" in hot)))
     if vu.get("lights"):
         out.append(("累積層（底下的燃料）", f"{vu['n']} 盞燈中 {vu['n_hot']} 盞過熱"
                     + ("，而且信用與資產同時過熱（R-zone）。" if "rzone" in hot else "，但沒有出現信用與資產同時過熱的 R-zone。")))

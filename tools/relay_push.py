@@ -202,6 +202,12 @@ def write(feed: Path) -> Dict:
         out["cn_relcal"] = CRC.write_seed(feed / "cn_relcal_seed.json")
     except Exception as e:  # noqa: BLE001
         out["cn_relcal"] = {"error": str(e)}
+    try:                                                # 12-31: 中國官方 PMI 結果（同一個網站的新聞稿）
+        from wsb.data import cn_pmi as CPM
+        CPM.refresh()
+        out["cn_pmi"] = CPM.write_seed(feed / "cn_pmi_seed.json")
+    except Exception as e:  # noqa: BLE001
+        out["cn_pmi"] = {"error": str(e)}
     return out
 
 
