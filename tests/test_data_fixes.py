@@ -246,6 +246,12 @@ def t_fedwatch():
     out = FW.implied(["2026-10-28"], {(2026, 10): 96.0, (2026, 11): 96.25}, 4.0)
     assert out and abs(out[0]["rate_after"] - 3.75) < 1e-9
     assert FW.implied(["2026-09-16"], {(2026, 9): 96.0}, 4.0), "mid-month meeting still uses its own month"
+    # 12-31: the daily rows are empty for every contract, the chart header still has the price
+    now = 1798675500.0
+    q = FW.meta_quotes(["ZQF27.CBT", "ZQG27.CBT", "ZQH27.CBT"], now=now, fetch=lambda t: {
+        "ZQF27.CBT": {"regularMarketPrice": 95.835, "regularMarketTime": now - 60},
+        "ZQG27.CBT": {"regularMarketPrice": 95.65, "regularMarketTime": now - 9 * 86400}}.get(t))
+    assert q == {"ZQF27.CBT": [95.835, "2026-12-30"]}, q
     print("  fedwatch late-month guard ok")
 
 

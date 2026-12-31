@@ -41,6 +41,23 @@ def test_preopen_gate():
         TN.refresh = real
 
 
+def test_row_without_high_low():
+    """12-31: 202712 traded once in the night session, high and low printed "-": the card must still render."""
+    from tools import site_twpreopen as S
+    p = N.parse(PAGE.replace("</table>", ROW.format(m="202712", last="40111", vol="1").replace("<td>36396</td><td>33719</td>", "<td>-</td><td>-</td>") + "</table>"))
+    assert p["rows"][-1]["high"] is None and p["rows"][-1]["last"] == 40111.0
+    h = S.body({"txn": {**p, "light": "🟢", "twii": ("2026-11-20", 36033.29), "implied": None, "gap_h": 1, "fetched": "x"}})
+    assert "202712" in h and "40,111" in h and '<td class="r">—</td>' in h
+
+
+def test_running_price_is_not_a_close():
+    from wsb.data import freshness as F
+    tpe = timezone(timedelta(hours=8))
+    assert F.close_word("2330.TW", "2026-12-31", datetime(2026, 12, 31, 10, 4, tzinfo=tpe)) == "盤中"
+    assert F.close_word("2330.TW", "2026-12-31", datetime(2026, 12, 31, 14, 0, tzinfo=tpe)) == "收盤"
+    assert F.close_word("2330.TW", "2026-12-30", datetime(2026, 12, 31, 8, 0, tzinfo=tpe)) == "收盤"
+
+
 def test_push_line():
     from tools import sec_push as P
     import calendar
@@ -54,5 +71,7 @@ if __name__ == "__main__":
     test_parse()
     test_query_dates()
     test_preopen_gate()
+    test_row_without_high_low()
+    test_running_price_is_not_a_close()
     test_push_line()
     print("ok tw night")

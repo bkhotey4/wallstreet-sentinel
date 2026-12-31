@@ -16,13 +16,14 @@ def main():
     assert S._month_end("2026-09") == "2026-09"
     real = dict(S.SOURCES)
     try:
-        S.SOURCES["_t_m"] = ("測試月資料", "test", lambda eng: (time.time(), "2026-10"), 60)
-        S.SOURCES["_t_d"] = ("測試日資料", "test", lambda eng: (time.time(), "2026-10-15"), 60)
+        S.SOURCES["_t_m"] = ("測試月資料", "test", lambda eng: (1796083200.0, "2026-10"), 60)
+        S.SOURCES["_t_d"] = ("測試日資料", "test", lambda eng: (1796083200.0, "2026-10-15"), 60)
         real_for = S.sources_for
         S.sources_for = lambda f, t: ["_t_m"] if f == "m" else ["_t_m", "_t_d"]
-        h = S.stamp(None, "m", "x")
+        now = 1796083200.0                                       # 2026-12-01: "10 月資料" is on time then, late from January on
+        h = S.stamp(None, "m", "x", now)
         assert "資料月 2026-10" in h and "2026-10-01" not in h and "資料偏舊" not in h, h
-        h2 = S.stamp(None, "md", "x")
+        h2 = S.stamp(None, "md", "x", now)
         assert "資料月 2026-10" in h2, h2                         # month end (10-31) is newer than 10-15
     finally:
         S.SOURCES.clear()

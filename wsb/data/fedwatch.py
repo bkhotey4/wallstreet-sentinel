@@ -86,6 +86,26 @@ def outcome_label(bp: int) -> Tuple[str, str]:
     return (f"{'降' if bp < 0 else '升'}息 {n} 碼（{abs(bp)}bp）", f"{'Cut' if bp < 0 else 'Hike'} {abs(bp)}bp")
 
 
+def meta_quotes(tickers: List[str], fetch=None, now: Optional[float] = None) -> Dict[str, List]:
+    """{ticker: [price, New York date]} from the chart header, for when the daily rows come back empty (12-31: all contracts from
+    00:46 Taipei, while the header still had the live price).  Prices older than five days are not used."""
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    if fetch is None:
+        from .market import _chart_meta as fetch
+    now, out = now or time.time(), {}
+    for t in tickers:
+        try:
+            m = fetch(t) or {}
+            px, at = float(m.get("regularMarketPrice") or 0), float(m.get("regularMarketTime") or 0)
+        except Exception as e:  # noqa: BLE001
+            log.info("fed funds futures %s header: %s", t, e)
+            continue
+        if 80 < px < 100 and 0 <= now - at <= 5 * 86400:
+            out[t] = [px, datetime.fromtimestamp(at, ZoneInfo("America/New_York")).strftime("%Y-%m-%d")]
+    return out
+
+
 class FedWatch:
     def __init__(self) -> None:
         self.quotes: Dict[str, List] = {}        # ticker → [price, asof]
@@ -103,7 +123,8 @@ class FedWatch:
         from .market import _download
         tickers = [ticker(y, m) for y, m in months_ahead(date.today())]
         try:
-            df = await asyncio.to_thread(_download, tickers, period="5d", interval="1d")
+            # 12-31: from 00:46 Taipei Yahoo answered range=5d with no rows for every ZQ contract, while range=1mo had them all
+            df = await asyncio.to_thread(_download, tickers, period="1mo", interval="1d")
         except Exception as e:  # noqa: BLE001
             log.warning("fed funds futures download failed: %s", e)
             HEALTH.fail("fedwatch", e, every=6 * 3600)
@@ -114,6 +135,10 @@ class FedWatch:
                 s = df[t].dropna()
                 if len(s) and 80 < float(s.iloc[-1]) < 100:
                     got[t] = [float(s.iloc[-1]), s.index[-1].strftime("%Y-%m-%d")]
+        if not got:
+            got = await asyncio.to_thread(meta_quotes, tickers)
+            if got:
+                log.info("fed funds futures: daily rows empty, %d prices taken from the chart header", len(got))
         if not got:
             log.warning("fed funds futures: no contract returned")
             HEALTH.fail("fedwatch", RuntimeError("no fed funds futures contract returned"), every=6 * 3600)

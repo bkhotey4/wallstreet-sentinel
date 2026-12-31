@@ -32,6 +32,20 @@ def test_single_source_failure_flagged():
     assert S.relay_issues({"running": False, "last": {"ts": NOW - 600, "seeds": {"rev": {"fetched": "x"}, "etf": 5}}}, NOW) == []
 
 
+def test_old_seed_flagged(tmp=None):
+    """12-31: port_la_seed.json kept its 12-05 read time for 25 days while the log only counted its months."""
+    import json
+    import tempfile
+    from pathlib import Path
+    with tempfile.TemporaryDirectory() as t:
+        (Path(t) / "port_la_seed.json").write_text(json.dumps({"ts": NOW - 25 * 86400, "m": {}}), encoding="utf-8")
+        (Path(t) / "freight_seed.json").write_text(json.dumps({"ts": NOW - 3600}), encoding="utf-8")
+        got = RP.old_seeds(Path(t), NOW)
+    assert list(got) == ["port_la"] and "25 天前" in got["port_la"], got
+    out = S.relay_source_issues({"seeds": {"port_la": 94, "port_la_err": got["port_la"]}})
+    assert out[0]["key"] == "relay_src_port_la"
+
+
 def test_prepare_aborts_leftover_rebase():
     import inspect
     src = inspect.getsource(RP.prepare)

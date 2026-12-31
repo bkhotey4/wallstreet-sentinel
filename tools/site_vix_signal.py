@@ -4,6 +4,7 @@ from __future__ import annotations
 from typing import Dict, Optional
 
 from tools.sitekit import card, esc
+from wsb.data.freshness import close_word
 
 NOTE = ("怎麼分形狀：VIX（未來 30 天）÷ VIX3M（未來 3 個月）。平常近月比遠月便宜，比值約 0.85–0.95；比值 ≥ 1 叫倒掛（眼前的恐慌比遠期還貴），"
         "< 0.85 代表近月特別便宜、市場很平靜。「21 天內跌 ≥5%」＝之後 21 個交易日裡，標普任何一天收盤比當天低 5% 以上。"
@@ -111,7 +112,7 @@ def curve(v: Dict) -> str:
     now = v["now"]
     pts = [("VIX9D（9 天）", now.get("vix9d")), ("VIX（30 天）", now["vix"]), ("VIX3M（3 個月）", now["vix3m"]), ("VIX6M（6 個月）", now.get("vix6m"))]
     s = "・".join(f"{a} {b:.1f}" for a, b in pts if b is not None)
-    out = f'<p class="small">曲線（{esc(now["date"])} 收盤）：{esc(s)}。</p>'
+    out = f'<p class="small">曲線（{esc(now["date"])} {close_word("^VIX", now["date"])}）：{esc(s)}。</p>'
     if v.get("path"):
         m = v.get("match")
         show = [p for p in v["path"] if p["dte"] <= max(45, m["dte"] if m else 0)][:6] or v["path"][:3]
@@ -151,7 +152,7 @@ def shape_chart(v: Dict) -> str:
         bars = [{"label": f"<b>{esc(a)}</b>", "v": x, "kind": k, "text": f"<b>{x:.1f}</b>",
                  "tip": f'{a}|{"現在的曲線" if k == "ac" else "選擇權押的 VIX（遠期值）"} {x:.1f}'} for a, x, k in lv]
         out += ('<h4>現在的 VIX 曲線，和選擇權押的未來 VIX</h4>' + VZ.hbars(bars)
-                + VZ.legend([("ac", "box", f'現在的曲線（{now["date"]} 收盤）'), ("a2", "box", "選擇權押的 VIX（每個到期日）")]))
+                + VZ.legend([("ac", "box", f'現在的曲線（{now["date"]} {close_word("^VIX", now["date"])}）'), ("a2", "box", "選擇權押的 VIX（每個到期日）")]))
     return out
 
 

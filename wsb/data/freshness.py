@@ -85,6 +85,12 @@ def session(ticker: str, now: Optional[datetime] = None) -> str:
     return "regular" if open_ <= loc.time() <= close else "closed"
 
 
+def close_word(ticker: str, day: str, now: Optional[datetime] = None) -> str:
+    """"收盤" or, while that day's session is still running, "盤中" (12-31 10:04: cards called the running price 「12/31 收盤」)."""
+    loc = (now or datetime.now(timezone.utc)).astimezone(ZoneInfo(MARKETS[market_of(ticker)][0]))
+    return "盤中" if str(day)[:10] == loc.date().isoformat() and session(ticker, now) == "regular" else "收盤"
+
+
 def stale(ticker: str, asof: str, now: Optional[datetime] = None) -> bool:
     """True when the bar is older than the last session the market should have traded."""
     return bool(asof) and str(asof)[:10] < expected_bar(ticker, now)

@@ -208,6 +208,30 @@ def write(feed: Path) -> Dict:
         out["cn_pmi"] = CPM.write_seed(feed / "cn_pmi_seed.json")
     except Exception as e:  # noqa: BLE001
         out["cn_pmi"] = {"error": str(e)}
+    for k, why in old_seeds(feed, time.time()).items():
+        out.setdefault(f"{k}_err", why)                 # sys_health.relay_source_issues tells the owner
+    return out
+
+
+# 12-31: port_la_seed.json stood at 12-05 for 25 days while every run logged "port_la: 94" (the months in the old file).
+# {file: (name in relay_push.log, days its own "last read" time may be old)}; only sources asked every day, weekends included.
+SEED_MAX_D = {"port_la_seed.json": ("port_la", 5), "freight_seed.json": ("freight", 5), "mem_spot_seed.json": ("memspot", 5),
+              "research_press_seed.json": ("respress", 3), "bill_watch_seed.json": ("bill_watch", 3),
+              "house_votes_seed.json": ("house_votes", 5), "cn_relcal_seed.json": ("cn_relcal", 10)}
+
+
+def old_seeds(feed: Path, now: float) -> Dict[str, str]:
+    out: Dict[str, str] = {}
+    for name, (key, days) in SEED_MAX_D.items():
+        try:
+            ts = float(json.loads((feed / name).read_text(encoding="utf-8")).get("ts") or 0)
+        except (OSError, ValueError, TypeError, AttributeError):
+            continue
+        if ts and now - ts > days * 86400:
+            out[key] = f"上次讀成功是 {(now - ts) / 86400:.0f} 天前"
+            if key == "port_la":
+                from wsb.data import port_la as PLA
+                out[key] += f"（{PLA.load().get('last_err') or '沒有錯誤訊息'}）"
     return out
 
 

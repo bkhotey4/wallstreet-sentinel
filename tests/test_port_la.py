@@ -40,6 +40,9 @@ def main():
     assert "「strong demand for autos」" in C.why_zh("strong demand for autos and continued consumer spending")
     v2 = P.view({"m": m, "rel": {**r, "month": "September"}})                  # a release about another month: no reason shown
     assert v2["why"] == ""
+    from datetime import date
+    assert P.due_month(date(2026, 12, 31)) == "2026-11" and P.due_month(date(2026, 12, 20)) == "2026-10" and P.due_month(date(2027, 1, 4)) == "2026-11"
+    assert "11 月的數字" in C.port_line(v, date(2026, 12, 31)) and "還沒讀到" not in C.port_line(v, date(2026, 12, 20))
     print("test_port_la ok")
 
 

@@ -133,7 +133,7 @@ class StockPrices:
                 return again["cl"]
             cl, self.holes, _n = await asyncio.to_thread(BH.repair, cl, self.close, self.ts, _again)
             vols = [self.volume, again.get("vo")]
-            cl, behind = await asyncio.to_thread(BH.catch_up, cl, time.time(), _again)
+            cl, behind = await asyncio.to_thread(BH.catch_up, cl, time.time(), _again, self.close, self.ts)
             vo = vo.reindex(cl.index)
             for src in vols + [again.get("vo")]:             # the same days' volume, from the same two places
                 if src is not None and not src.empty:

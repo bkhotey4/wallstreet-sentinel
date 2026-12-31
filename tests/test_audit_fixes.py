@@ -81,7 +81,11 @@ def t_site_helpers():
 
     def boom(eng):
         raise RuntimeError("x")
+    B.FAILED_SECTIONS.clear()
     assert B._safe_section(boom, None) == "" and B._safe_section(lambda e: "<p>", None) == "<p>"
+    from tools import sys_health as H                       # 12-31: the gap is marked on the page and reaches the owner
+    assert B.FAILED_SECTIONS == ["boom"]
+    assert "boom" in H.failed_card_issues("<main>" + B._failed_note("boom") + "</main>")[0]["text"] and H.failed_card_issues("<main></main>") == []
     today = pd.Timestamp.now(tz="America/New_York").date()
     fresh, old = today.isoformat(), (today - pd.Timedelta(days=9)).isoformat()
     q = {t: {"asof": fresh} for t, _, _ in B.STRIP}

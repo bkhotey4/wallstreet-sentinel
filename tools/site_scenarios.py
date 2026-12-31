@@ -4,6 +4,7 @@ from __future__ import annotations
 from typing import Dict, Optional
 
 from tools.sitekit import card, esc
+from wsb.data.freshness import close_word
 
 TOPZH = {"bear": "悲觀", "bull": "樂觀"}
 SRC = (("mkt", "市場（選擇權）"), ("hist", "歷史（波動相近）"), ("model", "本站壓力指數"))
@@ -38,7 +39,7 @@ def _block(r: Dict) -> str:
         body += (f'<tr><td class="{cls[c]}"><b>{zh[c]}</b><div class="small muted">{rng[c]}</div></td><td class="r"><b>{_p(b[c])}</b></td>'
                  f'{legs}<td class="r muted">{_p(r["base_rate"].get(c))}</td><td class="r">{_lv(r["lv"].get(c), r["ref"])}</td></tr>')
     flips = "".join(f'<li>{esc(f["what"])}：悲觀 {_p(f["now"])} → <b>{_p(f["bear"])}</b>、樂觀 → {_p(f["bull"])}</li>' for f in r["flips"])
-    ctx = f'目前 {r["ref"]:,.0f}（{r["ref_day"][5:].replace("-", "/")} 收盤）'
+    ctx = f'目前 {r["ref"]:,.0f}（{r["ref_day"][5:].replace("-", "/")} {close_word(r["sym"], r["ref_day"])}）'
     if r.get("ssi") is not None:
         ctx += f'，壓力指數 {r["ssi"]:.0f}（{r["zone"]} 區）'
     ctx += f'，20 日波動年化 {r["vol"]:.0f}%'

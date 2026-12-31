@@ -6,7 +6,7 @@ from typing import Dict, Optional
 
 import pandas as pd
 
-from tools.sitekit import T, card, cls, esc, line_chart, num
+from tools.sitekit import T, card, cls, esc, line_chart, num, tpe_today
 
 ICON = {"red": "🔴", "yellow": "🟡", "green": "🟢"}
 WORD = {"red": "大幅減少", "yellow": "偏少", "green": "正常"}
@@ -102,7 +102,7 @@ def why_zh(why: str) -> str:
     return "、".join(dict.fromkeys(out))
 
 
-def port_line(v: Optional[Dict] = None) -> str:
+def port_line(v: Optional[Dict] = None, today=None) -> str:
     """11-30 backlog 「LA/Long Beach 港口吞吐量」: the US end of the same ships — Port of LA loaded imports (wsb/data/port_la)."""
     if v is None:
         try:
@@ -123,8 +123,11 @@ def port_line(v: Optional[Dict] = None) -> str:
     w = (f'港方（<a href="{esc(v["rel_url"])}" target="_blank" rel="noopener">{esc(v["rel_date"])} 新聞稿</a>）說原因是：{esc(why)}。'
          if why else "")
     tail = ("若是補庫存或搶在政策前進貨，之後幾個月可能回落，要看下個月。" if big and ("貿易政策" in why or "關稅" in why or "補庫存" in why) else "")
+    from wsb.data.port_la import due_month
+    due = due_month(today or tpe_today())
+    late = f'⚠️ {int(due[5:])} 月的數字港方照慣例應該已經公布，本站還沒讀到，先顯示 {mo} 月。' if v["ym"] < due else ""
     return (f'<p>🇺🇸 <b>美國這一端</b>（洛杉磯港，{esc(v["ym"])}）：滿櫃進口 {v["li"] / 1e4:,.1f} 萬 TEU，比去年同月 {v["li_yoy"]:+.1f}%，{rk}{s3}{ex}。'
-            f'{say}。{w}{tail}'
+            f'{say}。{w}{tail}{late}'
             f'<span class="small muted">（TEU＝一個 20 呎貨櫃。資料：<a href="{PLA_PAGE}" target="_blank" rel="noopener">洛杉磯港統計頁</a>，每月中旬更新上個月；'
             '長灘港的統計頁擋自動讀取，沒有放。比去年 ±10% 是本站自訂的線。）</span></p>')
 

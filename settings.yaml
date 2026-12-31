@@ -1288,7 +1288,7 @@ entry_think:                  # 每日總經「想進場前」六個燈號的門
 
 # ---------- Claude 額度預算＋自動降級（2026-12-08 使用者選的第 1 項；tools/quota_budget.py，雲端「額度管家」排程執行） ----------
 quota:
-  budget_min_week: null        # 每週可用的排程分鐘數；null = 用 11/24 額度用完那週自動推估（之後存在 research_feed/quota_state.json）
+  budget_min_week: 670         # 12-31 使用者選 670（原本自動推估 155.5，比核心排程還低，暫停的筆記永遠不會恢復）。每週可用的排程分鐘數；null = 用 11/24 額度用完那週自動推估（之後存在 research_feed/quota_state.json）
   save_pct: 70                 # 估算 ≥ 預算 70%：暫停「可暫停」層
   tight_pct: 90                # ≥ 90%，或 24 小時內 ≥ fail_trip 個排程因額度失敗：再暫停「一般」層，到下次每週重置
   fail_trip: 2

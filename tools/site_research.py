@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 from typing import List, Tuple
 
-from tools.sitekit import T, card, guard_safe
+from tools.sitekit import T, card, guard_safe, tpe_today
 
 STATIC = Path(__file__).parent / "static"
 FILE = "research_risk_2026-10.md"
@@ -158,8 +158,7 @@ MPD_MAX_D = 21                                        # weekly data + holiday sl
 def mpd_stale(day: str, today=None) -> bool:
     """12-30: the options layer still read a 11-18 number as today's, six weeks after the Minneapolis Fed file stopped."""
     from datetime import date
-    return ((today or date.today()) - date.fromisoformat(day[:10])).days > MPD_MAX_D
-
+    return ((today or tpe_today()) - date.fromisoformat(day[:10])).days > MPD_MAX_D
 
 
 def credit_words(since: str, ebp_p, spreads_low: bool) -> str:

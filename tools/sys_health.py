@@ -338,6 +338,16 @@ def shown_issues(html: str, feed: Dict, days: Dict, today: str) -> List[Dict]:
                      + " 有前瞻資料，但線上卡片上看不到（可能被排序或筆數上限擠掉）。"}]
 
 
+def failed_card_issues(html: str) -> List[Dict]:
+    """Cards the site build could not make (tools/build_site._failed_note leaves a data-f mark in their place).  12-31: one empty
+    cell in the night-session table took 台股開盤前預估 off the site from 05:11 on, and only the build log knew."""
+    bad = sorted(set(re.findall(r'class="card wide secfail" data-f="([^"]+)"', html or "")))
+    if not bad:
+        return []
+    return [{"key": "secfail:" + ",".join(bad[:5]), "urgent": False,
+             "text": f"**網站有 {len(bad)} 張卡片產生失敗**：" + "、".join(bad[:5]) + "。網站上那個位置目前只有一行說明，要看建置紀錄裡的 section … failed 修程式。"}]
+
+
 AFTER_CARD = "財報後白話解讀（美股）"
 
 
@@ -434,7 +444,7 @@ async def site_shown(now: float) -> List[Dict]:
         return st.get("issues") or []
     from datetime import datetime, timedelta, timezone
     today = (datetime.fromtimestamp(now, timezone.utc) - timedelta(hours=5)).date().isoformat()
-    issues = shown_issues(html, feed, days, today) + after_issues(html, reads, today)
+    issues = shown_issues(html, feed, days, today) + after_issues(html, reads, today) + failed_card_issues(html)
     try:                                                     # 排程健康表 from the live feeds (raw GitHub, the same files the site reads)
         import tempfile
         from pathlib import Path

@@ -7,6 +7,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Dict, Optional
 
 from tools.sitekit import T, card, esc, fold_rows
+from wsb.data.freshness import close_word
 from wsb.data.tw_margin import SRC as MARGIN_SRC, floor_on
 
 WD = "一二三四五六日"
@@ -52,7 +53,7 @@ def lead(v: Dict) -> str:
         rel = ("比平常低很多" if a["pct"] <= 15 else "比平常高很多" if a["pct"] >= 85 else "在平常範圍")
         parts.append(f"台積電 ADR 換算後{side} {abs(a['now']):.1f}%，{rel}（近一年第 {a['pct']} 百分位，中位數 {a['med_1y']:.1f}%）；"
                      f"如果溢價回到近 20 天的常態，換算 2330 約 {a['lo']:,.0f}～{a['hi']:,.0f} 元（中間值 {a['mid']:,.0f}，"
-                     f"比 {_md(a['tw'][0])} 收盤 {_s(a['chg_mid'])}%）")
+                     f"比 {_md(a['tw'][0])} {close_word('2330.TW', a['tw'][0])} {_s(a['chg_mid'])}%）")
     tx = v.get("txn")
     if tx:
         parts.append(f"台指期夜盤（{_md(tx['session'])} 晚上到隔天清晨）近月收 {tx['near']['last']:,.0f}，比日盤結算 {_s(tx['near']['pct'], 2)}% {tx['light']}"
@@ -68,6 +69,11 @@ def lead(v: Dict) -> str:
     return "一句話看懂：" + ("；".join(parts) if parts else "開盤前資料暫時取不到。") + "。"
 
 
+def _n0(x) -> str:
+    """12-31: a far month with one trade has no high / low (期交所 prints "-"); one such row took the whole card off the site."""
+    return "—" if x is None else f"{x:,.0f}"
+
+
 def body(v: Dict) -> str:
     out = [f'<p class="rimp big2"><b>{T(esc(lead(v)), "")}</b></p>']
     a = v.get("adr")
@@ -75,7 +81,7 @@ def body(v: Dict) -> str:
         out.append(
             f'<h3>{v["adr_light"]} 台積電 ADR 溢價</h3>'
             f'<p class="small">ADR {a["adr"][1]:,.2f} 美元（美股 {_md(a["adr"][0])}，報價時間 {_hm(v.get("adr_t"))} 台北）÷ 5 股 × 美元兌台幣 {a["fx"][1]:.3f}（{_md(a["fx"][0])}）'
-            f' = 每股 {a["x"]:,.1f} 元；2330 收盤 {a["tw"][1]:,.1f} 元（{_md(a["tw"][0])}）→ 溢價 {_s(a["now"], 2)}%。</p>'
+            f' = 每股 {a["x"]:,.1f} 元；2330 {close_word("2330.TW", a["tw"][0])} {a["tw"][1]:,.1f} 元（{_md(a["tw"][0])}）→ 溢價 {_s(a["now"], 2)}%。</p>'
             f'<p class="small">近一年（{esc(a["since"])} 起 {a["n_1y"]} 個交易日）中位數 {a["med_1y"]:.2f}%，今天在第 {a["pct"]} 百分位；'
             f'近 20 個交易日溢價的四分位 {a["q25"]:.2f}%／{a["med20"]:.2f}%／{a["q75"]:.2f}%。</p>'
             f'<p class="small">換算：2330 ≈ {a["x"]:,.1f} ÷ (1 + 溢價)。溢價回到 {a["q75"]:.2f}% → {a["lo"]:,.1f} 元；{a["med20"]:.2f}% → {a["mid"]:,.1f} 元；'
@@ -87,7 +93,7 @@ def body(v: Dict) -> str:
     out.append(LIVE_TX)
     tx = v.get("txn")
     if tx:
-        rows = [f'<tr><td>{esc(r["month"])}</td><td class="r">{r["open"]:,.0f}</td><td class="r">{r["high"]:,.0f}</td><td class="r">{r["low"]:,.0f}</td>'
+        rows = [f'<tr><td>{esc(r["month"])}</td><td class="r">{_n0(r["open"])}</td><td class="r">{_n0(r["high"])}</td><td class="r">{_n0(r["low"])}</td>'
                 f'<td class="r"><b>{r["last"]:,.0f}</b></td><td class="r {"up" if (r["pct"] or 0) > 0 else "dn" if (r["pct"] or 0) < 0 else ""}">{_s(r["pct"], 2)}%</td>'
                 f'<td class="r">{"—" if r["vol"] is None else format(r["vol"], ",.0f")}</td></tr>' for r in tx["rows"] if r.get("last") is not None]
         out.append(f'<h3>{tx["light"]} 台指期夜盤（{_md(tx["session"])} 15:00～隔天 05:00）</h3>'

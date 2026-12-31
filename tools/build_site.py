@@ -1447,13 +1447,25 @@ document.getElementById('fsUp').addEventListener('click',function(){setFs((+docu
 """
 
 
+FAILED_SECTIONS: List[str] = []          # cards that raised in this build, by function name
+
+
 def _safe_section(f, eng) -> str:
     """One broken section must not abort the whole build / deploy: log it and render nothing in its place."""
     try:
         return f(eng) or ""
     except Exception:  # noqa: BLE001
         log.exception("section %s failed", getattr(f, "__name__", f))
+        FAILED_SECTIONS.append(getattr(f, "__name__", str(f)))
         return ""
+
+
+def _failed_note(name: str) -> str:
+    """Shown where a broken card would be (12-31: 台股開盤前預估 was gone for hours and neither the page nor the bot said so);
+    tools/sys_health.failed_card_issues reads the data-f mark from the live page and tells the owner."""
+    return (f'<div class="card wide secfail" data-f="{esc(name)}"><p class="muted">'
+            + T("這裡有一張卡片這次沒有產生成功，其他卡片不受影響，下次更新會再試一次。",
+                "One card here could not be built this time; it will be tried again at the next update.") + '</p></div>')
 
 
 # 研究工具宣告：每次首訪都看得到，按「我知道了」後 30 天內不再顯示（只記在這台瀏覽器）
@@ -1568,7 +1580,10 @@ def render(eng, ai_text: str = "", ai_engine: str = "") -> str:
         def _one(f):
             if f is None:
                 return sec_ai(ai_text, ai_engine, getattr(eng, "ai_written", None))
+            n_bad = len(FAILED_SECTIONS)
             h = _safe_section(f, eng)
+            if len(FAILED_SECTIONS) > n_bad:
+                return _failed_note(FAILED_SECTIONS[-1])
             if h and "<section" in h:                                 # every card says when its own numbers were fetched
                 try:
                     h = STP.inject(h, STP.stamp(eng, getattr(f, "__name__", ""), key))

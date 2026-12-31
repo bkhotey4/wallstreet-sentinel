@@ -128,11 +128,31 @@ def late(cl: pd.DataFrame, now: float) -> List[str]:
     return out
 
 
-def catch_up(cl: pd.DataFrame, now: float, fetch: Callable[[List[str]], pd.DataFrame]) -> Tuple[pd.DataFrame, List[str]]:
-    """→ (frame with the newest finished session added where a second, smaller download has it, names still behind)."""
+def _newest_from_cache(cl: pd.DataFrame, names: List[str], old: pd.DataFrame, old_ts: float) -> pd.DataFrame:
+    days = [d for d in old.index[-LOOK_BACK:] if d > cl.index[0]]
+    cl = cl.reindex(cl.index.union(pd.DatetimeIndex(days))).sort_index()
+    for s in [x for x in names if x in old.columns]:
+        last = cl[s].last_valid_index()
+        for d in days:
+            if last is not None and d > last and _session_over(s, d, old_ts):
+                _copy(cl, old, d, s)
+    return cl.dropna(how="all")
+
+
+def catch_up(cl: pd.DataFrame, now: float, fetch: Callable[[List[str]], pd.DataFrame], old: Optional[pd.DataFrame] = None,
+             old_ts: float = 0.0) -> Tuple[pd.DataFrame, List[str]]:
+    """→ (frame with the newest finished session added where the previous cache or a second, smaller download has it, names
+    still behind).  12-31: every night from about 00:45 to 05:00 Taipei Yahoo's bulk file drops the day's Taiwan bar again; the
+    cache already held that close, but was thrown away, so 60 Taiwan names went back one day and every build downloaded all again."""
     names = late(cl, now)
     if not names:
         return cl, []
+    if old is not None and not old.empty:
+        cl = _newest_from_cache(cl, names, old, old_ts)
+        n, names = len(names), late(cl, now)
+        if not names:
+            log.info("newest daily bar missing for %d names: kept from the previous download", n)
+            return cl, []
     try:
         got = fetch(names)
     except Exception as e:  # noqa: BLE001

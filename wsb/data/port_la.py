@@ -112,7 +112,7 @@ async def refresh(force: bool = False, now: float = 0, today: Optional[date] = N
     today = today or date.today()
     months: Dict[str, Dict] = dict(d.get("m") or {})
     have_years = {k[:4] for k in months}
-    got = 0
+    got, err = 0, ""
     for y in range(FIRST, today.year + 1):
         if str(y) in have_years and y < today.year - 1:          # closed years: read once
             continue
@@ -120,6 +120,7 @@ async def refresh(force: bool = False, now: float = 0, today: Optional[date] = N
             rows = parse_year(await http.get(YEAR_URL.format(y=y), kind="text", headers=HDR, timeout=30, retries=1), y)
         except Exception as e:  # noqa: BLE001
             log.info("Port of LA %s: %s", y, e)
+            err = f"{y}: {str(e)[:120]}"
             continue
         if rows:
             months.update(rows)
@@ -135,8 +136,9 @@ async def refresh(force: bool = False, now: float = 0, today: Optional[date] = N
         log.info("Port of LA news: %s", e)
     d.update(m=dict(sorted(months.items())), rel=rel, **{"try": now})
     if got:
-        d.update(ts=now, relayed=False)
+        d.update(ts=now, relayed=False, last_err="")
     else:
+        d["last_err"] = err or "頁面讀到了，但找不到月統計表"
         sd = _seed()
         if sd.get("m") and float(sd.get("ts") or 0) > float(d.get("ts") or 0):
             d.update(m={**months, **sd["m"]}, rel=sd.get("rel") or rel, ts=sd["ts"], relayed=True)
@@ -154,6 +156,12 @@ def write_seed(path: Path) -> Dict:
     out = {"ts": d.get("ts"), "m": d["m"], "rel": d.get("rel") or {}}
     Path(path).write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
     return out
+
+
+def due_month(today: date) -> str:
+    """The newest month the port should have posted by now: it adds a month around the middle of the next one (25th = slack)."""
+    k = today.year * 12 + today.month - 1 - (1 if today.day >= 25 else 2)
+    return f"{k // 12}-{k % 12 + 1:02d}"
 
 
 def view(d: Optional[Dict] = None) -> Optional[Dict]:

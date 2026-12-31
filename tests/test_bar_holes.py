@@ -84,6 +84,32 @@ def test_newest_session_late():
     assert left == ["CDNS", "SNPS"]
 
 
+def test_newest_session_kept_from_cache():
+    """12-31: from about 00:45 Taipei the bulk file has no 12-30 bar for the Taiwan names; the cache saved at 20:00 has it."""
+    i = pd.to_datetime(["2026-12-28", "2026-12-29", "2026-12-30"])
+    now = pd.Timestamp("2026-12-30 17:00", tz="UTC").timestamp()                       # 01:00 Taipei on 12-31
+    new = pd.DataFrame({"2330.TW": [2100.0, 2110.0], "2317.TW": [200.0, 201.0], "CDNS": [280.0, 281.0]}, i[:2])
+    old = pd.DataFrame({"2330.TW": [2100.0, 2110.0, 2150.0], "2317.TW": [100.0, 100.5, 102.0], "CDNS": [280.0, 281.0, 290.0]}, i)
+    asked, real = [], BH.F.closed_days
+    BH.F.closed_days = lambda mk, y: frozenset({"2026-12-25"}) if mk == "tw" else real(mk, y)     # the official file is not in a test's data folder
+
+    def fetch(names):
+        asked.append(names)
+        return pd.DataFrame()
+    saved = pd.Timestamp("2026-12-30 20:00", tz="Asia/Taipei").timestamp()
+    noon = pd.Timestamp("2026-12-30 12:00", tz="Asia/Taipei").timestamp()              # a cache saved mid-session has a live price
+    try:
+        out, left = BH.catch_up(new, now, fetch, old, saved)
+        n_asked = len(asked)
+        out2, left2 = BH.catch_up(new, now, fetch, old, noon)
+    finally:
+        BH.F.closed_days = real
+    assert left == [] and n_asked == 0 and out.at[i[2], "2330.TW"] == 2150.0
+    assert abs(out.at[i[2], "2317.TW"] - 204.0) < 1e-9                                 # on the new download's price basis
+    assert np.isnan(out.at[i[2], "CDNS"])                                              # New York is still trading: no close yet
+    assert left2 == ["2330.TW", "2317.TW"] and len(asked) == 1 and i[2] not in out2.index
+
+
 def test_health_line():
     from tools import sys_health as H
     n = H.HOLE_MIN
