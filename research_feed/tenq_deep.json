@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31 10:53 台北",
+ "updated": "2027-01-01 10:53 台北",
  "week": {
   "date": "2026-12-28",
   "one": "本週讀的資產管理與銀行季報多為「誤報的風險因子警訊」，真正要留意的是私募信貸贖回與 ARCC 顧問費訴訟。",
@@ -9547,6 +9547,462 @@
     {
      "name": "SEC 申報索引（Alphabet 8-K）",
      "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000091/0001652044-26-000091-index.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0001628280-26-069523",
+   "kind": "10-Q",
+   "sym": "JPM",
+   "name": "摩根大通",
+   "src": "pool",
+   "cik": 19617,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-03",
+   "url": "https://www.sec.gov/Archives/edgar/data/19617/000162828026069523/jpm-20260930.htm",
+   "analyzed": "2027-01-01",
+   "verdict": "健康",
+   "one": "第三季淨利 153 億美元；壞帳提列減少 19%，核心資本比 14.0%，流動性充足。",
+   "changes": [
+    "淨收入 502 億美元，比去年同期增 8%；非利息費用增 12%（薪酬、科技與行銷）。",
+    "信用損失提列 27.4 億美元，去年同期 34.0 億；備抵放款比率 1.75%，去年 1.88%。",
+    "核心一級資本比（CET1，衡量銀行抗損失的資本厚度）14.0%，去年同期 14.8%。",
+    "投資證券淨損失 6.58 億美元，列在財務部門。"
+   ],
+   "findings": [
+    {
+     "area": "獲利與毛利",
+     "text": "淨利 153 億美元、淨收入 502 億美元；淨利息收入 270 億美元，增 13%。",
+     "quote": "Total net revenue was $50.2 billion, up 8%",
+     "where": "MD&A 摘要"
+    },
+    {
+     "area": "負債與條款",
+     "text": "不良資產 99.96 億美元，比去年同期 106.35 億減少 6%。",
+     "quote": "nonperforming assets totaled $10.0 billion",
+     "where": "MD&A 摘要"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "平均流動性覆蓋率（LCR，衡量 30 天內的現金應付能力）113%；高品質流動資產約 9,470 億美元。",
+     "quote": "approximately $947 billion",
+     "where": "流動性段落"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "信用卡部門仍是主要壞帳來源：消費金融提列 21 億美元，其中淨沖銷 20 億美元。",
+     "quote": "net charge-offs of $2.0 billion, predominantly driven by Card Services",
+     "where": "Provision for credit losses"
+    },
+    {
+     "area": "其他",
+     "text": "2026-01 宣布 Chase 將接手 Apple Card，預計約 24 個月後完成收購該信用卡組合。",
+     "quote": "forward purchase commitment",
+     "where": "承諾段落"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "財務壓力：資金缺口",
+     "read": "誤報：程式用營運現金流判斷，不適用於銀行；原文平均 LCR 113%、貸存比 57%，沒有資金缺口。位置：MD&A 摘要與流動性。"
+    }
+   ],
+   "research": [
+    {
+     "text": "第三季淨利 153 億美元、每股 5.57 美元，含 6.58 億美元證券損失。",
+     "src": "Wealth Briefing",
+     "url": "https://www.wealthbriefing.com/html/article.php/net-income-for-third-quarter-2026-rises-at-jp-morgan",
+     "date": "2026-10-13"
+    }
+   ],
+   "spill": "大型銀行信用品質穩定，對放款、信用卡同業沒有明顯的壓力傳導。",
+   "watch": "下一季備抵放款比率續降是否轉向，以及批發放款被降評的金額。",
+   "sources": [
+    {
+     "name": "SEC 申報原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/19617/000162828026069523/jpm-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000731766-26-000266",
+   "kind": "10-Q",
+   "sym": "UNH",
+   "name": "聯合健康",
+   "src": "pool",
+   "cik": 731766,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-11-03",
+   "url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000266/unh-20260930.htm",
+   "analyzed": "2027-01-01",
+   "verdict": "留意",
+   "one": "獲利回升（營業利益 65.6 億美元），但醫療保險會員少 83 萬、三大信評展望皆為負面，還有 IRS 補稅通知。",
+   "changes": [
+    "營業利益 65.6 億美元，去年同期 43.2 億；醫療成本率 88.4%，去年 89.9%。",
+    "聯邦醫療保險優惠計畫（Medicare Advantage）人數 760.5 萬，去年 843.5 萬。",
+    "2026-03-06 收到 IRS 的補稅調整通知（NOPA），涉及 2017–2020 年對海外子公司的關聯交易訂價。",
+    "7 月完成 30 億美元收購，其中 15 億美元一年內支付，季底尚未付。"
+   ],
+   "findings": [
+    {
+     "area": "法律與調查",
+     "text": "IRS 要求大幅提高 2017–2020 年應稅所得，公司不同意並會提起救濟；金額未揭露，稱準備金足夠。",
+     "quote": "seeking to significantly increase taxable income",
+     "where": "Note 7 所得稅"
+    },
+    {
+     "area": "法律與調查",
+     "text": "司法部（DOJ）2017 年起訴的風險調整案仍在：2025-03 特別審查官建議判公司勝，DOJ 聲請駁回，公司稱無法估計結果。",
+     "quote": "cannot reasonably estimate the outcome",
+     "where": "Note 7 政府調查"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "營收與去年持平；UnitedHealthcare 營收降 1%、Optum 降 3%，服務人數少 180 萬。",
+     "quote": "served 1.8 million fewer people",
+     "where": "MD&A 重點"
+    },
+    {
+     "area": "負債與條款",
+     "text": "商業本票 29 億美元；信評：穆迪 A2、標普 A+、惠譽 A，展望都是負面。",
+     "quote": "Senior unsecured debt A2 Negative A+ Negative A Negative",
+     "where": "信用評等表"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "獲利改善部分來自一次性項目：處分淨利益 2.24 億美元、虧損合約準備金減少 9,500 萬美元。",
+     "quote": "net decrease in loss contract reserves of $95 million",
+     "where": "MD&A 重整段落"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "確認：Note 7 寫有 DOJ 風險調整訴訟與多個政府機關的調查與傳票，但多為長期存在的事項，IRS 通知是新增。"
+    }
+   ],
+   "research": [
+    {
+     "text": "第三季獲利 41 億美元，營收 1,127 億美元；上調全年調整後每股盈餘至至少 20.5 美元。",
+     "src": "Becker's Hospital Review",
+     "url": "https://www.beckershospitalreview.com/finance/unitedhealth-reports-4-1b-in-profit-launches-ai-recommendations-for-medicare-advantage-plans/",
+     "date": "2026-10"
+    },
+    {
+     "text": "搜尋沒有找到 IRS 補稅通知的獨立報導，以 10-Q 為準。",
+     "src": "查無",
+     "url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000266/unh-20260930.htm",
+     "date": "2026-11-03"
+    }
+   ],
+   "spill": "醫療保險會員縮減會影響合作醫院與 Optum 服務量；IRS 案若敗訴會增加現金稅負。",
+   "watch": "IRS 補稅案進展，以及 Medicare Advantage 人數是否止穩。",
+   "sources": [
+    {
+     "name": "SEC 申報原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/731766/000073176626000266/unh-20260930.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000078003-26-000127",
+   "kind": "10-Q",
+   "sym": "PFE",
+   "name": "輝瑞",
+   "src": "pool",
+   "cik": 78003,
+   "form": "10-Q",
+   "period": "2026-09-27",
+   "filed": "2026-11-03",
+   "url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000127/pfe-20260927.htm",
+   "analyzed": "2027-01-01",
+   "verdict": "留意",
+   "one": "前九個月認列 43 億美元無形資產減損（抗癌藥試驗失敗、Oxbryta 下架），稅前利潤從 92 億降到 59 億。",
+   "changes": [
+    "前九個月稅前利潤 59 億美元，去年同期 92 億；主因減損、法律費用與或有對價公允值上升。",
+    "新增減損：sigvotatug vedotin 肺癌第三期試驗結果不佳 38 億美元，Oxbryta 5.25 億美元。",
+    "法律相關費用約 10 億美元，多為產品責任。",
+    "出售 ViiV 投資淨利益 18.7 億美元，抵銷部分虧損。"
+   ],
+   "findings": [
+    {
+     "area": "獲利與毛利",
+     "text": "九個月營收 460.7 億美元，增 2%；扣除新冠產品營收按固定匯率增 7%。",
+     "quote": "Excluding contributions from Comirnaty and Paxlovid, Total revenues increased 7% operationally",
+     "where": "MD&A"
+    },
+    {
+     "area": "會計政策",
+     "text": "38 億美元在研發中資產（IPR&D，尚未上市藥品的收購價值）減損，因第三期試驗不理想。",
+     "quote": "reflecting unfavorable clinical trial results",
+     "where": "Note 4"
+    },
+    {
+     "area": "負債與條款",
+     "text": "長期負債 600 億美元；現金 18 億加短期投資 124 億美元；商譽 715 億美元。",
+     "quote": "Long-term debt 59,997",
+     "where": "資產負債表"
+    },
+    {
+     "area": "法律與調查",
+     "text": "DOJ 與紐約南區檢察官自 2020 年起調查印度工廠，公司配合提供資料，未估計損失。",
+     "quote": "We are producing records pursuant to these requests",
+     "where": "Note 13 法律"
+    },
+    {
+     "area": "其他",
+     "text": "收購 Metsera（減肥藥）後預計 2026 年底前達成年化約 6 億美元成本綜效，並有一次性重整費用。",
+     "quote": "approximately $600 million of annual cost synergies",
+     "where": "MD&A"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "確認：印度工廠的 DOJ 與 SDNY 調查（2020 年起）仍在，屬舊案，無新增金額。"
+    }
+   ],
+   "research": [
+    {
+     "text": "第三季營收 166 億美元持平，報告每股 0.56 美元；上調全年營收預測至 620–640 億美元。",
+     "src": "BioSpace（公司新聞稿）",
+     "url": "https://biospace.com/press-releases/pfizer-reports-strong-third-quarter-2026-results-and-raises-2026-guidance",
+     "date": "2026-11-03"
+    }
+   ],
+   "spill": "減損降低帳上資產，對合作夥伴與授權對象影響小；肺癌藥失敗影響同類 ADC 藥研發預期。",
+   "watch": "Metsera 減肥藥臨床進度與 2026 年底成本綜效是否達標。",
+   "sources": [
+    {
+     "name": "SEC 申報原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/78003/000007800326000127/pfe-20260927.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000040533-26-000038",
+   "kind": "10-Q",
+   "sym": "GD",
+   "name": "通用動力",
+   "src": "pool",
+   "cik": 40533,
+   "form": "10-Q",
+   "period": "2026-10-04",
+   "filed": "2026-10-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/40533/000004053326000038/gd-20261004.htm",
+   "analyzed": "2027-01-01",
+   "verdict": "警訊",
+   "one": "新增重大調查：2026 年 8 月起，SEC、司法部民事部門與國防部監察長就電動船公司潛艦合約的成本記帳與財報揭露發出傳票。",
+   "changes": [
+    "新增「電動船（Electric Boat）調查」：SEC 與 DOJ 民事部門 2026-08 聯絡公司，之後收到傳票，範圍含成本記錄與請款、會計與對財報的影響。",
+    "公司無法估計損失範圍，稱結果可能對財報、財務狀況與現金流有重大影響。",
+    "國防部門積壓訂單 1,950 億美元，比上季增 73%，主因潛艦大單。",
+    "風險因子維持與 10-K 相同。"
+   ],
+   "findings": [
+    {
+     "area": "法律與調查",
+     "text": "調查針對電動船的成本記錄與請款、會計及相關財報揭露；公司配合但未估計損失。",
+     "quote": "unable to express a view regarding the ultimate outcome",
+     "where": "Note 法律事項（Electric Boat Investigations）"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "第三季營收 145.7 億美元，去年同期 129.1 億，增 13%；營業利益 15.3 億美元，去年 13.3 億。",
+     "quote": "Operating earnings 1,527 1,331",
+     "where": "損益表"
+    },
+    {
+     "area": "營收與客戶",
+     "text": "總積壓訂單 2,203 億美元；國防部門 1,950 億美元，新訂單對營收比 8.5 倍。",
+     "quote": "$220.3 billion of remaining performance obligations",
+     "where": "Note 營收；MD&A"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "前九個月營運現金流 57.5 億美元，去年 35.6 億；現金 43.9 億美元；40 億美元信貸額度 2027 年 3 月到期。",
+     "quote": "This credit facility expires in March 2027",
+     "where": "流動性"
+    },
+    {
+     "area": "會計政策",
+     "text": "合約估計調整對營業利益影響 4,400 萬美元，單一合約都不重大。",
+     "quote": "No adjustment on any one contract was material",
+     "where": "關鍵會計估計"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "提到政府調查、傳票或司法部",
+     "read": "確認：Note 法律事項新增電動船調查與 SEC、DoW 監察長傳票，2026 年 8 月起。"
+    }
+   ],
+   "research": [
+    {
+     "text": "報導稱 DOJ、SEC 與國防部調查電動船的請款、會計與揭露，根據公司申報；報導日期查無。",
+     "src": "Global Investigations Review",
+     "url": "https://globalinvestigationsreview.com/just-anti-corruption/article/us-probing-top-submarine-contractor-over-billing-practices",
+     "date": "查無"
+    }
+   ],
+   "spill": "電動船是海軍潛艦主承包商，調查若影響交付或請款，會連帶到供應商與海軍造艦時程。",
+   "watch": "調查是否擴大、公司是否提列準備金或重編財報。",
+   "sources": [
+    {
+     "name": "SEC 申報原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/40533/000004053326000038/gd-20261004.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000097745-26-000179",
+   "kind": "10-Q",
+   "sym": "TMO",
+   "name": "賽默飛世爾",
+   "src": "pool",
+   "cik": 97745,
+   "form": "10-Q",
+   "period": "2026-09-26",
+   "filed": "2026-10-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/97745/000009774526000179/tmo-20260926.htm",
+   "analyzed": "2027-01-01",
+   "verdict": "留意",
+   "one": "營收增 9%、營業利益增 17%，但買下 Clario 讓現金從 99 億降到 55 億、總負債升到 414 億美元。",
+   "changes": [
+    "營收 121.4 億美元，增 9%（有機成長 6%）；營業利益 22.6 億美元，去年 19.4 億。",
+    "2026-03-24 收購臨床試驗資料公司 Clario，總購買價約 91 億美元（現金 58 億、清償債務 32 億）。",
+    "現金 54.6 億美元，去年底 98.5 億；總負債 413.7 億美元，去年底 393.8 億。",
+    "毛利改善含關稅退款與微生物事業出售利益。"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "第三季營收 121.4 億美元；製藥與生技市場「很強」，學研市場持平。",
+     "quote": "Revenues in the academic and government market were flat",
+     "where": "MD&A"
+    },
+    {
+     "area": "負債與條款",
+     "text": "Clario 購買價 91.02 億美元；商譽增至 542.6 億美元。",
+     "quote": "Goodwill 54,263",
+     "where": "Note 收購"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "前九個月營運現金流 58.7 億美元；收購支出 88.8 億美元，大於營運現金流。",
+     "quote": "Acquisitions, net of cash acquired ( 8,877 )",
+     "where": "現金流量表"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "營業利潤率改善含關稅退款與一次性項目，品質不等於經常性獲利。",
+     "quote": "including tariff refunds realized",
+     "where": "MD&A"
+    },
+    {
+     "area": "負債與條款",
+     "text": "2026 年底至 2027 年有多筆歐元、日圓、瑞士法郎債券到期。",
+     "quote": "Senior Notes, Due 3/16/2027",
+     "where": "Note 債務"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "誤報：Item 1A 只寫「詳見 2025 年 10-K」，沒有新增或改寫的風險因子。"
+    }
+   ],
+   "research": [
+    {
+     "text": "第三季營收 121.4 億美元增 9%，調整後每股盈餘 6.68 美元；報導沒提 Clario 與負債。",
+     "src": "BioSpectrum Asia",
+     "url": "https://www.biospectrumasia.com/index.php/company-results/102/28563/thermo-fisher-scientific-hits-12-14-billion-in-q3-revenue-as-innovation-fuels-double-digit-earnings-growth.html",
+     "date": "2026-10"
+    }
+   ],
+   "spill": "製藥與生技客戶的研發支出是主要需求來源，CRO 與臨床試驗同業也受惠。",
+   "watch": "2026 年底與 2027 年到期債券的再融資條件，以及 Clario 整合進度。",
+   "sources": [
+    {
+     "name": "SEC 申報原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/97745/000009774526000179/tmo-20260926.htm"
+    }
+   ]
+  },
+  {
+   "acc": "0000319201-26-000034",
+   "kind": "10-Q",
+   "sym": "KLAC",
+   "name": "科磊",
+   "src": "pool",
+   "cik": 319201,
+   "form": "10-Q",
+   "period": "2026-09-30",
+   "filed": "2026-10-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/319201/000031920126000034/klac-20260930.htm",
+   "analyzed": "2027-01-01",
+   "verdict": "留意",
+   "one": "營收增 29% 至 41.4 億美元，但中國占 34.5%、存貨增至 40.9 億美元，且新增智慧財產權風險因子。",
+   "changes": [
+    "營收 41.4 億美元，去年同期 32.1 億；淨利 15.5 億美元，去年 11.2 億。",
+    "中國占營收 34.5%，去年同期 39.5%。",
+    "存貨 40.9 億美元，比 6 月底 36.5 億多 12%；應收帳款 30.7 億美元。",
+    "風險因子新增：智慧財產權遭國家行為者與 AI 技術侵蝕的風險。"
+   ],
+   "findings": [
+    {
+     "area": "營收與客戶",
+     "text": "中國客戶貢獻 14.3 億美元，占 34.5%，對出口管制規則高度敏感。",
+     "quote": "Evolving Bureau of Industry and Security of the U.S. Department of Commerce rules",
+     "where": "MD&A 前瞻說明；地區營收"
+    },
+    {
+     "area": "獲利與毛利",
+     "text": "毛利率 61.9%，比去年 61.3% 高。",
+     "quote": "Gross margin 61.9%",
+     "where": "MD&A"
+    },
+    {
+     "area": "現金流與流動性",
+     "text": "營運現金流 15.3 億美元；買回庫藏股 9.4 億美元；尚有 88.1 億美元授權額度。",
+     "quote": "$ 8.81 billion of authorization was available",
+     "where": "Note 10"
+    },
+    {
+     "area": "風險因子",
+     "text": "新增的風險因子提到 AI 可能讓侵權更難偵測，且與客戶、供應商的共同研發若中止會損害研發。",
+     "quote": "Advances in AI and machine learning technologies may make policing unauthorized use",
+     "where": "Part II Item 1A"
+    },
+    {
+     "area": "其他",
+     "text": "已收到 IEEPA 關稅退款，公司稱影響不重大。",
+     "quote": "have substantially received the related refunds",
+     "where": "Note 承諾與或有事項"
+    }
+   ],
+   "flags_check": [
+    {
+     "flag": "季報的風險因子有更新",
+     "read": "確認：Item 1A 列出一則與智慧財產權有關的更新，其餘沒變。"
+    }
+   ],
+   "research": [
+    {
+     "text": "公司公布 2027 會計年度第一季財報（2026-10-28）；搜尋只找到前一年舊報導，未取得本季中國比例的獨立報導。",
+     "src": "Morningstar（PR Newswire）",
+     "url": "https://www.morningstar.com/news/pr-newswire/20261028cg82952/kla-corporation-reports-fiscal-2027-first-quarter-results",
+     "date": "2026-10-28"
+    }
+   ],
+   "spill": "晶圓廠設備需求與台灣晶圓代工、先進封裝客戶的資本支出相連。",
+   "watch": "中國占比變化、存貨是否續增，以及出口管制規則。",
+   "sources": [
+    {
+     "name": "SEC 申報原文",
+     "url": "https://www.sec.gov/Archives/edgar/data/319201/000031920126000034/klac-20260930.htm"
     }
    ]
   }
